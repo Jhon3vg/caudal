@@ -51,12 +51,14 @@ function vInicio(p){
   out += mesCard(p); /* entró, salió y quedó en un solo bloque (mes.js) */
   const hero = out + deudasInicio(p); out = ''; /* las deudas van justo después del saldo */
   const bud = budCard(p), ases = '', bills = billsCard() + upcomingCard();
+  /* tablero con el diseño de la referencia (tablero.js): indicadores, lo que te queda, en qué se va y rendimiento */
+  const kpis = kpiCards(p), crec = crecCard(p), dona = donaCard(p), barras = chartPeriodos(true);
 
-  const accs = ''; /* las cuentas viven solo en la pestaña Cuentas (con su movimiento del periodo) */
+  /* las cuentas viven solo en la pestaña Cuentas (con su movimiento del periodo) */
 
   let txs = S.transactions.filter(t => inP(t, p) && !hiddenTx(t));
   const f = ui.txf || 'todos';
-  if (isDesk()) return vInicioDesk(p, { head, demo, notices, hero, bud, ases, bills, accs, txs, inc, exp });
+  if (isDesk()) return vInicioDesk(p, { head, demo, notices, hero, bud, ases, bills, txs, kpis, crec, dona, barras });
   out += '<section class="card" id="movs"><div class="card-h"><h2>Movimientos</h2><button class="pill" data-buscar aria-label="Buscar movimientos">🔍 Buscar</button></div><p class="note" style="padding:0;margin:-6px 0 8px">' + txs.length + ' en el periodo</p>' +
     '<div class="pills">' + [['todos','Todos'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k, l]) => '<button class="pill" data-txf="' + k + '" aria-pressed="' + (f === k) + '">' + l + '</button>').join('') + '</div>';
   if (f !== 'todos') txs = txs.filter(t => t.type === f);
@@ -77,31 +79,21 @@ function vInicio(p){
   out += '</div>';
   if (cut) out += '<button class="btn ghost block" data-alltx>Ver los ' + totalTx + ' movimientos</button>';
   else if (ui.allTx && totalTx > 10) out += '<button class="btn ghost block" data-alltx>Mostrar menos</button>';
-  return head + demo + smartPill() + notices + hero + bills + bud + ases + accs + out + '</section>';
+  return head + demo + smartPill() + notices + kpis + hero + crec + dona + barras + bills + bud + ases + out + '</section>';
 }
 
 /* ---------- computador: Inicio como tablero ----------
    Mismas piezas que el celular, organizadas para pantalla ancha: indicadores arriba,
    movimientos en tabla a la izquierda y el resumen del mes a la derecha. */
 function vInicioDesk(p, x){
-  const b = balances(), disp = dispTotal(b);
-  const pp = period(ui.offset - 1), pt = totals(pp), ti = todayIdx(p), N = daysIn(p);
-  /* comparación justa: el periodo anterior hasta el mismo día */
-  const prevTo = iso(new Date(pp.start.getTime() + Math.max(0, ti) * 864e5));
-  const pExp = S.transactions.filter(t => t.type === 'gasto' && t.date >= pp.s && t.date <= prevTo).reduce((a, t) => a + t.amount, 0);
-  const rate = x.inc ? Math.round((x.inc - x.exp) / x.inc * 100) : null;
-  const dExp = pExp ? Math.round((x.exp - pExp) / pExp * 100) : null;
-  const kpi = (lbl, val, sub, cls) => '<div class="kpi"><span class="label">' + lbl + '</span><b class="num ' + (cls || '') + '">' + val + '</b><small>' + sub + '</small></div>';
-  const kpis = kpi('Entró', money(x.inc), pt.inc ? 'Periodo anterior: ' + money(pt.inc) : 'En este periodo') +
-    kpi('Salió', money(x.exp), dExp === null ? 'Día ' + (ti + 1) + ' de ' + N : '<span class="' + (dExp > 0 ? 'neg' : 'pos') + '">' + (dExp > 0 ? '↑ ' : '↓ ') + Math.abs(dExp) + '%</span> vs. el periodo anterior a hoy') +
-    kpi('Te quedó', money(x.inc - x.exp), rate !== null ? rate + '% de lo que entró' : 'Sin ingresos registrados', x.inc - x.exp < 0 ? 'neg' : '') +
-    kpi('Disponible', money(disp), S.accounts.filter(a => !a.hidden && !esDeuda(a)).length + ' cuentas · <button class="lnk" data-go="cuentas">ver</button>');
+  /* como la referencia: indicadores arriba; la gráfica grande con el resumen del mes al lado; tres tarjetas;
+     y los movimientos en tabla con lo demás a la derecha */
   return '<div class="dash">' +
-    '<div class="dhead">' + x.head + smartPill() + '</div>' +
-    '<div class="kpis">' + kpis + '</div>' +
+    '<div class="dhead">' + x.head + smartPill() + '</div>' + x.kpis +
     (x.demo || x.notices ? '<div class="dnotes">' + x.demo + x.notices + '</div>' : '') +
-    '<div class="dmain">' + movsDesk(p, x.txs) + '</div>' +
-    '<aside class="dside">' + x.hero + x.bills + x.bud + x.accs + x.ases + '</aside></div>';
+    '<div class="d-crec">' + x.crec + '</div><div class="d-mes">' + x.hero + '</div>' +
+    '<div class="d-tres">' + x.dona + x.barras + '<div class="d-col">' + (x.bills || x.bud ? x.bills + x.bud : '') + '</div></div>' +
+    '<div class="dmain">' + movsDesk(p, x.txs) + '</div></div>';
 }
 function txCells(t){
   const a = accById(t.accountId), nm = id => { const z = accById(id); return z ? accShort(z.id) : '?'; };
@@ -115,7 +107,8 @@ function txTRow(t, day){
   const x = txCells(t);
   return '<button class="trow' + (day ? ' newday' : '') + '" data-tx="' + esc(t.id) + '"><span class="tday">' + esc(day || '') + '</span><span class="td1"><span class="ico sm">' + esc(x.ico) + '</span><span class="tdesc">' + esc(x.desc) +
     (t.pending ? '<em class="tagp">' + (t.type === 'transferencia' ? 'por mover' : 'por confirmar') + '</em>' : '') + (t.grp ? '<em class="tagd">÷ dividido</em>' : '') + '</span></span>' +
-    '<span class="tc">' + esc(x.cat) + '</span><span class="tc">' + esc(x.acc) + '</span><span class="tv num ' + x.cls + '">' + x.amt + '</span></button>';
+    '<span class="ttipo" data-tt="' + (t.type === 'transferencia' ? 'transferencia' : t.type) + '">' + esc((TIPOS[t.type] || TIPOS.ajuste).nombre) + '</span><span class="tc">' + esc(x.cat) + '</span><span class="tc">' + esc(x.acc) + '</span><span class="tv num ' + x.cls + '">' + x.amt + '</span>' +
+    '<span class="test' + (t.pending ? ' pend' : '') + '">' + (t.pending ? (t.type === 'transferencia' ? 'Por mover' : 'Por confirmar') : 'Registrado') + '</span></button>';
 }
 function txMatch(t, q){
   if (!q) return true; const x = txCells(t), d = q.replace(/[.$\s]/g, '');
@@ -142,7 +135,7 @@ function movsDesk(p, txs){
   return '<section class="card mcard" id="movs"><div class="card-h"><h2>Movimientos</h2><span class="aside">' + txs.length + ' en el periodo</span></div>' +
     '<div class="mtools"><div class="pills">' + [['todos','Todos'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k, l]) => '<button class="pill" data-txf="' + k + '" aria-pressed="' + (f === k) + '">' + l + '</button>').join('') + '</div>' +
     '<label class="msearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="txq" placeholder="Buscar nota, categoría, cuenta o valor" autocomplete="off" value="' + esc(ui.txq || '') + '"></label></div>' + filt +
-    '<div class="mt-h"><span>Fecha</span><span>Descripción</span><span>Categoría</span><span>Cuenta</span><span style="text-align:right">Valor</span></div><div id="mtbody">' + movsBody(p, txs) + '</div></section>';
+    '<div class="mt-h"><span>Fecha</span><span>Descripción</span><span>Tipo</span><span>Categoría</span><span>Cuenta</span><span style="text-align:right">Valor</span><span>Estado</span></div><div id="mtbody">' + movsBody(p, txs) + '</div></section>';
 }
 let MV = null;
 document.addEventListener('input', e => { if (e.target.id !== 'txq' || !MV) return; ui.txq = e.target.value; const b = document.getElementById('mtbody'); if (b) b.innerHTML = movsBody(MV.p, MV.txs); });
