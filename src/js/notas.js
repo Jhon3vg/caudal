@@ -39,14 +39,15 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id !== 'f-note' || !F) return; F.note = e.target.value; const box = $('#f-nsug'); if (box) box.outerHTML = notasChips(); });
 
 /* ----- comentario de los movimientos con personas (pagar, devolver, te pagó, apartar, deudas nuevas) -----
-   Siempre se pide, pero lo escribe la persona: el campo empieza vacío y debajo salen sugerencias (la de su tipo,
-   "Pago a Laura", "Devolución a Laura"…, y las que más ha usado con esa persona y ese tipo). Solo cambia si la persona
+   Siempre se pide, pero lo escribe la persona: el campo empieza vacío y debajo salen sugerencias: primero las que más
+   ha usado con esa persona y ese tipo (tal como las escribe) y al final la de su tipo ("Pago a Laura"…). Solo cambia si la persona
    toca una sugerencia; lo escrito se guarda tal cual. */
 function notasPersonaHab(k, n, de){
   const key = normP(n), por = new Map(deudasTodas().map(it => [it.t.id, it])), sug = notaPersona(k, n, de);
   const l = [...notasUsadas(t => !!t.persona && normP(t.persona) === key && movClase(t, por) === k).values()]
-    .sort((a, b) => b.n - a.n || b.ult.localeCompare(a.ult)).map(x => x.txt).filter(x => notaClave(x) !== notaClave(sug));
-  return [sug].concat(l).slice(0, 5);
+    .sort((a, b) => b.n - a.n || b.ult.localeCompare(a.ult)).map(x => x.txt);
+  /* primero los que la persona ya usa con ella (su forma de escribirlos); la de su tipo solo como última opción */
+  return l.concat(l.some(x => notaClave(x) === notaClave(sug)) ? [] : [sug]).slice(0, 5);
 }
 function notaPersonaCampo(id, k, n, v, de){
   n = (n || '').trim();
