@@ -97,10 +97,12 @@ function notasDe(p, catId){
   const l = [...m.values()].sort((a, b) => b[1] - a[1]);
   return l.length > 8 ? l.slice(0, 7).concat([['Otras ' + (l.length - 7) + ' notas', l.slice(7).reduce((a, x) => a + x[1], 0), 1]]) : l;
 }
-/* dona de En qué se va (la usan Análisis e Inicio): { total, html } o null si no hay gastos */
-function donaCategorias(p){
-  const m = spentByParent(p, 'gasto'), rows = Object.entries(m).sort((a, b) => b[1].total - a[1].total);
-  const total = rows.reduce((a, r) => a + r[1].total, 0); if (!rows.length) return null;
+function chartCategorias(p){
+  const m = spentByParent(p, 'gasto'), pm = spentByParent(period(ui.offset - 1), 'gasto');
+  const rows = Object.entries(m).sort((a, b) => b[1].total - a[1].total);
+  const total = rows.reduce((a, r) => a + r[1].total, 0);
+  let out = '<section class="card"><div class="card-h"><h2>En qué se va</h2><span class="aside num">' + money(total) + '</span></div>';
+  if (!rows.length) return out + '<div class="empty">Sin gastos en este periodo.</div></section>';
   const items = rows.slice(0, 6).map(([id, x]) => { const c = cat(id); return { id, v:x.total, name:c ? c.name : 'Sin categoría', emoji:c ? c.emoji : '' }; });
   const rest = rows.slice(6).reduce((a, r) => a + r[1].total, 0);
   if (rest > 0) items.push({ id:'_rest', v:rest, name:'Otras ' + (rows.length - 6), emoji:'' });
@@ -108,20 +110,13 @@ function donaCategorias(p){
   const R = 62, C = 2 * Math.PI * R, gap = items.length > 1 ? 2.2 : 0;
   CH.tree = items.map(c => ({ title:(c.emoji ? c.emoji + ' ' : '') + c.name, rows:[[PAL.rosa, 'Gasto', money(c.v)], [PAL.gris, 'Del total', Math.round(c.v / total * 100) + '%']] }));
   let g = '<defs><filter id="dona-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="200" height="200"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
-    '<circle cx="80" cy="80" r="' + R + '" fill="none" style="stroke:var(--track)" stroke-width="22"/>', ac = 0;
+    '<circle cx="80" cy="80" r="' + R + '" fill="none" style="stroke:var(--track)" stroke-width="16"/>', ac = 0;
   items.forEach((c, i) => { const len = c.v / total * C, vis = Math.max(1.2, len - gap);
-    g += '<circle data-i="' + i + '" data-cid="' + esc(c.id) + '" cx="80" cy="80" r="' + R + '" fill="none" stroke="' + serieColor(i) + '" stroke-width="22" stroke-dasharray="' + vis.toFixed(2) + ' ' + (C - vis).toFixed(2) + '" stroke-dashoffset="' + (-ac).toFixed(2) + '" transform="rotate(-90 80 80)" filter="url(#dona-glow)" style="cursor:pointer"/>';
+    g += '<circle data-i="' + i + '" data-cid="' + esc(c.id) + '" cx="80" cy="80" r="' + R + '" fill="none" stroke="' + serieColor(i) + '" stroke-width="16" stroke-dasharray="' + vis.toFixed(2) + ' ' + (C - vis).toFixed(2) + '" stroke-dashoffset="' + (-ac).toFixed(2) + '" transform="rotate(-90 80 80)" filter="url(#dona-glow)" style="cursor:pointer"/>';
     ac += len; });
-  g += '<text x="80" y="76" text-anchor="middle" style="fill:var(--muted);font-size:10px;letter-spacing:.08em">GASTASTE</text><text x="80" y="96" text-anchor="middle" style="fill:var(--ink);font-size:17px;font-weight:600">' + short(total) + '</text>';
-  return { total, rows, html:'<div class="chart dona" data-kind="tree"><svg viewBox="0 0 160 160" role="img" aria-label="Proporción del gasto por categoría">' + g + '</svg><div class="dona-lg">' +
-    items.map((c, i) => '<button type="button" data-cid="' + esc(c.id) + '"><i style="background:' + serieColor(i) + ';box-shadow:0 0 8px ' + serieColor(i) + '"></i><span>' + esc((c.emoji ? c.emoji + ' ' : '') + c.name) + '</span><b>' + (c.v / total < .005 ? '<1' : Math.round(c.v / total * 100)) + '%</b></button>').join('') + '</div></div>' };
-}
-function chartCategorias(p){
-  const pm = spentByParent(period(ui.offset - 1), 'gasto'), d = donaCategorias(p);
-  let out = '<section class="card"><div class="card-h"><h2>En qué se va</h2><span class="aside num">' + money(d ? d.total : 0) + '</span></div>';
-  if (!d) return out + '<div class="empty">Sin gastos en este periodo.</div></section>';
-  const rows = d.rows;
-  out += d.html + '<div>';
+  g += '<text x="80" y="76" text-anchor="middle" style="fill:var(--muted);font-size:11px">Gastaste</text><text x="80" y="95" text-anchor="middle" style="fill:var(--ink);font-size:16px;font-weight:600">' + short(total) + '</text>';
+  out += '<div class="chart dona" data-kind="tree"><svg viewBox="0 0 160 160" role="img" aria-label="Proporción del gasto por categoría">' + g + '</svg><div class="dona-lg">' +
+    items.map((c, i) => '<button type="button" data-cid="' + esc(c.id) + '"><i style="background:' + serieColor(i) + ';box-shadow:0 0 8px ' + serieColor(i) + '"></i><span>' + esc((c.emoji ? c.emoji + ' ' : '') + c.name) + '</span><b>' + (c.v / total < .005 ? '<1' : Math.round(c.v / total * 100)) + '%</b></button>').join('') + '</div></div><div>';
   for (const [id, x] of rows) {
     const c = cat(id), open = ui.open.has(id), pv = pm[id] ? pm[id].total : 0;
     let dl; if (!pv) dl = '<span class="delta muted">Nuevo</span>';
@@ -188,7 +183,7 @@ function chartCalendario(p){
 }
 
 /* ----- entra y sale, seis periodos ----- */
-function chartPeriodos(compacto){
+function chartPeriodos(){
   const data = [];
   for (let i = 5; i >= 0; i--) { const q = period(ui.offset - i), t = totalsTuyo(q); data.push({ q, inc:t.inc, exp:t.exp, net:t.inc - t.exp, l:MES[q.end.getMonth()], cur:i === 0 }); }
   const isLive = iso(new Date()) <= data[5].q.e;
@@ -200,7 +195,7 @@ function chartPeriodos(compacto){
   data.forEach((d, i) => {
     const cx = L + cw * (i + .5), pos = d.net >= 0, top = Math.min(Y(d.net), y0), h = Math.max(2, Math.abs(Y(d.net) - y0));
     const col = pos ? PAL.lima : PAL.rosa, rate = d.inc ? Math.round(d.net / d.inc * 100) : null;
-    g += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + col + '" fill-opacity="' + (d.cur && isLive ? .45 : .85) + '"' + (d.cur && isLive ? ' stroke="' + col + '" stroke-dasharray="3 3"' : '') + ' style="filter:drop-shadow(0 0 6px ' + col + ')"/>';
+    g += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="6" fill="' + col + '" fill-opacity="' + (d.cur && isLive ? .45 : .85) + '"' + (d.cur && isLive ? ' stroke="' + col + '" stroke-dasharray="3 3"' : '') + ' style="filter:drop-shadow(0 0 6px ' + col + ')"/>';
     g += '<text x="' + cx.toFixed(1) + '" y="' + (pos ? top - 7 : top + h + 13).toFixed(1) + '" text-anchor="middle" style="fill:' + col + ';font-size:10.5px;font-weight:600">' + (pos ? '+' : '−') + short(Math.abs(d.net)) + '</text>';
     g += '<text x="' + cx.toFixed(1) + '" y="' + (H - 21) + '" text-anchor="middle" style="' + (d.cur ? 'fill:var(--ink);font-weight:600;' : '') + 'font-size:11px">' + d.l + (d.cur && isLive ? '*' : '') + '</text>';
     g += '<text x="' + cx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" style="font-size:9.5px;fill:var(--faint)">' + (rate !== null ? rate + '%' : '') + '</text>';
@@ -214,10 +209,6 @@ function chartPeriodos(compacto){
   let ins = avgRate !== null ? 'En promedio te quedan <b>' + money(avgNet) + ' al mes</b>, el ' + avgRate + '% de lo que entra.' : '';
   if (neg.length) ins += ' En <b>' + neg.map(d => MESL[d.q.end.getMonth()]).join(' y ') + '</b> gastaste más de lo que entró.';
   if (isLive && cur.inc) ins += ' Este periodo, a falta de ' + (daysIn(cur.q) - todayIdx(cur.q) - 1) + ' días, vas en <b>' + money(cur.net, true) + '</b>.';
-  if (compacto) return '<section class="card"><div class="card-h"><h2>Rendimiento</h2><span class="aside">últimos 6 periodos</span></div>' +
-    '<div class="chart" data-kind="cols"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Lo que queda cada periodo: ingresos menos gastos">' + g + '</svg></div>' +
-    '<div class="legend"><span><i class="box" style="background:' + PAL.lima + '"></i>Te sobró</span><span><i class="box" style="background:' + PAL.rosa + '"></i>Faltó</span></div>' +
-    '<button class="foot" type="button" data-go="analisis">Ver el informe completo<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></section>';
   return '<section class="card glow"><div class="card-h"><h2>Cuánto te queda cada mes</h2><span class="aside">últimos 6 periodos</span></div>' + (ins ? '<p class="insight">' + ins + '</p>' : '') +
     '<div class="chart" data-kind="cols"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Lo que queda cada periodo: ingresos menos gastos">' + g + '</svg></div>' +
     '<div class="legend"><span><i class="box" style="background:' + PAL.lima + '"></i>Te sobró</span><span><i class="box" style="background:' + PAL.rosa + '"></i>Gastaste más de lo que entró</span></div>' +
