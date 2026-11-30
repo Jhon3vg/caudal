@@ -42,7 +42,7 @@ const accesos = () => { const n = (S.bills || []).length ? billsDue() : -1;
   return '<div class="qa' + (n >= 0 ? ' q4' : '') + '">' + ['gasto', 'ingreso', 'transferencia'].map(k => '<button type="button" data-add="' + k + '"><span class="qa-i">' + tipoIcono(k, 20) + '</span>' + TIPOS[k].corto + '</button>').join('') +
     (n >= 0 ? '<button type="button" data-billall><span class="qa-i">🧾' + (n ? '<i class="qa-n">' + n + '</i>' : '') + '</span>Servicios</button>' : '') + '</div>'; };
 function vInicio(p){
-  const { inc, exp } = totals(p), today = iso(new Date());
+  const { inc, exp } = totalsTuyo(p), today = iso(new Date());
   const head = '<div class="hello"><h1>Hola' + (userName() ? ', <em>' + esc(userName()) + '</em>' : '') + '</h1><p>Así va tu dinero del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>';
   let out = '';
   const demo = offlineBanner() + installBanner() + pasosCard() + (!S.demo ? '' : '<div class="banner"><span><b>Estos son datos de ejemplo</b> para que veas cómo funciona. Cuando quieras, arma tu Caudal con tus cuentas reales.</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="bienvenida">Configurar mi Caudal</button><button class="btn sm ghost" data-go="ajustes" data-sec="datos">Importar respaldo</button></span></div>');
@@ -52,11 +52,7 @@ function vInicio(p){
   const hero = out + deudasInicio(p); out = ''; /* las deudas van justo después del saldo */
   const bud = budCard(p), ases = '', bills = billsCard() + upcomingCard();
 
-  const b = balances(), top = S.accounts.filter(a => !a.hidden && !esDeuda(a)).sort((x, y) => (b[y.id] || 0) - (b[x.id] || 0)).slice(0, 4);
-  let accs = '';
-  if (top.length) accs = '<section class="card"><div class="card-h"><h2>Tus cuentas</h2><button class="pill" data-go="cuentas">Ver todas</button></div><div class="minis">' +
-    top.map(a => { const mv = S.transactions.filter(t => inP(t, p)).reduce((s, t) => s + (t.accountId === a.id ? (t.type === 'ingreso' || t.type === 'ajuste' ? t.amount : -t.amount) : 0) + (t.toAccountId === a.id ? t.amount : 0), 0);
-      return '<button class="mini" data-accsheet="' + esc(a.id) + '"><b class="num">' + money(b[a.id] || 0) + '</b><span class="sub num ' + (mv > 0 ? 'pos' : mv < 0 ? 'neg' : '') + '">' + (mv ? money(mv, true) + ' este periodo' : 'Sin movimiento') + '</span><span class="nm">' + esc(accShort(a.id)) + '</span><span class="sub">' + esc(cuentaTipo(a) || (a.parentAcc ? 'Subcuenta' : 'Cuenta')) + '</span></button>'; }).join('') + '</div></section>';
+  const accs = ''; /* las cuentas viven solo en la pestaña Cuentas (con su movimiento del periodo) */
 
   let txs = S.transactions.filter(t => inP(t, p) && !hiddenTx(t));
   const f = ui.txf || 'todos';

@@ -7,6 +7,14 @@ function totals(p){
   for (const t of S.transactions) if (inP(t, p)) { if (t.type === 'ingreso') inc += t.amount; else if (t.type === 'gasto') exp += t.amount; }
   return { inc, exp };
 }
+/* solo tu plata: lo que entró de otras personas (con persona, por deudas o a cuentas de deudas) no es ingreso tuyo,
+   aunque haya pasado por tus cuentas. Los gastos siempre son tuyos (también los que alguien te prestó para pagar). */
+const esDeOtros = t => t.type === 'ingreso' && !!(t.persona || t.de || t.src === 'deuda' || t.src === 'deuda-nueva' || t.src === 'ajena' || esDeuda(accById(t.accountId)));
+function totalsTuyo(p){
+  let inc = 0, exp = 0;
+  for (const t of S.transactions) if (inP(t, p) && !esDeOtros(t)) { if (t.type === 'ingreso') inc += t.amount; else if (t.type === 'gasto') exp += t.amount; }
+  return { inc, exp };
+}
 /* saldo de cada cuenta; con hasta (AAAA-MM-DD) solo cuenta los movimientos hasta ese día */
 function balances(hasta){
   const b = {};
