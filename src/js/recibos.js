@@ -214,8 +214,9 @@ function readBill(){
   return !BF.categoryId ? 'Elige una categoría en Categoría y cuenta.' : '';
 }
 function storeBill(){
-  if (BF.categoryId === '__new') { const sv = servicios(), t = billType(BF.name), c = { id:uid(), name:BF.name, emoji:(t && t[1]) || (sv ? sv.emoji : '🧾'), type:'gasto', parentId:sv ? sv.id : null, order:999, hidden:false };
-    S.categories.push(c); BF.categoryId = c.id; }
+  /* sin subcategorías: un recibo nuevo va a Servicios; si no existe, se crea su propia categoría */
+  if (BF.categoryId === '__new') { const sv = servicios(), t = billType(BF.name);
+    if (sv) BF.categoryId = sv.id; else { const c = { id:uid(), name:BF.name, emoji:(t && t[1]) || '🧾', type:'gasto', parentId:null, order:999, hidden:false }; S.categories.push(c); BF.categoryId = c.id; } }
   delete BF._other; delete BF._arm; delete BF._key; BF.every = +BF.every || 1; if (BF.every <= 1) BF.anchor = null;
   S.bills = S.bills || []; if (!BF.id) { BF.id = uid(); S.bills.push(BF); } else S.bills[S.bills.findIndex(x => x.id === BF.id)] = BF; save();
 }

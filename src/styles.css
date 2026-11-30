@@ -314,7 +314,9 @@ body.lock>.fab{visibility:hidden}
 .accrow{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}
 .accrow:first-child{border-top:0}
 .accrow .acc{flex:1;min-width:0;border-top:0}
-.acc .am{font-weight:500}
+.acc .am{font-weight:500;text-align:right}
+.acc .am .mvp{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:2px}
+.acc .am .mvp.pos{color:var(--in)}
 .acc .nm small{white-space:normal}
 .accrow.sub{padding-left:16px;border-top-style:dashed}
 .accrow.sub .acc{padding:9px 0}

@@ -325,7 +325,7 @@ function reviewSave(){
   let bad = false;
   SM.items.forEach(it => { it.err = '';
     if (!it.amount) it.err = 'Falta el valor.';
-    else if (it.type === 'persona') { if (!(it.persona || '').trim()) it.err = 'Escribe con quién es.'; else if (it.pt !== 'debo' && !accById(it.accountId)) it.err = 'Elige la cuenta.'; }
+    else if (it.type === 'persona') { if (!(it.persona || '').trim()) it.err = 'Escribe con quién es.'; else if (it.pt !== 'debo' && !accById(it.accountId)) it.err = 'Elige la cuenta.'; else if (!String(it.note || '').trim()) it.err = 'Escribe el comentario.'; }
     else if (it.type !== 'transferencia' && !it.categoryId) it.err = 'Elige una categoría.';
     else if (it.type === 'transferencia' && (!it.toAccountId || it.toAccountId === it.accountId)) it.err = 'Elige una cuenta de destino distinta.';
     else if (it.type === 'gasto' && it.ajena && it.ajena >= it.amount) it.err = 'La parte de la otra persona no puede ser todo el gasto.';

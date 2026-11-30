@@ -100,11 +100,14 @@ const personaPrompt = () => { const l = personasLista().filter(p => p.key !== '_
     (l.length ? 'Personas con saldo abierto: ' + l.join('; ') + '.\n' : ''); };
 /* se aplica una persona de la revisión con las mismas funciones de la hoja de Personas */
 function personaVozAplicar(it){
-  if (it.pt === 'debo' || it.pt === 'guardo' || it.pt === 'preste') return deudaNuevaAplicar({ tipo:it.pt, persona:it.persona, amt:it.amount, acc:it.accountId, note:it.note || '', date:it.date });
+  if (it.pt === 'debo' || it.pt === 'guardo' || it.pt === 'preste') return deudaNuevaAplicar({ tipo:it.pt, persona:it.persona, amt:it.amount, acc:it.accountId, note:notaCanon(it.note || ''), date:it.date });
   const pl = personaBuscar(it.persona); if (!pl) return { err:'No encontré a ' + it.persona + ' en Personas.' };
-  return personaPagoAplicar(pl.key, PT_K[it.pt], it.amount, it.accountId, it.date);
+  return personaPagoAplicar(pl.key, PT_K[it.pt], it.amount, it.accountId, it.date, notaCanon(it.note || ''));
 }
 function rvPersona(it, i){
+  /* el comentario viene escrito con la sugerencia de su tipo y se puede cambiar; si cambia el tipo o la persona y no lo habías tocado, se actualiza */
+  const sug = (it.persona || '').trim() ? notaPersona(PT_K[it.pt] || it.pt, it.persona.trim()) : '';
+  if (!it.note || it.note === it.noteSug) it.note = sug; it.noteSug = sug;
   const op = Object.keys(PT).map(k => '<option value="' + k + '"' + (it.pt === k ? ' selected' : '') + '>' + PT[k] + '</option>').join('');
   const cuenta = it.pt !== 'debo', lbl = { guardo:'¿En qué cuenta está?', cobrar:'¿A qué cuenta llegó?', apartar:'Se queda en', devolver:'¿De qué cuenta sale?' }[it.pt] || '¿De qué cuenta sale?';
   const gente = personasLista().filter(p => p.key !== '_').map(p => '<option value="' + esc(p.nombre) + '"></option>').join('');
@@ -113,7 +116,7 @@ function rvPersona(it, i){
     '<button class="x" data-rvdel="' + i + '" aria-label="Descartar">✕</button></div>' +
     '<input class="inp" data-rv="' + i + '" data-f="persona" value="' + esc(it.persona || '') + '" placeholder="¿Con quién?" list="rv-gente" autocomplete="off" aria-label="Persona"><datalist id="rv-gente">' + gente + '</datalist>' +
     (cuenta ? '<div class="field"><span class="label">' + lbl + '</span><div class="cgrid">' + S.accounts.filter(a => !a.hidden && !esDeuda(a) && !isCard(a)).map(a => '<button type="button" class="ctile sm" data-rvacc="' + i + '" data-id="' + esc(a.id) + '" aria-pressed="' + (it.accountId === a.id) + '"><span class="nm">' + esc(accShort(a.id)) + '</span></button>').join('') + '</div></div>' : '') +
-    '<input class="inp" data-rv="' + i + '" data-f="note" value="' + esc(it.note || '') + '" placeholder="Concepto (opcional)" aria-label="Concepto">' +
+    '<input class="inp" data-rv="' + i + '" data-f="note" value="' + esc(it.note || '') + '" placeholder="Comentario" aria-label="Comentario">' +
     '<input class="inp" type="date" data-rv="' + i + '" data-f="date" value="' + it.date + '" aria-label="Fecha">' +
     (it.err ? '<span class="err" style="margin:0">' + esc(it.err) + '</span>' : '') + '</div>';
 }

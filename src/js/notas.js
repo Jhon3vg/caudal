@@ -37,3 +37,28 @@ document.addEventListener('click', e => {
   const box = $('#f-nsug'); if (box) box.outerHTML = notasChips();
 }, true);
 document.addEventListener('input', e => { if (e.target.id !== 'f-note' || !F) return; F.note = e.target.value; const box = $('#f-nsug'); if (box) box.outerHTML = notasChips(); });
+
+/* ----- comentario de los movimientos con personas (pagar, devolver, te pagó, apartar, deudas nuevas) -----
+   Siempre se pide y la persona lo aprueba: el campo trae escrita la sugerencia de su tipo ("Pago a Laura",
+   "Devolución a Laura", "Pago de Laura", "Apartado para Laura"…) y debajo los habituales con esa persona y ese tipo.
+   Se puede elegir otro o escribirlo distinto; al guardar queda con la forma en que más se usa (notaCanon). */
+function notasPersonaHab(k, n, de){
+  const key = normP(n), por = new Map(deudasTodas().map(it => [it.t.id, it])), sug = notaPersona(k, n, de);
+  const l = [...notasUsadas(t => !!t.persona && normP(t.persona) === key && movClase(t, por) === k).values()]
+    .sort((a, b) => b.n - a.n || b.ult.localeCompare(a.ult)).map(x => x.txt).filter(x => notaClave(x) !== notaClave(sug));
+  return [sug].concat(l).slice(0, 5);
+}
+function notaPersonaCampo(id, k, n, v, de){
+  n = (n || '').trim();
+  const sug = n ? notaPersona(k, n, de) : '', val = v || sug, l = n ? notasPersonaHab(k, n, de) : [];
+  return '<div class="field"><label class="label" for="' + id + '">Comentario</label><input class="inp" id="' + id + '" value="' + esc(val) + '" placeholder="Escribe el comentario" autocomplete="off">' +
+    (l.length ? '<div class="chips" style="margin:8px 0 4px">' + l.map(x => '<button type="button" class="chip" data-pnota="' + esc(x) + '" data-pnfor="' + id + '" aria-pressed="' + (notaClave(val) === notaClave(x)) + '">' + esc(x) + '</button>').join('') + '</div>' : '') +
+    '<span class="tile-s">Revísalo antes de guardar: elige uno habitual o escríbelo a tu manera.</span></div>';
+}
+/* lo escrito en el campo, limpio y con su forma habitual ('' si está vacío) */
+const notaPersonaLeer = id => { const i = document.getElementById(id); return i ? notaCanon(i.value) : ''; };
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-pnota]'); if (!el) return;
+  const i = document.getElementById(el.dataset.pnfor); if (!i) return; i.value = el.dataset.pnota;
+  el.parentNode.querySelectorAll('[data-pnota]').forEach(b => b.setAttribute('aria-pressed', b === el));
+}, true);

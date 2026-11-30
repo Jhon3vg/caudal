@@ -1,22 +1,28 @@
 /* Categorías: lista para consultarlas en Ajustes › Categorías (con flechas de orden) y hoja para crearlas o editarlas
-   (emoji, nombre, dónde va, gasto o ingreso si aún no se usa, subcategorías con su orden, ocultar, eliminar cuando
-   no se usan y pasar todo a otra categoría para unirlas),
+   (emoji, nombre, gasto o ingreso si aún no se usa, ocultar, eliminar cuando no se usan y pasar todo a otra categoría para unirlas),
    con su lugar en el plan: presupuesto opcional al crearla y "Agregar al plan" al editarla.
    Si se crea sin emoji, la IA le pone uno en segundo plano.
-   Los gastos no llevan subcategorías: cada gasto va a una categoría grande y el detalle se escribe en la nota.
-   Las subcategorías de gasto que hubiera se unen a su categoría (sinSubGasto); los ingresos sí pueden tenerlas. */
+   Sin subcategorías, ni de gasto ni de ingreso: cada movimiento va a una categoría y el detalle se escribe en la nota.
+   Las subcategorías que hubiera se arreglan solas al abrir (sinSubGasto). */
 
-/* une cada subcategoría de gasto con su categoría: sus movimientos pasan a la categoría y, si no tenían nota,
-   el nombre de la subcategoría queda como nota para no perder el detalle. Devuelve true si cambió algo. */
+/* quita las subcategorías que hubiera, sin perder nada:
+   - de gasto: se unen a su categoría; sus movimientos pasan a ella y, si no tenían nota, el nombre queda como nota.
+   - de ingreso: pasan a ser categorías propias (si ya hay una con ese nombre, se unen a esa).
+   Devuelve true si cambió algo. */
 function sinSubGasto(s){
-  const subs = (s.categories || []).filter(c => c.type === 'gasto' && c.parentId && s.categories.some(p => p.id === c.parentId)); if (!subs.length) return false;
-  const madre = new Map(subs.map(c => [c.id, c.parentId])), nombre = new Map(subs.map(c => [c.id, c.name]));
-  for (const t of s.transactions || []) if (madre.has(t.categoryId)) { if (!String(t.note || '').trim()) t.note = nombre.get(t.categoryId); t.categoryId = madre.get(t.categoryId); }
+  const cats = s.categories || [], subs = cats.filter(c => c.parentId && cats.some(p => p.id === c.parentId)); if (!subs.length) return false;
+  const madre = new Map(), nombre = new Map();
+  for (const c of subs) {
+    if (c.type === 'gasto') { madre.set(c.id, c.parentId); nombre.set(c.id, c.name); continue; }
+    const igual = cats.find(x => x !== c && !x.parentId && x.type === c.type && norm(x.name) === norm(c.name));
+    if (igual) madre.set(c.id, igual.id); else c.parentId = null;
+  }
+  for (const t of s.transactions || []) if (madre.has(t.categoryId)) { if (nombre.has(t.categoryId) && !String(t.note || '').trim()) t.note = nombre.get(t.categoryId); t.categoryId = madre.get(t.categoryId); }
   for (const x of (s.bills || []).concat(s.recurring || [])) if (madre.has(x.categoryId)) x.categoryId = madre.get(x.categoryId);
   for (const x of s.inbox || []) if (x.item && madre.has(x.item.categoryId)) x.item.categoryId = madre.get(x.item.categoryId);
   for (const pl of s.plans || []) for (const i of pl.items || []) if ((i.cats || []).some(id => madre.has(id))) i.cats = [...new Set(i.cats.map(id => madre.get(id) || id))];
   for (const [id, m] of madre) if (s.budgets && s.budgets[id]) { if (!s.budgets[m]) s.budgets[m] = s.budgets[id]; delete s.budgets[id]; }
-  s.categories = s.categories.filter(c => !madre.has(c.id));
+  s.categories = cats.filter(c => !madre.has(c.id));
   return true;
 }
 
@@ -42,8 +48,7 @@ function catsAdminCard(){
   const mains = t => S.categories.filter(c => !c.parentId && c.type === t);
   const activas = mains(tipo).filter(c => !c.hidden), ocultas = mains(tipo).filter(c => c.hidden);
   const fila = (c, k, n) => {
-    const subs = catSubs(c.id), total = (uso[c.id] || 0) + subs.reduce((s, x) => s + (uso[x.id] || 0), 0);
-    const det = subs.length ? subs.map(x => x.name + (x.hidden ? ' (oculta)' : '')).join(', ') + ' · ' : c.type === 'ingreso' ? 'Sin subcategorías · ' : '';
+    const total = uso[c.id] || 0, det = '';
     return '<div class="catord"><button class="brow" data-cated="' + esc(c.id) + '"><span class="ico">' + esc(c.emoji || '•') + '</span><span class="t"><b>' + esc(c.name) + '</b><span class="catdet">' + esc(det) + plural(total, 'movimiento', 'movimientos') + '</span></span>' + CHEV + '</button>' + catFlechas(c, k, n) + '</div>';
   };
   const tab = (t, txt) => '<button type="button" data-cattab="' + t + '" aria-pressed="' + (tipo === t) + '">' + txt + ' · ' + mains(t).filter(c => !c.hidden).length + '</button>';
@@ -51,7 +56,7 @@ function catsAdminCard(){
     '<div class="seg sm cattabs" role="group" aria-label="Tipo de categoría">' + tab('gasto', 'Gastos') + tab('ingreso', 'Ingresos') + '</div>' +
     (activas.length ? '<div>' + activas.map((c, k) => fila(c, k, activas.length)).join('') + '</div>' : '<p class="insight">Aún no tienes categorías de ' + (tipo === 'gasto' ? 'gasto' : 'ingreso') + '.</p>') +
     (ocultas.length ? '<details class="fold"><summary>Ocultas<span>' + ocultas.length + '</span></summary><div>' + ocultas.map(c => fila(c, 0, 1)).join('') + '</div></details>' : '') +
-    '<p class="note">Toca una categoría para cambiarle el nombre, el emoji, moverla o unirla con otra. Con las flechas cambias el orden en que salen al registrar. Los cambios se ven en todos tus movimientos.</p></section>';
+    '<p class="note">Toca una categoría para cambiarle el nombre o el emoji, ocultarla o unirla con otra. Con las flechas cambias el orden en que salen al registrar. Los cambios se ven en todos tus movimientos.</p></section>';
 }
 
 /* botones de orden (subir y bajar) para cualquier lista: attr es el data-* que atiende el clic, k la posición y n
@@ -75,43 +80,34 @@ function catMover(id, dir){
   save(); render(); if ($('#catf') && !$('#sheet').hidden) { const f = cat($('#catf').dataset.id); if (f) catForm(f); }
 }
 
-/* une c con otra: sus movimientos, recibos, pagos fijos y rubros del plan pasan a dest, sus subcategorías
-   quedan dentro de dest (si dest es principal) y c se elimina. */
+/* une c con otra: sus movimientos, recibos, pagos fijos y rubros del plan pasan a dest
+   y c se elimina. */
 function catUnir(c, dest){
-  const subs = catSubs(c.id);
   for (const t of S.transactions) if (t.categoryId === c.id) t.categoryId = dest.id;
   for (const b of S.bills || []) if (b.categoryId === c.id) b.categoryId = dest.id;
   for (const r of S.recurring || []) if (r.categoryId === c.id) r.categoryId = dest.id;
   for (const p of S.plans || []) for (const i of p.items || []) if ((i.cats || []).includes(c.id)) i.cats = [...new Set(i.cats.map(x => x === c.id ? dest.id : x))];
   if (S.budgets[c.id]) { if (!dest.parentId) S.budgets[dest.id] = (S.budgets[dest.id] || 0) + S.budgets[c.id]; delete S.budgets[c.id]; }
-  subs.forEach(x => { x.parentId = dest.id; });
   S.categories = S.categories.filter(x => x.id !== c.id);
 }
 
-/* hoja para crear (c = null) o editar una categoría; par preselecciona la principal al crear una subcategoría */
-function catForm(c, par){
-  const tipo = c ? c.type : par ? cat(par).type : (ui.catTab || 'gasto');
-  const subs = c ? catSubs(c.id) : [], clave = c && catClave(c);
+/* hoja para crear (c = null) o editar una categoría. Sin subcategorías: solo se elige si es de gasto o de ingreso
+   (al editar, solo mientras no se use). */
+function catForm(c){
+  const tipo = c ? c.type : (ui.catTab || 'gasto'), clave = c && catClave(c);
   const opt = (v, txt, sel) => '<option value="' + esc(v) + '"' + (sel ? ' selected' : '') + '>' + esc(txt) + '</option>';
-  let dentro;
-  if (!c) dentro = opt('', 'Ninguna (categoría principal de gasto)', !par && tipo === 'gasto') + opt('__inc', 'Ninguna (categoría principal de ingreso)', !par && tipo === 'ingreso') +
-    S.categories.filter(x => !x.parentId && !x.hidden && x.type === 'ingreso').map(x => opt(x.id, 'Dentro de ' + x.emoji + ' ' + x.name + ' (ingreso)', x.id === par)).join('');
-  else if (!subs.length && !catUsos(c).length) dentro = opt('', 'Ninguna (categoría principal de gasto)', !c.parentId && c.type === 'gasto') + opt('__inc', 'Ninguna (categoría principal de ingreso)', !c.parentId && c.type === 'ingreso') +
-    S.categories.filter(x => !x.parentId && x.type === 'ingreso' && x.id !== c.id && (!x.hidden || x.id === c.parentId)).map(x => opt(x.id, 'Dentro de ' + x.emoji + ' ' + x.name + ' (ingreso)', x.id === c.parentId)).join('');
-  else dentro = opt('', 'Ninguna (categoría principal)', !c.parentId) +
-    S.categories.filter(x => !x.parentId && x.type === c.type && x.id !== c.id && (!x.hidden || x.id === c.parentId)).map(x => opt(x.id, x.emoji + ' ' + x.name, x.id === c.parentId)).join('');
+  const dentro = opt('', 'Gasto', tipo === 'gasto') + opt('__inc', 'Ingreso', tipo === 'ingreso');
 
-  let h = '<div class="sheet-h"><b id="sheet-title">' + (c ? 'Editar categoría' : par ? 'Nueva subcategoría' : 'Nueva categoría') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div>' +
+  let h = '<div class="sheet-h"><b id="sheet-title">' + (c ? 'Editar categoría' : 'Nueva categoría') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div>' +
     '<form class="form" id="catf" data-id="' + esc(c ? c.id : '') + '" novalidate>' +
     '<div class="two"><div class="field"><label class="label" for="c-emoji">Emoji</label><input class="inp" id="c-emoji" maxlength="4" placeholder="Auto" value="' + esc(c ? c.emoji || '' : '') + '"></div>' +
     '<div class="field"><label class="label" for="c-name">Nombre</label><input class="inp" id="c-name" autocomplete="off" placeholder="Ej. Domicilios" value="' + esc(c ? c.name : '') + '"></div></div>' +
     (clave ? '<p class="note">' + esc(clave.msg) + '</p>' : '');
 
-  if (subs.length) h += '<div class="field"><span class="label">Tipo</span><p class="insight">Categoría principal de ' + c.type + '. Como tiene subcategorías, se queda como principal.</p></div>';
-  else if (c && c.type === 'gasto' && catUsos(c).length) h += '<p class="note" style="padding:0">Categoría de gasto. Escribe el detalle de cada gasto en su nota.</p>';
+  if (c && catUsos(c).length) h += '<p class="note" style="padding:0">Categoría de ' + c.type + '. Escribe el detalle de cada movimiento en su nota.</p>';
   else h += '<div class="field"><label class="label" for="c-parent">Tipo</label><select class="inp" id="c-parent">' + dentro + '</select></div>';
   /* al crear una categoría principal de gasto, de una vez su presupuesto en el plan (opcional) */
-  if (!c && planFor(period(0))) h += '<div class="field" id="c-planf"' + (!par && tipo === 'gasto' ? '' : ' hidden') + '><label class="label" for="c-amt">¿Cuánto le asignas al mes? <span class="tile-s">opcional</span></label>' +
+  if (!c && planFor(period(0))) h += '<div class="field" id="c-planf"' + (tipo === 'gasto' ? '' : ' hidden') + '><label class="label" for="c-amt">¿Cuánto le asignas al mes? <span class="tile-s">opcional</span></label>' +
     '<input class="inp num" id="c-amt" inputmode="numeric" placeholder="$ 0" autocomplete="off"><div class="chips" style="margin-top:8px">' +
     ['Esenciales', 'No esenciales'].map(k => '<button type="button" class="chip" data-ccls="' + k + '" aria-pressed="' + (k === 'No esenciales') + '">' + k + '</button>').join('') +
     '</div><span class="tile-s">Si lo escribes, queda como rubro en tu plan y sus gastos se descuentan de ahí.</span></div>';
@@ -119,20 +115,15 @@ function catForm(c, par){
 
   if (c) {
     const uso = catUso(); h += '<div class="form catmas">' + catPlanBloque(c);
-    if (!c.parentId && c.type === 'ingreso') h += '<div class="field"><span class="label">Subcategorías</span><div>' +
-      subs.map(x => { const vis = subs.filter(y => !y.hidden);
-        return '<div class="catord"><button class="brow" data-cated="' + esc(x.id) + '"><span class="ico">' + esc(x.emoji || c.emoji || '•') + '</span><span class="t"><b>' + esc(x.name) + '</b><span>' + plural(uso[x.id] || 0, 'movimiento', 'movimientos') + (x.hidden ? ' · oculta' : '') + '</span></span>' + CHEV + '</button>' + (x.hidden ? '' : catFlechas(x, vis.indexOf(x), vis.length)) + '</div>'; }).join('') +
-      '</div><button class="btn block ghost" data-newcat="' + esc(c.id) + '">+ Subcategoría</button></div>';
     const usos = catUsos(c), borrable = !usos.length;
     h += '<div class="field"><span class="label">' + (borrable ? 'Sin uso todavía' : 'Se usa en ' + usos.join(', ')) + '</span>' +
       '<button class="btn block ghost" data-cathide="' + esc(c.id) + '">' + (c.hidden ? 'Mostrar de nuevo' : 'Ocultar al registrar') + '</button>' +
       (borrable ? '<button class="btn block ghost" data-catdel="' + esc(c.id) + '">Eliminar</button>' : '<p class="note">Como ya se usa, no se puede eliminar sola. Ocúltala si no quieres verla al registrar, o únela con otra.</p>') + '</div>';
     if (!borrable) { const dests = catDestinos(c);
       if (dests.length) h += '<div class="field"><label class="label" for="c-unir">Unir con otra categoría</label><select class="inp" id="c-unir">' +
-        opt('', 'Elige a cuál pasa todo', true) + dests.map(x => opt(x.id, (x.parentId ? cat(x.parentId).name + ' › ' : '') + x.emoji + ' ' + x.name, false)).join('') + '</select>' +
-        '<span class="tile-s">Sus movimientos, recibos y lugar en el plan pasan a la que elijas' + (subs.length ? ', sus subcategorías quedan dentro de ella' : '') + ' y ' + esc(c.name) + ' se elimina.</span>' +
+        opt('', 'Elige a cuál pasa todo', true) + dests.map(x => opt(x.id, x.emoji + ' ' + x.name, false)).join('') + '</select>' +
+        '<span class="tile-s">Sus movimientos, recibos y lugar en el plan pasan a la que elijas y ' + esc(c.name) + ' se elimina.</span>' +
         '<button class="btn block ghost" data-catunir="' + esc(c.id) + '" style="margin-top:8px">Pasar todo y eliminar</button></div>'; }
-    if (c.parentId) h += '<button class="btn block ghost" data-cated="' + esc(c.parentId) + '">Volver a ' + esc(cat(c.parentId).name) + '</button>';
     h += '</div>';
   }
   if ($('#sheet').hidden) openSheet(h); else { $('#sheet').innerHTML = '<div class="grab"></div>' + h; $('#sheet').scrollTop = 0; }
@@ -147,18 +138,15 @@ function catPlanBloque(c){
   return '<div class="field"><span class="label">En tu plan</span><button class="brow" data-catrubro="' + esc(it.id) + '" data-catback="' + esc(c.id) + '"><span class="ico">' + esc(c.emoji || '•') + '</span><span class="t"><b>Rubro ' + esc(it.name) + '</b><span>' + money(it.amount) + ' al mes' + (directo ? '' : ' · cuenta por ' + esc(cat(c.parentId).name)) + '</span></span>' + CHEV + '</button></div>';
 }
 
-/* a dónde se puede unir: mismo tipo, ni ella ni sus subcategorías; si tiene subcategorías, solo a una principal */
+/* a dónde se puede unir: otra categoría del mismo tipo */
 function catDestinos(c){
-  const tiene = catSubs(c.id).length > 0;
-  return S.categories.filter(x => x.type === c.type && x.id !== c.id && x.parentId !== c.id && !x.hidden && (!tiene || !x.parentId) && !catClave(c))
-    .sort((a, b) => (a.parentId ? 1 : 0) - (b.parentId ? 1 : 0));
+  return S.categories.filter(x => x.type === c.type && x.id !== c.id && !x.parentId && !x.hidden && !catClave(c));
 }
 
 /* dónde se usa una categoría; si la lista queda vacía se puede eliminar sin dejar nada huérfano */
 function catUsos(c){
   const n = catUso()[c.id] || 0, out = [];
   if (n) out.push(plural(n, 'movimiento', 'movimientos'));
-  const subs = catSubs(c.id).length; if (subs) out.push(plural(subs, 'subcategoría', 'subcategorías'));
   if ((S.bills || []).some(b => b.categoryId === c.id) || (S.recurring || []).some(r => r.categoryId === c.id)) out.push('recibos o pagos fijos');
   if ((S.plans || []).some(p => (p.items || []).some(i => (i.cats || []).includes(c.id)))) out.push('tu Plan');
   return out;
@@ -205,7 +193,7 @@ document.addEventListener('click', e => {
   if (d.catdel) { const c = cat(d.catdel); if (!c || catUsos(c).length) return;
     if (!el.classList.contains('danger')) { el.classList.add('danger'); el.classList.remove('ghost'); el.textContent = '¿Seguro? Toca para eliminar'; return; }
     S.categories = S.categories.filter(x => x.id !== c.id); delete S.budgets[c.id];
-    const vuelta = c.parentId; catRefrescar(vuelta); return toast('Categoría eliminada'); }
+    catRefrescar(null); return toast('Categoría eliminada'); }
 });
 
 /* el presupuesto opcional solo aplica a una categoría principal de gasto */
@@ -221,17 +209,13 @@ document.addEventListener('submit', e => {
   const id = e.target.dataset.id, c = id ? cat(id) : null;
   const name = $('#c-name').value.trim(), emoji = $('#c-emoji').value.trim(), selP = $('#c-parent'), par = selP ? selP.value : null, err = $('#c-err');
   if (!name) { err.textContent = 'Escribe el nombre de la categoría.'; return; }
-  const parent = par && par !== '__inc' ? cat(par) : null;
-  /* al editar, el tipo solo cambia si la hoja ofreció ambos (categoría sin uso ni subcategorías) */
-  const libre = c && selP && [...selP.options].some(o => o.value === '__inc');
-  const tipo = c && !libre ? c.type : parent ? parent.type : par === '__inc' ? 'ingreso' : 'gasto';
-  const parentId = c && !selP ? c.parentId : parent ? parent.id : null;
+  /* al editar, el tipo solo cambia si la hoja lo ofreció (categoría sin uso). Nunca hay subcategorías. */
+  const parent = null, tipo = c && !selP ? c.type : par === '__inc' ? 'ingreso' : 'gasto', parentId = null;
   const dup = S.categories.find(x => x !== c && x.type === tipo && (x.parentId || null) === parentId && norm(x.name) === norm(name));
-  if (dup) { err.textContent = 'Ya tienes una categoría con ese nombre ahí.'; return; }
+  if (dup) { err.textContent = 'Ya tienes una categoría de ' + tipo + ' con ese nombre.'; return; }
   if (!c) {
     const nueva = { id:uid(), name, emoji: emoji || (parent ? parent.emoji : '•'), type:tipo, parentId, order:999, hidden:false };
     S.categories.push(nueva); if (!emoji) catEmojiIA({ [nueva.id]:nueva.emoji });
-    if (parent) { catRefrescar(parent.id); return toast('Subcategoría creada'); }
     const monto = tipo === 'gasto' && $('#c-amt') ? leerPesos($('#c-amt').value) : 0, pl = monto && planFor(period(0));
     if (pl) { const cls = ($('[data-ccls][aria-pressed="true"]') || {}).dataset.ccls || 'No esenciales';
       pl.items.push({ id:uid(), name, amount:monto, cls, cats:[nueva.id], acc:pl.from }); }
@@ -240,5 +224,5 @@ document.addEventListener('submit', e => {
   const clave = catClave(c); if (clave && !clave.ok(name)) { err.textContent = clave.msg; return; }
   c.name = name; c.emoji = emoji || (parent ? parent.emoji : '•'); c.parentId = parentId; c.type = tipo;
   if (!emoji) catEmojiIA({ [c.id]:c.emoji });
-  catRefrescar(c.parentId); toast('Cambios guardados');
+  catRefrescar(c.id); toast('Cambios guardados');
 });
