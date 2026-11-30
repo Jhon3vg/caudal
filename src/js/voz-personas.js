@@ -105,9 +105,8 @@ function personaVozAplicar(it){
   return personaPagoAplicar(pl.key, PT_K[it.pt], it.amount, it.accountId, it.date, notaCanon(it.note || ''));
 }
 function rvPersona(it, i){
-  /* el comentario viene escrito con la sugerencia de su tipo y se puede cambiar; si cambia el tipo o la persona y no lo habías tocado, se actualiza */
+  /* el comentario lo escribe la persona; Caudal solo sugiere el de su tipo con un toque (nunca lo pone ni lo cambia solo) */
   const sug = (it.persona || '').trim() ? notaPersona(PT_K[it.pt] || it.pt, it.persona.trim()) : '';
-  if (!it.note || it.note === it.noteSug) it.note = sug; it.noteSug = sug;
   const op = Object.keys(PT).map(k => '<option value="' + k + '"' + (it.pt === k ? ' selected' : '') + '>' + PT[k] + '</option>').join('');
   const cuenta = it.pt !== 'debo', lbl = { guardo:'¿En qué cuenta está?', cobrar:'¿A qué cuenta llegó?', apartar:'Se queda en', devolver:'¿De qué cuenta sale?' }[it.pt] || '¿De qué cuenta sale?';
   const gente = personasLista().filter(p => p.key !== '_').map(p => '<option value="' + esc(p.nombre) + '"></option>').join('');
@@ -116,7 +115,11 @@ function rvPersona(it, i){
     '<button class="x" data-rvdel="' + i + '" aria-label="Descartar">✕</button></div>' +
     '<input class="inp" data-rv="' + i + '" data-f="persona" value="' + esc(it.persona || '') + '" placeholder="¿Con quién?" list="rv-gente" autocomplete="off" aria-label="Persona"><datalist id="rv-gente">' + gente + '</datalist>' +
     (cuenta ? '<div class="field"><span class="label">' + lbl + '</span><div class="cgrid">' + S.accounts.filter(a => !a.hidden && !esDeuda(a) && !isCard(a)).map(a => '<button type="button" class="ctile sm" data-rvacc="' + i + '" data-id="' + esc(a.id) + '" aria-pressed="' + (it.accountId === a.id) + '"><span class="nm">' + esc(accShort(a.id)) + '</span></button>').join('') + '</div></div>' : '') +
-    '<input class="inp" data-rv="' + i + '" data-f="note" value="' + esc(it.note || '') + '" placeholder="Comentario" aria-label="Comentario">' +
+    '<input class="inp" data-rv="' + i + '" data-f="note" value="' + esc(it.note || '') + '" placeholder="Escribe tu comentario" aria-label="Comentario">' +
+    (sug && it.note !== sug ? '<div class="chips"><button type="button" class="chip" data-rvnota="' + i + '" data-v="' + esc(sug) + '">' + esc(sug) + '</button></div>' : '') +
     '<input class="inp" type="date" data-rv="' + i + '" data-f="date" value="' + it.date + '" aria-label="Fecha">' +
     (it.err ? '<span class="err" style="margin:0">' + esc(it.err) + '</span>' : '') + '</div>';
 }
+/* sugerencia de comentario en la revisión: solo se pone si la persona la toca */
+document.addEventListener('click', e => { const b = e.target.closest('[data-rvnota]'); if (!b || !SM || !SM.items) return;
+  const it = SM.items[+b.dataset.rvnota]; if (!it) return; it.note = b.dataset.v; drawReview(); });

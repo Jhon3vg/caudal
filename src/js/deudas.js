@@ -183,8 +183,8 @@ const deudaConcepto = t => t.note || (t.type === 'gasto' ? catPath(t.categoryId)
 /* el comentario que Caudal pone solo ya nombra a la persona: no se repite */
 const deudaAuto = t => !!(t.persona && t.note && normP(t.note).includes(normP(t.persona)));
 const deudaNombre = t => t.persona ? t.persona + (t.note && !deudaAuto(t) ? ' · ' + t.note : '') : deudaConcepto(t);
-/* comentario de cada movimiento con personas: uno por tipo, siempre con el nombre, para reconocer de un vistazo qué fue.
-   Es la sugerencia que la persona aprueba o cambia antes de guardar; con el uso, sus comentarios habituales salen primero. */
+/* comentario sugerido para cada movimiento con personas: uno por tipo, con el nombre, para reconocer de un vistazo qué fue.
+   Solo se sugiere (botón bajo el campo): el comentario lo escribe o elige la persona y se guarda tal cual. */
 const NOTA_TIPO = { debes:'Pago a', suya:'Devolución a', teDebe:'Pago de', apartar:'Apartado para', debo:'Deuda con', guardo:'Plata de', preste:'Préstamo a' };
 const notaPersona = (k, n, de) => (NOTA_TIPO[k] || 'Pago a') + ' ' + (n || '').trim() + (k === 'preste' && de ? ' (plata de ' + de + ')' : '');
 function deudaPagoNota(it){
@@ -193,22 +193,13 @@ function deudaPagoNota(it){
 }
 /* comentario sugerido de una deuda nueva */
 const deudaNuevaNota = (tipo, n, de) => notaPersona(tipo, n, de);
-/* los comentarios que Caudal escribía antes solo (exactos, con el nombre): se pasan a la forma de su tipo */
-const NOTAS_AUTO = n => ['Pago ' + n, 'Pago a ' + n, 'Pago de ' + n, 'Devolución a ' + n, 'Devolución ' + n, 'Te pagaron: ' + n, 'Devolución: ' + n, 'Pago de deuda: ' + n, 'Deuda ' + n, 'Deuda con ' + n, 'Préstamo ' + n, 'Préstamo a ' + n].map(notaClave);
-const esNotaAuto = (note, n, de) => !!n && (NOTAS_AUTO(n).includes(notaClave(note || '')) || (!!de && ['Préstamo ' + n + ' (plata de ' + de + ')', 'Préstamo a ' + n + ' (plata de ' + de + ')'].map(notaClave).includes(notaClave(note || ''))));
-/* mantenimiento de los movimientos con personas guardados antes, sin cambiar ningún valor:
-   1. comentarios automáticos viejos ("Pago Laura", "Te pagaron: Laura", "Deuda Laura"…) → el de su tipo ("Pago de Laura", "Deuda con Laura"…).
-      Solo los que son exactamente un comentario automático: lo que la persona escribió a su manera no se toca.
-   2. un pago por persona que quedó partido en varios movimientos (mismo momento, persona, cuentas y tipo) → un solo movimiento
+/* mantenimiento de los movimientos con personas guardados antes, sin cambiar ningún valor ni ningún comentario
+   (los comentarios los decide la persona; Caudal ya no los reescribe):
+   un pago por persona que quedó partido en varios movimientos (mismo momento, persona, cuentas y tipo) → un solo movimiento
       con la suma; Caudal lo reparte igual que antes, de la deuda más vieja a la más nueva. */
 function deudaNotasViejas(){
   let cambio = false;
   const por = new Map(deudasTodas().map(it => [it.t.id, it]));
-  for (const x of S.transactions) {
-    if (x.lig || !x.persona) continue; const n = x.persona.trim(); if (!esNotaAuto(x.note, n, x.de)) continue;
-    const k = movClase(x, por), nueva = k ? notaPersona(k, n, x.de) : null;
-    if (nueva && nueva !== x.note) { x.note = nueva; cambio = true; }
-  }
   const grupos = new Map();
   for (const x of S.transactions) {
     const it = x.type === 'transferencia' && x.src === 'deuda' && x.persona && x.auto && x.auto[0] !== '*' ? por.get(x.auto) : null; if (!it) continue;
@@ -222,7 +213,7 @@ function deudaNotasViejas(){
     const bloques = []; for (const x of l) { const u = bloques[bloques.length - 1]; if (u && (x.ts || 0) - (u[u.length - 1].ts || 0) <= 50) u.push(x); else bloques.push([x]); }
     for (const b of bloques) { if (b.length < 2) continue;
       const [primero, ...resto] = b, clase = g.split('|')[4], quitar = new Set(resto.map(x => x.id));
-      primero.amount = b.reduce((s, x) => s + x.amount, 0); primero.auto = '*' + clase; if (!primero.note || esNotaAuto(primero.note, primero.persona.trim())) primero.note = notaPersona(clase, primero.persona.trim());
+      primero.amount = b.reduce((s, x) => s + x.amount, 0); primero.auto = '*' + clase; /* el comentario se queda como estaba */
       S.transactions = S.transactions.filter(x => !quitar.has(x.id)); cambio = true; }
   }
   return cambio;
@@ -312,7 +303,7 @@ function deudaPagarDraw(){
     '<section class="card glow" style="padding:16px"><span class="label">' + esc(deudaNombre(it.t)) + '</span><div class="tile-v num">' + money(it.falta) + '</div><span class="tile-s">' + (it.guardo ? 'Te falta devolver' : pagar ? 'Te falta pagar' : 'Te falta recibir') + (it.pagado ? ' · ya van ' + money(it.pagado) + ' de ' + money(it.monto) : '') + '</span></section>' + (it.t.de ? '<p class="note" style="padding:0;margin:0">Era plata de ' + esc(it.t.de) + ': lo que te pague vuelve a quedar como suya en la cuenta donde llegue.</p>' : '') +
     '<div class="field"><label class="label" for="dp-amt">Valor</label><div class="amount" style="padding:10px 16px"><span>$</span><input id="dp-amt" inputmode="numeric" class="num" value="' + nf.format(it.falta) + '" style="font-size:28px"></div></div>' +
     '<div class="field"><span class="label">' + (pagar ? 'Sale de' : 'Llega a') + '</span><div class="cgrid">' + opts.map(a => cuentaTile(a, 'data-dpacc="' + esc(a.id) + '"', acc === a.id, b, aj)).join('') + '</div></div>' +
-    (it.t.persona ? notaPersonaCampo('dp-note', deudaClase(it), it.t.persona, DP.note) : '<div class="field"><label class="label" for="dp-note">Comentario</label><input class="inp" id="dp-note" value="' + esc(DP.note || deudaPagoNota(it)) + '" autocomplete="off"></div>') +
+    (it.t.persona ? notaPersonaCampo('dp-note', deudaClase(it), it.t.persona, DP.note) : '<div class="field"><label class="label" for="dp-note">Comentario</label><input class="inp" id="dp-note" value="' + esc(DP.note || '') + '" placeholder="Ej. ' + esc(deudaPagoNota(it)) + '" autocomplete="off"></div>') +
     '<div class="err" id="dp-err"></div><button class="btn accent block" type="button" data-dpgo>Registrar</button></div>';
   if ($('#sheet').hidden) openSheet(h); else $('#sheet').innerHTML = '<div class="grab"></div>' + h;
 }
@@ -472,12 +463,10 @@ function deudaNuevaDraw(){
     (cuenta ? '<div class="field"><span class="label">' + (DN.tipo === 'guardo' ? '¿En qué cuenta está?' : '¿De qué cuenta salió?') + '</span><div class="cgrid">' + opts.map(a => cuentaTile(a, 'data-dnacc="' + esc(a.id) + '"', DN.acc === a.id, b, aj)).join('') + '</div></div>' : '') +
     notaPersonaCampo('dn-note', DN.tipo, DN.persona, DN.note, DN.tipo === 'preste' && DN.de) +
     '<div class="err" id="dn-err"></div><button class="btn accent block" type="button" data-dngo>Guardar</button></div>';
-  DN.sug = DN.persona ? deudaNuevaNota(DN.tipo, DN.persona, DN.tipo === 'preste' && DN.de) : '';
   if ($('#sheet').hidden) openSheet(h); else $('#sheet').innerHTML = '<div class="grab"></div>' + h;
 }
 /* lo escrito en los campos sobrevive a redibujar la hoja al elegir otra opción */
-/* el comentario sugerido no se guarda como escrito: si cambia el tipo o la persona, la sugerencia cambia con ellos */
-const dnLeer = () => { const p = $('#dn-persona'), n = $('#dn-note'), a = $('#dn-amt'); if (p) DN.persona = p.value.trim(); if (n) DN.note = n.value.trim() === DN.sug ? '' : n.value.trim(); if (a) DN.amt = leerPesos(a.value); };
+const dnLeer = () => { const p = $('#dn-persona'), n = $('#dn-note'), a = $('#dn-amt'); if (p) DN.persona = p.value.trim(); if (n) DN.note = n.value.trim(); if (a) DN.amt = leerPesos(a.value); };
 /* crea el movimiento de una deuda nueva (lo usan la hoja de Personas y el registro por voz): devuelve { err } o { msg } y no guarda ni dibuja */
 function deudaNuevaAplicar(o){
   if (!o.persona) return { err:'Escribe con quién es la deuda.' };
@@ -512,9 +501,7 @@ document.addEventListener('click', e => {
   }
 }, true);
 document.addEventListener('input', e => { if (e.target.id === 'dn-amt') pesosCampo(e.target);
-  if ((e.target.id === 'dn-amt' || e.target.id === 'dn-persona') && DN) { const n = $('#dn-note'), sugo = DN.sug; dnLeer(); const x = $('#dn-sum'); if (x) x.innerHTML = dnSuma();
-    /* mientras escribe el nombre, la sugerencia del comentario lo sigue (si no la ha cambiado) */
-    if (e.target.id === 'dn-persona' && n && (!n.value.trim() || n.value.trim() === sugo)) { DN.sug = DN.persona ? deudaNuevaNota(DN.tipo, DN.persona, DN.tipo === 'preste' && DN.de) : ''; n.value = DN.sug; } } });
+  if ((e.target.id === 'dn-amt' || e.target.id === 'dn-persona') && DN) { dnLeer(); const x = $('#dn-sum'); if (x) x.innerHTML = dnSuma(); } });
 /* al prestar: ¿la plata es tuya o de alguien de quien tienes plata? Solo sale si tienes plata de alguien sin prestar */
 function dnDeField(){
   if (DN.tipo !== 'preste') return '';
