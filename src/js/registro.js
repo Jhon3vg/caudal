@@ -209,6 +209,13 @@ function submitForm(){
   if (!F.accountId) return err('Elige una cuenta.');
   { const it = F.id && deudaItem(F.id); if (it && it.pagado > Math.abs(F.amount)) return err('Ya tiene abonos por ' + money(it.pagado) + ': el valor no puede ser menor.'); }
   if (F.type === 'transferencia' && (!F.toAccountId || F.toAccountId === F.accountId)) return err('Elige una cuenta de destino distinta.');
+  /* plata apartada (lig): son dos movimientos que van juntos. Al editar la parte visible se conserva el enlace y su pareja
+     (el pago interno) toma el mismo valor, fecha, cuenta y persona; su comentario no se toca. No puede dejar de ser plata suya
+     que entra a una cuenta tuya, porque el pago interno quedaría suelto: para eso se elimina y se aparta de nuevo. */
+  const ligViejo = F.id && S.transactions.find(x => x.id === F.id && x.lig);
+  const ligPar = ligViejo ? S.transactions.find(x => x.lig === ligViejo.lig && x.id !== ligViejo.id) : null;
+  if (ligViejo && (F.type !== 'transferencia' || F.accountId !== ligViejo.accountId || esDeuda(accById(F.toAccountId))))
+    return err('Es plata apartada: aquí puedes cambiar el valor, la fecha, la cuenta donde queda y el comentario. Para otra cosa, elimínala y apártala de nuevo.');
   splitIgual();
   const parts = F.type === 'gasto' ? (F.parts || []) : [];
   if (parts.length) {
@@ -233,7 +240,10 @@ function submitForm(){
   if (!F.id && !F.dupOk && S.transactions.some(x => x.type === t.type && x.amount === t.amount && x.date === t.date && x.accountId === t.accountId)) {
     F.dupOk = true; return err('Ya tienes un movimiento igual ese día en esta cuenta. Si es otro distinto, toca Guardar otra vez.'); }
   const i = S.transactions.findIndex(x => x.id === t.id);
-  if (i >= 0) { const o = S.transactions[i]; t.ts = o.ts || t.ts; if (o.src) t.src = o.src; if (o.auto) t.auto = o.auto; if (o.de && esDeuda(accById(t.toAccountId))) t.de = o.de; if (o.pending && t.type === 'transferencia') t.pending = true; S.transactions[i] = t; } else S.transactions.push(t);
+  if (i >= 0) { const o = S.transactions[i]; t.ts = o.ts || t.ts; if (o.src) t.src = o.src; if (o.auto) t.auto = o.auto; if (o.de && esDeuda(accById(t.toAccountId))) t.de = o.de; if (o.pending && t.type === 'transferencia') t.pending = true;
+    if (o.lig) { t.lig = o.lig; if (!t.persona && o.persona) t.persona = o.persona; }
+    S.transactions[i] = t; } else S.transactions.push(t);
+  if (ligPar) { ligPar.amount = t.amount; ligPar.date = t.date; ligPar.accountId = t.toAccountId; if (t.persona) ligPar.persona = t.persona; }
   syncFund(t);
   if (grp || F.grp) { /* partes del gasto dividido: crea, actualiza y borra las que quitaste */
     const keep = new Set([t.id]);
