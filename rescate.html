@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Caudal · Rescate de datos</title>
+<style>
+body{margin:0;background:#060908;color:#e8f0e8;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:24px 18px 48px}
+h1{font-size:22px;font-weight:600;margin:4px 0 6px}
+p{margin:6px 0;color:#b9c6b9}
+.card{border:1px solid #1f3a1f;border-radius:14px;padding:14px 16px;margin:14px 0;background:#0c120d}
+.fila{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid #142414}
+.fila:last-child{border-bottom:0}
+.fila b{color:#fff;text-align:right}
+button{display:block;width:100%;margin:16px 0 6px;padding:15px;border:0;border-radius:12px;background:#4BFF3B;color:#062006;font:600 17px system-ui,sans-serif}
+.err{color:#FF5A4E}
+small{color:#8a998a}
+</style>
+</head>
+<body>
+<main>
+<h1>Rescate de datos de Caudal</h1>
+<p>Esta página solo <b>lee</b> lo que Caudal tiene guardado en este celular y te deja descargarlo. No cambia nada, no borra nada y no abre la app.</p>
+<div class="card" id="resumen">Leyendo…</div>
+<button id="bajar" type="button" disabled>Descargar copia de mis datos</button>
+<small>El archivo queda en Descargas con el nombre caudal-rescate-….json. No incluye tu contraseña ni tu sesión.</small>
+<div class="card" id="copias" hidden></div>
+</main>
+<script>
+/* Página aparte de la app: no carga el código de Caudal ni Supabase, solo lee y descarga.
+   localStorage: plata.v1 (los datos) y las preferencias caudal.*, menos caudal.auth (sesión: no se descarga).
+   IndexedDB caudal-copias: copias diarias y previas. Se abre sin crearla si no existe. */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); };
+  var fila = function(a, b){ return '<div class="fila"><span>' + esc(a) + '</span><b>' + esc(b) + '</b></div>'; };
+  var paquete = { fecha:new Date().toISOString(), navegador:navigator.userAgent, local:{}, copias:[], errores:[] };
+
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k === 'caudal.auth' || k.indexOf('sb-') === 0) continue; /* la sesión no sale del celular */
+      if (k.indexOf('plata.') === 0 || k.indexOf('caudal.') === 0) paquete.local[k] = localStorage.getItem(k);
+    }
+  } catch (e) { paquete.errores.push('localStorage: ' + e.message); }
+
+  var h = '', datos = null, raw = paquete.local['plata.v1'];
+  if (raw) {
+    h += fila('Tamaño de los datos', Math.round(raw.length / 1024) + ' KB');
+    try { datos = JSON.parse(raw); } catch (e) { h += '<p class="err">Los datos guardados no se pueden leer: ' + esc(e.message) + '</p>'; paquete.errores.push('JSON: ' + e.message); }
+  } else h += '<p class="err">No hay datos de Caudal guardados en este navegador.</p>';
+  if (datos) {
+    var tx = datos.transactions || [], ult = tx.reduce(function(m, t){ return t.date > m ? t.date : m; }, '');
+    h += fila('Movimientos', tx.length) + fila('Último movimiento', ult || 'ninguno') + fila('Cuentas', (datos.accounts || []).length) +
+      fila('Pendiente por subir a la nube', paquete.local['caudal.pending'] === '1' ? 'Sí' : 'No');
+  }
+  $('resumen').innerHTML = h;
+
+  function listo(){
+    $('bajar').disabled = false;
+    if (paquete.copias.length) {
+      $('copias').hidden = false;
+      $('copias').innerHTML = '<p style="margin-top:0"><b>Copias diarias en este celular</b> (van dentro del archivo)</p>' +
+        paquete.copias.map(function(c){ return fila(c.id, (c.n || 0) + ' movimientos'); }).join('');
+    }
+  }
+  try {
+    var r = indexedDB.open('caudal-copias');
+    r.onupgradeneeded = function(){ r.transaction.abort(); }; /* no existía: no se crea */
+    r.onerror = function(){ listo(); };
+    r.onsuccess = function(){
+      var db = r.result;
+      if (!db.objectStoreNames.contains('copias')) { db.close(); return listo(); }
+      var q = db.transaction('copias', 'readonly').objectStore('copias').getAll();
+      q.onsuccess = function(){ paquete.copias = (q.result || []).sort(function(a, b){ return b.ts - a.ts; }); db.close(); listo(); };
+      q.onerror = function(){ paquete.errores.push('copias: ' + (q.error && q.error.message)); db.close(); listo(); };
+    };
+  } catch (e) { paquete.errores.push('IndexedDB: ' + e.message); listo(); }
+  setTimeout(listo, 4000); /* si la base de copias no responde, igual se puede descargar lo principal */
+
+  $('bajar').onclick = function(){
+    var blob = new Blob([JSON.stringify(paquete)], { type:'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = 'caudal-rescate-' + paquete.fecha.slice(0, 16).replace(/[:T]/g, '-') + '.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
+  };
+})();
+</script>
+</body>
+</html>
