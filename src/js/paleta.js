@@ -3,19 +3,19 @@
    en sus atributos, así que los colores viven aquí con los mismos valores.
    Si cambias un color, cámbialo en los dos lugares. */
 const PAL = {
-  lima:'#7DFF66',      // ingresos y lo que va bien (verde claro; la marca es el verde con brillo)
-  rosa:'#FF5A4E',      // gastos y lo que se pasa del límite (rojo cálido)
-  lavanda:'#2EE6C8',   // transferencias y ahorro (aguamarina)
-  ambar:'#E4F53A',     // avisos y ajustes (amarillo lima)
-  agua:'#27C21F',      // verde medio (series)
-  coral:'#C2FFB0',     // verde pálido (series)
-  gris:'#8C998F',
-  tinta:'#ECF3EE',     // texto
-  superficie:'#0C110E', // fondo de tarjeta (borde de puntos en las gráficas)
-  velo: a => 'rgba(255,255,255,' + a + ')' // líneas de rejilla y referencias tenues
+  lima:'#A6F028',      // la marca: ingresos, lo que va bien y el dato principal de cada gráfica
+  rosa:'#FF6B45',      // alerta: lo que se pasa del límite (naranja; el nombre se conserva por compatibilidad)
+  lavanda:'#5FE6B0',   // transferencias y ahorro (menta)
+  ambar:'#E8F25A',     // avisos y ajustes (amarillo lima)
+  agua:'#6FB81C',      // lima medio (series)
+  coral:'#D9FF8A',     // lima pálido (series)
+  gris:'#8F9987',
+  tinta:'#F1F5EB',     // texto
+  superficie:'#0C1009', // fondo de tarjeta (borde de puntos en las gráficas)
+  velo: a => 'rgba(241,245,235,' + a + ')' // líneas de rejilla y referencias tenues
 };
-/* orden fijo para series, cuentas y categorías: tonos de verde primero (como los paneles de referencia), gris al final */
-const SERIE = [PAL.lima, PAL.agua, PAL.coral, PAL.lavanda, PAL.ambar, PAL.rosa, PAL.gris];
+/* orden fijo para series, cuentas y categorías: tonos de lima primero, como la referencia; gris al final */
+const SERIE = [PAL.lima, PAL.agua, PAL.coral, PAL.lavanda, '#3E6B10', PAL.ambar, PAL.gris];
 const serieColor = i => SERIE[i % SERIE.length];
 
 /* tipos de movimiento: nombre, títulos del registro y flecha (como Retirar, Recargar e Intercambiar) */

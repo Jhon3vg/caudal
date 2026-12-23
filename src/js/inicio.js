@@ -40,7 +40,7 @@ function txRow(t){
 /* accesos rápidos de la tarjeta principal: un toque para registrar cada tipo de movimiento */
 const accesos = () => { const n = (S.bills || []).length ? billsDue() : -1;
   return '<div class="qa' + (n >= 0 ? ' q4' : '') + '">' + ['gasto', 'ingreso', 'transferencia'].map(k => '<button type="button" data-add="' + k + '"><span class="qa-i">' + tipoIcono(k, 20) + '</span>' + TIPOS[k].corto + '</button>').join('') +
-    (n >= 0 ? '<button type="button" data-billall><span class="qa-i">🧾' + (n ? '<i class="qa-n">' + n + '</i>' : '') + '</span>Servicios</button>' : '') + '</div>'; };
+    (n >= 0 ? '<button type="button" data-billall><span class="qa-i"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>' + (n ? '<i class="qa-n">' + n + '</i>' : '') + '</span>Servicios</button>' : '') + '</div>'; };
 function vInicio(p){
   const { inc, exp } = totalsTuyo(p), today = iso(new Date());
   const head = '<div class="hello"><h1>Hola' + (userName() ? ', <em>' + esc(userName()) + '</em>' : '') + '</h1><p>Así va tu dinero del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>';
@@ -49,7 +49,7 @@ function vInicio(p){
   out += semanalCard() + inboxCard() + pendingCard() + movesCard() + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges());
   const notices = out; out = '';
   out += mesCard(p); /* entró, salió y quedó en un solo bloque (mes.js) */
-  const hero = out + deudasInicio(p); out = ''; /* las deudas van justo después del saldo */
+  const hero = out + deudasInicio(p) + constanciaCard(); out = ''; /* constancia.js */ /* las deudas van justo después del saldo */
   const bud = budCard(p), ases = '', bills = billsCard() + upcomingCard();
 
   const accs = ''; /* las cuentas viven solo en la pestaña Cuentas (con su movimiento del periodo) */
