@@ -113,11 +113,13 @@ function ajenaPersonas(){
     if (t.type === 'transferencia' && t.pending) continue;
     /* acomodo (dueno.js): su plata pasa de una cuenta a otra sin que cambie ningún saldo, o repones la que usaste */
     if (t.src === 'dueno' || t.src === 'repone') { const k = normP(t.de);
-      if (m.has(k) && propia(t.fund)) { let q = a; if (t.src === 'dueno') q = sacar(t.accountId, k, a); else m.get(k).usado -= Math.min(a, m.get(k).usado);
+      if (m.has(k) && propia(t.fund)) { let q;
+        if (t.src === 'dueno') { const h0 = H(t.accountId).get(k) || 0; q = Math.min(a, h0); H(t.accountId).set(k, h0 - q); }
+        else { q = Math.min(a, m.get(k).usado); m.get(k).usado -= q; }
         if (q) { const h = H(t.fund); h.set(k, (h.get(k) || 0) + q); } desborde(t.fund, null, t); }
       continue; }
     /* transferencia en la que dijiste de quién era la plata que pasabas (Acomodar › La paso en el banco) */
-    if (t.type === 'transferencia' && t.de && t.src !== 'deuda' && propia(t.accountId) && propia(t.toAccountId)) { const k = normP(t.de), q = sacar(t.accountId, k, a);
+    if (t.type === 'transferencia' && t.de && t.src !== 'deuda' && propia(t.accountId) && propia(t.toAccountId)) { const k = normP(t.de), h0 = H(t.accountId).get(k) || 0, q = Math.min(a, h0); H(t.accountId).set(k, h0 - q);
       bal[t.accountId] = (bal[t.accountId] || 0) - a; bal[t.toAccountId] = (bal[t.toAccountId] || 0) + a; if (q) { const h = H(t.toAccountId); h.set(k, (h.get(k) || 0) + q); }
       desborde(t.accountId, t.toAccountId, t); continue; }
     /* recibiste plata de alguien */

@@ -45,7 +45,7 @@ function vPersonas(){
   let h = '<div class="hello"><h1>Personas</h1><p>Con quién tienes plata pendiente</p></div>' +
     '<section class="card glow"><div class="stats3"><div><span>Le debes</span><b class="num' + (s('debes') ? ' neg' : '') + '">' + money(s('debes')) + '</b></div>' +
     '<div><span>De otros</span><b class="num' + (s('suya') ? ' warn' : '') + '">' + money(s('suya')) + '</b></div><div><span>Te deben</span><b class="num">' + money(s('teDebe')) + '</b></div></div>' +
-    '<div class="qa q4" style="margin-top:12px">' + [['data-dnueva="pagar"', '📥', 'Me dejó'], ['data-dnueva="cobrar"', '📤', 'Le presté'], ['data-dnueva="pausa"', '🕓', 'Le debo'], ['data-acomodar=""', '⇄', 'Acomodar']].map(([a, i, t]) => '<button type="button" ' + a + '><span class="qa-i">' + i + '</span>' + t + '</button>').join('') + '</div>' +
+    '<div class="qa q4" style="margin-top:12px">' + [['data-dnueva="pagar"', '📥', 'Me dejó'], ['data-dnueva="cobrar"', '📤', 'Le presté'], ['data-dnueva="pausa"', '🕓', 'Le debo'], ['data-acomodar=""', tipoIcono('transferencia', 20), 'Acomodar']].map(([a, i, t]) => '<button type="button" ' + a + '><span class="qa-i">' + i + '</span>' + t + '</button>').join('') + '</div>' +
     '<p class="note" style="padding:0;margin:10px 0 0">La plata de otros está en tus cuentas, pero no es tuya: no cuenta en tu disponible. Lo que te deben no suma hasta que te paguen.</p></section>';
   const sob = deudaSobrantes();
   if (sob.length) h += '<section class="card"><div class="card-h"><h2>Revisa estos pagos</h2><span class="aside warn">' + money(sob.reduce((s, x) => s + x.v, 0)) + '</span></div>' +

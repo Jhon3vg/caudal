@@ -271,7 +271,7 @@ function submitForm(){
   const previo = F.id && S.transactions.find(x => x.id === F.id);
   /* un ajuste corrige el saldo a lo que dice el banco, y corregir un ingreso mal anotado nunca se bloquea */
   if (F.type === 'ajuste' || (previo && previo.type === 'ingreso' && F.type === 'ingreso')) { aplicar(); return listo(); }
-  const e = conReglas(aplicar, listo, { id:F.id, ts:previo && previo.ts, fecha:F.date, libres:previo && previo.auto === '*suya' ? [normP(previo.persona)] : [] });
+  const e = conReglas(aplicar, listo, { libres:previo ? [previo.persona, previo.de].filter(Boolean).map(normP) : [] });
   if (e) err(e);
 }
 

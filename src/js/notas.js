@@ -38,12 +38,13 @@ function mejores(lista, escrito, extra){
   return lista.map(x => ({ x, s:parecido(x.txt, escrito), m:extra && extra.has(x.txt) ? 1 : 0 })).filter(y => y.s)
     .sort((a, b) => b.s - a.s || b.m - a.m || b.x.n * reciente(b.x.ult) - a.x.n * reciente(a.x.ult) || b.x.ult.localeCompare(a.x.ult)).slice(0, 3).map(y => y.x.txt);
 }
-/* máximo 3 en el formulario: sin escribir, las de la categoría elegida; escribiendo, las que se parecen */
+/* máximo 3, solo mientras escribes: los comentarios tuyos que se parecen, primero los del mismo tipo y categoría.
+   Sin escribir no sale nada aquí: arriba están los Rápidos */
 function notasSug(){
   if (!F) return [];
   const cat = F.sub || F.parent, escrito = (F.note || '').trim();
   const mismo = t => t.type === F.type && (!cat || t.categoryId === cat || catParentOf(t.categoryId) === cat);
-  if (!escrito) return cat ? mejores(notasTuyas(mismo).filter(x => x.n >= 2), '') : [];
+  if (!escrito) return [];
   return mejores(notasTuyas(), escrito, new Set(notasTuyas(mismo).map(x => x.txt)));
 }
 const catParentOf = id => { const c = cat(id); return c ? c.parentId || c.id : null; };

@@ -319,7 +319,6 @@ function txBorrar(ids){
   const grps = new Set(S.transactions.filter(x => del.has(x.id) && x.grp).map(x => x.grp));
   S.transactions.forEach(x => { if (x.grp && grps.has(x.grp)) del.add(x.id); });
   const ajena = new Set(S.transactions.filter(x => del.has(x.id) && x.src === 'ajena').map(x => x.id));
-  S.transactions.forEach(x => { if (x.src === 'dueno' && del.has(x.auto)) del.add(x.id); }); /* el cambio de dueño hecho para pagarlo se deshace con él */
   S.transactions = S.transactions.filter(x => !del.has(x.id) && !(del.has(x.auto) && x.pending && x.type === 'transferencia') && !(ajena.has(x.auto) && x.src === 'deuda'));
 }
 function reviewSave(){

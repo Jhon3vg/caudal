@@ -104,7 +104,7 @@ async function askRegistrar(q){
   items = items.filter(i => i.amount && (i.type === 'transferencia' ? i.toAccountId && i.toAccountId !== i.accountId : i.categoryId));
   if (!items.length) return { role:'assistant', content:'No pude armar ese registro solo. Ábrelo en Registrar con IA para revisarlo.', ts:Date.now() };
   /* desde el chat no se puede preguntar de quién es la plata: si no alcanza la tuya, se registra desde Registrar con IA */
-  const antes = fotoEstado(), hechos = guardarItems(items), mal = problema(antes);
+  const antes = fotoEstado(), hechos = guardarItems(items), mal = problema(antes, [], []);
   if (mal) { volver(antes); return { role:'assistant', content:mal.tipo === 'fondos' ? sinFondosTxt(mal) : 'En ' + accShort(mal.acc) + ' parte de esa plata no es tuya. Regístralo con el botón + para elegir de quién usarla.', ts:Date.now() }; }
   save();
   const aviso = hechos.map(budgetMsg).filter(Boolean).join(' · ');

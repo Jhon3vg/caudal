@@ -13,7 +13,7 @@ const daysInMonth = (y, m) => new Date(y, m + 1, 0).getDate();
 
 /* gasto con tarjeta pagado desde otro bolsillo: deja pendiente el traslado de ese bolsillo al de la tarjeta */
 function syncFund(t){
-  const ex = S.transactions.find(x => x.type === 'transferencia' && x.auto === t.id);
+  const ex = S.transactions.find(x => x.type === 'transferencia' && x.auto === t.id && x.src !== 'dueno');
   const card = t.type === 'gasto' ? cardOf(t.accountId) : null, pk = cardPocket(card);
   const need = card && pk && t.fund && t.fund !== pk && accById(t.fund);
   if (!need) { if (t.fund && (!card || t.fund === pk)) delete t.fund; if (ex && ex.pending) S.transactions = S.transactions.filter(x => x !== ex); return; }
