@@ -9,7 +9,7 @@ function openSheet(html){
   requestAnimationFrame(() => { sh.classList.add('on'); sc.classList.add('on'); });
 }
 function closeSheet(){
-  sheetClosed();
+  sheetClosed(); duenoCerrar(); AC = null;
   const sh = $('#sheet'), sc = $('#scrim');
   sh.classList.remove('on'); sc.classList.remove('on');
   setTimeout(() => { sh.hidden = true; sc.hidden = true; sh.innerHTML = ''; sh.className = 'sheet'; }, 260);
@@ -72,7 +72,7 @@ function drawForm(){
     h += '<div class="field"><span class="label">Cuenta</span>' + accChips('accountId') + '</div><div class="seg" role="group" aria-label="Sentido del ajuste"><button type="button" data-sign="1" aria-pressed="' + (F.amount >= 0) + '">Sumar al saldo</button><button type="button" data-sign="-1" aria-pressed="' + (F.amount < 0) + '">Restar al saldo</button></div>';
   }
   /* la nota va a lo ancho y crece con el texto, para leerla completa al abrir el movimiento */
-  h += '<div class="field"><label class="label" for="f-note">Concepto</label><textarea class="inp fnote" id="f-note" rows="1" autocomplete="off" placeholder="Ej.: Mercado, Tienda mamá">' + esc(F.note) + '</textarea>' + notasChips() + '</div>' +
+  h += '<div class="field"><label class="label" for="f-note">Comentario</label><textarea class="inp fnote" id="f-note" rows="1" autocomplete="off" placeholder="Ej.: Mercado, Tienda mamá">' + esc(F.note) + '</textarea>' + notasChips() + '</div>' +
     '<div class="field"><label class="label" for="f-date">Fecha</label><input class="inp" type="date" id="f-date" value="' + F.date + '"></div>';
   if (F.type === 'gasto' || F.type === 'ingreso') { masOn = masOn || !!F.pending; mas += '<button type="button" class="pill pendt" id="f-pend" aria-pressed="' + !!F.pending + '">' + (F.pending ? '◐ Valor aproximado: por confirmar' : '◐ ¿No recuerdas el valor exacto? Márcalo por confirmar') + '</button>'; }
   if (mas) h += '<details class="howto masop"' + (masOn || F.masOpen ? ' open' : '') + '><summary>Más opciones</summary><div class="masop-in">' + mas + '</div></details>';
@@ -204,7 +204,7 @@ function submitForm(){
   syncForm();
   const err = m => { $('#f-err').textContent = m; };
   if (!F.amount) return err('Escribe el valor.');
-  if (F.type !== 'ajuste' && !String(F.note || '').trim()) { const n = $('#f-note'); if (n) n.focus(); return err('Escribe el concepto: así sabes después a qué se debió. Toca uno de los habituales si aplica.'); }
+  if (!String(F.note || '').trim()) { const n = $('#f-note'); if (n) n.focus(); return err('Escribe el comentario: es el título con el que queda en el historial.'); }
   if ((F.type === 'gasto' || F.type === 'ingreso') && !F.parent) return err('Elige una categoría.');
   if (!F.accountId) return err('Elige una cuenta.');
   { const it = F.id && deudaItem(F.id); if (it && it.pagado > Math.abs(F.amount)) return err('Ya tiene abonos por ' + money(it.pagado) + ': el valor no puede ser menor.'); }
@@ -213,7 +213,6 @@ function submitForm(){
      (el pago interno) toma el mismo valor, fecha, cuenta y persona; su comentario no se toca. No puede dejar de ser plata suya
      que entra a una cuenta tuya, porque el pago interno quedaría suelto: para eso se elimina y se aparta de nuevo. */
   const ligViejo = F.id && S.transactions.find(x => x.id === F.id && x.lig);
-  const ligPar = ligViejo ? S.transactions.find(x => x.lig === ligViejo.lig && x.id !== ligViejo.id) : null;
   if (ligViejo && (F.type !== 'transferencia' || F.accountId !== ligViejo.accountId || esDeuda(accById(F.toAccountId))))
     return err('Es plata apartada: aquí puedes cambiar el valor, la fecha, la cuenta donde queda y el comentario. Para otra cosa, elimínala y apártala de nuevo.');
   splitIgual();
@@ -230,6 +229,7 @@ function submitForm(){
     if (F.ajena.devuelto && !F.ajena.abonos && !F.ajena.acc) return err('Elige a qué cuenta te llegó lo que te devolvió.');
   }
   const t = { id: F.id || uid(), type:F.type, amount: F.type === 'ajuste' ? F.amount : Math.abs(F.amount), date:F.date, ts:Date.now(), accountId:F.accountId, note:notaCanon(F.note) };
+  { const o = F.id && S.transactions.find(x => x.id === F.id); if (o && o.note === F.note) t.note = o.note; } /* lo que no tocaste se queda exactamente igual */
   if (F.type === 'gasto' || F.type === 'ingreso') t.categoryId = F.sub || F.parent;
   if (F.type === 'transferencia') { t.toAccountId = F.toAccountId; if (F.parent && esDeuda(accById(F.toAccountId))) t.categoryId = F.parent; }
   if (F.pending && (F.type === 'gasto' || F.type === 'ingreso')) t.pending = true;
@@ -239,8 +239,12 @@ function submitForm(){
   if (grp) { t.grp = grp; t.amount = Math.abs(F.amount) - partsSum() - exA - aj; }
   if (!F.id && !F.dupOk && S.transactions.some(x => x.type === t.type && x.amount === t.amount && x.date === t.date && x.accountId === t.accountId)) {
     F.dupOk = true; return err('Ya tienes un movimiento igual ese día en esta cuenta. Si es otro distinto, toca Guardar otra vez.'); }
+  const base = { ...t };
+  const aplicar = () => {
+  const t = { ...base };
+  const ligPar = ligViejo ? S.transactions.find(x => x.lig === ligViejo.lig && x.id !== ligViejo.id) : null;
   const i = S.transactions.findIndex(x => x.id === t.id);
-  if (i >= 0) { const o = S.transactions[i]; t.ts = o.ts || t.ts; if (o.src) t.src = o.src; if (o.auto) t.auto = o.auto; if (o.de && esDeuda(accById(t.toAccountId))) t.de = o.de; if (o.pending && t.type === 'transferencia') t.pending = true;
+  if (i >= 0) { const o = S.transactions[i]; t.ts = o.ts || t.ts; if (o.src) t.src = o.src; if (o.auto) t.auto = o.auto; if (o.de && t.type === 'transferencia' && (esDeuda(accById(t.toAccountId)) || !esDeuda(accById(o.toAccountId)))) t.de = o.de; if (o.fund && (o.src === 'dueno' || o.src === 'repone')) t.fund = o.fund; if (o.pending && t.type === 'transferencia') t.pending = true;
     if (o.lig) { t.lig = o.lig; if (!t.persona && o.persona) t.persona = o.persona; }
     S.transactions[i] = t; } else S.transactions.push(t);
   if (ligPar) { ligPar.amount = t.amount; ligPar.date = t.date; ligPar.accountId = t.toAccountId; if (t.persona) ligPar.persona = t.persona; }
@@ -255,12 +259,20 @@ function submitForm(){
     const gone = new Set(S.transactions.filter(y => F.grp && y.grp === F.grp && !keep.has(y.id)).map(y => y.id));
     S.transactions = S.transactions.filter(y => !gone.has(y.id) && !(gone.has(y.auto) && y.pending && y.type === 'transferencia'));
   }
+  };
+  const listo = () => {
   if (!esDeuda(accById(F.accountId))) S.lastAccount = F.accountId;
   sortTx(S); save();
   const wasEdit = !!F.id, ret = CQ_RET; closeSheet();
   if (ret) { render(); setTimeout(ret, 300); return toast(wasEdit ? 'Cambios guardados' : 'Registrado'); }
   const p = period(ui.offset); if (!inP(t, p)) { for (let o = -24; o <= 1; o++) { if (inP(t, period(o))) { ui.offset = o; break; } } }
   render(); { const bm = budgetMsg(t); toast(bm || (wasEdit ? 'Cambios guardados' : 'Registrado'), bm ? 3400 : 2000); }
+  };
+  const previo = F.id && S.transactions.find(x => x.id === F.id);
+  /* un ajuste corrige el saldo a lo que dice el banco, y corregir un ingreso mal anotado nunca se bloquea */
+  if (F.type === 'ajuste' || (previo && previo.type === 'ingreso' && F.type === 'ingreso')) { aplicar(); return listo(); }
+  const e = conReglas(aplicar, listo, { id:F.id, ts:previo && previo.ts, fecha:F.date, libres:previo && previo.auto === '*suya' ? [normP(previo.persona)] : [] });
+  if (e) err(e);
 }
 
 function accForm(){ accEditSheet(null); } /* cuentas-editar.js */

@@ -249,12 +249,14 @@ function payBill(b, key){
   const amount = c.amount;
   if (!amount) { billSheet(b); setTimeout(() => { const e = $('#b-err'); if (e) e.textContent = 'Escribe el valor del recibo para registrarlo.'; const i = $('#b-amt'); if (i) i.focus(); }, 300); return; }
   const t = { id:uid(), type:'gasto', amount, date:iso(new Date()), ts:Date.now(), accountId:b.accountId || lastAccount(), categoryId:b.categoryId, note:'Pago ' + b.name.toLowerCase(), src:'recibo' };
-  S.transactions.push(t); sortTx(S);
-  b.cycles = b.cycles || {}; const cy = b.cycles[c.key] = b.cycles[c.key] || {};
-  Object.assign(cy, { amount, paid:true, paidOn:t.date, txId:t.id, arrived:cy.arrived || null });
-  save(); closeSheet(); render();
-  const y = cy.arrived ? yieldOn(amount, Math.round((parseISO(t.date) - parseISO(cy.arrived)) / 864e5)) : 0;
-  toast(b.name + ' pagado' + (y >= 1 ? ' · rindió ≈ ' + money(y) : '') , 3000);
+  moverPlata(() => { S.transactions.push({ ...t }); }, () => {
+    sortTx(S);
+    b.cycles = b.cycles || {}; const cy = b.cycles[c.key] = b.cycles[c.key] || {};
+    Object.assign(cy, { amount, paid:true, paidOn:t.date, txId:t.id, arrived:cy.arrived || null });
+    save(); closeSheet(); render();
+    const y = cy.arrived ? yieldOn(amount, Math.round((parseISO(t.date) - parseISO(cy.arrived)) / 864e5)) : 0;
+    toast(b.name + ' pagado' + (y >= 1 ? ' · rindió ≈ ' + money(y) : '') , 3000);
+  });
 }
 function icsFor(b){
   const c = billCycle(b), f = d => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());

@@ -15,8 +15,9 @@ function frequent(type){
 let FQ = [];
 function freqChips(){
   if (!F || F.id || (F.type !== 'gasto' && F.type !== 'ingreso' && F.type !== 'transferencia')) return '';
-  FQ = frequent(F.type); if (!FQ.length) return '';
-  return '<div class="field"><span class="label">Repetir uno anterior · cambia el valor si hace falta</span><div class="pills">' + FQ.map((q, i) => '<button type="button" class="pill" data-fq="' + i + '">' + esc(q.note.length > 22 ? q.note.slice(0, 21) + '…' : q.note) + ' · ' + short(q.amount) + '</button>').join('') + '</div></div>';
+  const vistos = new Set();
+  FQ = frequent(F.type).filter(q => !NOTAS_APP.has(notaClave(q.note)) && !vistos.has(notaClave(q.note)) && vistos.add(notaClave(q.note))).slice(0, 3); if (!FQ.length) return '';
+  return '<div class="field"><span class="label">Rápidos</span><div class="pills">' + FQ.map((q, i) => '<button type="button" class="pill" data-fq="' + i + '">' + esc(q.note) + '</button>').join('') + '</div></div>';
 }
 
 /* ----- pagos programados ----- */

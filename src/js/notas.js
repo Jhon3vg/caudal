@@ -15,16 +15,36 @@ function notasUsadas(filtro){
 }
 /* la nota tal como la escribió la persona, solo sin espacios de sobra: Caudal sugiere, nunca cambia lo escrito */
 function notaCanon(n){ return (n || '').trim().replace(/\s+/g, ' '); }
-/* hasta 6 sugerencias para el formulario abierto */
+/* comentarios que la app puso sola: no se sugieren como tuyos */
+const NOTAS_APP = new Set(['cuadre de cuenta', 'ajuste de saldo', 'saldo inicial', 'sin identificar cuadre', 'acomodo de plata']);
+const notasTuyas = filtro => [...notasUsadas(t => !hiddenTx(t) && (!filtro || filtro(t))).entries()].filter(([k]) => !NOTAS_APP.has(k)).map(([, x]) => x);
+/* diferencia entre dos palabras (letras cambiadas, de más o de menos), para reconocer un error de dedo */
+function distancia(a, b){
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  let f = Array.from({ length:b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { const g = [i]; for (let j = 1; j <= b.length; j++) g[j] = Math.min(f[j] + 1, g[j - 1] + 1, f[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); f = g; }
+  return f[b.length];
+}
+/* qué tanto se parece un comentario a lo que vas escribiendo (0 = nada) */
+function parecido(nota, escrito){
+  const n = notaClave(nota), e = notaClave(escrito); if (!e) return 1;
+  if (n === e) return 0; if (n.startsWith(e)) return 4; if (n.includes(e)) return 3;
+  const pn = n.split(' '), pe = e.split(' ');
+  return pe.every(w => pn.some(x => x.startsWith(w) || (w.length > 3 && distancia(w, x.slice(0, w.length)) <= 1) || (w.length >= 5 && distancia(w, x) <= 2))) ? 2 : 0;
+}
+/* las mejores de una lista según lo escrito; extra desempata a favor de las del mismo tipo y categoría */
+function mejores(lista, escrito, extra){
+  const reciente = d => d >= iso(new Date(Date.now() - 90 * 864e5)) ? 2 : 1;
+  return lista.map(x => ({ x, s:parecido(x.txt, escrito), m:extra && extra.has(x.txt) ? 1 : 0 })).filter(y => y.s)
+    .sort((a, b) => b.s - a.s || b.m - a.m || b.x.n * reciente(b.x.ult) - a.x.n * reciente(a.x.ult) || b.x.ult.localeCompare(a.x.ult)).slice(0, 3).map(y => y.x.txt);
+}
+/* máximo 3 en el formulario: sin escribir, las de la categoría elegida; escribiendo, las que se parecen */
 function notasSug(){
   if (!F) return [];
-  const cat = F.sub || F.parent, escrito = notaClave(F.note || '');
-  const mismo = t => t.type === F.type && (!cat || t.categoryId === cat || (cat && catParentOf(t.categoryId) === cat));
-  let l = [...notasUsadas(mismo).values()];
-  if (l.length < 3) l = l.concat([...notasUsadas(t => t.type === F.type).values()].filter(x => !l.some(y => y.txt === x.txt)));
-  const reciente = d => d >= iso(new Date(Date.now() - 90 * 864e5)) ? 2 : 1;
-  return l.filter(x => x.n >= 2 && (!escrito || (notaClave(x.txt).includes(escrito) && notaClave(x.txt) !== escrito)))
-    .sort((a, b) => b.n * reciente(b.ult) - a.n * reciente(a.ult) || b.ult.localeCompare(a.ult)).slice(0, 6).map(x => x.txt);
+  const cat = F.sub || F.parent, escrito = (F.note || '').trim();
+  const mismo = t => t.type === F.type && (!cat || t.categoryId === cat || catParentOf(t.categoryId) === cat);
+  if (!escrito) return cat ? mejores(notasTuyas(mismo).filter(x => x.n >= 2), '') : [];
+  return mejores(notasTuyas(), escrito, new Set(notasTuyas(mismo).map(x => x.txt)));
 }
 const catParentOf = id => { const c = cat(id); return c ? c.parentId || c.id : null; };
 function notasChips(){
@@ -42,20 +62,23 @@ document.addEventListener('input', e => { if (e.target.id !== 'f-note' || !F) re
    Siempre se pide, pero lo escribe la persona: el campo empieza vacío y debajo salen sugerencias: primero las que más
    ha usado con esa persona y ese tipo (tal como las escribe) y al final la de su tipo ("Pago a Laura"…). Solo cambia si la persona
    toca una sugerencia; lo escrito se guarda tal cual. */
-function notasPersonaHab(k, n, de){
+function notasPersonaHab(k, n, de, escrito){
   const key = normP(n), por = new Map(deudasTodas().map(it => [it.t.id, it])), sug = notaPersona(k, n, de);
-  const l = [...notasUsadas(t => !!t.persona && normP(t.persona) === key && movClase(t, por) === k).values()]
-    .sort((a, b) => b.n - a.n || b.ult.localeCompare(a.ult)).map(x => x.txt);
-  /* primero los que la persona ya usa con ella (su forma de escribirlos); la de su tipo solo como última opción */
-  return l.concat(l.some(x => notaClave(x) === notaClave(sug)) ? [] : [sug]).slice(0, 5);
+  const suyas = notasTuyas(t => !!t.persona && normP(t.persona) === key && (k === 'mover' || movClase(t, por) === k));
+  if ((escrito || '').trim()) { const l = mejores(notasTuyas(), escrito, new Set(suyas.map(x => x.txt))); return l; }
+  /* primero los que ya usas con ella; si no hay ninguno, uno de ejemplo */
+  const l = mejores(suyas, '');
+  return l.length || k === 'mover' ? l : [sug];
 }
+const chipsPersona = (id, l, val) => l.map(x => '<button type="button" class="chip" data-pnota="' + esc(x) + '" data-pnfor="' + id + '" aria-pressed="' + (notaClave(val) === notaClave(x)) + '">' + esc(x) + '</button>').join('');
 function notaPersonaCampo(id, k, n, v, de){
   n = (n || '').trim();
-  const val = v || '', l = n ? notasPersonaHab(k, n, de) : [];
-  return '<div class="field"><label class="label" for="' + id + '">Comentario</label><input class="inp" id="' + id + '" value="' + esc(val) + '" placeholder="Escribe tu comentario" autocomplete="off">' +
-    (l.length ? '<div class="chips" style="margin:8px 0 4px">' + l.map(x => '<button type="button" class="chip" data-pnota="' + esc(x) + '" data-pnfor="' + id + '" aria-pressed="' + (notaClave(val) === notaClave(x)) + '">' + esc(x) + '</button>').join('') + '</div>' : '') +
-    '<span class="tile-s">Escríbelo a tu manera' + (l.length ? ' o toca una sugerencia' : '') + '.</span></div>';
+  const val = v || '', l = n ? notasPersonaHab(k, n, de, val) : [];
+  return '<div class="field"><label class="label" for="' + id + '">Comentario</label><input class="inp" id="' + id + '" value="' + esc(val) + '" placeholder="Escribe tu comentario" autocomplete="off" data-pk="' + esc(k) + '" data-pn="' + esc(n) + '" data-pde="' + esc(de || '') + '">' +
+    '<div class="chips" id="' + id + '-sug" style="margin:8px 0 4px">' + chipsPersona(id, l, val) + '</div></div>';
 }
+document.addEventListener('input', e => { const i = e.target; if (!i.dataset || i.dataset.pk === undefined || !i.dataset.pn) return;
+  const box = document.getElementById(i.id + '-sug'); if (box) box.innerHTML = chipsPersona(i.id, notasPersonaHab(i.dataset.pk, i.dataset.pn, i.dataset.pde, i.value), i.value); });
 /* lo escrito en el campo, limpio y con su forma habitual ('' si está vacío) */
 const notaPersonaLeer = id => { const i = document.getElementById(id); return i ? notaCanon(i.value) : ''; };
 document.addEventListener('click', e => {

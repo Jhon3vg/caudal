@@ -319,6 +319,7 @@ function txBorrar(ids){
   const grps = new Set(S.transactions.filter(x => del.has(x.id) && x.grp).map(x => x.grp));
   S.transactions.forEach(x => { if (x.grp && grps.has(x.grp)) del.add(x.id); });
   const ajena = new Set(S.transactions.filter(x => del.has(x.id) && x.src === 'ajena').map(x => x.id));
+  S.transactions.forEach(x => { if (x.src === 'dueno' && del.has(x.auto)) del.add(x.id); }); /* el cambio de dueño hecho para pagarlo se deshace con él */
   S.transactions = S.transactions.filter(x => !del.has(x.id) && !(del.has(x.auto) && x.pending && x.type === 'transferencia') && !(ajena.has(x.auto) && x.src === 'deuda'));
 }
 function reviewSave(){
@@ -333,15 +334,21 @@ function reviewSave(){
     if (it.err) bad = true; });
   if (bad) return drawReview();
   /* lo de personas se aplica primero y, si algo falla, se deshace todo para no dejar la mitad guardada */
-  const msgs = [], snapT = S.transactions.slice(), snapA = S.accounts.slice();
-  for (const it of SM.items.filter(x => x.type === 'persona')) { const r = personaVozAplicar(it);
-    if (r.err) { S.transactions = snapT; S.accounts = snapA; it.err = r.err; return drawReview(); } msgs.push(r.msg); if (it.accountId) S.lastAccount = it.accountId; }
-  const hechos = guardarItems(SM.items.filter(x => x.type !== 'persona')), last = hechos[hechos.length - 1];
-  if (SM.origin === 'inbox') S.inbox = (S.inbox || []).filter(x => !SM.items.some(it => it.inboxId === x.id) && !SM.discarded?.includes(x.id));
-  save();
-  const n = SM.items.length, back = SM.retAcc; SM = null; closeSheet(); render();
-  if (back) setTimeout(() => accSheet(back), 300);
-  toast((last && budgetMsg(last)) || (n === 1 && msgs.length ? msgs[0] : n + (n === 1 ? ' movimiento guardado' : ' movimientos guardados')), 3200);
+  let msgs = [];
+  const aplicar = () => { msgs = [];
+    for (const it of SM.items.filter(x => x.type === 'persona')) { const r = personaVozAplicar(it);
+      if (r.err) { it.err = r.err; return { err:r.err }; } msgs.push(r.msg); if (it.accountId) S.lastAccount = it.accountId; }
+    return { hechos:guardarItems(SM.items.filter(x => x.type !== 'persona')) }; };
+  const listo = ({ hechos }) => {
+    const last = hechos[hechos.length - 1];
+    if (SM.origin === 'inbox') S.inbox = (S.inbox || []).filter(x => !SM.items.some(it => it.inboxId === x.id) && !SM.discarded?.includes(x.id));
+    save();
+    const n = SM.items.length, back = SM.retAcc; SM = null; closeSheet(); render();
+    if (back) setTimeout(() => accSheet(back), 300);
+    toast((last && budgetMsg(last)) || (n === 1 && msgs.length ? msgs[0] : n + (n === 1 ? ' movimiento guardado' : ' movimientos guardados')), 3200);
+  };
+  const e = conReglas(aplicar, listo, { libres:SM.items.filter(x => x.type === 'persona' && x.pt === 'devolver').map(x => normP(x.persona)) });
+  if (e) drawReview(e);
 }
 
 /* ----- alertas de presupuesto ----- */

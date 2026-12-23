@@ -87,7 +87,7 @@ document.addEventListener('click', e => {
 
 /* ---------- detalle de un día ---------- */
 function daySheet(ds){
-  const list = S.transactions.filter(t => t.date === ds && t.type !== 'ajuste');
+  const list = S.transactions.filter(t => t.date === ds && t.type !== 'ajuste' && !hiddenTx(t));
   const d = parseISO(ds), exp = list.filter(t => t.type === 'gasto'), tot = exp.reduce((a, t) => a + t.amount, 0);
   const inc = list.filter(t => t.type === 'ingreso').reduce((a, t) => a + t.amount, 0);
   const byCat = {}; for (const t of exp) { const pc = parentOf(cat(t.categoryId)); const k = pc ? pc.id : '_'; byCat[k] = (byCat[k] || 0) + t.amount; }

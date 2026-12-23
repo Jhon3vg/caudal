@@ -939,6 +939,15 @@ html.pinon,html.pinon body{overflow:hidden}
   .pd-main{grid-template-columns:minmax(0,1fr) 300px}
 }
 
+/* ----- de quién es la plata (dueno.js) ----- */
+.dueno{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.72);padding:12px}
+.dueno-card{width:100%;max-width:440px;max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:10px;background:var(--bg);border:1px solid var(--brand);border-radius:20px;padding:18px}
+.dueno-card>b{font-size:18px}
+.dueno-card .insight{margin:0}
+.quien{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.quien em{font-style:normal;border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:2px 8px}
+.quien em.mio{border-color:var(--in);color:var(--in)}
+
 </style>
 
 <div class="app" id="app">
@@ -982,7 +991,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261201040922';
+const BUILD = '20261223040756';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1339,6 +1348,161 @@ const DEFS = '<defs><linearGradient id="gSale" x1="0" y1="0" x2="0" y2="1"><stop
   '<filter id="fGlow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>';
 
 
+/* De quién es la plata al sacarla, y cómo acomodarla entre cuentas.
+   Dos reglas en todo lo que se registra con un botón:
+     1. No se puede sacar de una cuenta más de lo que tiene.
+     2. Primero se gasta lo tuyo. Si no alcanza, Caudal pregunta: cambiar de dueño (usas tu plata de otra cuenta)
+        o usar la plata de la otra persona a sabiendas.
+   Acomodar no mueve plata en el banco: es un movimiento oculto src 'dueno' de una cuenta a ella misma (el saldo no cambia),
+   con de = persona y fund = la cuenta donde queda su plata. 'repone' repone con tu plata lo que usaste de la suya. */
+const esPropia = a => !!a && !esDeuda(a) && !isCard(a);
+function plataAjena(){ const r = {}; for (const [k, p] of ajenaPersonas()) for (const id in p.acc) if (p.acc[id] > 0) (r[id] = r[id] || {})[k] = p.acc[id]; return r; }
+const sumaDe = o => Object.values(o || {}).reduce((s, v) => s + v, 0);
+const nombreP = k => { const p = ajenaPersonas().get(k); return p ? p.nombre : k; };
+const miaEn = (id, b, aj) => (b[id] || 0) - sumaDe(aj[id]);
+
+const fotoEstado = () => ({ tx:JSON.stringify(S.transactions), acc:S.accounts.slice(), inbox:(S.inbox || []).slice(), bal:balances(), aj:plataAjena() });
+function volver(f){ DCACHE = null; S.transactions = JSON.parse(f.tx); S.accounts = f.acc.slice(); S.inbox = f.inbox.slice(); }
+/* qué tiene de malo lo que se acaba de aplicar frente a la foto de antes; libres: personas cuya plata sí se puede sacar (se la estás devolviendo) */
+function problema(f, libres){
+  const b = balances(), propias = S.accounts.filter(esPropia);
+  for (const a of propias) { const antes = f.bal[a.id] || 0, ahora = b[a.id] || 0; if (ahora < 0 && ahora < antes) return { tipo:'fondos', acc:a.id, hay:Math.max(0, antes), saca:antes - ahora }; }
+  for (const a of propias) {
+    const baja = (f.bal[a.id] || 0) - (b[a.id] || 0); if (baja <= 0) continue;
+    const de = f.aj[a.id] || {}, libre = (f.bal[a.id] || 0) - sumaDe(de) + (libres || []).reduce((s, k) => s + (de[k] || 0), 0), falta = baja - libre;
+    if (falta > 0) return { tipo:'ajena', acc:a.id, falta, tuyo:Math.max(0, libre), de:Object.entries(de).filter(([k]) => !(libres || []).includes(k)).sort((x, y) => y[1] - x[1]) };
+  }
+  return null;
+}
+const sinFondosTxt = p => 'En ' + accShort(p.acc) + ' solo hay ' + money(p.hay) + ' y esto saca ' + money(p.saca) + '. Esa plata no existe: baja el valor, usa otra cuenta o registra primero la plata que falta.';
+
+/* aplica(): hace los cambios sin guardar y devuelve { err } o lo que necesite listo(r), que guarda y dibuja.
+   Devuelve el texto del error, o '' si quedó guardado o si está esperando que la persona decida. */
+function conReglas(aplica, listo, o){
+  o = o || {};
+  const inicio = fotoEstado(), cambios = [];
+  const intento = permitidas => {
+    const antes = fotoEstado(), r = aplica();
+    if (r && r.err) { volver(inicio); return r.err; }
+    const p = problema(antes, (o.libres || []));
+    if (p && p.tipo === 'fondos') { volver(inicio); return sinFondosTxt(p); }
+    if (p && !permitidas.includes(p.acc)) {
+      const nuevos = S.transactions.filter(x => x.src !== 'dueno' && !inicio.tx.includes('"id":' + JSON.stringify(x.id)));
+      const moviendo = nuevos.some(x => x.type === 'transferencia' && x.accountId === p.acc && esPropia(accById(x.toAccountId)));
+      const fecha = (nuevos[0] || {}).date || o.fecha || iso(new Date()), ts = Math.min(...nuevos.map(x => x.ts || Infinity), o.ts || Infinity, Date.now()) - 1, liga = o.id || (nuevos[0] || {}).id;
+      volver(antes);
+      duenoPreguntar(p, moviendo, {
+        cambiar:otra => { let resta = p.falta;
+          for (const [k, v] of p.de) { const q = Math.min(v, resta); if (q <= 0) break; resta -= q; const c = acomodo(p.acc, otra, nombreP(k), q, fecha, ts - cambios.length, liga); cambios.push(c); S.transactions.push(c); }
+          const e = intento(permitidas); if (e) toast(e, 6000); },
+        usar:() => { const e = intento(permitidas.concat(p.acc)); if (e) toast(e, 6000); },
+        cancelar:() => volver(inicio)
+      });
+      return '';
+    }
+    listo(r); return '';
+  };
+  return intento([]);
+}
+const acomodo = (de, a, persona, v, fecha, ts, liga) => ({ id:uid(), type:'transferencia', amount:v, date:fecha || iso(new Date()), ts:ts || Date.now(), accountId:de, toAccountId:de, fund:a, persona, de:persona, note:'Acomodo de plata', src:'dueno', ...(liga ? { auto:liga } : {}) });
+
+/* para los botones que registran de una vez: el error sale como aviso */
+function moverPlata(aplica, listo){ const e = conReglas(aplica, listo); if (e) toast(e, 6000); }
+
+/* ----- la pregunta: encima de la hoja que esté abierta, sin perder lo escrito ----- */
+let DQ = null;
+function duenoCerrar(){ const x = $('#dueno'); if (x) x.remove(); DQ = null; }
+window.addEventListener('popstate', duenoCerrar); /* el botón atrás también cierra la pregunta */
+function duenoPreguntar(p, moviendo, acciones){
+  duenoCerrar(); DQ = acciones;
+  const b = balances(), aj = plataAjena(), quien = p.de.map(([k]) => nombreP(k)).join(' y ');
+  const otras = S.accounts.filter(a => !a.hidden && esPropia(a) && a.id !== p.acc && miaEn(a.id, b, aj) >= p.falta).sort((x, y) => miaEn(y.id, b, aj) - miaEn(x.id, b, aj));
+  const d = document.createElement('div'); d.id = 'dueno'; d.className = 'dueno';
+  d.innerHTML = '<div class="dueno-card" role="alertdialog" aria-labelledby="dq-t"><b id="dq-t">Ahí hay plata de ' + esc(quien) + '</b>' +
+    '<p class="insight">En ' + esc(accShort(p.acc)) + ' tienes <b>' + money(p.tuyo) + '</b> tuyos. Faltan <b>' + money(p.falta) + '</b> que son de ' + esc(quien) + '.</p>' +
+    '<span class="label">Usar mi plata</span>' + (otras.length ? '<p class="note" style="padding:0;margin:0">La de aquí pasa a ser tuya y la misma cantidad de tu plata en la cuenta que elijas pasa a ser de ' + esc(quien) + '. No se mueve nada en el banco.</p>' +
+      otras.map(a => '<button type="button" class="btn accent block" data-dqc="' + esc(a.id) + '">Cambiar con ' + esc(accShort(a.id)) + ' · tienes ' + money(miaEn(a.id, b, aj)) + '</button>').join('')
+      : '<p class="note" style="padding:0;margin:0">Ninguna otra cuenta tiene ' + money(p.falta) + ' tuyos para cambiar.</p>') +
+    '<button type="button" class="btn ghost block" data-dqu>' + (moviendo ? 'Mover también la plata de ' + esc(quien) : 'Usar la plata de ' + esc(quien)) + '</button>' +
+    '<p class="note" style="padding:0;margin:-4px 0 0">' + (moviendo ? 'Sigue siendo suya, ahora en la cuenta de destino.' : 'Queda registrado en Personas que la usaste y se la debes.') + '</p>' +
+    '<button type="button" class="pill" data-dqx>Cancelar</button></div>';
+  document.body.appendChild(d);
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('#dueno button'); if (!el || !DQ) return; e.stopPropagation();
+  const q = DQ, d = el.dataset; duenoCerrar();
+  if (d.dqc) return q.cambiar(d.dqc);
+  if (d.dqu !== undefined) return q.usar();
+  q.cancelar();
+}, true);
+
+/* ----- Acomodar la plata: de quién es lo que hay en cada cuenta y pasarlo de una a otra ----- */
+let AC = null;
+function acomodarSheet(o){
+  AC = { k:(o && o.k) || null, de:(o && o.de) || null, a:null, v:0, banco:false, nota:'' };
+  acomodarDraw();
+}
+function acomodarDraw(){
+  const b = balances(), aj = plataAjena(), m = ajenaPersonas(), cuentas = S.accounts.filter(a => !a.hidden && esPropia(a));
+  const gente = [...m].filter(([, p]) => sumaDe(p.acc) > 0 || p.usado > 0);
+  if (!gente.some(([k]) => k === AC.k)) AC.k = gente.length ? gente[0][0] : null;
+  const p = m.get(AC.k);
+  const fuentes = p ? cuentas.filter(a => p.acc[a.id] > 0).map(a => [a.id, p.acc[a.id]]).concat(p.usado > 0 ? [['_usado', p.usado]] : []) : [];
+  if (!fuentes.some(([id]) => id === AC.de)) AC.de = fuentes.length ? fuentes[0][0] : null;
+  if (AC.de === '_usado') AC.banco = false;
+  const tope = (fuentes.find(([id]) => id === AC.de) || [0, 0])[1], v = AC.v || tope;
+  const chip = (attr, id, txt, on) => '<button type="button" class="chip" ' + attr + '="' + esc(id) + '" aria-pressed="' + on + '">' + txt + '</button>';
+  const tabla = cuentas.filter(a => (b[a.id] || 0) || aj[a.id]).map(a => '<div class="set"><div class="t"><b>' + esc(accShort(a.id)) + '</b><span class="quien"><em class="mio">Tuyo ' + money(miaEn(a.id, b, aj)) + '</em>' +
+    Object.entries(aj[a.id] || {}).map(([k, x]) => '<em>' + esc(nombreP(k)) + ' ' + money(x) + '</em>').join('') + '</span></div><span class="num">' + money(b[a.id] || 0) + '</span></div>').join('');
+  let h = '<div class="sheet-h"><b id="sheet-title">Acomodar la plata</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form acom">' +
+    '<section class="card" style="padding:4px 16px">' + tabla + '</section>';
+  if (!p) h += '<p class="insight">No hay plata de otras personas en tus cuentas.</p></div>';
+  else h += '<div class="field"><span class="label">¿La plata de quién?</span><div class="chips">' + gente.map(([k, x]) => chip('data-ack', k, esc(x.nombre), k === AC.k)).join('') + '</div></div>' +
+    '<div class="field"><span class="label">Está en</span><div class="chips">' + fuentes.map(([id, x]) => chip('data-acde', id, (id === '_usado' ? 'La usé, por reponer' : esc(accShort(id))) + ' · ' + money(x), id === AC.de)).join('') + '</div></div>' +
+    '<div class="field"><span class="label">Que quede en</span><div class="chips">' + cuentas.filter(a => a.id !== AC.de).map(a => chip('data-aca', a.id, esc(accShort(a.id)) + ' · tuyo ' + money(miaEn(a.id, b, aj)), a.id === AC.a)).join('') + '</div></div>' +
+    '<div class="field"><label class="label" for="ac-amt">Valor</label><div class="amount" style="padding:10px 16px"><span>$</span><input id="ac-amt" inputmode="numeric" class="num" value="' + nf.format(v) + '" style="font-size:28px"></div></div>' +
+    (AC.de === '_usado' ? '' : '<div class="field"><div class="seg" role="group" aria-label="Cómo"><button type="button" data-acb="0" aria-pressed="' + !AC.banco + '">Solo cambiar de dueño</button><button type="button" data-acb="1" aria-pressed="' + AC.banco + '">La paso en el banco</button></div>' +
+      '<span class="tile-s">' + (AC.banco ? 'Registra la transferencia: cambian los saldos y la plata se va con ' + esc(p.nombre) + ' como dueña.' : 'Los saldos no cambian. Tu plata de la cuenta de destino pasa a la cuenta de origen.') + '</span></div>') +
+    (AC.banco ? notaPersonaCampo('ac-note', 'mover', p.nombre, AC.nota) : '') +
+    '<div class="err" id="ac-err"></div><button class="btn accent block" type="button" data-acgo>Acomodar</button></div>';
+  if ($('#sheet').hidden) openSheet(h); else { const sc = $('#sheet').scrollTop; $('#sheet').innerHTML = '<div class="grab"></div>' + h; $('#sheet').scrollTop = sc; }
+}
+function acomodarGuardar(){
+  const err = m => { $('#ac-err').textContent = m; };
+  const b = balances(), aj = plataAjena(), p = ajenaPersonas().get(AC.k), v = leerPesos($('#ac-amt').value);
+  const tope = AC.de === '_usado' ? p.usado : p.acc[AC.de] || 0;
+  if (!v) return err('Escribe el valor.');
+  if (v > tope) return err('Ahí solo hay ' + money(tope) + ' de ' + p.nombre + '.');
+  if (!AC.a) return err('Elige dónde quieres que quede.');
+  const listo = () => { sortTx(S); save(); AC = null; render(); toast(money(v) + ' de ' + p.nombre + ' quedan en ' + accShort(acc)); acomodarSheet(); }, acc = AC.a;
+  if (AC.banco) {
+    const nota = notaPersonaLeer('ac-note'); if (!nota) return err('Escribe el comentario.');
+    const e = conReglas(() => { S.transactions.push({ id:uid(), type:'transferencia', amount:v, date:iso(new Date()), ts:Date.now(), accountId:AC.de, toAccountId:acc, note:nota, de:p.nombre }); }, listo, { libres:[AC.k] });
+    if (e) err(e); return;
+  }
+  const libre = miaEn(acc, b, aj);
+  if (v > libre) return err('En ' + accShort(acc) + ' tienes ' + money(Math.max(0, libre)) + ' tuyos: no alcanza para cambiar ' + money(v) + '. Baja el valor o usa "La paso en el banco".');
+  S.transactions.push(AC.de === '_usado' ? { ...acomodo(acc, acc, p.nombre, v), src:'repone' } : acomodo(AC.de, acc, p.nombre, v));
+  listo();
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
+  if (d.acomodar !== undefined) { e.stopPropagation(); const [k, de] = d.acomodar.split('|'); return acomodarSheet({ k, de }); }
+  if (d.undueno) { e.stopPropagation(); if (el.dataset.arm !== '1') { el.dataset.arm = '1'; el.textContent = '¿Deshacer?'; return; }
+    const t = S.transactions.find(x => x.id === d.undueno); if (!t) return; S.transactions = S.transactions.filter(x => x !== t); save(); render(); personaSheet(normP(t.de)); return toast('Acomodo deshecho'); }
+  if (!AC || !el.closest('.acom')) return;
+  e.stopPropagation();
+  AC.v = leerPesos(($('#ac-amt') || {}).value); AC.nota = ($('#ac-note') || {}).value || AC.nota;
+  if (d.ack) { AC.k = d.ack; AC.de = null; AC.v = 0; }
+  else if (d.acde) { AC.de = d.acde; AC.v = 0; if (AC.a === AC.de) AC.a = null; }
+  else if (d.aca) AC.a = d.aca;
+  else if (d.acb) AC.banco = d.acb === '1';
+  else if (d.acgo !== undefined) return acomodarGuardar();
+  else return;
+  acomodarDraw();
+}, true);
+document.addEventListener('input', e => { if (e.target.id === 'ac-amt') pesosCampo(e.target); });
+
 /* Vistas: render general, filas de movimientos e Inicio (celular y tablero de computador). */
 function render(){
   if (billsAutoMatch()) setTimeout(save, 0);
@@ -1373,7 +1537,7 @@ function txRow(t){
     sub = (a ? a.name : '') + (t.fund ? ' · se paga con ' + accShort(t.fund) : '');
     amt = t.type === 'ingreso' ? money(t.amount, true) : money(-t.amount); cls = t.type === 'ingreso' ? 'pos' : '';
   }
-  const note = t.note && t.type !== 'ajuste' ? t.note : '';
+  const note = t.note || '';
   return '<button class="row" data-tx="' + esc(t.id) + '">' + icon + '<div class="rmain"><b>' + esc(note || title) + (t.pending ? '<em class="tagp">' + (t.type === 'transferencia' ? 'por mover' : 'por confirmar') + '</em>' : '') + (t.grp ? '<em class="tagd">÷ dividido</em>' : '') + '</b><span>' + esc(note ? title : sub) + '</span></div><div class="ramt num"><span class="' + cls + '">' + amt + '</span>' + (note && sub ? '<small>' + esc(sub) + '</small>' : '') + '</div></button>';
 }
 
@@ -1447,7 +1611,7 @@ function vInicioDesk(p, x){
 function txCells(t){
   const a = accById(t.accountId), nm = id => { const z = accById(id); return z ? accShort(z.id) : '?'; };
   if (t.type === 'transferencia') return { ico:'⇄', desc:t.note || 'Transferencia', cat:t.lig ? 'Plata apartada' : 'Transferencia', acc:t.lig ? 'Se queda en ' + nm(t.toAccountId) : nm(t.accountId) + ' → ' + nm(t.toAccountId), amt:money(t.amount), cls:'muted' };
-  if (t.type === 'ajuste') return { ico:'±', desc:t.src === 'cuadre' ? 'Cuadre de cuenta' : t.note === 'Saldo inicial' ? 'Saldo inicial' : 'Ajuste de saldo', cat:'Ajuste', acc:a ? accShort(a.id) : '', amt:money(t.amount, true), cls:'muted' };
+  if (t.type === 'ajuste') return { ico:'±', desc:t.note || 'Ajuste de saldo', cat:'Ajuste', acc:a ? accShort(a.id) : '', amt:money(t.amount, true), cls:'muted' };
   const c = cat(t.categoryId), pc = parentOf(c);
   return { ico:(c && c.emoji) || (pc && pc.emoji) || '•', desc:t.note || (c ? c.name : 'Sin categoría'), cat:c ? (c.parentId && pc ? pc.name + ' › ' + c.name : c.name) : 'Sin categoría',
     acc:(a ? accShort(a.id) : '') + (t.fund ? ' · con ' + accShort(t.fund) : ''), amt:t.type === 'ingreso' ? money(t.amount, true) : money(-t.amount), cls:t.type === 'ingreso' ? 'pos' : '' };
@@ -1779,7 +1943,7 @@ function vCuentas(){
   let out = '<div class="hello"><h1>Cuentas</h1><p>' + tops.length + (tops.length === 1 ? ' cuenta activa' : ' cuentas activas') + '</p></div>';
   const aparts = vis.filter(a => a.apart), apartSum = aparts.reduce((x, a) => x + (b[a.id] || 0), 0), disp = dispTotal(b);
   out += '<section class="card glow"><span class="label">Total en tus cuentas</span><div class="big num">' + (enCuentas < 0 ? '<small>−</small>' : '') + '<small>$</small>' + nf.format(Math.abs(enCuentas)) + '</div>' +
-    '<div class="stats3' + (aparts.length ? '' : ' two-col') + '" style="margin:2px 0 12px"><div><span>Disponible tuyo</span><b class="num' + (disp < 0 ? ' neg' : ' pos') + '">' + money(disp) + '</b></div>' + (aparts.length ? '<div><span>Apartado</span><b class="num">' + money(apartSum) + '</b></div>' : '') + '<div><span>De otros</span><b class="num' + (AT.suya ? ' warn' : '') + '">' + money(AT.suya) + '</b></div></div>' + ajenaDesglose(AT, deOtros) +
+    '<div class="stats3' + (aparts.length ? '' : ' two-col') + '" style="margin:2px 0 12px"><div><span>Disponible tuyo</span><b class="num' + (disp < 0 ? ' neg' : ' pos') + '">' + money(disp) + '</b></div>' + (aparts.length ? '<div><span>Apartado</span><b class="num">' + money(apartSum) + '</b></div>' : '') + '<div><span>De otros</span><b class="num' + (AT.suya ? ' warn' : '') + '">' + money(AT.suya) + '</b></div></div>' + ajenaDesglose(AT, deOtros) + (AT.suya ? '<button type="button" class="btn ghost block" data-acomodar="" style="margin:0 0 10px">⇄ Acomodar la plata</button>' : '') +
     '<p class="note" style="padding:0;margin:-4px 0 10px">' + (aparts.length ? 'Apartado ' + money(apartSum) + ' (' + esc(aparts.map(a => accShort(a.id)).join(', ')) + '), no cuenta en tu disponible. ' : '') + (AT.suya ? 'La plata de otras personas no es tuya: no cuenta en tu disponible. ' : '') + (Math.round(enCuentas - deOtros - apartSum - disp) > 0 ? 'Tu disponible ya descuenta ' + money(enCuentas - deOtros - apartSum - disp) + ' que debes (tarjetas o deudas por pagar). ' : '') + '' + '</p>' +
     '<div class="dist" aria-hidden="true">' + pos.map(a => '<i style="width:' + (b[a.id] / posTotal * 100).toFixed(1) + '%;background:' + col(a) + '"></i>').join('') + '</div>' +
     '<div class="distlg">' + pos.map(a => '<div><i style="background:' + col(a) + '"></i><span>' + esc(accShort(a.id)) + '</span><b class="num">' + Math.round(b[a.id] / posTotal * 100) + '% · ' + money(b[a.id]) + '</b></div>').join('') + '</div></section>';
@@ -2021,7 +2185,7 @@ document.addEventListener('click', e => {
 
 /* ---------- detalle de un día ---------- */
 function daySheet(ds){
-  const list = S.transactions.filter(t => t.date === ds && t.type !== 'ajuste');
+  const list = S.transactions.filter(t => t.date === ds && t.type !== 'ajuste' && !hiddenTx(t));
   const d = parseISO(ds), exp = list.filter(t => t.type === 'gasto'), tot = exp.reduce((a, t) => a + t.amount, 0);
   const inc = list.filter(t => t.type === 'ingreso').reduce((a, t) => a + t.amount, 0);
   const byCat = {}; for (const t of exp) { const pc = parentOf(cat(t.categoryId)); const k = pc ? pc.id : '_'; byCat[k] = (byCat[k] || 0) + t.amount; }
@@ -2418,6 +2582,7 @@ function txBorrar(ids){
   const grps = new Set(S.transactions.filter(x => del.has(x.id) && x.grp).map(x => x.grp));
   S.transactions.forEach(x => { if (x.grp && grps.has(x.grp)) del.add(x.id); });
   const ajena = new Set(S.transactions.filter(x => del.has(x.id) && x.src === 'ajena').map(x => x.id));
+  S.transactions.forEach(x => { if (x.src === 'dueno' && del.has(x.auto)) del.add(x.id); }); /* el cambio de dueño hecho para pagarlo se deshace con él */
   S.transactions = S.transactions.filter(x => !del.has(x.id) && !(del.has(x.auto) && x.pending && x.type === 'transferencia') && !(ajena.has(x.auto) && x.src === 'deuda'));
 }
 function reviewSave(){
@@ -2432,15 +2597,21 @@ function reviewSave(){
     if (it.err) bad = true; });
   if (bad) return drawReview();
   /* lo de personas se aplica primero y, si algo falla, se deshace todo para no dejar la mitad guardada */
-  const msgs = [], snapT = S.transactions.slice(), snapA = S.accounts.slice();
-  for (const it of SM.items.filter(x => x.type === 'persona')) { const r = personaVozAplicar(it);
-    if (r.err) { S.transactions = snapT; S.accounts = snapA; it.err = r.err; return drawReview(); } msgs.push(r.msg); if (it.accountId) S.lastAccount = it.accountId; }
-  const hechos = guardarItems(SM.items.filter(x => x.type !== 'persona')), last = hechos[hechos.length - 1];
-  if (SM.origin === 'inbox') S.inbox = (S.inbox || []).filter(x => !SM.items.some(it => it.inboxId === x.id) && !SM.discarded?.includes(x.id));
-  save();
-  const n = SM.items.length, back = SM.retAcc; SM = null; closeSheet(); render();
-  if (back) setTimeout(() => accSheet(back), 300);
-  toast((last && budgetMsg(last)) || (n === 1 && msgs.length ? msgs[0] : n + (n === 1 ? ' movimiento guardado' : ' movimientos guardados')), 3200);
+  let msgs = [];
+  const aplicar = () => { msgs = [];
+    for (const it of SM.items.filter(x => x.type === 'persona')) { const r = personaVozAplicar(it);
+      if (r.err) { it.err = r.err; return { err:r.err }; } msgs.push(r.msg); if (it.accountId) S.lastAccount = it.accountId; }
+    return { hechos:guardarItems(SM.items.filter(x => x.type !== 'persona')) }; };
+  const listo = ({ hechos }) => {
+    const last = hechos[hechos.length - 1];
+    if (SM.origin === 'inbox') S.inbox = (S.inbox || []).filter(x => !SM.items.some(it => it.inboxId === x.id) && !SM.discarded?.includes(x.id));
+    save();
+    const n = SM.items.length, back = SM.retAcc; SM = null; closeSheet(); render();
+    if (back) setTimeout(() => accSheet(back), 300);
+    toast((last && budgetMsg(last)) || (n === 1 && msgs.length ? msgs[0] : n + (n === 1 ? ' movimiento guardado' : ' movimientos guardados')), 3200);
+  };
+  const e = conReglas(aplicar, listo, { libres:SM.items.filter(x => x.type === 'persona' && x.pt === 'devolver').map(x => normP(x.persona)) });
+  if (e) drawReview(e);
 }
 
 /* ----- alertas de presupuesto ----- */
@@ -2489,8 +2660,9 @@ function frequent(type){
 let FQ = [];
 function freqChips(){
   if (!F || F.id || (F.type !== 'gasto' && F.type !== 'ingreso' && F.type !== 'transferencia')) return '';
-  FQ = frequent(F.type); if (!FQ.length) return '';
-  return '<div class="field"><span class="label">Repetir uno anterior · cambia el valor si hace falta</span><div class="pills">' + FQ.map((q, i) => '<button type="button" class="pill" data-fq="' + i + '">' + esc(q.note.length > 22 ? q.note.slice(0, 21) + '…' : q.note) + ' · ' + short(q.amount) + '</button>').join('') + '</div></div>';
+  const vistos = new Set();
+  FQ = frequent(F.type).filter(q => !NOTAS_APP.has(notaClave(q.note)) && !vistos.has(notaClave(q.note)) && vistos.add(notaClave(q.note))).slice(0, 3); if (!FQ.length) return '';
+  return '<div class="field"><span class="label">Rápidos</span><div class="pills">' + FQ.map((q, i) => '<button type="button" class="pill" data-fq="' + i + '">' + esc(q.note) + '</button>').join('') + '</div></div>';
 }
 
 /* ----- pagos programados ----- */
@@ -2742,7 +2914,10 @@ async function askRegistrar(q){
   if (items.some(i => i.type !== 'transferencia' && !i.categoryId)) { try { const r = await aiParse(q, []); if (r.length) items = r; } catch (_) {} }
   items = items.filter(i => i.amount && (i.type === 'transferencia' ? i.toAccountId && i.toAccountId !== i.accountId : i.categoryId));
   if (!items.length) return { role:'assistant', content:'No pude armar ese registro solo. Ábrelo en Registrar con IA para revisarlo.', ts:Date.now() };
-  const hechos = guardarItems(items); save();
+  /* desde el chat no se puede preguntar de quién es la plata: si no alcanza la tuya, se registra desde Registrar con IA */
+  const antes = fotoEstado(), hechos = guardarItems(items), mal = problema(antes);
+  if (mal) { volver(antes); return { role:'assistant', content:mal.tipo === 'fondos' ? sinFondosTxt(mal) : 'En ' + accShort(mal.acc) + ' parte de esa plata no es tuya. Regístralo con el botón + para elegir de quién usarla.', ts:Date.now() }; }
+  save();
   const aviso = hechos.map(budgetMsg).filter(Boolean).join(' · ');
   return { role:'reg', ids:hechos.map(t => t.id), aviso, ts:Date.now() };
 }
@@ -2802,7 +2977,7 @@ document.addEventListener('click', e => {
   if (d.sug) { const s = SUG[+d.sug]; if (s) recForm({ ...s, id:null, active:true }); return; }
   if (d.rt && RF) { RF.type = d.rt; RF.name = $('#r-name').value; RF.amount = leerPesos($('#r-amt').value); RF.day = +$('#r-day').value; RF.accountId = $('#r-acc').value; RF.categoryId = ''; closeSheetNow(); return recForm(RF); }
   if (el.id === 'r-del' && RF) { S.recurring = (S.recurring || []).filter(r => r.id !== RF.id); save(); closeSheet(); render(); return toast('Pago programado eliminado'); }
-  if (d.fq && F) { const q = FQ[+d.fq]; if (!q) return; syncForm(); const c = cat(q.categoryId); F.amount = q.amount; F.note = q.note; F.accountId = q.accountId; F.parent = c ? (c.parentId || c.id) : null; F.sub = c && c.parentId ? c.id : null; if (F.type === 'transferencia') F.toAccountId = q.toAccountId; drawForm(); setTimeout(() => { const i = $('#f-amt'); if (i) { i.focus(); try { i.select(); } catch (_) {} } }, 60); return; }
+  if (d.fq && F) { const q = FQ[+d.fq]; if (!q) return; syncForm(); const c = cat(q.categoryId); F.note = q.note; F.accountId = q.accountId; F.parent = c ? (c.parentId || c.id) : null; F.sub = c && c.parentId ? c.id : null; if (F.type === 'transferencia') F.toAccountId = q.toAccountId; drawForm(); setTimeout(() => { const i = $('#f-amt'); if (i) { i.focus(); try { i.select(); } catch (_) {} } }, 60); return; }
   if (el.id === 'go-smart') { closeSheetNow(); return smartOpen('texto'); }
   if (!SM) return;
   if (el.id === 'sm-go') return smartGo();
@@ -3099,12 +3274,14 @@ function payBill(b, key){
   const amount = c.amount;
   if (!amount) { billSheet(b); setTimeout(() => { const e = $('#b-err'); if (e) e.textContent = 'Escribe el valor del recibo para registrarlo.'; const i = $('#b-amt'); if (i) i.focus(); }, 300); return; }
   const t = { id:uid(), type:'gasto', amount, date:iso(new Date()), ts:Date.now(), accountId:b.accountId || lastAccount(), categoryId:b.categoryId, note:'Pago ' + b.name.toLowerCase(), src:'recibo' };
-  S.transactions.push(t); sortTx(S);
-  b.cycles = b.cycles || {}; const cy = b.cycles[c.key] = b.cycles[c.key] || {};
-  Object.assign(cy, { amount, paid:true, paidOn:t.date, txId:t.id, arrived:cy.arrived || null });
-  save(); closeSheet(); render();
-  const y = cy.arrived ? yieldOn(amount, Math.round((parseISO(t.date) - parseISO(cy.arrived)) / 864e5)) : 0;
-  toast(b.name + ' pagado' + (y >= 1 ? ' · rindió ≈ ' + money(y) : '') , 3000);
+  moverPlata(() => { S.transactions.push({ ...t }); }, () => {
+    sortTx(S);
+    b.cycles = b.cycles || {}; const cy = b.cycles[c.key] = b.cycles[c.key] || {};
+    Object.assign(cy, { amount, paid:true, paidOn:t.date, txId:t.id, arrived:cy.arrived || null });
+    save(); closeSheet(); render();
+    const y = cy.arrived ? yieldOn(amount, Math.round((parseISO(t.date) - parseISO(cy.arrived)) / 864e5)) : 0;
+    toast(b.name + ' pagado' + (y >= 1 ? ' · rindió ≈ ' + money(y) : '') , 3000);
+  });
 }
 function icsFor(b){
   const c = billCycle(b), f = d => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
@@ -3741,9 +3918,8 @@ document.addEventListener('click', e => {
   if (d.padd !== undefined) { if (!PF) PF = planFor(period(ui.offset)); return itemSheet(null); }
   if (d.prep || d.prepall !== undefined || d.pexc) {
     const p = period(ui.offset), pl = planFor(p); if (!pl || !pl.from) return toast('Elige la cuenta donde llega el sueldo');
-    if (d.pexc) { planMove(pl, pl.surplus, +d.pexc, 'Sobrante del plan'); save(); render(); return toast('Sobrante movido a ' + accShort(pl.surplus)); }
-    const n = planRepartir(pl, p, d.prepall !== undefined ? null : d.prep);
-    save(); render(); return toast(n === 1 ? 'Movido' : n + ' transferencias registradas', 2600);
+    if (d.pexc) return moverPlata(() => { planMove(pl, pl.surplus, +d.pexc, 'Sobrante del plan'); }, () => { save(); render(); toast('Sobrante movido a ' + accShort(pl.surplus)); });
+    return moverPlata(() => ({ n:planRepartir(pl, p, d.prepall !== undefined ? null : d.prep) }), ({ n }) => { save(); render(); toast(n === 1 ? 'Movido' : n + ' transferencias registradas', 2600); });
   }
   if (d.pcls && IF) { IF.cls = d.pcls; document.querySelectorAll('[data-pcls]').forEach(b => b.setAttribute('aria-pressed', b === el)); return; }
   if (d.pkind && IF) { IF._g = d.pkind === 'g'; document.querySelectorAll('[data-pkind]').forEach(b => b.setAttribute('aria-pressed', b === el)); $('#i-cats').hidden = !IF._g; $('#i-fijo').hidden = !IF._g;
@@ -3942,6 +4118,7 @@ document.addEventListener('click', e => {
     else { for (const k in SOB.amt) SOB.amt[k] = 0; const each = Math.floor(SOB.left / ids.length / 1000) * 1000; ids.forEach(k => SOB.amt[k] = each); SOB.amt[ids[0]] += SOB.left - each * ids.length; }
     return sobDraw(); }
   if (d.sobgo !== undefined) { e.stopPropagation(); let n = 0;
+    return moverPlata(() => { n = 0;
     const mov = (from, to, v, note) => { S.transactions.push({ id:uid(), type:'transferencia', amount:v, date:iso(new Date()), ts:Date.now() + n, accountId:from, toAccountId:to, note, src:'sobrante' }); n++; };
     /* cada destino se llena desde las fuentes en orden. El efectivo no se puede consignar fácil: se queda en la billetera
        para el mes nuevo y su valor se repone desde la cuenta del sueldo, con una nota que lo deja claro */
@@ -3950,7 +4127,7 @@ document.addEventListener('click', e => {
       const cash = esEfectivo(f.acc);
       mov(cash ? SOB.pl.from : f.acc, acc, x, cash ? 'Sobrante en efectivo de ' + accShort(f.acc) + ', repuesto desde ' + accShort(SOB.pl.from) : 'Sobrante del periodo'); f.v -= x; v -= x; }
     if (SOB.exceso) mov(SOB.pl.surplus, excRule().ahorro, SOB.exceso, 'Excedentes por encima del techo');
-    sortTx(S); save(); SOB = null; closeSheet(); render(); dpVolver(); return toast(n === 1 ? 'Sobrante guardado' : 'Sobrante repartido en ' + n + ' bolsillos'); }
+    }, () => { sortTx(S); save(); SOB = null; closeSheet(); render(); dpVolver(); toast(n === 1 ? 'Sobrante guardado' : 'Sobrante repartido en ' + n + ' bolsillos'); }); }
 }, true);
 
 /* ---------- rubros del plan editables en la hoja del plan: mover plata entre rubros sin cambiar el total ----------
@@ -4239,7 +4416,7 @@ function xFiltered(){
   const f = ui.xf, q = norm(f.q || '').trim(), min = +f.min || 0;
   const catOk = t => { if (!f.cat) return true; const c = cat(t.categoryId); return t.categoryId === f.cat || (c && c.parentId === f.cat); };
   let list = S.transactions.filter(t => t.type !== 'ajuste' && (!f.from || t.date >= f.from) && (!f.to || t.date <= f.to) && (!f.type || t.type === f.type) && catOk(t) &&
-    (!f.acc || t.accountId === f.acc || t.toAccountId === f.acc) && t.amount >= min && (!q || norm(t.note || '').includes(q)));
+    !hiddenTx(t) && (!f.acc || t.accountId === f.acc || t.toAccountId === f.acc) && t.amount >= min && (!q || norm(t.note || '').includes(q)));
   const key = { date:t => t.date + String(t.ts || 0).padStart(14, '0'), amount:t => t.amount, note:t => norm(t.note || ''), cat:t => { const c = cat(t.categoryId), pc = parentOf(c); return pc ? pc.name + (c.parentId ? c.name : '') : ''; }, acc:t => accShort(t.accountId) }[f.sort];
   list.sort((a, b) => { const x = key(a), y = key(b); return (x > y ? 1 : x < y ? -1 : 0) * f.dir; });
   return list;
@@ -4344,7 +4521,7 @@ function cuadreTxt(id){
   const l = lastCuadre(id); if (!l) return 'Sin cuadrar';
   const d = daysAgo(l.date); return d <= 0 ? 'Cuadrada hoy' : d === 1 ? 'Cuadrada ayer' : 'Cuadrada hace ' + d + ' días';
 }
-const hiddenTx = t => (t.type === 'ajuste' && !t.amount) || (t.lig && t.src === 'deuda'); // marcas de cuadre sin diferencia y el pago interno de un apartado (se ve como una sola línea)
+const hiddenTx = t => (t.type === 'ajuste' && !t.amount) || t.src === 'dueno' || t.src === 'repone' || (t.lig && t.src === 'deuda'); // marcas de cuadre sin diferencia y el pago interno de un apartado (se ve como una sola línea)
 
 function accSheet(id, prefill){
   const a = accById(id); if (!a) return;
@@ -4403,6 +4580,7 @@ function cqCompare(){
     pistas.map(([tt, list]) => '<p class="note" style="padding:0;margin:10px 0 2px">' + tt + '</p>' + list.slice(0, 8).map(txRow).join('')).join('') + '</section>';
 
   /* acciones */
+  h += '<div class="field"><label class="label" for="cq-note">Comentario (para ajustar o dejarlo sin identificar)</label><input class="inp" id="cq-note" autocomplete="off" placeholder="Escribe tu comentario"></div><div class="err" id="cq-err"></div>';
   h += falta
     ? '<button class="btn accent block" type="button" data-cqadd="gasto">Registrar el gasto que falta</button><button class="btn block" type="button" data-cqunk>Anotarlo como gasto sin identificar</button>'
     : '<button class="btn accent block" type="button" data-cqadd="ingreso">Registrar el ingreso que falta</button>';
@@ -4415,8 +4593,8 @@ function cqCompare(){
   res.innerHTML = h;
 }
 
-function cqMark(amount, msg){
-  S.transactions.push({ id:uid(), type:'ajuste', amount, date:iso(new Date()), ts:Date.now(), accountId:CQ.id, note:'Cuadre de cuenta', src:'cuadre' });
+function cqMark(amount, msg, nota){
+  S.transactions.push({ id:uid(), type:'ajuste', amount, date:iso(new Date()), ts:Date.now(), accountId:CQ.id, note:nota || 'Cuadre de cuenta', src:'cuadre' });
   sortTx(S); save(); closeSheet(); render(); toast(msg); dpVolver();
 }
 
@@ -4452,9 +4630,11 @@ document.addEventListener('click', e => {
   if (d.cqgo !== undefined) return cqCompare();
   if (d.cqno !== undefined) { const f = $('#cq-form'), q = $('#cq-ask'); if (q) q.remove(); if (f) { f.hidden = false; f.style.display = 'flex'; } const i = $('#cq-real'); if (i) i.focus(); return; }
   if (d.cqok !== undefined) return cqMark(0, 'Cuenta cuadrada');
-  if (d.cqadj !== undefined) return cqMark(CQ.diff, 'Saldo ajustado y cuenta cuadrada');
+  const nota = notaCanon(($('#cq-note') || {}).value), sinNota = () => { $('#cq-err').textContent = 'Escribe el comentario.'; const i = $('#cq-note'); if (i) i.focus(); };
+  if (d.cqadj !== undefined) return nota ? cqMark(CQ.diff, 'Saldo ajustado y cuenta cuadrada', nota) : sinNota();
   if (d.cqunk !== undefined) {
-    S.transactions.push({ id:uid(), type:'gasto', amount:-CQ.diff, date:iso(new Date()), ts:Date.now(), accountId:CQ.id, note:'Sin identificar (cuadre)', src:'cuadre' });
+    if (!nota) return sinNota();
+    S.transactions.push({ id:uid(), type:'gasto', amount:-CQ.diff, date:iso(new Date()), ts:Date.now(), accountId:CQ.id, note:nota, src:'cuadre' });
     return cqMark(0, 'Anotado como gasto sin identificar');
   }
   if (d.cqadd) { const id = CQ.id, D = Math.abs(CQ.diff); CQ_RET = ((real) => () => accSheet(id, real))(CQ.real); txForm(null); F.type = d.cqadd; F.amount = D; F.accountId = id; F.catOpen = true; return drawForm(); }
@@ -5008,6 +5188,7 @@ function fsDraw(msg){
     const rows = FS.res, ok = rows.filter(r => !r.diff && !r.done), bad = rows.filter(r => r.diff && !r.done);
     h += '<section class="card" style="padding:12px 16px">' + rows.map((r, i) => '<div class="set"><div class="t"><b>' + esc(r.a.name) + '</b><span>Caudal ' + money(r.cau) + ' · banco ' + money(r.real) + '</span></div>' +
       (r.done ? '<span class="pos">Listo ✓</span>' : !r.diff ? '<span class="pos">Cuadra ✓</span>' : '<span style="display:flex;gap:6px;align-items:center"><b class="num ' + (r.diff < 0 ? 'neg' : 'pos') + '">' + money(r.diff, true) + '</b>' + (fsGrande(r) ? '<button class="btn sm" type="button" data-fsver="' + i + '">Revisar</button>' : '') + '<button class="btn sm' + (fsGrande(r) ? ' ghost' : '') + '" type="button" data-fsadj="' + i + '">Ajustar</button></span>') + '</div>').join('') + '</section>';
+    if (bad.length) h += '<div class="field"><label class="label" for="fs-note">Comentario del ajuste</label><input class="inp" id="fs-note" autocomplete="off" placeholder="Escribe tu comentario" value="' + esc(FS.nota || '') + '"></div>';
     if (FS.missing && FS.missing.length) h += '<p class="note" style="padding:0">No encontré en la captura: ' + esc(FS.missing.join(', ')) + '.</p>';
     const chicas = bad.filter(r => !fsGrande(r)), grandes = bad.filter(fsGrande);
     if (bad.length) h += '<button class="btn accent block" type="button" data-fsall>' + (chicas.length ? 'Ajustar ' + (chicas.length === 1 ? 'la diferencia pequeña' : 'las ' + chicas.length + ' diferencias pequeñas') + ' y marcar lo demás cuadrado' : 'Marcar como cuadradas las que coinciden') + '</button>' +
@@ -5038,7 +5219,7 @@ async function fsRun(){
   FS.busy = false; fsDraw();
 }
 function fsMark(r){
-  S.transactions.push({ id:uid(), type:'ajuste', amount:r.diff, date:iso(new Date()), ts:Date.now(), accountId:r.a.id, note:'Cuadre de cuenta', src:'cuadre' });
+  S.transactions.push({ id:uid(), type:'ajuste', amount:r.diff, date:iso(new Date()), ts:Date.now(), accountId:r.a.id, note:(r.diff && FS.nota) || 'Cuadre de cuenta', src:'cuadre' });
   r.done = true;
 }
 
@@ -5049,7 +5230,7 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   const d = el.dataset;
-  if (d.movedone) { e.stopPropagation(); const t = S.transactions.find(x => x.id === d.movedone); if (t) { delete t.pending; t.date = iso(new Date()); t.ts = Date.now(); sortTx(S); save(); render(); toast('Traslado registrado'); } return; }
+  if (d.movedone) { e.stopPropagation(); const t = S.transactions.find(x => x.id === d.movedone); if (t) moverPlata(() => { const x = S.transactions.find(y => y.id === d.movedone); delete x.pending; x.date = iso(new Date()); x.ts = Date.now(); }, () => { sortTx(S); save(); render(); toast('Traslado registrado'); }); return; }
   if (d.cardpay) { e.stopPropagation(); const a = accById(d.cardpay), pk = cardPocket(a), debt = Math.max(0, -(balances()[a.id] || 0));
     txForm(null); F.type = 'transferencia'; F.accountId = pk; F.toAccountId = a.id; F.amount = debt; F.note = 'Pago tarjeta'; return drawForm(); }
   if (d.foto !== undefined) { e.stopPropagation(); return fotoOpen(); }
@@ -5057,6 +5238,8 @@ document.addEventListener('click', e => {
   e.stopPropagation();
   if (d.fsrm) { FS.files.splice(+d.fsrm, 1); return fsDraw(); }
   if (d.fsgo !== undefined) return fsRun();
+  if ($('#fs-note')) FS.nota = notaCanon($('#fs-note').value);
+  if ((d.fsadj || (d.fsall !== undefined && FS.res.some(r => !r.done && r.diff && !fsGrande(r)))) && !FS.nota) return fsDraw('Escribe el comentario del ajuste.');
   if (d.fsadj) { fsMark(FS.res[+d.fsadj]); lsSet('foto', iso(new Date())); sortTx(S); save(); render(); return fsDraw(); }
   if (d.fsint !== undefined) { const si = FS.res.filter(r => !r.done && intCreible(r.cau, r.diff));
     intRegistrar(Object.fromEntries(si.map(r => [r.a.id, r.diff])));
@@ -5211,7 +5394,7 @@ function deudasTodas(){
   const P = deudaAcc('pagar'), C = deudaAcc('cobrar'), Z = deudaAcc('pausa'); if (!P && !C && !Z) { DCACHE = null; return []; }
   /* firma de todos los movimientos (fecha, tipo, cuentas, valor, persona…): si algo cambia, se recalcula */
   let firma = S.transactions.length + ':' + S.accounts.length;
-  { let h = 0; for (const x of S.transactions) { const s = x.id + x.date + x.type + x.amount + (x.accountId || '') + (x.toAccountId || '') + (x.auto || '') + (x.persona || '') + (x.de || '') + (x.pending ? 1 : 0) + (x.ts || 0) + (x.src || '');
+  { let h = 0; for (const x of S.transactions) { const s = x.id + x.date + x.type + x.amount + (x.accountId || '') + (x.toAccountId || '') + (x.auto || '') + (x.persona || '') + (x.de || '') + (x.pending ? 1 : 0) + (x.ts || 0) + (x.src || '') + (x.fund || '');
       for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; } firma += ':' + h; }
   if (DCACHE && DCACHE.tx === S.transactions && DCACHE.firma === firma) return DCACHE.out;
   const abonos = {}, porPersona = [], sobra = [];
@@ -5276,7 +5459,7 @@ function ajenaPersonas(){
   for (const it of items) { if (it.k === 'cobrar' && it.t.de) prestamo.set(it.t.id, it); for (const a of it.abonos) (deTx.get(a.id) || deTx.set(a.id, []).get(a.id)).push({ it, v:a.amount }); }
   const guarda = new Map(items.filter(it => it.guardo).map(it => [it.t.id, it]));
   if (!guarda.size) return m;
-  const per = n => { const k = normP(n) || '_'; if (!m.has(k)) m.set(k, { nombre:(n || '').trim(), suya:0, fuera:0, usado:0, acc:{} }); return m.get(k); };
+  const per = n => { const k = normP(n) || '_'; if (!m.has(k)) m.set(k, { nombre:(n || '').trim(), suya:0, fuera:0, usado:0, acc:{}, usos:[] }); return m.get(k); };
   const propia = id => { const a = accById(id); return !!a && !esDeuda(a) && !isCard(a); };
   const bal = {}, held = {}; /* held[cuenta] = Map(clave → valor) */
   const H = id => held[id] || (held[id] = new Map()), totH = id => { let s = 0; for (const v of H(id).values()) s += v; return s; };
@@ -5290,6 +5473,15 @@ function ajenaPersonas(){
   for (const t of tx) {
     const a = t.amount;
     if (t.type === 'transferencia' && t.pending) continue;
+    /* acomodo (dueno.js): su plata pasa de una cuenta a otra sin que cambie ningún saldo, o repones la que usaste */
+    if (t.src === 'dueno' || t.src === 'repone') { const k = normP(t.de);
+      if (m.has(k) && propia(t.fund)) { let q = a; if (t.src === 'dueno') q = sacar(t.accountId, k, a); else m.get(k).usado -= Math.min(a, m.get(k).usado);
+        if (q) { const h = H(t.fund); h.set(k, (h.get(k) || 0) + q); } desborde(t.fund, null, t); }
+      continue; }
+    /* transferencia en la que dijiste de quién era la plata que pasabas (Acomodar › La paso en el banco) */
+    if (t.type === 'transferencia' && t.de && t.src !== 'deuda' && propia(t.accountId) && propia(t.toAccountId)) { const k = normP(t.de), q = sacar(t.accountId, k, a);
+      bal[t.accountId] = (bal[t.accountId] || 0) - a; bal[t.toAccountId] = (bal[t.toAccountId] || 0) + a; if (q) { const h = H(t.toAccountId); h.set(k, (h.get(k) || 0) + q); }
+      desborde(t.accountId, t.toAccountId, t); continue; }
     /* recibiste plata de alguien */
     if (guarda.has(t.id)) { const p = per(t.persona); bal[t.toAccountId] = (bal[t.toAccountId] || 0) + a; if (propia(t.toAccountId)) { const h = H(t.toAccountId), k = normP(p.nombre) || '_'; h.set(k, (h.get(k) || 0) + a); } continue; }
     /* devolviste su plata, o te pagaron un préstamo hecho con plata de otros */
@@ -5302,26 +5494,26 @@ function ajenaPersonas(){
         if (it.guardo) { resto -= v; quitarPersona(normP(it.t.persona) || '_', v, t.accountId); }
         else if (prestamo.has(it.t.id) && propia(t.toAccountId)) { resto -= v; const k = normP(it.t.de); per(it.t.de); const h = H(t.toAccountId); h.set(k, (h.get(k) || 0) + v); }
       }
-      if (propia(t.accountId)) desborde(t.accountId, null);
+      if (propia(t.accountId)) desborde(t.accountId, null, t);
       continue;
     }
     /* prestaste plata de otra persona */
     if (prestamo.has(t.id)) { bal[t.accountId] = (bal[t.accountId] || 0) - a; const k = normP(t.de); if (m.has(k)) { let v = a - sacar(t.accountId, k, a);
         for (const c of Object.keys(held)) { if (v <= 0) break; v -= sacar(c, k, v); } m.get(k).usado = Math.max(0, m.get(k).usado - v); }
-      desborde(t.accountId, null); continue; }
+      desborde(t.accountId, null, t); continue; }
     /* todo lo demás: entradas suman; salidas toman primero tu plata */
     const sale = t.type === 'gasto' ? t.accountId : t.type === 'transferencia' ? t.accountId : t.type === 'ajuste' && a < 0 ? t.accountId : null;
     const entra = t.type === 'ingreso' || (t.type === 'ajuste' && a > 0) ? t.accountId : t.type === 'transferencia' ? t.toAccountId : null;
     const v = Math.abs(a);
     if (sale) bal[sale] = (bal[sale] || 0) - v;
     if (entra) bal[entra] = (bal[entra] || 0) + v;
-    if (sale && propia(sale)) desborde(sale, t.type === 'transferencia' && propia(t.toAccountId) ? t.toAccountId : null);
+    if (sale && propia(sale)) desborde(sale, t.type === 'transferencia' && propia(t.toAccountId) ? t.toAccountId : null, t);
   }
   /* si en una cuenta queda menos plata que la de otros, lo que falta salió con este movimiento: va a la cuenta destino o queda como usado */
-  function desborde(id, destino){
+  function desborde(id, destino, por){
     const tot = totH(id), sobra = tot - Math.max(0, bal[id] || 0); if (sobra <= 0) return;
     for (const [k, v] of H(id)) { if (!v) continue; const q = Math.round(sobra * v / tot); H(id).set(k, v - q);
-      if (destino) { const h = H(destino); h.set(k, (h.get(k) || 0) + q); } else if (m.has(k)) m.get(k).usado += q; }
+      if (destino) { const h = H(destino); h.set(k, (h.get(k) || 0) + q); } else if (m.has(k)) { m.get(k).usado += q; if (q && por) m.get(k).usos.push({ id:por.id, v:q, d:por.date, ts:por.ts || 0, nota:por.note || '' }); } }
   }
   /* cuadre final con lo que dice Personas: nunca se pierde ni se inventa plata de otros */
   for (const [k, p] of m) {
@@ -5497,11 +5689,13 @@ document.addEventListener('click', e => {
     const v = leerPesos($('#dp-amt').value), { it } = DP, err = m => { $('#dp-err').textContent = m; };
     if (!v) return err('Escribe el valor.'); if (v > it.falta) return err('Es más de lo que falta (' + money(it.falta) + ').'); if (!DP.acc) return err('Elige la cuenta.');
     const nota = notaPersonaLeer('dp-note'); if (!nota) return err('Escribe el comentario.');
-    const D = deudaAcc(it.k), pagar = it.k !== 'cobrar';
-    S.transactions.push({ id:uid(), type:'transferencia', amount:v, date:iso(new Date()), ts:Date.now(), accountId:pagar ? DP.acc : D.id, toAccountId:pagar ? D.id : DP.acc,
-      note:nota, src:'deuda', auto:it.t.id, ...(it.t.persona ? { persona:it.t.persona } : {}) });
-    sortTx(S); save(); DP = null; closeSheet(); render(); dpVolver();
-    return toast(v === it.falta ? (it.guardo ? 'Plata devuelta' : pagar ? 'Deuda pagada' : 'Préstamo saldado') : 'Abono registrado · faltan ' + money(it.falta - v)); }
+    const D = deudaAcc(it.k), pagar = it.k !== 'cobrar', cuenta = DP.acc;
+    const e2 = conReglas(() => { S.transactions.push({ id:uid(), type:'transferencia', amount:v, date:iso(new Date()), ts:Date.now(), accountId:pagar ? cuenta : D.id, toAccountId:pagar ? D.id : cuenta,
+        note:nota, src:'deuda', auto:it.t.id, ...(it.t.persona ? { persona:it.t.persona } : {}) }); },
+      () => { sortTx(S); save(); DP = null; closeSheet(); render(); dpVolver();
+        toast(v === it.falta ? (it.guardo ? 'Plata devuelta' : pagar ? 'Deuda pagada' : 'Préstamo saldado') : 'Abono registrado · faltan ' + money(it.falta - v)); },
+      { libres:it.guardo ? [normP(it.t.persona)] : [] });
+    if (e2) err(e2); return; }
 }, true);
 document.addEventListener('input', e => { if (e.target.id === 'dp-amt') pesosCampo(e.target); });
 
@@ -5608,8 +5802,8 @@ document.addEventListener('input', e => {
    guardo: tienes plata de otra persona en una de tus cuentas: está ahí, pero no es tuya (resta del disponible).
    preste: le prestaste a alguien: sale de tu cuenta y queda por cobrar. */
 const DN_TIPOS = [
+  ['guardo', 'Me dejó o prestó plata', 'Está en una de tus cuentas, pero es de otra persona: no cuenta como tuya hasta que se la devuelvas.'],
   ['debo', 'Le debo a alguien', 'La plata no está en tus cuentas. Queda en pausa y no resta de tu disponible hasta que la pagues.'],
-  ['guardo', 'Tengo plata de alguien', 'Está en una de tus cuentas, pero es de otra persona: no cuenta como tuya hasta que se la devuelvas.'],
   ['preste', 'Le presté a alguien', 'Sale de tu cuenta y queda por cobrar. No suma a tu disponible hasta que te pague.']
 ];
 let DN = null;
@@ -5622,7 +5816,7 @@ function deudaRepetir(){
     if (!tipo) continue; const k = tipo + '|' + normP(t.persona); if (vistos.has(k)) continue; vistos.add(k);
     r.push({ tipo, persona:t.persona.trim(), amt:Math.abs(t.amount), acc:tipo === 'guardo' ? t.toAccountId : tipo === 'preste' ? t.accountId : null, de:t.de || '' });
   }
-  return r.slice(0, 6);
+  return r.slice(0, 3);
 }
 const DN_CORTO = { debo:'le debo', guardo:'plata suya', preste:'le presté' };
 function deudaNuevaSheet(k){
@@ -5632,8 +5826,8 @@ function deudaNuevaSheet(k){
 function deudaNuevaDraw(){
   const [, , ayuda] = DN_TIPOS.find(x => x[0] === DN.tipo), cuenta = DN.tipo !== 'debo';
   const b = balances(), aj = ajenaPorCuenta(b), opts = cuentasElegibles(b, DN.acc).filter(a => !isCard(a)), gente = personasUsadas();
-  const h = '<div class="sheet-h"><b id="sheet-title">Nueva deuda</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form dnueva">' +
-    (DN.rep.length ? '<div class="field"><span class="label">Repetir uno anterior · cambia el valor si hace falta</span><div class="pills">' + DN.rep.map((q, i) => '<button type="button" class="pill" data-dnrep="' + i + '">' + esc(q.persona) + ' · ' + DN_CORTO[q.tipo] + ' · ' + short(q.amt) + '</button>').join('') + '</div></div>' : '') +
+  const h = '<div class="sheet-h"><b id="sheet-title">Plata con otra persona</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form dnueva">' +
+    (DN.rep.length ? '<div class="field"><span class="label">Rápidos</span><div class="pills">' + DN.rep.map((q, i) => '<button type="button" class="pill" data-dnrep="' + i + '">' + esc(q.persona) + ' · ' + DN_CORTO[q.tipo] + '</button>').join('') + '</div></div>' : '') +
     '<div class="field"><span class="label">¿Qué pasó?</span><div class="chips">' + DN_TIPOS.map(([id, t]) => '<button type="button" class="chip" data-dntipo="' + id + '" aria-pressed="' + (DN.tipo === id) + '">' + t + '</button>').join('') + '</div><span class="tile-s">' + ayuda + '</span></div>' +
     '<div class="field"><label class="label" for="dn-persona">¿Con quién?</label><input class="inp" id="dn-persona" value="' + esc(DN.persona) + '" placeholder="Nombre de la persona" autocomplete="off"><span class="tile-s" id="dn-sum">' + dnSuma() + '</span>' +
       (gente.length ? '<div class="chips" style="margin-top:8px">' + gente.map(g => '<button type="button" class="chip" data-dnper="' + esc(g) + '" aria-pressed="' + (DN.persona.toLowerCase() === g.toLowerCase()) + '">' + esc(g) + '</button>').join('') + '</div>' : '') + '</div>' +
@@ -5668,15 +5862,16 @@ document.addEventListener('click', e => {
   if (!DN || !el.closest('.dnueva')) return;
   e.stopPropagation(); dnLeer();
   if (d.dntipo) { DN.tipo = d.dntipo; return deudaNuevaDraw(); }
-  if (d.dnrep !== undefined) { const q = DN.rep[+d.dnrep]; if (!q) return; DN.tipo = q.tipo; DN.persona = q.persona; DN.amt = q.amt; DN.de = q.tipo === 'preste' ? q.de : ''; if (q.acc && accById(q.acc)) DN.acc = q.acc; deudaNuevaDraw(); return setTimeout(() => { const i = $('#dn-amt'); if (i) { i.focus(); try { i.select(); } catch (_) {} } }, 60); }
+  if (d.dnrep !== undefined) { const q = DN.rep[+d.dnrep]; if (!q) return; DN.tipo = q.tipo; DN.persona = q.persona; DN.de = q.tipo === 'preste' ? q.de : ''; if (q.acc && accById(q.acc)) DN.acc = q.acc; deudaNuevaDraw(); return setTimeout(() => { const i = $('#dn-amt'); if (i) { i.focus(); try { i.select(); } catch (_) {} } }, 60); }
   if (d.dnper) { DN.persona = d.dnper; return deudaNuevaDraw(); }
   if (d.dnacc) { DN.acc = d.dnacc; return deudaNuevaDraw(); }
   if (d.dnde !== undefined) { DN.de = d.dnde; if (DN.de) { const l = ajenaLibre(DN.de); if (l.acc) DN.acc = l.acc; } return deudaNuevaDraw(); }
   if (d.dngo !== undefined) {
     const nota = notaPersonaLeer('dn-note');
     if (DN.persona && DN.amt && !nota) { $('#dn-err').textContent = 'Escribe el comentario.'; return; }
-    const r = deudaNuevaAplicar({ ...DN, note:nota }); if (r.err) { $('#dn-err').textContent = r.err; return; }
-    sortTx(S); save(); DN = null; closeSheet(); render(); return toast(r.msg);
+    const o = { ...DN, note:nota };
+    const e2 = conReglas(() => deudaNuevaAplicar(o), r => { sortTx(S); save(); DN = null; closeSheet(); render(); toast(r.msg); }, { libres:o.tipo === 'preste' && o.de ? [normP(o.de)] : [] });
+    if (e2) $('#dn-err').textContent = e2; return;
   }
 }, true);
 document.addEventListener('input', e => { if (e.target.id === 'dn-amt') pesosCampo(e.target);
@@ -5752,6 +5947,7 @@ function vPersonas(){
   let h = '<div class="hello"><h1>Personas</h1><p>Con quién tienes plata pendiente</p></div>' +
     '<section class="card glow"><div class="stats3"><div><span>Le debes</span><b class="num' + (s('debes') ? ' neg' : '') + '">' + money(s('debes')) + '</b></div>' +
     '<div><span>De otros</span><b class="num' + (s('suya') ? ' warn' : '') + '">' + money(s('suya')) + '</b></div><div><span>Te deben</span><b class="num">' + money(s('teDebe')) + '</b></div></div>' +
+    '<div class="qa q4" style="margin-top:12px">' + [['data-dnueva="pagar"', '📥', 'Me dejó'], ['data-dnueva="cobrar"', '📤', 'Le presté'], ['data-dnueva="pausa"', '🕓', 'Le debo'], ['data-acomodar=""', '⇄', 'Acomodar']].map(([a, i, t]) => '<button type="button" ' + a + '><span class="qa-i">' + i + '</span>' + t + '</button>').join('') + '</div>' +
     '<p class="note" style="padding:0;margin:10px 0 0">La plata de otros está en tus cuentas, pero no es tuya: no cuenta en tu disponible. Lo que te deben no suma hasta que te paguen.</p></section>';
   const sob = deudaSobrantes();
   if (sob.length) h += '<section class="card"><div class="card-h"><h2>Revisa estos pagos</h2><span class="aside warn">' + money(sob.reduce((s, x) => s + x.v, 0)) + '</span></div>' +
@@ -5778,24 +5974,32 @@ function personaSheet(key){
   const accion = (k, txt) => p[k] ? '<button class="btn accent block" type="button" data-ppagar="' + k + '">' + txt + ' · ' + money(p[k]) + '</button>' : '';
   const ev = [];
   for (const it of p.items) {
-    ev.push({ d:it.t.date, ts:it.t.ts || 0, id:it.t.id, v:it.monto, sube:true, txt:it.k === 'cobrar' ? 'Le prestaste' + (it.t.de ? ' plata de ' + it.t.de : '') : it.guardo && it.t.lig ? 'Apartaste para pagarle' + (it.t.toAccountId ? ' en ' + accShort(it.t.toAccountId) : '') : it.guardo ? 'Te dejó su plata' + (it.t.toAccountId ? ' en ' + accShort(it.t.toAccountId) : '') : it.k === 'pausa' ? 'Le quedaste debiendo' : 'Pagó por ti', nota:deudaAuto(it.t) ? '' : deudaConcepto(it.t) });
-    for (const a of it.abonos) { if (a.lig) continue; /* el apartado ya sale como una sola línea (la de su plata) */ const ya = ev.find(e => e.tx && e.id === a.id); if (ya) { ya.v += a.amount; continue; } ev.push({ d:a.date, ts:a.ts || 0, id:a.id, tx:true, v:a.amount, sube:false, txt:it.k === 'cobrar' ? 'Te pagó' : it.guardo ? 'Le devolviste' : 'Le pagaste', nota:(a.note ? a.note + ' · ' : '') + accShort(it.k === 'cobrar' ? a.toAccountId : a.accountId) }); }
+    ev.push({ d:it.t.date, ts:it.t.ts || 0, id:it.t.id, v:it.monto, sube:true, kind:1, txt:it.k === 'cobrar' ? 'Le prestaste' + (it.t.de ? ' plata de ' + it.t.de : '') : it.guardo && it.t.lig ? 'Apartaste para pagarle' + (it.t.toAccountId ? ' en ' + accShort(it.t.toAccountId) : '') : it.guardo ? 'Te dejó su plata' + (it.t.toAccountId ? ' en ' + accShort(it.t.toAccountId) : '') : it.k === 'pausa' ? 'Le quedaste debiendo' : 'Pagó por ti', nota:it.t.note || '' });
+    for (const a of it.abonos) { if (a.lig) continue; /* el apartado ya sale como una sola línea (la de su plata) */ const ya = ev.find(e => e.tx && e.id === a.id); if (ya) { ya.v += a.amount; continue; } ev.push({ d:a.date, ts:a.ts || 0, id:a.id, tx:true, v:a.amount, sube:false, txt:a.note || (it.k === 'cobrar' ? 'Te pagó' : it.guardo ? 'Le devolviste' : 'Le pagaste'), nota:(it.k === 'cobrar' ? 'Te pagó · ' : it.guardo ? 'Le devolviste · ' : 'Le pagaste · ') + accShort(it.k === 'cobrar' ? a.toAccountId : a.accountId) }); }
   }
   /* préstamos hechos con su plata: siguen siendo suyos, pero los tiene otra persona */
   for (const it of deudasTodas()) if (it.k === 'cobrar' && it.t.de && normP(it.t.de) === p.key)
     ev.push({ d:it.t.date, ts:it.t.ts || 0, id:it.t.id, v:it.monto, sube:true, txt:'Prestaste de su plata' + (it.t.persona ? ' a ' + it.t.persona : ''), nota:it.falta ? 'faltan ' + money(it.falta) : 'ya te pagaron' });
   const AP = ajenaPersonas().get(p.key);
+  /* cuando se usó su plata y cuando se acomodó */
+  if (AP) for (const u of AP.usos) ev.push({ d:u.d, ts:u.ts, id:u.id, tx:true, v:u.v, sube:true, txt:u.nota || 'Gasto', nota:'Usaste su plata' });
+  for (const t of S.transactions) if ((t.src === 'dueno' || t.src === 'repone') && normP(t.de) === p.key)
+    ev.push({ d:t.date, ts:t.ts || 0, id:t.id, v:t.amount, acomodo:true, txt:t.src === 'repone' ? 'Repusiste su plata en ' + accShort(t.fund) : 'Su plata pasó de ' + accShort(t.accountId) + ' a ' + accShort(t.fund), nota:'Acomodo' });
   /* dónde está su plata: suma exactamente lo que tienes suyo */
-  const donde = AP && p.suya ? Object.keys(AP.acc).map(id => esc(accShort(id)) + ' ' + money(AP.acc[id])).concat(AP.fuera ? ['prestados ' + money(AP.fuera)] : [], AP.usado ? ['ya usados ' + money(AP.usado) + ' (debes reponerlos)'] : []) : [];
+  const fila = (txt, v, mover) => '<div class="set"><div class="t"><b>' + txt + '</b></div><span class="num">' + money(v) + '</span>' + (mover ? '<button type="button" class="pill" data-acomodar="' + esc(p.key + '|' + mover) + '">Mover</button>' : '') + '</div>';
+  const donde = AP && p.suya ? Object.keys(AP.acc).map(id => fila(esc(accShort(id)), AP.acc[id], id)).join('') + (AP.fuera ? fila('Prestada a otra persona', AP.fuera) : '') + (AP.usado ? fila('La usaste: por reponer', AP.usado, '_usado') : '') : '';
+  /* el comentario es el título; qué fue queda debajo */
+  for (const x of ev) if (x.kind && x.nota) { const c = x.nota; x.nota = x.txt; x.txt = c; }
   ev.sort((a, b) => b.d.localeCompare(a.d) || b.ts - a.ts);
   const h = '<div class="sheet-h"><b id="sheet-title">' + esc(p.nombre) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form pers">' +
     '<section class="card glow" style="padding:16px"><div class="stats3"><div><span>Le debes</span><b class="num' + (p.debes ? ' neg' : '') + '">' + money(p.debes) + '</b></div><div><span>Tienes suyo</span><b class="num' + (p.suya ? ' warn' : '') + '">' + money(p.suya) + '</b></div><div><span>Te debe</span><b class="num">' + money(p.teDebe) + '</b></div></div>' +
     (personaAbierta(p) ? '' : '<p class="note" style="padding:0;margin:10px 0 0">A paz y salvo ✓</p>') +
-    (donde.length ? '<p class="note" style="padding:0;margin:10px 0 0">Su plata está así: ' + donde.join(' · ') + '.</p>' : '') + '</section>' +
+    '</section>' + (donde ? '<div><span class="label">Dónde está su plata</span>' + donde + '</div>' : '') +
     accion('debes', 'Pagarle') + (p.debes ? '<button class="btn ghost block" type="button" data-ppagar="apartar">Apartar para pagarle · ' + money(p.debes) + '</button><p class="note" style="padding:0;margin:-6px 0 0">Usa tu plata de una cuenta, pero se queda ahí: pasa a ser suya y baja lo que le debes.</p>' : '') + accion('suya', 'Devolverle su plata') + accion('teDebe', 'Registrar que te pagó') +
     (p.key !== '_' ? '<button class="btn ghost block" type="button" data-buscar="persona:' + esc(p.key) + '">Ver todos sus movimientos</button>' : '') +
     '<div class="field"><span class="label">Agregar con ' + esc(p.nombre) + '</span><div class="chips">' + DN_TIPOS.map(([id, t]) => '<button type="button" class="chip" data-pnueva="' + id + '">+ ' + t.replace(' a alguien', '').replace(' de alguien', ' suya') + '</button>').join('') + '</div><span class="tile-s">Se suma a su total.</span></div>' +
-    '<div><span class="label">Historial</span>' + ev.map(x => '<button class="set deuda" type="button" ' + (x.tx ? 'data-tx' : 'data-dver') + '="' + esc(x.id) + '"><span class="t"><b>' + esc(x.txt) + '</b><span>' + fmtShort(parseISO(x.d)) + (x.nota ? ' · ' + esc(x.nota) : '') + '</span></span><span class="num' + (x.sube ? '' : ' pos') + '">' + (x.sube ? '' : '✓ ') + money(x.v) + '</span></button>').join('') + '</div></div>';
+    '<div><span class="label">Historial</span>' + ev.map(x => x.acomodo ? '<div class="set deuda"><span class="t"><b>' + esc(x.txt) + '</b><span>' + fmtShort(parseISO(x.d)) + ' · ' + x.nota + '</span></span><span class="num">' + money(x.v) + '</span><button type="button" class="pill" data-undueno="' + esc(x.id) + '">Deshacer</button></div>'
+      : '<button class="set deuda" type="button" ' + (x.tx ? 'data-tx' : 'data-dver') + '="' + esc(x.id) + '"><span class="t"><b>' + esc(x.txt) + '</b><span>' + fmtShort(parseISO(x.d)) + (x.nota ? ' · ' + esc(x.nota) : '') + '</span></span><span class="num' + (x.sube ? '' : ' pos') + '">' + (x.sube ? '' : '✓ ') + money(x.v) + '</span></button>').join('') + '</div></div>';
   if ($('#sheet').hidden) openSheet(h); else $('#sheet').innerHTML = '<div class="grab"></div>' + h;
 }
 
@@ -5820,7 +6024,7 @@ function personaPagoAplicar(key, k, v, acc, fecha, nota){
   if (!p) return { err:'No encontré a esa persona.' };
   if (!v) return { err:'Escribe el valor.' }; if (v > p[K]) return { err:'Es más del total (' + money(p[K]) + ').' }; if (!accById(acc)) return { err:'Elige la cuenta.' };
   if (ap) { const b = balances(), propia = (b[acc] || 0) - ((ajenaPorCuenta()[acc] || {}).v || 0);
-    if (v > propia) return { err:'En ' + accShort(acc) + ' solo tienes ' + money(Math.max(0, propia)) + ' tuyos (el resto es de otras personas). Elige otra cuenta o un valor menor.' }; }
+    if (v > propia) return { err:'En ' + accShort(acc) + ' solo tienes ' + money(Math.max(0, propia)) + ' tuyos (el resto es de otras personas). Elige otra cuenta, o acomoda la plata primero (Personas › Acomodar).' }; }
   /* un solo movimiento por pago (auto '*clase'): Caudal lo reparte por dentro entre sus deudas, de la más vieja a la más nueva.
      Solo si lo que le debes está en dos cuentas de deuda distintas (Por pagar y En pausa) quedan dos movimientos, uno por cada una. */
   let resta = v, n = 0; const ahora = Date.now(), dia = fecha || iso(new Date()), porCuenta = new Map();
@@ -5843,8 +6047,9 @@ function personaPagoAplicar(key, k, v, acc, fecha, nota){
 }
 function personaPagoGuardar(){
   const nota = notaPersonaLeer('pp-note'); if (!nota) { $('#pp-err').textContent = 'Escribe el comentario.'; return; }
-  const r = personaPagoAplicar(PP.key, PP.k, leerPesos($('#pp-amt').value), PP.acc, null, nota); if (r.err) { $('#pp-err').textContent = r.err; return; }
-  PP = null; sortTx(S); save(); render(); personaSheet(r.key); toast(r.msg);
+  const { key, k, acc } = PP, v = leerPesos($('#pp-amt').value);
+  const e = conReglas(() => personaPagoAplicar(key, k, v, acc, null, nota), r => { PP = null; sortTx(S); save(); render(); personaSheet(r.key); toast(r.msg); }, { libres:k === 'suya' ? [key] : [] });
+  if (e) $('#pp-err').textContent = e;
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
@@ -6182,13 +6387,13 @@ document.addEventListener('click', e => {
   if (d.dpdia !== undefined) { dpMarcar(p, 'dia'); return diaPagoOpen(); }
   if (d.dpcq) { DPV = true; return accSheet(d.dpcq); }
   if (d.dppay) { const c = accById(d.dppay), debe = Math.max(0, -(balances()[c.id] || 0)); if (!debe) return diaPagoOpen();
-    S.transactions.push({ id:uid(), type:'transferencia', amount:debe, date:iso(new Date()), ts:Date.now(), accountId:c.card.pocket, toAccountId:c.id, note:'Pago tarjeta', src:'diapago' });
-    sortTx(S); save(); render(); toast('Pago registrado: hazlo igual en el banco'); return diaPagoOpen(); }
-  if (d.dpsal) { const sal = sueldosDe(p)[0]; if (sal) { S.transactions.push({ id:uid(), type:'transferencia', amount:+d.dpsal, date:iso(new Date()), ts:Date.now(), accountId:sal.accountId, toAccountId:pl.from, note:'Sueldo a ' + accShort(pl.from), src:'diapago' }); sortTx(S); save(); render(); }
+    return moverPlata(() => { S.transactions.push({ id:uid(), type:'transferencia', amount:debe, date:iso(new Date()), ts:Date.now(), accountId:c.card.pocket, toAccountId:c.id, note:'Pago tarjeta', src:'diapago' }); },
+      () => { sortTx(S); save(); render(); toast('Pago registrado: hazlo igual en el banco'); diaPagoOpen(); }); }
+  if (d.dpsal) { const sal = sueldosDe(p)[0]; if (sal) { return moverPlata(() => { S.transactions.push({ id:uid(), type:'transferencia', amount:+d.dpsal, date:iso(new Date()), ts:Date.now(), accountId:sal.accountId, toAccountId:pl.from, note:'Sueldo a ' + accShort(pl.from), src:'diapago' }); }, () => { sortTx(S); save(); render(); diaPagoOpen(); }); }
     return diaPagoOpen(); }
-  if (d.dpreparto !== undefined) { const n = planRepartir(pl, p); save(); render(); toast(n === 1 ? 'Movido' : n + ' transferencias registradas'); return diaPagoOpen(); }
+  if (d.dpreparto !== undefined) return moverPlata(() => ({ n:planRepartir(pl, p) }), ({ n }) => { save(); render(); toast(n === 1 ? 'Movido' : n + ' transferencias registradas'); diaPagoOpen(); });
   if (d.dpextra) { const dif = sueldosDe(p).reduce((a, t) => a + t.amount, 0) - pl.income;
-    if (dif > 0) { S.transactions.push({ id:uid(), type:'transferencia', amount:dif, date:iso(new Date()), ts:Date.now(), accountId:pl.from, toAccountId:d.dpextra, note:'Extra del sueldo', src:'diapago' }); sortTx(S); save(); render(); }
+    if (dif > 0) return moverPlata(() => { S.transactions.push({ id:uid(), type:'transferencia', amount:dif, date:iso(new Date()), ts:Date.now(), accountId:pl.from, toAccountId:d.dpextra, note:'Extra del sueldo', src:'diapago' }); }, () => { sortTx(S); save(); render(); diaPagoOpen(); });
     return diaPagoOpen(); }
   if (d.dpincome !== undefined) { pl.income = sueldosDe(p).reduce((a, t) => a + t.amount, 0); save(); render(); toast('Plan actualizado'); return diaPagoOpen(); }
   if (d.dpok !== undefined) { dpMarcar(p, 'extra'); return diaPagoOpen(); }
@@ -7204,7 +7409,7 @@ function openSheet(html){
   requestAnimationFrame(() => { sh.classList.add('on'); sc.classList.add('on'); });
 }
 function closeSheet(){
-  sheetClosed();
+  sheetClosed(); duenoCerrar(); AC = null;
   const sh = $('#sheet'), sc = $('#scrim');
   sh.classList.remove('on'); sc.classList.remove('on');
   setTimeout(() => { sh.hidden = true; sc.hidden = true; sh.innerHTML = ''; sh.className = 'sheet'; }, 260);
@@ -7267,7 +7472,7 @@ function drawForm(){
     h += '<div class="field"><span class="label">Cuenta</span>' + accChips('accountId') + '</div><div class="seg" role="group" aria-label="Sentido del ajuste"><button type="button" data-sign="1" aria-pressed="' + (F.amount >= 0) + '">Sumar al saldo</button><button type="button" data-sign="-1" aria-pressed="' + (F.amount < 0) + '">Restar al saldo</button></div>';
   }
   /* la nota va a lo ancho y crece con el texto, para leerla completa al abrir el movimiento */
-  h += '<div class="field"><label class="label" for="f-note">Concepto</label><textarea class="inp fnote" id="f-note" rows="1" autocomplete="off" placeholder="Ej.: Mercado, Tienda mamá">' + esc(F.note) + '</textarea>' + notasChips() + '</div>' +
+  h += '<div class="field"><label class="label" for="f-note">Comentario</label><textarea class="inp fnote" id="f-note" rows="1" autocomplete="off" placeholder="Ej.: Mercado, Tienda mamá">' + esc(F.note) + '</textarea>' + notasChips() + '</div>' +
     '<div class="field"><label class="label" for="f-date">Fecha</label><input class="inp" type="date" id="f-date" value="' + F.date + '"></div>';
   if (F.type === 'gasto' || F.type === 'ingreso') { masOn = masOn || !!F.pending; mas += '<button type="button" class="pill pendt" id="f-pend" aria-pressed="' + !!F.pending + '">' + (F.pending ? '◐ Valor aproximado: por confirmar' : '◐ ¿No recuerdas el valor exacto? Márcalo por confirmar') + '</button>'; }
   if (mas) h += '<details class="howto masop"' + (masOn || F.masOpen ? ' open' : '') + '><summary>Más opciones</summary><div class="masop-in">' + mas + '</div></details>';
@@ -7399,7 +7604,7 @@ function submitForm(){
   syncForm();
   const err = m => { $('#f-err').textContent = m; };
   if (!F.amount) return err('Escribe el valor.');
-  if (F.type !== 'ajuste' && !String(F.note || '').trim()) { const n = $('#f-note'); if (n) n.focus(); return err('Escribe el concepto: así sabes después a qué se debió. Toca uno de los habituales si aplica.'); }
+  if (!String(F.note || '').trim()) { const n = $('#f-note'); if (n) n.focus(); return err('Escribe el comentario: es el título con el que queda en el historial.'); }
   if ((F.type === 'gasto' || F.type === 'ingreso') && !F.parent) return err('Elige una categoría.');
   if (!F.accountId) return err('Elige una cuenta.');
   { const it = F.id && deudaItem(F.id); if (it && it.pagado > Math.abs(F.amount)) return err('Ya tiene abonos por ' + money(it.pagado) + ': el valor no puede ser menor.'); }
@@ -7408,7 +7613,6 @@ function submitForm(){
      (el pago interno) toma el mismo valor, fecha, cuenta y persona; su comentario no se toca. No puede dejar de ser plata suya
      que entra a una cuenta tuya, porque el pago interno quedaría suelto: para eso se elimina y se aparta de nuevo. */
   const ligViejo = F.id && S.transactions.find(x => x.id === F.id && x.lig);
-  const ligPar = ligViejo ? S.transactions.find(x => x.lig === ligViejo.lig && x.id !== ligViejo.id) : null;
   if (ligViejo && (F.type !== 'transferencia' || F.accountId !== ligViejo.accountId || esDeuda(accById(F.toAccountId))))
     return err('Es plata apartada: aquí puedes cambiar el valor, la fecha, la cuenta donde queda y el comentario. Para otra cosa, elimínala y apártala de nuevo.');
   splitIgual();
@@ -7425,6 +7629,7 @@ function submitForm(){
     if (F.ajena.devuelto && !F.ajena.abonos && !F.ajena.acc) return err('Elige a qué cuenta te llegó lo que te devolvió.');
   }
   const t = { id: F.id || uid(), type:F.type, amount: F.type === 'ajuste' ? F.amount : Math.abs(F.amount), date:F.date, ts:Date.now(), accountId:F.accountId, note:notaCanon(F.note) };
+  { const o = F.id && S.transactions.find(x => x.id === F.id); if (o && o.note === F.note) t.note = o.note; } /* lo que no tocaste se queda exactamente igual */
   if (F.type === 'gasto' || F.type === 'ingreso') t.categoryId = F.sub || F.parent;
   if (F.type === 'transferencia') { t.toAccountId = F.toAccountId; if (F.parent && esDeuda(accById(F.toAccountId))) t.categoryId = F.parent; }
   if (F.pending && (F.type === 'gasto' || F.type === 'ingreso')) t.pending = true;
@@ -7434,8 +7639,12 @@ function submitForm(){
   if (grp) { t.grp = grp; t.amount = Math.abs(F.amount) - partsSum() - exA - aj; }
   if (!F.id && !F.dupOk && S.transactions.some(x => x.type === t.type && x.amount === t.amount && x.date === t.date && x.accountId === t.accountId)) {
     F.dupOk = true; return err('Ya tienes un movimiento igual ese día en esta cuenta. Si es otro distinto, toca Guardar otra vez.'); }
+  const base = { ...t };
+  const aplicar = () => {
+  const t = { ...base };
+  const ligPar = ligViejo ? S.transactions.find(x => x.lig === ligViejo.lig && x.id !== ligViejo.id) : null;
   const i = S.transactions.findIndex(x => x.id === t.id);
-  if (i >= 0) { const o = S.transactions[i]; t.ts = o.ts || t.ts; if (o.src) t.src = o.src; if (o.auto) t.auto = o.auto; if (o.de && esDeuda(accById(t.toAccountId))) t.de = o.de; if (o.pending && t.type === 'transferencia') t.pending = true;
+  if (i >= 0) { const o = S.transactions[i]; t.ts = o.ts || t.ts; if (o.src) t.src = o.src; if (o.auto) t.auto = o.auto; if (o.de && t.type === 'transferencia' && (esDeuda(accById(t.toAccountId)) || !esDeuda(accById(o.toAccountId)))) t.de = o.de; if (o.fund && (o.src === 'dueno' || o.src === 'repone')) t.fund = o.fund; if (o.pending && t.type === 'transferencia') t.pending = true;
     if (o.lig) { t.lig = o.lig; if (!t.persona && o.persona) t.persona = o.persona; }
     S.transactions[i] = t; } else S.transactions.push(t);
   if (ligPar) { ligPar.amount = t.amount; ligPar.date = t.date; ligPar.accountId = t.toAccountId; if (t.persona) ligPar.persona = t.persona; }
@@ -7450,12 +7659,20 @@ function submitForm(){
     const gone = new Set(S.transactions.filter(y => F.grp && y.grp === F.grp && !keep.has(y.id)).map(y => y.id));
     S.transactions = S.transactions.filter(y => !gone.has(y.id) && !(gone.has(y.auto) && y.pending && y.type === 'transferencia'));
   }
+  };
+  const listo = () => {
   if (!esDeuda(accById(F.accountId))) S.lastAccount = F.accountId;
   sortTx(S); save();
   const wasEdit = !!F.id, ret = CQ_RET; closeSheet();
   if (ret) { render(); setTimeout(ret, 300); return toast(wasEdit ? 'Cambios guardados' : 'Registrado'); }
   const p = period(ui.offset); if (!inP(t, p)) { for (let o = -24; o <= 1; o++) { if (inP(t, period(o))) { ui.offset = o; break; } } }
   render(); { const bm = budgetMsg(t); toast(bm || (wasEdit ? 'Cambios guardados' : 'Registrado'), bm ? 3400 : 2000); }
+  };
+  const previo = F.id && S.transactions.find(x => x.id === F.id);
+  /* un ajuste corrige el saldo a lo que dice el banco, y corregir un ingreso mal anotado nunca se bloquea */
+  if (F.type === 'ajuste' || (previo && previo.type === 'ingreso' && F.type === 'ingreso')) { aplicar(); return listo(); }
+  const e = conReglas(aplicar, listo, { id:F.id, ts:previo && previo.ts, fecha:F.date, libres:previo && previo.auto === '*suya' ? [normP(previo.persona)] : [] });
+  if (e) err(e);
 }
 
 function accForm(){ accEditSheet(null); } /* cuentas-editar.js */
@@ -7855,16 +8072,36 @@ function notasUsadas(filtro){
 }
 /* la nota tal como la escribió la persona, solo sin espacios de sobra: Caudal sugiere, nunca cambia lo escrito */
 function notaCanon(n){ return (n || '').trim().replace(/\s+/g, ' '); }
-/* hasta 6 sugerencias para el formulario abierto */
+/* comentarios que la app puso sola: no se sugieren como tuyos */
+const NOTAS_APP = new Set(['cuadre de cuenta', 'ajuste de saldo', 'saldo inicial', 'sin identificar cuadre', 'acomodo de plata']);
+const notasTuyas = filtro => [...notasUsadas(t => !hiddenTx(t) && (!filtro || filtro(t))).entries()].filter(([k]) => !NOTAS_APP.has(k)).map(([, x]) => x);
+/* diferencia entre dos palabras (letras cambiadas, de más o de menos), para reconocer un error de dedo */
+function distancia(a, b){
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  let f = Array.from({ length:b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { const g = [i]; for (let j = 1; j <= b.length; j++) g[j] = Math.min(f[j] + 1, g[j - 1] + 1, f[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); f = g; }
+  return f[b.length];
+}
+/* qué tanto se parece un comentario a lo que vas escribiendo (0 = nada) */
+function parecido(nota, escrito){
+  const n = notaClave(nota), e = notaClave(escrito); if (!e) return 1;
+  if (n === e) return 0; if (n.startsWith(e)) return 4; if (n.includes(e)) return 3;
+  const pn = n.split(' '), pe = e.split(' ');
+  return pe.every(w => pn.some(x => x.startsWith(w) || (w.length > 3 && distancia(w, x.slice(0, w.length)) <= 1) || (w.length >= 5 && distancia(w, x) <= 2))) ? 2 : 0;
+}
+/* las mejores de una lista según lo escrito; extra desempata a favor de las del mismo tipo y categoría */
+function mejores(lista, escrito, extra){
+  const reciente = d => d >= iso(new Date(Date.now() - 90 * 864e5)) ? 2 : 1;
+  return lista.map(x => ({ x, s:parecido(x.txt, escrito), m:extra && extra.has(x.txt) ? 1 : 0 })).filter(y => y.s)
+    .sort((a, b) => b.s - a.s || b.m - a.m || b.x.n * reciente(b.x.ult) - a.x.n * reciente(a.x.ult) || b.x.ult.localeCompare(a.x.ult)).slice(0, 3).map(y => y.x.txt);
+}
+/* máximo 3 en el formulario: sin escribir, las de la categoría elegida; escribiendo, las que se parecen */
 function notasSug(){
   if (!F) return [];
-  const cat = F.sub || F.parent, escrito = notaClave(F.note || '');
-  const mismo = t => t.type === F.type && (!cat || t.categoryId === cat || (cat && catParentOf(t.categoryId) === cat));
-  let l = [...notasUsadas(mismo).values()];
-  if (l.length < 3) l = l.concat([...notasUsadas(t => t.type === F.type).values()].filter(x => !l.some(y => y.txt === x.txt)));
-  const reciente = d => d >= iso(new Date(Date.now() - 90 * 864e5)) ? 2 : 1;
-  return l.filter(x => x.n >= 2 && (!escrito || (notaClave(x.txt).includes(escrito) && notaClave(x.txt) !== escrito)))
-    .sort((a, b) => b.n * reciente(b.ult) - a.n * reciente(a.ult) || b.ult.localeCompare(a.ult)).slice(0, 6).map(x => x.txt);
+  const cat = F.sub || F.parent, escrito = (F.note || '').trim();
+  const mismo = t => t.type === F.type && (!cat || t.categoryId === cat || catParentOf(t.categoryId) === cat);
+  if (!escrito) return cat ? mejores(notasTuyas(mismo).filter(x => x.n >= 2), '') : [];
+  return mejores(notasTuyas(), escrito, new Set(notasTuyas(mismo).map(x => x.txt)));
 }
 const catParentOf = id => { const c = cat(id); return c ? c.parentId || c.id : null; };
 function notasChips(){
@@ -7882,20 +8119,23 @@ document.addEventListener('input', e => { if (e.target.id !== 'f-note' || !F) re
    Siempre se pide, pero lo escribe la persona: el campo empieza vacío y debajo salen sugerencias: primero las que más
    ha usado con esa persona y ese tipo (tal como las escribe) y al final la de su tipo ("Pago a Laura"…). Solo cambia si la persona
    toca una sugerencia; lo escrito se guarda tal cual. */
-function notasPersonaHab(k, n, de){
+function notasPersonaHab(k, n, de, escrito){
   const key = normP(n), por = new Map(deudasTodas().map(it => [it.t.id, it])), sug = notaPersona(k, n, de);
-  const l = [...notasUsadas(t => !!t.persona && normP(t.persona) === key && movClase(t, por) === k).values()]
-    .sort((a, b) => b.n - a.n || b.ult.localeCompare(a.ult)).map(x => x.txt);
-  /* primero los que la persona ya usa con ella (su forma de escribirlos); la de su tipo solo como última opción */
-  return l.concat(l.some(x => notaClave(x) === notaClave(sug)) ? [] : [sug]).slice(0, 5);
+  const suyas = notasTuyas(t => !!t.persona && normP(t.persona) === key && (k === 'mover' || movClase(t, por) === k));
+  if ((escrito || '').trim()) { const l = mejores(notasTuyas(), escrito, new Set(suyas.map(x => x.txt))); return l; }
+  /* primero los que ya usas con ella; si no hay ninguno, uno de ejemplo */
+  const l = mejores(suyas, '');
+  return l.length || k === 'mover' ? l : [sug];
 }
+const chipsPersona = (id, l, val) => l.map(x => '<button type="button" class="chip" data-pnota="' + esc(x) + '" data-pnfor="' + id + '" aria-pressed="' + (notaClave(val) === notaClave(x)) + '">' + esc(x) + '</button>').join('');
 function notaPersonaCampo(id, k, n, v, de){
   n = (n || '').trim();
-  const val = v || '', l = n ? notasPersonaHab(k, n, de) : [];
-  return '<div class="field"><label class="label" for="' + id + '">Comentario</label><input class="inp" id="' + id + '" value="' + esc(val) + '" placeholder="Escribe tu comentario" autocomplete="off">' +
-    (l.length ? '<div class="chips" style="margin:8px 0 4px">' + l.map(x => '<button type="button" class="chip" data-pnota="' + esc(x) + '" data-pnfor="' + id + '" aria-pressed="' + (notaClave(val) === notaClave(x)) + '">' + esc(x) + '</button>').join('') + '</div>' : '') +
-    '<span class="tile-s">Escríbelo a tu manera' + (l.length ? ' o toca una sugerencia' : '') + '.</span></div>';
+  const val = v || '', l = n ? notasPersonaHab(k, n, de, val) : [];
+  return '<div class="field"><label class="label" for="' + id + '">Comentario</label><input class="inp" id="' + id + '" value="' + esc(val) + '" placeholder="Escribe tu comentario" autocomplete="off" data-pk="' + esc(k) + '" data-pn="' + esc(n) + '" data-pde="' + esc(de || '') + '">' +
+    '<div class="chips" id="' + id + '-sug" style="margin:8px 0 4px">' + chipsPersona(id, l, val) + '</div></div>';
 }
+document.addEventListener('input', e => { const i = e.target; if (!i.dataset || i.dataset.pk === undefined || !i.dataset.pn) return;
+  const box = document.getElementById(i.id + '-sug'); if (box) box.innerHTML = chipsPersona(i.id, notasPersonaHab(i.dataset.pk, i.dataset.pn, i.dataset.pde, i.value), i.value); });
 /* lo escrito en el campo, limpio y con su forma habitual ('' si está vacío) */
 const notaPersonaLeer = id => { const i = document.getElementById(id); return i ? notaCanon(i.value) : ''; };
 document.addEventListener('click', e => {

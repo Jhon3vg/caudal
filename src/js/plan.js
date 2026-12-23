@@ -313,9 +313,8 @@ document.addEventListener('click', e => {
   if (d.padd !== undefined) { if (!PF) PF = planFor(period(ui.offset)); return itemSheet(null); }
   if (d.prep || d.prepall !== undefined || d.pexc) {
     const p = period(ui.offset), pl = planFor(p); if (!pl || !pl.from) return toast('Elige la cuenta donde llega el sueldo');
-    if (d.pexc) { planMove(pl, pl.surplus, +d.pexc, 'Sobrante del plan'); save(); render(); return toast('Sobrante movido a ' + accShort(pl.surplus)); }
-    const n = planRepartir(pl, p, d.prepall !== undefined ? null : d.prep);
-    save(); render(); return toast(n === 1 ? 'Movido' : n + ' transferencias registradas', 2600);
+    if (d.pexc) return moverPlata(() => { planMove(pl, pl.surplus, +d.pexc, 'Sobrante del plan'); }, () => { save(); render(); toast('Sobrante movido a ' + accShort(pl.surplus)); });
+    return moverPlata(() => ({ n:planRepartir(pl, p, d.prepall !== undefined ? null : d.prep) }), ({ n }) => { save(); render(); toast(n === 1 ? 'Movido' : n + ' transferencias registradas', 2600); });
   }
   if (d.pcls && IF) { IF.cls = d.pcls; document.querySelectorAll('[data-pcls]').forEach(b => b.setAttribute('aria-pressed', b === el)); return; }
   if (d.pkind && IF) { IF._g = d.pkind === 'g'; document.querySelectorAll('[data-pkind]').forEach(b => b.setAttribute('aria-pressed', b === el)); $('#i-cats').hidden = !IF._g; $('#i-fijo').hidden = !IF._g;
@@ -514,6 +513,7 @@ document.addEventListener('click', e => {
     else { for (const k in SOB.amt) SOB.amt[k] = 0; const each = Math.floor(SOB.left / ids.length / 1000) * 1000; ids.forEach(k => SOB.amt[k] = each); SOB.amt[ids[0]] += SOB.left - each * ids.length; }
     return sobDraw(); }
   if (d.sobgo !== undefined) { e.stopPropagation(); let n = 0;
+    return moverPlata(() => { n = 0;
     const mov = (from, to, v, note) => { S.transactions.push({ id:uid(), type:'transferencia', amount:v, date:iso(new Date()), ts:Date.now() + n, accountId:from, toAccountId:to, note, src:'sobrante' }); n++; };
     /* cada destino se llena desde las fuentes en orden. El efectivo no se puede consignar fácil: se queda en la billetera
        para el mes nuevo y su valor se repone desde la cuenta del sueldo, con una nota que lo deja claro */
@@ -522,5 +522,5 @@ document.addEventListener('click', e => {
       const cash = esEfectivo(f.acc);
       mov(cash ? SOB.pl.from : f.acc, acc, x, cash ? 'Sobrante en efectivo de ' + accShort(f.acc) + ', repuesto desde ' + accShort(SOB.pl.from) : 'Sobrante del periodo'); f.v -= x; v -= x; }
     if (SOB.exceso) mov(SOB.pl.surplus, excRule().ahorro, SOB.exceso, 'Excedentes por encima del techo');
-    sortTx(S); save(); SOB = null; closeSheet(); render(); dpVolver(); return toast(n === 1 ? 'Sobrante guardado' : 'Sobrante repartido en ' + n + ' bolsillos'); }
+    }, () => { sortTx(S); save(); SOB = null; closeSheet(); render(); dpVolver(); toast(n === 1 ? 'Sobrante guardado' : 'Sobrante repartido en ' + n + ' bolsillos'); }); }
 }, true);
