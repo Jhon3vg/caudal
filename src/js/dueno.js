@@ -121,63 +121,88 @@ document.addEventListener('click', e => {
   q.cancelar();
 }, true);
 
-/* ----- Acomodar la plata: de quién es lo que hay en cada cuenta y pasarlo de una a otra ----- */
+/* ----- Acomodar la plata: de quién es lo que hay en cada cuenta y pasarlo de una a otra -----
+   Se acomoda la plata de una persona o la tuya ('_yo'). Cambiar de dueño la tuya es lo mismo visto al revés:
+   la plata de otros de la cuenta de destino pasa a la de origen (acomodos de destino a origen). */
 let AC = null;
+const YO = '_yo';
 function acomodarSheet(o){
   AC = { k:(o && o.k) || null, de:(o && o.de) || null, a:null, v:0, banco:false, nota:'' };
   acomodarDraw();
 }
+/* plata de otros en una cuenta, de la persona con más a la de menos */
+const otrosEn = (id, aj) => Object.entries(aj[id] || {}).filter(([, x]) => x > 0).sort((x, y) => y[1] - x[1]);
 function acomodarDraw(){
   const b = balances(), aj = plataAjena(), m = ajenaPersonas(), cuentas = S.accounts.filter(a => !a.hidden && esPropia(a));
   const gente = [...m].filter(([, p]) => sumaDe(p.acc) > 0 || p.usado > 0);
-  if (!gente.some(([k]) => k === AC.k)) AC.k = gente.length ? gente[0][0] : null;
-  const p = m.get(AC.k);
-  const enCuentas = p ? cuentas.filter(a => p.acc[a.id] > 0).map(a => [a.id, p.acc[a.id]]) : [];
-  const fuentes = (enCuentas.length > 1 ? [['_todas', sumaDe(Object.fromEntries(enCuentas))]] : []).concat(enCuentas, p && p.usado > 0 ? [['_usado', p.usado]] : []);
+  const quienes = [[YO, { nombre:'Mía' }]].concat(gente);
+  if (!quienes.some(([k]) => k === AC.k)) AC.k = gente.length ? gente[0][0] : YO;
+  const yo = AC.k === YO, p = yo ? null : m.get(AC.k);
+  const enCuentas = yo ? cuentas.map(a => [a.id, miaEn(a.id, b, aj)]).filter(([, x]) => x > 0) : cuentas.filter(a => p.acc[a.id] > 0).map(a => [a.id, p.acc[a.id]]);
+  const fuentes = (enCuentas.length > 1 ? [['_todas', enCuentas.reduce((s, [, x]) => s + x, 0)]] : []).concat(enCuentas, p && p.usado > 0 ? [['_usado', p.usado]] : []);
   if (!fuentes.some(([id]) => id === AC.de)) AC.de = fuentes.length ? fuentes[0][0] : null;
   const todas = AC.de === '_todas'; if (AC.de === '_usado' || todas) AC.banco = false;
-  const tope = (fuentes.find(([id]) => id === AC.de) || [0, 0])[1], v = AC.v || tope;
+  const tope = (fuentes.find(([id]) => id === AC.de) || [0, 0])[1], v = AC.v || tope, quien = yo ? 'tuya' : 'de ' + p.nombre;
   const chip = (attr, id, txt, on) => '<button type="button" class="chip" ' + attr + '="' + esc(id) + '" aria-pressed="' + on + '">' + txt + '</button>';
+  /* en el destino se muestra lo que se va a cambiar: tu plata si acomodas la de otro, la de otros si acomodas la tuya */
+  const enDestino = id => yo ? (AC.banco ? '' : ' · de otros ' + money(otrosEn(id, aj).reduce((s, [, x]) => s + x, 0))) : ' · tuyo ' + money(miaEn(id, b, aj));
   const tabla = cuentas.filter(a => (b[a.id] || 0) || aj[a.id]).map(a => '<div class="set"><div class="t"><b>' + esc(accShort(a.id)) + '</b><span class="quien"><em class="mio">Tuyo ' + money(miaEn(a.id, b, aj)) + '</em>' +
     Object.entries(aj[a.id] || {}).map(([k, x]) => '<em>' + esc(nombreP(k)) + ' ' + money(x) + '</em>').join('') + '</span></div><span class="num">' + money(b[a.id] || 0) + '</span></div>').join('');
   let h = '<div class="sheet-h"><b id="sheet-title">Acomodar la plata</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form acom">' +
-    '<section class="card" style="padding:4px 16px">' + tabla + '</section>';
-  if (!p) h += '<p class="insight">No hay plata de otras personas en tus cuentas.</p></div>';
-  else h += '<div class="field"><span class="label">¿La plata de quién?</span><div class="chips">' + gente.map(([k, x]) => chip('data-ack', k, esc(x.nombre), k === AC.k)).join('') + '</div></div>' +
-    '<div class="field"><span class="label">Está en</span><div class="chips">' + fuentes.map(([id, x]) => chip('data-acde', id, (id === '_usado' ? 'La usé, por reponer' : id === '_todas' ? 'Toda junta' : esc(accShort(id))) + ' · ' + money(x), id === AC.de)).join('') + '</div></div>' +
-    '<div class="field"><span class="label">Que quede en</span><div class="chips">' + cuentas.filter(a => a.id !== AC.de).map(a => chip('data-aca', a.id, esc(accShort(a.id)) + ' · tuyo ' + money(miaEn(a.id, b, aj)), a.id === AC.a)).join('') + '</div></div>' +
-    (todas ? '<p class="note" style="padding:0;margin:0">Junta en la cuenta que elijas toda la plata de ' + esc(p.nombre) + '. Tu plata de esa cuenta pasa a las otras.</p>' :
-      '<div class="field"><label class="label" for="ac-amt">Valor</label><div class="amount" style="padding:10px 16px"><span>$</span><input id="ac-amt" inputmode="numeric" class="num" value="' + nf.format(v) + '" style="font-size:28px"></div></div>') +
+    '<section class="card acom-t">' + tabla + '</section>' +
+    '<div class="field"><span class="label">¿La plata de quién?</span><div class="chips">' + quienes.map(([k, x]) => chip('data-ack', k, esc(x.nombre), k === AC.k)).join('') + '</div></div>';
+  if (!fuentes.length) h += '<p class="insight">' + (yo ? 'No tienes plata tuya en tus cuentas.' : 'No hay plata suya en tus cuentas.') + '</p></div>';
+  else h += '<div class="field"><span class="label">Está en</span><div class="chips">' + fuentes.map(([id, x]) => chip('data-acde', id, (id === '_usado' ? 'La usé, por reponer' : id === '_todas' ? 'Toda junta' : esc(accShort(id))) + ' · ' + money(x), id === AC.de)).join('') + '</div></div>' +
+    '<div class="field"><span class="label">Que quede en</span><div class="chips">' + cuentas.filter(a => a.id !== AC.de).map(a => chip('data-aca', a.id, esc(accShort(a.id)) + enDestino(a.id), a.id === AC.a)).join('') + '</div></div>' +
+    (todas ? '<p class="note">Junta en la cuenta que elijas toda la plata ' + esc(quien) + '. ' + (yo ? 'La plata de otros de esa cuenta pasa a las otras.' : 'Tu plata de esa cuenta pasa a las otras.') + '</p>' :
+      '<div class="field"><label class="label" for="ac-amt">Valor</label><div class="amount ac-amt"><span>$</span><input id="ac-amt" inputmode="numeric" class="num" value="' + nf.format(v) + '"></div></div>') +
     (AC.de === '_usado' || todas ? '' : '<div class="field"><div class="seg" role="group" aria-label="Cómo"><button type="button" data-acb="0" aria-pressed="' + !AC.banco + '">Solo cambiar de dueño</button><button type="button" data-acb="1" aria-pressed="' + AC.banco + '">La paso en el banco</button></div>' +
-      '<span class="tile-s">' + (AC.banco ? 'Registra la transferencia: cambian los saldos y la plata se va con ' + esc(p.nombre) + ' como dueña.' : 'Los saldos no cambian. Tu plata de la cuenta de destino pasa a la cuenta de origen.') + '</span></div>') +
-    (AC.banco ? notaPersonaCampo('ac-note', 'mover', p.nombre, AC.nota) : '') +
+      '<span class="tile-s">' + (AC.banco ? 'Registra la transferencia: cambian los saldos y la plata se va ' + (yo ? 'como tuya.' : 'con ' + esc(p.nombre) + ' como dueña.') : 'Los saldos no cambian. ' + (yo ? 'La plata de otros de la cuenta de destino pasa a la cuenta de origen.' : 'Tu plata de la cuenta de destino pasa a la cuenta de origen.')) + '</span></div>') +
+    (AC.banco ? notaPersonaCampo('ac-note', 'mover', yo ? '' : p.nombre, AC.nota) : '') +
     '<div class="err" id="ac-err"></div><button class="btn accent block" type="button" data-acgo>Acomodar</button></div>';
   if ($('#sheet').hidden) openSheet(h); else { const sc = $('#sheet').scrollTop; $('#sheet').innerHTML = '<div class="grab"></div>' + h; $('#sheet').scrollTop = sc; }
 }
+/* tu plata de 'de' pasa a 'a': la plata de otros que hay en 'a' pasa a 'de', de la persona con más a la de menos */
+function cambiarMia(de, a, v, aj, ts){
+  const l = []; let resta = v;
+  for (const [k, x] of otrosEn(a, aj)) { if (resta <= 0) break; const q = Math.min(resta, x); l.push(acomodo(a, de, nombreP(k), q, null, ts + l.length)); resta -= q; }
+  return l;
+}
 function acomodarGuardar(){
   const err = m => { $('#ac-err').textContent = m; };
-  const b = balances(), aj = plataAjena(), p = ajenaPersonas().get(AC.k);
-  if (AC.de === '_todas') {
-    if (!AC.a) return err('Elige dónde quieres que quede.');
-    const l = Object.entries(p.acc).filter(([id, x]) => id !== AC.a && x > 0 && esPropia(accById(id))), total = l.reduce((s, [, x]) => s + x, 0), libre = miaEn(AC.a, b, aj);
-    if (!total) return err('Toda su plata ya está en ' + accShort(AC.a) + '.');
-    if (total > libre) return err('En ' + accShort(AC.a) + ' tienes ' + money(Math.max(0, libre)) + ' tuyos: no alcanza para juntar ahí ' + money(total) + ' de ' + p.nombre + '.');
-    const ahora = Date.now(), dest = AC.a; l.forEach(([id, x], n) => S.transactions.push(acomodo(id, dest, p.nombre, x, null, ahora + n)));
-    sortTx(S); save(); AC = null; render(); toast('Toda la plata de ' + p.nombre + ' quedó en ' + accShort(dest)); return acomodarSheet();
-  }
-  const v = leerPesos($('#ac-amt').value), tope = AC.de === '_usado' ? p.usado : p.acc[AC.de] || 0;
-  if (!v) return err('Escribe el valor.');
-  if (v > tope) return err('Ahí solo hay ' + money(tope) + ' de ' + p.nombre + '.');
+  const b = balances(), aj = plataAjena(), yo = AC.k === YO, p = yo ? null : ajenaPersonas().get(AC.k), nombre = yo ? 'tu plata' : 'la plata de ' + p.nombre;
+  const fin = (msg) => { sortTx(S); save(); AC = null; render(); toast(msg); acomodarSheet(yo ? { k:YO } : null); };
   if (!AC.a) return err('Elige dónde quieres que quede.');
-  const listo = () => { sortTx(S); save(); AC = null; render(); toast(money(v) + ' de ' + p.nombre + ' quedan en ' + accShort(acc)); acomodarSheet(); }, acc = AC.a;
+  const dest = AC.a;
+  if (AC.de === '_todas') {
+    const l = yo ? S.accounts.filter(a => esPropia(a) && a.id !== dest).map(a => [a.id, miaEn(a.id, b, aj)]).filter(([, x]) => x > 0)
+      : Object.entries(p.acc).filter(([id, x]) => id !== dest && x > 0 && esPropia(accById(id)));
+    const total = l.reduce((s, [, x]) => s + x, 0), cabe = yo ? otrosEn(dest, aj).reduce((s, [, x]) => s + x, 0) : miaEn(dest, b, aj);
+    if (!total) return err('Toda ' + nombre + ' ya está en ' + accShort(dest) + '.');
+    if (total > cabe) return err(yo ? 'En ' + accShort(dest) + ' hay ' + money(Math.max(0, cabe)) + ' de otros para cambiar: no alcanza para juntar ahí ' + money(total) + ' tuyos.'
+      : 'En ' + accShort(dest) + ' tienes ' + money(Math.max(0, cabe)) + ' tuyos: no alcanza para juntar ahí ' + money(total) + ' de ' + p.nombre + '.');
+    const ahora = Date.now(); let aj2 = aj;
+    for (const [id, x] of l) { const nuevos = yo ? cambiarMia(id, dest, x, aj2, ahora + S.transactions.length) : [acomodo(id, dest, p.nombre, x, null, ahora + S.transactions.length)];
+      S.transactions.push(...nuevos); if (yo) aj2 = plataAjena(); }
+    return fin('Toda ' + nombre + ' quedó en ' + accShort(dest));
+  }
+  const v = leerPesos($('#ac-amt').value), tope = AC.de === '_usado' ? p.usado : yo ? miaEn(AC.de, b, aj) : p.acc[AC.de] || 0;
+  if (!v) return err('Escribe el valor.');
+  if (v > tope) return err('Ahí solo hay ' + money(tope) + (yo ? ' tuyos.' : ' de ' + p.nombre + '.'));
+  const listo = () => fin(money(v) + (yo ? ' tuyos quedan' : ' de ' + p.nombre + ' quedan') + ' en ' + accShort(dest));
   if (AC.banco) {
     const nota = notaPersonaLeer('ac-note'); if (!nota) return err('Escribe el comentario.');
-    const e = conReglas(() => { S.transactions.push({ id:uid(), type:'transferencia', amount:v, date:iso(new Date()), ts:Date.now(), accountId:AC.de, toAccountId:acc, note:nota, de:p.nombre }); }, listo, { libres:[AC.k] });
+    const e = conReglas(() => { S.transactions.push({ id:uid(), type:'transferencia', amount:v, date:iso(new Date()), ts:Date.now(), accountId:AC.de, toAccountId:dest, note:nota, ...(yo ? {} : { de:p.nombre }) }); }, listo, { libres:yo ? [] : [AC.k] });
     if (e) err(e); return;
   }
-  const libre = miaEn(acc, b, aj);
-  if (v > libre) return err('En ' + accShort(acc) + ' tienes ' + money(Math.max(0, libre)) + ' tuyos: no alcanza para cambiar ' + money(v) + '. Baja el valor o usa "La paso en el banco".');
-  S.transactions.push(AC.de === '_usado' ? { ...acomodo(acc, acc, p.nombre, v), src:'repone' } : acomodo(AC.de, acc, p.nombre, v));
+  if (yo) {
+    const hay = otrosEn(dest, aj).reduce((s, [, x]) => s + x, 0);
+    if (v > hay) return err('En ' + accShort(dest) + ' hay ' + money(hay) + ' de otros para cambiar: no alcanza para ' + money(v) + '. Baja el valor o usa "La paso en el banco".');
+    S.transactions.push(...cambiarMia(AC.de, dest, v, aj, Date.now())); return listo();
+  }
+  const libre = miaEn(dest, b, aj);
+  if (v > libre) return err('En ' + accShort(dest) + ' tienes ' + money(Math.max(0, libre)) + ' tuyos: no alcanza para cambiar ' + money(v) + '. Baja el valor o usa "La paso en el banco".');
+  S.transactions.push(AC.de === '_usado' ? { ...acomodo(dest, dest, p.nombre, v), src:'repone' } : acomodo(AC.de, dest, p.nombre, v));
   listo();
 }
 document.addEventListener('click', e => {
