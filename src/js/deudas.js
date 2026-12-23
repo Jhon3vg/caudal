@@ -32,7 +32,7 @@ function deudasTodas(){
   const P = deudaAcc('pagar'), C = deudaAcc('cobrar'), Z = deudaAcc('pausa'); if (!P && !C && !Z) { DCACHE = null; return []; }
   /* firma de todos los movimientos (fecha, tipo, cuentas, valor, persona…): si algo cambia, se recalcula */
   let firma = S.transactions.length + ':' + S.accounts.length;
-  { let h = 0; for (const x of S.transactions) { const s = x.id + x.date + x.type + x.amount + (x.accountId || '') + (x.toAccountId || '') + (x.auto || '') + (x.persona || '') + (x.de || '') + (x.pending ? 1 : 0) + (x.ts || 0) + (x.src || '');
+  { let h = 0; for (const x of S.transactions) { const s = x.id + x.date + x.type + x.amount + (x.accountId || '') + (x.toAccountId || '') + (x.auto || '') + (x.persona || '') + (x.de || '') + (x.pending ? 1 : 0) + (x.ts || 0) + (x.src || '') + (x.fund || '');
       for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; } firma += ':' + h; }
   if (DCACHE && DCACHE.tx === S.transactions && DCACHE.firma === firma) return DCACHE.out;
   const abonos = {}, porPersona = [], sobra = [];
@@ -97,7 +97,7 @@ function ajenaPersonas(){
   for (const it of items) { if (it.k === 'cobrar' && it.t.de) prestamo.set(it.t.id, it); for (const a of it.abonos) (deTx.get(a.id) || deTx.set(a.id, []).get(a.id)).push({ it, v:a.amount }); }
   const guarda = new Map(items.filter(it => it.guardo).map(it => [it.t.id, it]));
   if (!guarda.size) return m;
-  const per = n => { const k = normP(n) || '_'; if (!m.has(k)) m.set(k, { nombre:(n || '').trim(), suya:0, fuera:0, usado:0, acc:{} }); return m.get(k); };
+  const per = n => { const k = normP(n) || '_'; if (!m.has(k)) m.set(k, { nombre:(n || '').trim(), suya:0, fuera:0, usado:0, acc:{}, usos:[] }); return m.get(k); };
   const propia = id => { const a = accById(id); return !!a && !esDeuda(a) && !isCard(a); };
   const bal = {}, held = {}; /* held[cuenta] = Map(clave → valor) */
   const H = id => held[id] || (held[id] = new Map()), totH = id => { let s = 0; for (const v of H(id).values()) s += v; return s; };
@@ -111,6 +111,15 @@ function ajenaPersonas(){
   for (const t of tx) {
     const a = t.amount;
     if (t.type === 'transferencia' && t.pending) continue;
+    /* acomodo (dueno.js): su plata pasa de una cuenta a otra sin que cambie ningún saldo, o repones la que usaste */
+    if (t.src === 'dueno' || t.src === 'repone') { const k = normP(t.de);
+      if (m.has(k) && propia(t.fund)) { let q = a; if (t.src === 'dueno') q = sacar(t.accountId, k, a); else m.get(k).usado -= Math.min(a, m.get(k).usado);
+        if (q) { const h = H(t.fund); h.set(k, (h.get(k) || 0) + q); } desborde(t.fund, null, t); }
+      continue; }
+    /* transferencia en la que dijiste de quién era la plata que pasabas (Acomodar › La paso en el banco) */
+    if (t.type === 'transferencia' && t.de && t.src !== 'deuda' && propia(t.accountId) && propia(t.toAccountId)) { const k = normP(t.de), q = sacar(t.accountId, k, a);
+      bal[t.accountId] = (bal[t.accountId] || 0) - a; bal[t.toAccountId] = (bal[t.toAccountId] || 0) + a; if (q) { const h = H(t.toAccountId); h.set(k, (h.get(k) || 0) + q); }
+      desborde(t.accountId, t.toAccountId, t); continue; }
     /* recibiste plata de alguien */
     if (guarda.has(t.id)) { const p = per(t.persona); bal[t.toAccountId] = (bal[t.toAccountId] || 0) + a; if (propia(t.toAccountId)) { const h = H(t.toAccountId), k = normP(p.nombre) || '_'; h.set(k, (h.get(k) || 0) + a); } continue; }
     /* devolviste su plata, o te pagaron un préstamo hecho con plata de otros */
@@ -123,26 +132,26 @@ function ajenaPersonas(){
         if (it.guardo) { resto -= v; quitarPersona(normP(it.t.persona) || '_', v, t.accountId); }
         else if (prestamo.has(it.t.id) && propia(t.toAccountId)) { resto -= v; const k = normP(it.t.de); per(it.t.de); const h = H(t.toAccountId); h.set(k, (h.get(k) || 0) + v); }
       }
-      if (propia(t.accountId)) desborde(t.accountId, null);
+      if (propia(t.accountId)) desborde(t.accountId, null, t);
       continue;
     }
     /* prestaste plata de otra persona */
     if (prestamo.has(t.id)) { bal[t.accountId] = (bal[t.accountId] || 0) - a; const k = normP(t.de); if (m.has(k)) { let v = a - sacar(t.accountId, k, a);
         for (const c of Object.keys(held)) { if (v <= 0) break; v -= sacar(c, k, v); } m.get(k).usado = Math.max(0, m.get(k).usado - v); }
-      desborde(t.accountId, null); continue; }
+      desborde(t.accountId, null, t); continue; }
     /* todo lo demás: entradas suman; salidas toman primero tu plata */
     const sale = t.type === 'gasto' ? t.accountId : t.type === 'transferencia' ? t.accountId : t.type === 'ajuste' && a < 0 ? t.accountId : null;
     const entra = t.type === 'ingreso' || (t.type === 'ajuste' && a > 0) ? t.accountId : t.type === 'transferencia' ? t.toAccountId : null;
     const v = Math.abs(a);
     if (sale) bal[sale] = (bal[sale] || 0) - v;
     if (entra) bal[entra] = (bal[entra] || 0) + v;
-    if (sale && propia(sale)) desborde(sale, t.type === 'transferencia' && propia(t.toAccountId) ? t.toAccountId : null);
+    if (sale && propia(sale)) desborde(sale, t.type === 'transferencia' && propia(t.toAccountId) ? t.toAccountId : null, t);
   }
   /* si en una cuenta queda menos plata que la de otros, lo que falta salió con este movimiento: va a la cuenta destino o queda como usado */
-  function desborde(id, destino){
+  function desborde(id, destino, por){
     const tot = totH(id), sobra = tot - Math.max(0, bal[id] || 0); if (sobra <= 0) return;
     for (const [k, v] of H(id)) { if (!v) continue; const q = Math.round(sobra * v / tot); H(id).set(k, v - q);
-      if (destino) { const h = H(destino); h.set(k, (h.get(k) || 0) + q); } else if (m.has(k)) m.get(k).usado += q; }
+      if (destino) { const h = H(destino); h.set(k, (h.get(k) || 0) + q); } else if (m.has(k)) { m.get(k).usado += q; if (q && por) m.get(k).usos.push({ id:por.id, v:q, d:por.date, ts:por.ts || 0, nota:por.note || '' }); } }
   }
   /* cuadre final con lo que dice Personas: nunca se pierde ni se inventa plata de otros */
   for (const [k, p] of m) {
@@ -318,11 +327,13 @@ document.addEventListener('click', e => {
     const v = leerPesos($('#dp-amt').value), { it } = DP, err = m => { $('#dp-err').textContent = m; };
     if (!v) return err('Escribe el valor.'); if (v > it.falta) return err('Es más de lo que falta (' + money(it.falta) + ').'); if (!DP.acc) return err('Elige la cuenta.');
     const nota = notaPersonaLeer('dp-note'); if (!nota) return err('Escribe el comentario.');
-    const D = deudaAcc(it.k), pagar = it.k !== 'cobrar';
-    S.transactions.push({ id:uid(), type:'transferencia', amount:v, date:iso(new Date()), ts:Date.now(), accountId:pagar ? DP.acc : D.id, toAccountId:pagar ? D.id : DP.acc,
-      note:nota, src:'deuda', auto:it.t.id, ...(it.t.persona ? { persona:it.t.persona } : {}) });
-    sortTx(S); save(); DP = null; closeSheet(); render(); dpVolver();
-    return toast(v === it.falta ? (it.guardo ? 'Plata devuelta' : pagar ? 'Deuda pagada' : 'Préstamo saldado') : 'Abono registrado · faltan ' + money(it.falta - v)); }
+    const D = deudaAcc(it.k), pagar = it.k !== 'cobrar', cuenta = DP.acc;
+    const e2 = conReglas(() => { S.transactions.push({ id:uid(), type:'transferencia', amount:v, date:iso(new Date()), ts:Date.now(), accountId:pagar ? cuenta : D.id, toAccountId:pagar ? D.id : cuenta,
+        note:nota, src:'deuda', auto:it.t.id, ...(it.t.persona ? { persona:it.t.persona } : {}) }); },
+      () => { sortTx(S); save(); DP = null; closeSheet(); render(); dpVolver();
+        toast(v === it.falta ? (it.guardo ? 'Plata devuelta' : pagar ? 'Deuda pagada' : 'Préstamo saldado') : 'Abono registrado · faltan ' + money(it.falta - v)); },
+      { libres:it.guardo ? [normP(it.t.persona)] : [] });
+    if (e2) err(e2); return; }
 }, true);
 document.addEventListener('input', e => { if (e.target.id === 'dp-amt') pesosCampo(e.target); });
 
@@ -429,8 +440,8 @@ document.addEventListener('input', e => {
    guardo: tienes plata de otra persona en una de tus cuentas: está ahí, pero no es tuya (resta del disponible).
    preste: le prestaste a alguien: sale de tu cuenta y queda por cobrar. */
 const DN_TIPOS = [
+  ['guardo', 'Me dejó o prestó plata', 'Está en una de tus cuentas, pero es de otra persona: no cuenta como tuya hasta que se la devuelvas.'],
   ['debo', 'Le debo a alguien', 'La plata no está en tus cuentas. Queda en pausa y no resta de tu disponible hasta que la pagues.'],
-  ['guardo', 'Tengo plata de alguien', 'Está en una de tus cuentas, pero es de otra persona: no cuenta como tuya hasta que se la devuelvas.'],
   ['preste', 'Le presté a alguien', 'Sale de tu cuenta y queda por cobrar. No suma a tu disponible hasta que te pague.']
 ];
 let DN = null;
@@ -443,7 +454,7 @@ function deudaRepetir(){
     if (!tipo) continue; const k = tipo + '|' + normP(t.persona); if (vistos.has(k)) continue; vistos.add(k);
     r.push({ tipo, persona:t.persona.trim(), amt:Math.abs(t.amount), acc:tipo === 'guardo' ? t.toAccountId : tipo === 'preste' ? t.accountId : null, de:t.de || '' });
   }
-  return r.slice(0, 6);
+  return r.slice(0, 3);
 }
 const DN_CORTO = { debo:'le debo', guardo:'plata suya', preste:'le presté' };
 function deudaNuevaSheet(k){
@@ -453,8 +464,8 @@ function deudaNuevaSheet(k){
 function deudaNuevaDraw(){
   const [, , ayuda] = DN_TIPOS.find(x => x[0] === DN.tipo), cuenta = DN.tipo !== 'debo';
   const b = balances(), aj = ajenaPorCuenta(b), opts = cuentasElegibles(b, DN.acc).filter(a => !isCard(a)), gente = personasUsadas();
-  const h = '<div class="sheet-h"><b id="sheet-title">Nueva deuda</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form dnueva">' +
-    (DN.rep.length ? '<div class="field"><span class="label">Repetir uno anterior · cambia el valor si hace falta</span><div class="pills">' + DN.rep.map((q, i) => '<button type="button" class="pill" data-dnrep="' + i + '">' + esc(q.persona) + ' · ' + DN_CORTO[q.tipo] + ' · ' + short(q.amt) + '</button>').join('') + '</div></div>' : '') +
+  const h = '<div class="sheet-h"><b id="sheet-title">Plata con otra persona</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form dnueva">' +
+    (DN.rep.length ? '<div class="field"><span class="label">Rápidos</span><div class="pills">' + DN.rep.map((q, i) => '<button type="button" class="pill" data-dnrep="' + i + '">' + esc(q.persona) + ' · ' + DN_CORTO[q.tipo] + '</button>').join('') + '</div></div>' : '') +
     '<div class="field"><span class="label">¿Qué pasó?</span><div class="chips">' + DN_TIPOS.map(([id, t]) => '<button type="button" class="chip" data-dntipo="' + id + '" aria-pressed="' + (DN.tipo === id) + '">' + t + '</button>').join('') + '</div><span class="tile-s">' + ayuda + '</span></div>' +
     '<div class="field"><label class="label" for="dn-persona">¿Con quién?</label><input class="inp" id="dn-persona" value="' + esc(DN.persona) + '" placeholder="Nombre de la persona" autocomplete="off"><span class="tile-s" id="dn-sum">' + dnSuma() + '</span>' +
       (gente.length ? '<div class="chips" style="margin-top:8px">' + gente.map(g => '<button type="button" class="chip" data-dnper="' + esc(g) + '" aria-pressed="' + (DN.persona.toLowerCase() === g.toLowerCase()) + '">' + esc(g) + '</button>').join('') + '</div>' : '') + '</div>' +
@@ -489,15 +500,16 @@ document.addEventListener('click', e => {
   if (!DN || !el.closest('.dnueva')) return;
   e.stopPropagation(); dnLeer();
   if (d.dntipo) { DN.tipo = d.dntipo; return deudaNuevaDraw(); }
-  if (d.dnrep !== undefined) { const q = DN.rep[+d.dnrep]; if (!q) return; DN.tipo = q.tipo; DN.persona = q.persona; DN.amt = q.amt; DN.de = q.tipo === 'preste' ? q.de : ''; if (q.acc && accById(q.acc)) DN.acc = q.acc; deudaNuevaDraw(); return setTimeout(() => { const i = $('#dn-amt'); if (i) { i.focus(); try { i.select(); } catch (_) {} } }, 60); }
+  if (d.dnrep !== undefined) { const q = DN.rep[+d.dnrep]; if (!q) return; DN.tipo = q.tipo; DN.persona = q.persona; DN.de = q.tipo === 'preste' ? q.de : ''; if (q.acc && accById(q.acc)) DN.acc = q.acc; deudaNuevaDraw(); return setTimeout(() => { const i = $('#dn-amt'); if (i) { i.focus(); try { i.select(); } catch (_) {} } }, 60); }
   if (d.dnper) { DN.persona = d.dnper; return deudaNuevaDraw(); }
   if (d.dnacc) { DN.acc = d.dnacc; return deudaNuevaDraw(); }
   if (d.dnde !== undefined) { DN.de = d.dnde; if (DN.de) { const l = ajenaLibre(DN.de); if (l.acc) DN.acc = l.acc; } return deudaNuevaDraw(); }
   if (d.dngo !== undefined) {
     const nota = notaPersonaLeer('dn-note');
     if (DN.persona && DN.amt && !nota) { $('#dn-err').textContent = 'Escribe el comentario.'; return; }
-    const r = deudaNuevaAplicar({ ...DN, note:nota }); if (r.err) { $('#dn-err').textContent = r.err; return; }
-    sortTx(S); save(); DN = null; closeSheet(); render(); return toast(r.msg);
+    const o = { ...DN, note:nota };
+    const e2 = conReglas(() => deudaNuevaAplicar(o), r => { sortTx(S); save(); DN = null; closeSheet(); render(); toast(r.msg); }, { libres:o.tipo === 'preste' && o.de ? [normP(o.de)] : [] });
+    if (e2) $('#dn-err').textContent = e2; return;
   }
 }, true);
 document.addEventListener('input', e => { if (e.target.id === 'dn-amt') pesosCampo(e.target);

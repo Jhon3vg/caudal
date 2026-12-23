@@ -15,6 +15,7 @@ ORDEN = [
     'mmbak.js',              # lector del respaldo de Money Manager
     'nucleo.js',             # utilidades, estado y guardado
     'periodos.js', 'consultas.js',
+    'dueno.js',              # de quién es la plata al sacarla y acomodarla entre cuentas
     'inicio.js', 'analisis.js', 'cuentas.js', 'ajustes.js',
     'detalles.js', 'tooltips.js',
     'registro-ia.js', 'pagos.js', 'bandeja.js', 'respaldo.js', 'chat.js', 'eventos-secundarios.js',

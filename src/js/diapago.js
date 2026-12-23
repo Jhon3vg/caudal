@@ -133,13 +133,13 @@ document.addEventListener('click', e => {
   if (d.dpdia !== undefined) { dpMarcar(p, 'dia'); return diaPagoOpen(); }
   if (d.dpcq) { DPV = true; return accSheet(d.dpcq); }
   if (d.dppay) { const c = accById(d.dppay), debe = Math.max(0, -(balances()[c.id] || 0)); if (!debe) return diaPagoOpen();
-    S.transactions.push({ id:uid(), type:'transferencia', amount:debe, date:iso(new Date()), ts:Date.now(), accountId:c.card.pocket, toAccountId:c.id, note:'Pago tarjeta', src:'diapago' });
-    sortTx(S); save(); render(); toast('Pago registrado: hazlo igual en el banco'); return diaPagoOpen(); }
-  if (d.dpsal) { const sal = sueldosDe(p)[0]; if (sal) { S.transactions.push({ id:uid(), type:'transferencia', amount:+d.dpsal, date:iso(new Date()), ts:Date.now(), accountId:sal.accountId, toAccountId:pl.from, note:'Sueldo a ' + accShort(pl.from), src:'diapago' }); sortTx(S); save(); render(); }
+    return moverPlata(() => { S.transactions.push({ id:uid(), type:'transferencia', amount:debe, date:iso(new Date()), ts:Date.now(), accountId:c.card.pocket, toAccountId:c.id, note:'Pago tarjeta', src:'diapago' }); },
+      () => { sortTx(S); save(); render(); toast('Pago registrado: hazlo igual en el banco'); diaPagoOpen(); }); }
+  if (d.dpsal) { const sal = sueldosDe(p)[0]; if (sal) { return moverPlata(() => { S.transactions.push({ id:uid(), type:'transferencia', amount:+d.dpsal, date:iso(new Date()), ts:Date.now(), accountId:sal.accountId, toAccountId:pl.from, note:'Sueldo a ' + accShort(pl.from), src:'diapago' }); }, () => { sortTx(S); save(); render(); diaPagoOpen(); }); }
     return diaPagoOpen(); }
-  if (d.dpreparto !== undefined) { const n = planRepartir(pl, p); save(); render(); toast(n === 1 ? 'Movido' : n + ' transferencias registradas'); return diaPagoOpen(); }
+  if (d.dpreparto !== undefined) return moverPlata(() => ({ n:planRepartir(pl, p) }), ({ n }) => { save(); render(); toast(n === 1 ? 'Movido' : n + ' transferencias registradas'); diaPagoOpen(); });
   if (d.dpextra) { const dif = sueldosDe(p).reduce((a, t) => a + t.amount, 0) - pl.income;
-    if (dif > 0) { S.transactions.push({ id:uid(), type:'transferencia', amount:dif, date:iso(new Date()), ts:Date.now(), accountId:pl.from, toAccountId:d.dpextra, note:'Extra del sueldo', src:'diapago' }); sortTx(S); save(); render(); }
+    if (dif > 0) return moverPlata(() => { S.transactions.push({ id:uid(), type:'transferencia', amount:dif, date:iso(new Date()), ts:Date.now(), accountId:pl.from, toAccountId:d.dpextra, note:'Extra del sueldo', src:'diapago' }); }, () => { sortTx(S); save(); render(); diaPagoOpen(); });
     return diaPagoOpen(); }
   if (d.dpincome !== undefined) { pl.income = sueldosDe(p).reduce((a, t) => a + t.amount, 0); save(); render(); toast('Plan actualizado'); return diaPagoOpen(); }
   if (d.dpok !== undefined) { dpMarcar(p, 'extra'); return diaPagoOpen(); }

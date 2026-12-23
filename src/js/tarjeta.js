@@ -81,6 +81,7 @@ function fsDraw(msg){
     const rows = FS.res, ok = rows.filter(r => !r.diff && !r.done), bad = rows.filter(r => r.diff && !r.done);
     h += '<section class="card" style="padding:12px 16px">' + rows.map((r, i) => '<div class="set"><div class="t"><b>' + esc(r.a.name) + '</b><span>Caudal ' + money(r.cau) + ' · banco ' + money(r.real) + '</span></div>' +
       (r.done ? '<span class="pos">Listo ✓</span>' : !r.diff ? '<span class="pos">Cuadra ✓</span>' : '<span style="display:flex;gap:6px;align-items:center"><b class="num ' + (r.diff < 0 ? 'neg' : 'pos') + '">' + money(r.diff, true) + '</b>' + (fsGrande(r) ? '<button class="btn sm" type="button" data-fsver="' + i + '">Revisar</button>' : '') + '<button class="btn sm' + (fsGrande(r) ? ' ghost' : '') + '" type="button" data-fsadj="' + i + '">Ajustar</button></span>') + '</div>').join('') + '</section>';
+    if (bad.length) h += '<div class="field"><label class="label" for="fs-note">Comentario del ajuste</label><input class="inp" id="fs-note" autocomplete="off" placeholder="Escribe tu comentario" value="' + esc(FS.nota || '') + '"></div>';
     if (FS.missing && FS.missing.length) h += '<p class="note" style="padding:0">No encontré en la captura: ' + esc(FS.missing.join(', ')) + '.</p>';
     const chicas = bad.filter(r => !fsGrande(r)), grandes = bad.filter(fsGrande);
     if (bad.length) h += '<button class="btn accent block" type="button" data-fsall>' + (chicas.length ? 'Ajustar ' + (chicas.length === 1 ? 'la diferencia pequeña' : 'las ' + chicas.length + ' diferencias pequeñas') + ' y marcar lo demás cuadrado' : 'Marcar como cuadradas las que coinciden') + '</button>' +
@@ -111,7 +112,7 @@ async function fsRun(){
   FS.busy = false; fsDraw();
 }
 function fsMark(r){
-  S.transactions.push({ id:uid(), type:'ajuste', amount:r.diff, date:iso(new Date()), ts:Date.now(), accountId:r.a.id, note:'Cuadre de cuenta', src:'cuadre' });
+  S.transactions.push({ id:uid(), type:'ajuste', amount:r.diff, date:iso(new Date()), ts:Date.now(), accountId:r.a.id, note:(r.diff && FS.nota) || 'Cuadre de cuenta', src:'cuadre' });
   r.done = true;
 }
 
@@ -122,7 +123,7 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   const d = el.dataset;
-  if (d.movedone) { e.stopPropagation(); const t = S.transactions.find(x => x.id === d.movedone); if (t) { delete t.pending; t.date = iso(new Date()); t.ts = Date.now(); sortTx(S); save(); render(); toast('Traslado registrado'); } return; }
+  if (d.movedone) { e.stopPropagation(); const t = S.transactions.find(x => x.id === d.movedone); if (t) moverPlata(() => { const x = S.transactions.find(y => y.id === d.movedone); delete x.pending; x.date = iso(new Date()); x.ts = Date.now(); }, () => { sortTx(S); save(); render(); toast('Traslado registrado'); }); return; }
   if (d.cardpay) { e.stopPropagation(); const a = accById(d.cardpay), pk = cardPocket(a), debt = Math.max(0, -(balances()[a.id] || 0));
     txForm(null); F.type = 'transferencia'; F.accountId = pk; F.toAccountId = a.id; F.amount = debt; F.note = 'Pago tarjeta'; return drawForm(); }
   if (d.foto !== undefined) { e.stopPropagation(); return fotoOpen(); }
@@ -130,6 +131,8 @@ document.addEventListener('click', e => {
   e.stopPropagation();
   if (d.fsrm) { FS.files.splice(+d.fsrm, 1); return fsDraw(); }
   if (d.fsgo !== undefined) return fsRun();
+  if ($('#fs-note')) FS.nota = notaCanon($('#fs-note').value);
+  if ((d.fsadj || (d.fsall !== undefined && FS.res.some(r => !r.done && r.diff && !fsGrande(r)))) && !FS.nota) return fsDraw('Escribe el comentario del ajuste.');
   if (d.fsadj) { fsMark(FS.res[+d.fsadj]); lsSet('foto', iso(new Date())); sortTx(S); save(); render(); return fsDraw(); }
   if (d.fsint !== undefined) { const si = FS.res.filter(r => !r.done && intCreible(r.cau, r.diff));
     intRegistrar(Object.fromEntries(si.map(r => [r.a.id, r.diff])));

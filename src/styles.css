@@ -920,3 +920,12 @@ html.pinon,html.pinon body{overflow:hidden}
   .kpi b{font-size:20px}
   .pd-main{grid-template-columns:minmax(0,1fr) 300px}
 }
+
+/* ----- de quién es la plata (dueno.js) ----- */
+.dueno{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.72);padding:12px}
+.dueno-card{width:100%;max-width:440px;max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:10px;background:var(--bg);border:1px solid var(--brand);border-radius:20px;padding:18px}
+.dueno-card>b{font-size:18px}
+.dueno-card .insight{margin:0}
+.quien{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.quien em{font-style:normal;border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:2px 8px}
+.quien em.mio{border-color:var(--in);color:var(--in)}

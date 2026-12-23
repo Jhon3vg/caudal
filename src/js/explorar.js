@@ -77,7 +77,7 @@ function xFiltered(){
   const f = ui.xf, q = norm(f.q || '').trim(), min = +f.min || 0;
   const catOk = t => { if (!f.cat) return true; const c = cat(t.categoryId); return t.categoryId === f.cat || (c && c.parentId === f.cat); };
   let list = S.transactions.filter(t => t.type !== 'ajuste' && (!f.from || t.date >= f.from) && (!f.to || t.date <= f.to) && (!f.type || t.type === f.type) && catOk(t) &&
-    (!f.acc || t.accountId === f.acc || t.toAccountId === f.acc) && t.amount >= min && (!q || norm(t.note || '').includes(q)));
+    !hiddenTx(t) && (!f.acc || t.accountId === f.acc || t.toAccountId === f.acc) && t.amount >= min && (!q || norm(t.note || '').includes(q)));
   const key = { date:t => t.date + String(t.ts || 0).padStart(14, '0'), amount:t => t.amount, note:t => norm(t.note || ''), cat:t => { const c = cat(t.categoryId), pc = parentOf(c); return pc ? pc.name + (c.parentId ? c.name : '') : ''; }, acc:t => accShort(t.accountId) }[f.sort];
   list.sort((a, b) => { const x = key(a), y = key(b); return (x > y ? 1 : x < y ? -1 : 0) * f.dir; });
   return list;

@@ -10,7 +10,7 @@ function cuadreTxt(id){
   const l = lastCuadre(id); if (!l) return 'Sin cuadrar';
   const d = daysAgo(l.date); return d <= 0 ? 'Cuadrada hoy' : d === 1 ? 'Cuadrada ayer' : 'Cuadrada hace ' + d + ' días';
 }
-const hiddenTx = t => (t.type === 'ajuste' && !t.amount) || (t.lig && t.src === 'deuda'); // marcas de cuadre sin diferencia y el pago interno de un apartado (se ve como una sola línea)
+const hiddenTx = t => (t.type === 'ajuste' && !t.amount) || t.src === 'dueno' || t.src === 'repone' || (t.lig && t.src === 'deuda'); // marcas de cuadre sin diferencia y el pago interno de un apartado (se ve como una sola línea)
 
 function accSheet(id, prefill){
   const a = accById(id); if (!a) return;
@@ -69,6 +69,7 @@ function cqCompare(){
     pistas.map(([tt, list]) => '<p class="note" style="padding:0;margin:10px 0 2px">' + tt + '</p>' + list.slice(0, 8).map(txRow).join('')).join('') + '</section>';
 
   /* acciones */
+  h += '<div class="field"><label class="label" for="cq-note">Comentario (para ajustar o dejarlo sin identificar)</label><input class="inp" id="cq-note" autocomplete="off" placeholder="Escribe tu comentario"></div><div class="err" id="cq-err"></div>';
   h += falta
     ? '<button class="btn accent block" type="button" data-cqadd="gasto">Registrar el gasto que falta</button><button class="btn block" type="button" data-cqunk>Anotarlo como gasto sin identificar</button>'
     : '<button class="btn accent block" type="button" data-cqadd="ingreso">Registrar el ingreso que falta</button>';
@@ -81,8 +82,8 @@ function cqCompare(){
   res.innerHTML = h;
 }
 
-function cqMark(amount, msg){
-  S.transactions.push({ id:uid(), type:'ajuste', amount, date:iso(new Date()), ts:Date.now(), accountId:CQ.id, note:'Cuadre de cuenta', src:'cuadre' });
+function cqMark(amount, msg, nota){
+  S.transactions.push({ id:uid(), type:'ajuste', amount, date:iso(new Date()), ts:Date.now(), accountId:CQ.id, note:nota || 'Cuadre de cuenta', src:'cuadre' });
   sortTx(S); save(); closeSheet(); render(); toast(msg); dpVolver();
 }
 
@@ -118,9 +119,11 @@ document.addEventListener('click', e => {
   if (d.cqgo !== undefined) return cqCompare();
   if (d.cqno !== undefined) { const f = $('#cq-form'), q = $('#cq-ask'); if (q) q.remove(); if (f) { f.hidden = false; f.style.display = 'flex'; } const i = $('#cq-real'); if (i) i.focus(); return; }
   if (d.cqok !== undefined) return cqMark(0, 'Cuenta cuadrada');
-  if (d.cqadj !== undefined) return cqMark(CQ.diff, 'Saldo ajustado y cuenta cuadrada');
+  const nota = notaCanon(($('#cq-note') || {}).value), sinNota = () => { $('#cq-err').textContent = 'Escribe el comentario.'; const i = $('#cq-note'); if (i) i.focus(); };
+  if (d.cqadj !== undefined) return nota ? cqMark(CQ.diff, 'Saldo ajustado y cuenta cuadrada', nota) : sinNota();
   if (d.cqunk !== undefined) {
-    S.transactions.push({ id:uid(), type:'gasto', amount:-CQ.diff, date:iso(new Date()), ts:Date.now(), accountId:CQ.id, note:'Sin identificar (cuadre)', src:'cuadre' });
+    if (!nota) return sinNota();
+    S.transactions.push({ id:uid(), type:'gasto', amount:-CQ.diff, date:iso(new Date()), ts:Date.now(), accountId:CQ.id, note:nota, src:'cuadre' });
     return cqMark(0, 'Anotado como gasto sin identificar');
   }
   if (d.cqadd) { const id = CQ.id, D = Math.abs(CQ.diff); CQ_RET = ((real) => () => accSheet(id, real))(CQ.real); txForm(null); F.type = d.cqadd; F.amount = D; F.accountId = id; F.catOpen = true; return drawForm(); }
