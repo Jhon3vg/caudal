@@ -235,17 +235,17 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .chip[aria-pressed="true"],.card .chip[aria-pressed="true"]{background:var(--main);color:var(--on-c);font-weight:600}
 .chip-en{font-size:11px;font-weight:400;opacity:.7}
 .chip-en::before{content:"· "}
-[data-ft="gasto"],[data-txf="gasto"],[data-bqtipo="gasto"]{--dot:var(--coral)}
-[data-ft="ingreso"],[data-txf="ingreso"],[data-bqtipo="ingreso"]{--dot:var(--in)}
+[data-ft="gasto"],[data-txf="gasto"],[data-bqtipo="gasto"],[data-xmtype="gasto"]{--dot:var(--coral)}
+[data-ft="ingreso"],[data-txf="ingreso"],[data-bqtipo="ingreso"],[data-xmtype="ingreso"]{--dot:var(--in)}
 [data-ft="transferencia"],[data-txf="transferencia"],[data-bqtipo="transferencia"]{--dot:var(--move)}
 [data-ft="ajuste"]{--dot:var(--adjust)}
 /* el tipo se reconoce por el color de su nombre (y del fondo al elegirlo), sin puntos que se monten sobre la selección */
-.pill[data-txf]:not([aria-pressed="true"]),.pill[data-bqtipo]:not([aria-pressed="true"]){color:var(--dot,var(--ink))}
+.pill[data-txf]:not([aria-pressed="true"]),.pill[data-bqtipo]:not([aria-pressed="true"]),.pill[data-xmtype]:not([aria-pressed="true"]){color:var(--dot,var(--ink))}
 .pills.tipos{flex-wrap:nowrap;gap:5px}
 .pills.tipos .pill{flex:0 1 auto;justify-content:center;padding-inline:clamp(8px,2.9vw,13px);font-size:clamp(11.5px,3.2vw,12.5px)}
 .card .pills.tipos{gap:4px;margin-inline:-4px}
 .card .pills.tipos .pill{padding-inline:clamp(7px,2.4vw,13px)}
-.card .pill[data-txf][aria-pressed="true"],.pill[data-bqtipo][aria-pressed="true"]{background:var(--dot,var(--main))}
+.card .pill[data-txf][aria-pressed="true"],.pill[data-bqtipo][aria-pressed="true"],.card .pill[data-xmtype][aria-pressed="true"]{background:var(--dot,var(--main))}
 .banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:22px;background:var(--surface-2);font-size:12.5px;color:var(--muted)}
 .banner b{color:var(--ink);font-weight:600}
 .filter{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:4px 5px 4px 13px;border-radius:999px;background:var(--main);color:var(--on-c);font-size:12px;font-weight:600}
@@ -480,7 +480,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 select.inp option,.rv-type option,.set select option{background:var(--surface)}
 input[type="date"],input[type="time"]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;text-align:left;line-height:44px}
 input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0}
-input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8) sepia(1) hue-rotate(40deg) saturate(4)}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .err{min-height:1em;margin-top:-10px;font-size:12.5px;color:var(--neg)}
 .file{position:relative;overflow:hidden}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
@@ -799,19 +799,27 @@ html.pinon,html.pinon body{overflow:hidden}
 .xt{width:100%;border-collapse:collapse;font-size:12.5px}
 .xt th{padding:8px;border-bottom:1px solid var(--line-2);vertical-align:bottom;text-align:right;white-space:nowrap;font-family:var(--font-d);font-size:13px;font-weight:600;color:var(--muted)}
 .xt th span{font-size:10px;color:var(--faint)}
-.xt th button{font:inherit;color:inherit}
+.xt th button{display:inline-flex;align-items:center;gap:4px;font:inherit;color:inherit}
+.xmovs th:first-child,.xmovs td:first-child{text-align:left}
 .xt td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .xt .xl{max-width:280px;overflow:hidden;text-overflow:ellipsis;text-align:left}
-.xt td.xc{cursor:pointer;border-radius:4px}
-.xt td.xc:hover{outline:1px solid var(--brand)}
-.xt .xname{display:flex;align-items:center;gap:6px;text-align:left;font-weight:500;color:var(--ink)}
-.xt .xchev{width:12px;font-size:10px;color:var(--brand)}
-.xt tr.xsub td{font-size:12px;color:var(--muted)}
-.xt tr.xsub td.xl{padding-left:30px}
+.xcat{display:flex;align-items:center;gap:10px;max-width:100%;text-align:left;font-size:13.5px;font-weight:500;color:var(--ink)}
+.xcat .fico{width:32px;height:32px;font-size:15px}
+.xcat:hover{color:var(--brand)}
+.xmes{--tono:var(--coral)}
+.xmes.ingreso{--tono:var(--green)}
+.xmes td{padding:5px 4px}
+.xmes td.xl,.xmes th.xl{padding-left:8px}
+.xmes th.num{padding-inline:12px}
+.xt .xc{width:100%;min-width:74px;height:34px;padding:0 10px;border-radius:10px;background:color-mix(in srgb,var(--tono) var(--k),transparent);text-align:right;font-size:12.5px;font-weight:500;color:var(--ink)}
+.xt .xc:hover{box-shadow:inset 0 0 0 1.5px var(--tono)}
+.xt .xcero{color:var(--faint)}
+.xmes .xcero,.xmes .xavg,.xmes .xtot td.num{padding-right:14px}
+.xhoy{font-size:18px;font-weight:600}
 .xt tr.xtot td{border-top:1px solid var(--line-2);border-bottom:0;font-weight:600}
-.xt .xavg{color:var(--brand)}
-.xt.xlist td:nth-child(3),.xt.xlist td:nth-child(4){text-align:left;color:var(--muted)}
-.xt.xlist th:nth-child(2),.xt.xlist th:nth-child(3),.xt.xlist th:nth-child(4){text-align:left}
+.xt .xavg{color:var(--muted);font-weight:600}
+.xt.xmovs td:nth-child(3),.xt.xmovs td:nth-child(4){text-align:left;color:var(--muted)}
+.xt.xmovs th:nth-child(2),.xt.xmovs th:nth-child(3),.xt.xmovs th:nth-child(4){text-align:left}
 .xt tr.xclick{cursor:pointer}
 .xt tr.xclick:hover td{background:var(--surface-2)}
 .xlistwrap{max-height:560px;overflow-y:auto}
@@ -821,7 +829,11 @@ html.pinon,html.pinon body{overflow:hidden}
 .xfil .inp{height:40px;font-size:13px}
 .xfil .xq{grid-column:1/-1}
 .xsum{display:flex;flex-wrap:wrap;gap:8px 22px;padding:6px 0;font-size:13px;color:var(--muted)}
-.xsum b{color:var(--ink);font-weight:600}
+.xsum b{font-weight:600}
+.xsum b:not(.gas,.pos){color:var(--ink)}
+.xt td svg{display:inline-block;vertical-align:middle}
+.xwide .insight b.gas{color:var(--out)}
+.xwide .insight b.pos{color:var(--pos)}
 /* de quién es la plata (dueno.js): la pregunta encima de la hoja y las etiquetas de dueño por cuenta */
 .dueno{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:rgba(0,0,0,.78)}
 .dueno-card{width:100%;max-width:440px;max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:14px;background:#141414;border:1px solid var(--brand)}

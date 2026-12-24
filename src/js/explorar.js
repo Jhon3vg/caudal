@@ -1,76 +1,65 @@
 /* ---------- Explorar: análisis detallado solo en computador ---------- */
-ui.xopen = ui.xopen || new Set();
+/* las clases de estas tablas (xfila, xmovs) no se comparten con el formulario de dividir (xrow, xlist): si se repiten, la tabla se deforma */
+/* los últimos 12 periodos, desde el primero con movimientos: sin columnas vacías al comienzo */
+function xPeriodos(){
+  const ps = []; for (let k = 11; k >= 0; k--) ps.push(period(ui.offset - k));
+  const i = ps.findIndex(q => S.transactions.some(t => inP(t, q))); return i < 0 ? [] : ps.slice(i);
+}
+const xCuenta = (t, type) => t.type === type && (type !== 'ingreso' || !esDeOtros(t)); /* solo tu plata, como en Análisis */
 function vExplorar(p){
-  let out = '<div class="hello"><h1>Explorar <em>a fondo</em></h1><p>Tus números con detalle, para revisar con calma en el computador.</p></div>';
+  let out = '<div class="hello"><h1>Explorar</h1><p>Tus números mes a mes, con todo el detalle.</p></div>';
   out += xMonthly() + xWorth() + xExplorer();
   return out;
 }
 
 /* ----- 1. mes a mes por categoría ----- */
-function xMonthly(){
-  const type = ui.xmType || 'gasto', N = 12;
-  const ps = []; for (let k = N - 1; k >= 0; k--) ps.push(period(ui.offset - k));
-  const idx = t => { for (let i = 0; i < ps.length; i++) if (inP(t, ps[i])) return i; return -1; };
-  const rows = {}, tot = new Array(N).fill(0);
-  for (const t of S.transactions) {
-    if (t.type !== type) continue; const i = idx(t); if (i < 0) continue;
-    const c = cat(t.categoryId), pc = parentOf(c), pk = pc ? pc.id : '_', sk = c && c.parentId ? c.id : '_self';
-    const r = rows[pk] = rows[pk] || { v:new Array(N).fill(0), subs:{} }; r.v[i] += t.amount;
-    const s = r.subs[sk] = r.subs[sk] || new Array(N).fill(0); s[i] += t.amount; tot[i] += t.amount;
-  }
-  const live = ps.map(q => S.transactions.some(t => inP(t, q))), today = iso(new Date());
-  const closed = ps.map((q, i) => live[i] && q.e < today);
-  const avg = v => { const n = closed.filter(Boolean).length; return n ? v.reduce((a, x, i) => a + (closed[i] ? x : 0), 0) / n : 0; };
-  const spark = v => { const mx = Math.max(1, ...v), w = 64, h = 20; const pts = v.map((x, i) => (i * w / (v.length - 1)).toFixed(1) + ',' + (h - x / mx * h).toFixed(1)).join(' ');
-    return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="' + PAL.lima + '" stroke-width="1.5"/></svg>'; };
-  const cell = (v, mx, key, i) => { const k = mx ? v / mx : 0;
-    return '<td class="num xc" data-xcell="' + esc(key) + '|' + i + '" style="' + (v ? 'background:color-mix(in srgb,var(--brand) ' + Math.round(6 + 40 * k) + '%,transparent)' : '') + '">' + (v ? short(v) : '·') + '</td>'; };
-  const sorted = Object.entries(rows).sort((a, b) => b[1].v.reduce((x, y) => x + y, 0) - a[1].v.reduce((x, y) => x + y, 0));
-  let h = '<section class="card xwide"><div class="card-h"><h2>Mes a mes por categoría</h2><div class="pills">' + [['gasto','Gastos'],['ingreso','Ingresos']].map(([k, l]) => '<button class="pill" data-xmtype="' + k + '" aria-pressed="' + (type === k) + '">' + l + '</button>').join('') + '</div></div>' +
-    '<p class="insight">Tu antiguo "Control de gastos": cada fila es una categoría y cada columna un periodo. El color es más intenso en el mes en que más gastaste en esa categoría. Toca una fila para ver sus subcategorías y una celda para ver sus movimientos.</p>' +
-    '<div class="xscroll"><table class="xt"><thead><tr><th class="xl">Categoría</th>' + ps.map(q => '<th class="num">' + MES[q.end.getMonth()] + '<br><span>' + String(q.end.getFullYear()).slice(2) + '</span></th>').join('') + '<th class="num">Promedio</th><th>Tendencia</th></tr></thead><tbody>';
-  for (const [pk, r] of sorted) {
-    const c = cat(pk), mx = Math.max(...r.v), open = ui.xopen.has(pk), hasSubs = Object.keys(r.subs).some(k => k !== '_self');
-    h += '<tr class="xrow' + (open ? ' on' : '') + '"><td class="xl"><button class="xname" data-xopen="' + esc(pk) + '">' + (hasSubs ? '<span class="xchev">' + (open ? '▾' : '▸') + '</span>' : '<span class="xchev"></span>') + esc((c ? c.emoji + ' ' + c.name : 'Sin categoría')) + '</button></td>' +
-      r.v.map((v, i) => cell(v, mx, pk, i)).join('') + '<td class="num xavg">' + short(avg(r.v)) + '</td><td>' + spark(r.v) + '</td></tr>';
-    if (open) for (const [sk, sv] of Object.entries(r.subs).sort((a, b) => b[1].reduce((x, y) => x + y, 0) - a[1].reduce((x, y) => x + y, 0))) {
-      const sc = sk === '_self' ? null : cat(sk), smx = Math.max(...sv);
-      h += '<tr class="xsub"><td class="xl">' + esc(sc ? sc.name : 'Sin subcategoría') + '</td>' + sv.map((v, i) => cell(v, smx, pk + ':' + sk, i)).join('') + '<td class="num xavg">' + short(avg(sv)) + '</td><td>' + spark(sv) + '</td></tr>';
-    }
-  }
-  h += '<tr class="xtot"><td class="xl">Total</td>' + tot.map(v => '<td class="num">' + (v ? short(v) : '·') + '</td>').join('') + '<td class="num">' + short(avg(tot)) + '</td><td>' + spark(tot) + '</td></tr></tbody></table></div>' +
-    '<p class="note" style="padding:0">El promedio usa solo periodos cerrados con datos. Valores en miles (mil) y millones (M).</p></section>';
-  XM = { ps, type };
-  return h;
-}
 let XM = null;
-function xCellSheet(key, i){
-  const q = XM.ps[+i], [pk, sk] = key.split(':');
-  const list = S.transactions.filter(t => t.type === XM.type && inP(t, q) && (() => { const c = cat(t.categoryId), pc = parentOf(c);
-    if ((pc ? pc.id : '_') !== pk) return false; if (!sk) return true; return sk === '_self' ? !(c && c.parentId) : t.categoryId === sk; })()).sort((a, b) => b.amount - a.amount);
-  const c = cat(sk && sk !== '_self' ? sk : pk);
-  const title = (c ? c.name : 'Sin categoría') + ' · ' + pLabel(q);
-  openSheet('<div class="sheet-h"><b id="sheet-title">' + esc(title) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
-    '<section class="card glow" style="padding:16px"><span class="label">Total</span><div class="tile-v num">' + money(list.reduce((a, t) => a + t.amount, 0)) + '</div><span class="tile-s">' + list.length + ' movimientos</span></section>' +
-    (list.length ? '<div>' + list.map(txRow).join('') + '</div>' : '<div class="empty">Sin movimientos.</div>') + '</div>');
+function xMonthly(){
+  const type = ui.xmType || 'gasto', ps = xPeriodos(), N = ps.length, today = iso(new Date());
+  const rows = {}, tot = new Array(N).fill(0), suma = v => v.reduce((a, x) => a + x, 0);
+  for (const t of S.transactions) {
+    if (!xCuenta(t, type)) continue; const i = ps.findIndex(q => inP(t, q)); if (i < 0) continue;
+    const c = parentOf(cat(t.categoryId)), k = c ? c.id : '_'; (rows[k] = rows[k] || new Array(N).fill(0))[i] += t.amount; tot[i] += t.amount;
+  }
+  XM = { ps, type };
+  const cerrado = ps.map(q => q.e < today), nc = cerrado.filter(Boolean).length, conProm = nc > 0, conTend = N >= 3;
+  const prom = v => suma(v.filter((_, i) => cerrado[i])) / nc;
+  const spark = v => { const mx = Math.max(1, ...v), w = 72, h = 20;
+    return '<svg width="' + w + '" height="' + (h + 4) + '" viewBox="0 -2 ' + w + ' ' + (h + 4) + '" aria-hidden="true"><polyline points="' + v.map((x, i) => (i * w / (N - 1)).toFixed(1) + ',' + (h - x / mx * h).toFixed(1)).join(' ') + '" fill="none" stroke="' + (type === 'gasto' ? PAL.rosa : PAL.verde) + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
+  const cola = v => (conProm ? '<td class="num xavg">' + short(prom(v)) + '</td>' : '') + (conTend ? '<td>' + spark(v) + '</td>' : '');
+  let h = '<section class="card xwide"><div class="card-h"><h2>Mes a mes por categoría</h2><div class="pills">' + [['gasto','Gastos'],['ingreso','Ingresos']].map(([k, l]) => '<button class="pill" data-xmtype="' + k + '" aria-pressed="' + (type === k) + '">' + l + '</button>').join('') + '</div></div>';
+  const lista = Object.entries(rows).sort((a, b) => suma(b[1]) - suma(a[1]));
+  if (!lista.length) return h + '<div class="empty">Aún no hay ' + (type === 'gasto' ? 'gastos' : 'ingresos') + ' en estos periodos.</div></section>';
+  h += '<p class="insight">Más color, más plata en esa categoría. Toca un valor para ver sus movimientos.</p>' +
+    '<div class="xscroll"><table class="xt xmes ' + type + '"><thead><tr><th class="xl">Categoría</th>' + ps.map(q => '<th class="num">' + MES[q.end.getMonth()] + ' <span>' + String(q.end.getFullYear()).slice(2) + '</span></th>').join('') + (conProm ? '<th class="num">Promedio</th>' : '') + (conTend ? '<th>Tendencia</th>' : '') + '</tr></thead><tbody>';
+  for (const [k, v] of lista) { const c = cat(k), mx = Math.max(...v);
+    h += '<tr class="xfila"><td class="xl"><button class="xcat" data-buscar="catper:' + esc(k) + '"><span class="fico">' + esc(c && c.emoji ? c.emoji : '•') + '</span>' + esc(c ? c.name : 'Sin categoría') + '</button></td>' +
+      v.map((x, i) => x ? '<td class="num"><button class="xc num" data-xcell="' + esc(k) + '|' + i + '" style="--k:' + Math.round(10 + 45 * x / mx) + '%">' + short(x) + '</button></td>' : '<td class="num xcero">·</td>').join('') + cola(v) + '</tr>'; }
+  return h + '<tr class="xtot"><td class="xl">Total</td>' + tot.map(v => '<td class="num">' + (v ? short(v) : '·') + '</td>').join('') + cola(tot) + '</tr></tbody></table></div>' +
+    (conProm && nc < N ? '<p class="note">El promedio no cuenta el periodo en curso.</p>' : '') + '</section>';
+}
+function xCellSheet(k, i){
+  const q = XM.ps[+i], c = cat(k), list = S.transactions.filter(t => { if (!xCuenta(t, XM.type) || !inP(t, q)) return false; const pc = parentOf(cat(t.categoryId)); return (pc ? pc.id : '_') === k; }).sort((a, b) => b.amount - a.amount);
+  openSheet('<div class="sheet-h"><b id="sheet-title">' + esc((c ? c.name : 'Sin categoría') + ' · ' + pLabel(q)) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
+    '<section class="card glow"><span class="label">Total</span><div class="tile-v num ' + (XM.type === 'gasto' ? 'gas' : 'pos') + '">' + money(list.reduce((a, t) => a + t.amount, 0)) + '</div><span class="tile-s">' + plural(list.length, 'movimiento', 'movimientos') + '</span></section>' +
+    '<div>' + list.map(txRow).join('') + '</div></div>');
 }
 
 /* ----- 2. explorador de movimientos ----- */
 function xDefaults(){ return { from:iso(new Date(Date.now() - 90 * 864e5)), to:iso(new Date()), type:'', cat:'', acc:'', min:'', q:'', sort:'date', dir:-1, limit:150 }; }
 function xExplorer(){
   const f = ui.xf = ui.xf || xDefaults();
-  const cats = '<option value="">Todas las categorías</option>' + ['gasto','ingreso'].map(ty => S.categories.filter(c => !c.parentId && c.type === ty && !c.hidden).map(p0 =>
-    '<option value="' + esc(p0.id) + '"' + (f.cat === p0.id ? ' selected' : '') + '>' + esc(p0.emoji + ' ' + p0.name) + '</option>' +
-    S.categories.filter(c => c.parentId === p0.id && !c.hidden).map(s => '<option value="' + esc(s.id) + '"' + (f.cat === s.id ? ' selected' : '') + '>' + esc('    ' + p0.name + ' › ' + s.name) + '</option>').join('')).join('')).join('');
-  return '<section class="card xwide"><div class="card-h"><h2>Explorador de movimientos</h2><div class="pills"><button class="pill" data-xreset>Limpiar filtros</button><button class="pill solid" data-xcsv>Descargar a Excel</button></div></div>' +
+  const cats = '<option value="">Todas</option>' + [['gasto','Gastos'],['ingreso','Ingresos']].map(([ty, l]) => '<optgroup label="' + l + '">' + S.categories.filter(c => !c.parentId && c.type === ty && !c.hidden).map(c =>
+    '<option value="' + esc(c.id) + '"' + (f.cat === c.id ? ' selected' : '') + '>' + esc(c.emoji + ' ' + c.name) + '</option>').join('') + '</optgroup>').join('');
+  return '<section class="card xwide"><div class="card-h"><h2>Todos los movimientos</h2><div class="pills"><button class="pill" data-xreset>Limpiar filtros</button><button class="pill solid" data-xcsv>Descargar a Excel</button></div></div>' +
     '<div class="xfil">' +
     '<label>Desde<input type="date" class="inp" data-xf="from" value="' + esc(f.from) + '"></label>' +
     '<label>Hasta<input type="date" class="inp" data-xf="to" value="' + esc(f.to) + '"></label>' +
     '<label>Tipo<select class="inp" data-xf="type">' + [['','Todos'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k, l]) => '<option value="' + k + '"' + (f.type === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
     '<label>Categoría<select class="inp" data-xf="cat">' + cats + '</select></label>' +
-    '<label>Cuenta<select class="inp" data-xf="acc"><option value="">Todas las cuentas</option>' + S.accounts.filter(a => !a.hidden).map(a => '<option value="' + esc(a.id) + '"' + (f.acc === a.id ? ' selected' : '') + '>' + esc(accShort(a.id)) + '</option>').join('') + '</select></label>' +
+    '<label>Cuenta<select class="inp" data-xf="acc"><option value="">Todas</option>' + S.accounts.filter(a => !a.hidden && !esDeuda(a)).map(a => '<option value="' + esc(a.id) + '"' + (f.acc === a.id ? ' selected' : '') + '>' + esc(accShort(a.id)) + '</option>').join('') + '</select></label>' +
     '<label>Monto mínimo<input class="inp num" inputmode="numeric" data-xf="min" value="' + (f.min ? nf.format(f.min) : '') + '" placeholder="0"></label>' +
-    '<label class="xq">Buscar en la nota<input class="inp" data-xf="q" value="' + esc(f.q) + '" placeholder="Ej. almuerzo, Texaco, Angie" autocomplete="off"></label>' +
+    '<label class="xq">Buscar en el comentario<input class="inp" data-xf="q" value="' + esc(f.q) + '" placeholder="Ej. almuerzo, tienda" autocomplete="off"></label>' +
     '</div><div id="xtable">' + xTable() + '</div></section>';
 }
 function xFiltered(){
@@ -85,14 +74,14 @@ function xFiltered(){
 function xTable(){
   const f = ui.xf, list = xFiltered();
   const g = list.filter(t => t.type === 'gasto').reduce((a, t) => a + t.amount, 0), i = list.filter(t => t.type === 'ingreso').reduce((a, t) => a + t.amount, 0);
-  const th = (k, l, cls) => '<th class="' + (cls || '') + '"><button data-xsort="' + k + '">' + l + (f.sort === k ? (f.dir > 0 ? ' ↑' : ' ↓') : '') + '</button></th>';
-  let h = '<div class="xsum"><span><b>' + nf.format(list.length) + '</b> movimientos</span><span>Gastos <b class="num">' + money(g) + '</b></span><span>Ingresos <b class="num">' + money(i) + '</b></span>' + (g && list.length ? '<span>Gasto promedio <b class="num">' + money(g / Math.max(1, list.filter(t => t.type === 'gasto').length)) + '</b></span>' : '') + '</div>';
-  h += '<div class="xscroll xlistwrap"><table class="xt xlist"><thead><tr>' + th('date', 'Fecha') + th('note', 'Descripción', 'xl') + th('cat', 'Categoría') + th('acc', 'Cuenta') + th('amount', 'Valor', 'num') + '</tr></thead><tbody>';
+  const th = (k, l, cls) => '<th class="' + (cls || '') + '"><button data-xsort="' + k + '">' + l + (f.sort === k ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (f.dir > 0 ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6') + '"/></svg>' : '') + '</button></th>';
+  let h = '<div class="xsum"><span><b>' + nf.format(list.length) + '</b> movimientos</span><span>Gastos <b class="num gas">' + money(g) + '</b></span><span>Ingresos <b class="num pos">' + money(i) + '</b></span>' + (g && list.length ? '<span>Gasto promedio <b class="num">' + money(g / Math.max(1, list.filter(t => t.type === 'gasto').length)) + '</b></span>' : '') + '</div>';
+  h += '<div class="xscroll xlistwrap"><table class="xt xmovs"><thead><tr>' + th('date', 'Fecha') + th('note', 'Descripción', 'xl') + th('cat', 'Categoría') + th('acc', 'Cuenta') + th('amount', 'Valor', 'num') + '</tr></thead><tbody>';
   for (const t of list.slice(0, f.limit)) {
     const c = cat(t.categoryId), pc = parentOf(c), d = parseISO(t.date);
-    const catTxt = t.type === 'transferencia' ? 'Transferencia → ' + accShort(t.toAccountId) : pc ? (pc.name + (c.parentId ? ' › ' + c.name : '')) : 'Sin categoría';
+    const catTxt = t.type === 'transferencia' ? 'Transferencia a ' + accShort(t.toAccountId) : pc ? pc.name : 'Sin categoría';
     h += '<tr class="xclick" data-tx="' + esc(t.id) + '"><td class="num">' + d.getDate() + ' ' + MES[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2) + '</td><td class="xl">' + esc(t.note || '') + '</td><td>' + esc(catTxt) + '</td><td>' + esc(accShort(t.accountId)) + '</td>' +
-      '<td class="num ' + (t.type === 'ingreso' ? 'pos' : t.type === 'transferencia' ? 'muted' : '') + '">' + (t.type === 'gasto' ? '−' : t.type === 'ingreso' ? '+' : '') + money(t.amount) + '</td></tr>';
+      '<td class="num ' + (t.type === 'ingreso' ? 'pos' : t.type === 'transferencia' ? 'mov' : 'gas') + '">' + (t.type === 'gasto' ? '−' : t.type === 'ingreso' ? '+' : '') + money(t.amount) + '</td></tr>';
   }
   h += '</tbody></table></div>';
   if (list.length > f.limit) h += '<button class="btn ghost block" data-xmore>Ver ' + Math.min(150, list.length - f.limit) + ' más (de ' + nf.format(list.length - f.limit) + ' restantes)</button>';
@@ -100,64 +89,49 @@ function xTable(){
   return h;
 }
 function xCsv(){
-  const rows = [['Fecha','Tipo','Descripción','Categoría','Subcategoría','Cuenta','Cuenta destino','Valor']];
+  const rows = [['Fecha','Tipo','Descripción','Categoría','Cuenta','Cuenta destino','Valor']];
   for (const t of xFiltered()) { const c = cat(t.categoryId), pc = parentOf(c);
-    rows.push([t.date, t.type, t.note || '', pc ? pc.name : '', c && c.parentId ? c.name : '', accShort(t.accountId), t.toAccountId ? accShort(t.toAccountId) : '', t.amount]); }
+    rows.push([t.date, t.type, t.note || '', pc ? pc.name : '', accShort(t.accountId), t.toAccountId ? accShort(t.toAccountId) : '', t.amount]); }
   const csv = '﻿' + rows.map(r => r.map(v => { const s = String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(';')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' })); a.download = 'caudal-movimientos-' + iso(new Date()) + '.csv'; a.click();
   toast('Archivo descargado: ábrelo con Excel');
 }
 
-/* ----- 3. evolución del patrimonio ----- */
+/* ----- 3. saldo de las cuentas, periodo a periodo ----- el mismo total de "En tus cuentas" (vCuentas): sin deudas y con lo que esté en negativo */
 function xWorth(){
-  const N = 12, ps = []; for (let k = N - 1; k >= 0; k--) ps.push(period(ui.offset - k));
-  const accs = S.accounts.filter(a => !a.hidden), today = iso(new Date());
-  const ends = ps.map(q => q.e < today ? q.e : today);
-  const bal = ends.map(() => ({}));
-  const txs = S.transactions.slice().sort((a, b) => a.date.localeCompare(b.date));
-  const run = {}; let j = 0;
-  ends.forEach((e, k) => {
-    while (j < txs.length && txs[j].date <= e) { const t = txs[j++]; const add = (id, v) => { if (id) run[id] = (run[id] || 0) + v; };
-      if (t.type === 'ingreso' || t.type === 'ajuste') add(t.accountId, t.amount); else if (t.type === 'gasto') add(t.accountId, -t.amount); else if (t.type === 'transferencia') { add(t.accountId, -t.amount); add(t.toAccountId, t.amount); } }
-    for (const a of accs) bal[k][a.id] = run[a.id] || 0;
-  });
-  const totals = bal.map(b => accs.reduce((s, a) => s + Math.max(0, b[a.id] || 0), 0));
-  const first = totals.findIndex(v => v > 0); if (first < 0) return '';
-  const order = accs.slice().sort((a, b) => (bal[N - 1][b.id] || 0) - (bal[N - 1][a.id] || 0));
-  const top = order.slice(0, 6), rest = order.slice(6);
-  const series = top.map((a, i) => ({ name:accShort(a.id), col:serieColor(i), v:bal.map(b => Math.max(0, b[a.id] || 0)) }));
-  if (rest.length) series.push({ name:'Otras', col:PAL.gris, v:bal.map(b => rest.reduce((s, a) => s + Math.max(0, b[a.id] || 0), 0)) });
-  const W = 760, H = 260, L = 56, R = 16, T = 16, B = 28, pw = W - L - R, ph = H - T - B, mx = Math.max(...totals) * 1.1, cw = pw / N, bw = cw * .6;
-  const Y = v => T + ph - v / mx * ph;
+  const ps = xPeriodos(), N = ps.length, accs = cuentasOrden().filter(a => !a.hidden && !esDeuda(a)), today = iso(new Date());
+  if (!N || !accs.length) return '';
+  const bal = ps.map(q => q.e < today ? balances(q.e) : balances()), de = (k, id) => bal[k][id] || 0;
+  const usadas = accs.filter(a => bal.some(b => b[a.id])); if (!usadas.length) return '';
+  const totales = ps.map((_, k) => accs.reduce((s, a) => s + de(k, a.id), 0)), hoy = totales[N - 1];
+  const orden = usadas.slice().sort((a, b) => de(N - 1, b.id) - de(N - 1, a.id)), top = orden.slice(0, 6), resto = orden.slice(6);
+  const series = top.map((a, i) => ({ name:accShort(a.id), col:SERIE[i % SERIE.length], v:ps.map((_, k) => Math.max(0, de(k, a.id))) }));
+  if (resto.length) series.push({ name:'Otras', col:PAL.gris, v:ps.map((_, k) => resto.reduce((s, a) => s + Math.max(0, de(k, a.id)), 0)) });
+  const alto = ps.map((_, k) => series.reduce((s, x) => s + x.v[k], 0));
+  const W = 1000, H = 250, L = 62, R = 16, T = 22, B = 26, ph = H - T - B, mx = Math.max(1, ...alto) * 1.08, cw = (W - L - R) / N, bw = Math.min(72, cw * .56), Y = v => T + ph - v / mx * ph;
   let g = ''; const step = niceStep(mx / 4);
-  for (let v = 0; v <= mx; v += step) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="' + PAL.velo(.06) + '"/><text x="' + (L - 8) + '" y="' + (Y(v) + 3.5).toFixed(1) + '" text-anchor="end">' + (v ? short(v) : '0') + '</text>';
+  for (let v = 0; v <= mx; v += step) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="' + PAL.velo(.07) + '"/><text x="' + (L - 10) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + (v ? short(v) : '0') + '</text>';
   ps.forEach((q, k) => { let y = Y(0); const cx = L + cw * (k + .5);
     series.forEach(s => { const v = s.v[k]; if (!v) return; const h = Y(0) - Y(v); y -= h;
-      g += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, h - 1).toFixed(1) + '" fill="' + s.col + '" opacity=".85"><title>' + esc(s.name) + ': ' + money(v) + '</title></rect>'; });
-    g += '<text x="' + cx.toFixed(1) + '" y="' + (Y(totals[k]) - 6).toFixed(1) + '" text-anchor="middle" style="font-size:10px;fill:var(--ink)">' + short(totals[k]) + '</text>';
-    g += '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + MES[q.end.getMonth()] + '</text>'; });
-  const d12 = totals[N - 1] - totals[first], d1 = totals[N - 1] - totals[N - 2];
-  const months = N - 1 - first;
-  let h = '<section class="card xwide"><div class="card-h"><h2>Evolución de tu patrimonio</h2><span class="aside">saldo de tus cuentas al cierre de cada periodo</span></div>' +
-    '<p class="insight">Hoy tienes <b>' + money(totals[N - 1]) + '</b> en total. ' + (months > 0 ? 'En ' + months + (months === 1 ? ' periodo' : ' periodos') + ' ' + (d12 >= 0 ? 'creció' : 'bajó') + ' <b class="' + (d12 >= 0 ? 'pos' : 'neg') + '">' + money(Math.abs(d12)) + '</b>' + (months > 1 ? ', unos ' + money(Math.abs(d12) / months) + ' por periodo en promedio' : '') + '. ' : '') +
-    'Frente al periodo anterior: <b class="' + (d1 >= 0 ? 'pos' : 'neg') + '">' + (d1 >= 0 ? '+' : '−') + money(Math.abs(d1)) + '</b>.</p>' +
+      g += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, h - 2).toFixed(1) + '" rx="' + Math.min(5, h / 3).toFixed(1) + '" fill="' + s.col + '"><title>' + esc(s.name) + ': ' + money(v) + '</title></rect>'; });
+    g += '<text x="' + cx.toFixed(1) + '" y="' + (Y(alto[k]) - 7).toFixed(1) + '" text-anchor="middle" style="font-weight:600;fill:var(--ink)">' + short(totales[k]) + '</text><text x="' + cx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + MES[q.end.getMonth()] + '</text>'; });
+  const d = N > 1 ? hoy - totales[N - 2] : 0, off = Math.max(0, N - 6), cols = ps.slice(off), conCambio = cols.length > 1;
+  const cambio = x => '<td class="num ' + (x > 0 ? 'pos' : x < 0 ? 'gas' : 'xcero') + '">' + (x ? money(x, true) : '·') + '</td>';
+  const fila = (n, f, cls) => '<tr class="' + cls + '"><td class="xl">' + n + '</td>' + cols.map((_, i) => { const x = f(off + i); return '<td class="num' + (x < 0 ? ' neg' : '') + '">' + signo(x) + '</td>'; }).join('') + (conCambio ? cambio(f(N - 1) - f(off)) : '') + '</tr>';
+  return '<section class="card xwide"><div class="card-h"><h2>Saldo de tus cuentas</h2><b class="num xhoy">' + signo(hoy) + '</b></div>' +
+    '<p class="insight">Al cierre de cada periodo.' + (d ? ' ' + (d > 0 ? 'Subió' : 'Bajó') + ' <b class="' + (d > 0 ? 'pos' : 'gas') + '">' + money(Math.abs(d)) + '</b> frente al anterior.' : '') + '</p>' +
     '<div class="legend">' + series.map(s => '<span><i class="box" style="background:' + s.col + '"></i>' + esc(s.name) + '</span>').join('') + '</div>' +
-    '<div class="chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Saldo total por cuenta al cierre de cada periodo">' + g + '</svg></div>';
-  const cols = ps.slice(-6), off = N - 6;
-  h += '<div class="xscroll"><table class="xt"><thead><tr><th class="xl">Cuenta</th>' + cols.map(q => '<th class="num">' + MES[q.end.getMonth()] + '</th>').join('') + '<th class="num">Cambio 6 meses</th></tr></thead><tbody>' +
-    order.map(a => { const v = bal.slice(off).map(b => b[a.id] || 0), d = v[5] - v[0];
-      return '<tr><td class="xl">' + esc(accShort(a.id)) + '</td>' + v.map(x => '<td class="num">' + money(x) + '</td>').join('') + '<td class="num ' + (d > 0 ? 'pos' : d < 0 ? 'neg' : '') + '">' + (d ? (d > 0 ? '+' : '−') + money(Math.abs(d)) : '·') + '</td></tr>'; }).join('') +
-    '<tr class="xtot"><td class="xl">Total</td>' + totals.slice(off).map(x => '<td class="num">' + money(x) + '</td>').join('') + '<td class="num ' + (totals[N - 1] - totals[off] >= 0 ? 'pos' : 'neg') + '">' + money(totals[N - 1] - totals[off]) + '</td></tr></tbody></table></div></section>';
-  return h;
+    '<div class="chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Saldo de tus cuentas al cierre de cada periodo">' + g + '</svg></div>' +
+    '<div class="xscroll"><table class="xt"><thead><tr><th class="xl">Cuenta</th>' + cols.map(q => '<th class="num">' + MES[q.end.getMonth()] + '</th>').join('') + (conCambio ? '<th class="num">Cambio</th>' : '') + '</tr></thead><tbody>' +
+    orden.map(a => fila(esc(accShort(a.id)), k => de(k, a.id), 'xfila')).join('') + fila('Total', k => totales[k], 'xtot') + '</tbody></table></div></section>';
 }
 
 /* ----- eventos ----- */
 document.addEventListener('click', e => {
   const tr = e.target.closest('tr[data-tx]'); if (tr) { const t = S.transactions.find(x => x.id === tr.dataset.tx); if (t) txForm(t); return; }
-  const b = e.target.closest('[data-xmtype],[data-xopen],[data-xcell],[data-xsort],[data-xmore],[data-xreset],[data-xcsv]'); if (!b) return;
+  const b = e.target.closest('[data-xmtype],[data-xcell],[data-xsort],[data-xmore],[data-xreset],[data-xcsv]'); if (!b) return;
   const d = b.dataset;
   if (d.xmtype) { ui.xmType = d.xmtype; return render(); }
-  if (d.xopen) { ui.xopen.has(d.xopen) ? ui.xopen.delete(d.xopen) : ui.xopen.add(d.xopen); return render(); }
   if (d.xcell) { const [k, i] = d.xcell.split('|'); return xCellSheet(k, i); }
   if (d.xsort) { if (ui.xf.sort === d.xsort) ui.xf.dir *= -1; else { ui.xf.sort = d.xsort; ui.xf.dir = d.xsort === 'note' || d.xsort === 'cat' || d.xsort === 'acc' ? 1 : -1; } return xRedraw(); }
   if (d.xmore !== undefined) { ui.xf.limit += 150; return xRedraw(); }
