@@ -54,7 +54,7 @@ function bqDibujar(){
   const pers = bqPeriodos().map(({ o, p }) => op(o, (o === 0 ? 'Este periodo' : o === -1 ? 'El anterior' : pLabel(p)) + (o === 0 || o === -1 ? ' (' + pLabel(p) + ')' : ''), BQ.per)).join('');
   const cats = k => S.categories.filter(c => c.type === k && !c.parentId && (!c.hidden || c.id === BQ.cat)).sort((a, b) => (a.order || 0) - (b.order || 0)).map(c => op(c.id, (c.emoji ? c.emoji + ' ' : '') + c.name, BQ.cat)).join('');
   box.innerHTML = '<label class="bqq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="bq-q" type="search" autocomplete="off" placeholder="Comentario, nombre o valor" aria-label="Buscar" value="' + esc(BQ.q) + '"></label>' +
-    '<div class="pills bqt">' + [['','Todo'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k, l]) => '<button type="button" class="pill" data-bqtipo="' + k + '" aria-pressed="' + (BQ.tipo === k) + '">' + l + '</button>').join('') + '</div>' +
+    '<div class="pills tipos">' + [['','Todo'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k, l]) => '<button type="button" class="pill" data-bqtipo="' + k + '" aria-pressed="' + (BQ.tipo === k) + '">' + l + '</button>').join('') + '</div>' +
     '<div class="bqs">' + sel('per', 'Periodo', op('', 'Todos', BQ.per) + pers + op('fechas', 'Elegir fechas…', BQ.per)) +
     sel('cat', 'Categoría', op('', 'Todas', BQ.cat) + (BQ.cat === '_' ? op('_', 'Sin categoría', '_') : '') + '<optgroup label="Gastos">' + cats('gasto') + '</optgroup><optgroup label="Ingresos">' + cats('ingreso') + '</optgroup>') +
     sel('persona', 'Persona', op('', 'Todas', BQ.persona) + personasLista().filter(p => p.key !== '_').map(p => op(p.key, p.nombre, BQ.persona)).join('')) +
@@ -109,6 +109,7 @@ document.addEventListener('click', e => {
   e.stopPropagation(); const d = el.dataset;
   if (d.buscar !== undefined) { /* vacío, "persona:clave", "tipo:gasto" y "cat:id" (en el periodo que se está mirando) o "catper:id" (todos, juntos por periodo) */
     const i = d.buscar.indexOf(':'), k = d.buscar.slice(0, i), v = d.buscar.slice(i + 1);
+    if (d.foco) setTimeout(() => { const q = $('#bq-q'); if (q) q.focus(); }, 280);
     return buscarSheet(i < 1 ? null : k === 'persona' ? { persona:v } : k === 'catper' ? { cat:v, ver:'periodo' } : { [k]:v, per:ui.offset }); }
   if (!BQ) return;
   if (d.bqs !== undefined) { const s = BQ.sug[+d.bqs]; if (!s) return; BQ[s.k] = s.v; BQ.q = ''; return bqDibujar(); }
