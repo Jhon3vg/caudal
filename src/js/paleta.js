@@ -21,8 +21,9 @@ const PAL = {
 const SERIE = [PAL.verde, PAL.agua, PAL.lila, PAL.ambar, '#38C9BE', PAL.coral, PAL.gris];
 const serieColor = i => SERIE[i % SERIE.length];
 
-/* el logo dentro de la app (acceso y clave): la carpeta sola, sin fondo. Va dibujado aquí para que nunca falte */
-const LOGO = '<svg class="mark" viewBox="14 18 72 66" aria-hidden="true"><path d="M16 30a10 10 0 0 1 10-10h18c7 0 9 4 12 8s5 6 10 6h8a10 10 0 0 1 10 10v26a12 12 0 0 1-12 12H28a12 12 0 0 1-12-12z" fill="' + PAL.verde + '"/><g fill="none" stroke="#0B0B0B" stroke-width="6" stroke-linecap="round"><path d="M30 50c5-5.5 10-5.5 15 0s10 5.5 15 0 7-4 10-2"/><path d="M30 65c5-5.5 10-5.5 15 0s10 5.5 15 0 7-4 10-2"/></g></svg>';
+/* el logo dentro de la app (acceso y clave): el mismo dibujo del ícono (src/marca/logo.svg), sin recuadro.
+   Va dibujado aquí para que nunca falte; la corriente se pinta del color del fondo, sin recortes con id que se puedan cruzar */
+const LOGO = '<svg class="mark" viewBox="18 22 64 56" aria-hidden="true"><path d="M18.5 35.5a13 13 0 0 1 13-13H41c5 0 7.5 2.2 10 5.5s5 5.5 10 5.5h7.5a13 13 0 0 1 13 13v18a13 13 0 0 1-13 13h-37a13 13 0 0 1-13-13z" fill="' + PAL.verde + '"/><path d="M10 55.5C24 43 34 43 50 55.5S76 68 90 55.5" fill="none" stroke="var(--bg)" stroke-width="6.5"/></svg>';
 
 /* tipos de movimiento: nombre, títulos del registro y flecha (como Retirar, Recargar e Intercambiar) */
 const TIPOS = {
