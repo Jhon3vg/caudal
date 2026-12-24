@@ -24,7 +24,7 @@
 - Los colores existen en dos lugares a propósito: `styles.css` y `paleta.js`. Si cambias uno, cambia el otro. `PAL.rosa` es el coral (el nombre se conserva). No escribas colores sueltos en el JavaScript.
 - Íconos en SVG, no emojis ni flechas de texto en botones (las categorías sí llevan su emoji).
 - Estilos nuevos van en su sección de `styles.css`, sin capas que sobrescriban otras.
-- Ícono: `src/marca/logo.svg` (fondo negro, carpeta verde atravesada por una corriente; decisión de Yeferson del 24 dic, después de probar el fondo verde). Los PNG se generan con `python3 src/marca/iconos.py`. Dentro de la app (acceso y clave) va `LOGO` (paleta.js), dibujado en el código: no depende de archivos ni de la cabecera.
+- Ícono: `src/marca/logo.svg` (fondo negro, carpeta verde atravesada por una corriente; decisión de Yeferson del 24 dic, después de probar el fondo verde). Los PNG se generan con `python3 src/marca/iconos.py`. Dentro de la app (acceso y clave) va `LOGO` (paleta.js), el mismo dibujo; si cambia el ícono, cambiar también `LOGO`. Está dibujado en el código: no depende de archivos ni de la cabecera.
 
 ## Cada cosa en una sola pantalla (pedido de Yeferson)
 
