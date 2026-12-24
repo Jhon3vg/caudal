@@ -83,7 +83,7 @@ input,select,textarea{font:inherit;color:inherit}
 .top::before{content:"";position:absolute;z-index:-1;left:-18px;right:-18px;bottom:0;top:calc(-1 * env(safe-area-inset-top,0px));background:rgba(0,0,0,.92)}
 .brand{display:flex;align-items:center;gap:2px;min-width:0;font-weight:600;font-size:17px}
 @media (max-width:379px){.bname{display:none}}
-.mark{width:40px;height:40px;border-radius:12px}
+.mark{flex:none;width:36px;height:33px}
 .ptitle,.sidesync,.kbd-hint{display:none}
 .tright{display:flex;align-items:center;gap:6px}
 .menubtn,.cloudst,.eyetop{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:none;color:var(--ink)}

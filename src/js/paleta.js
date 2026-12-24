@@ -21,6 +21,9 @@ const PAL = {
 const SERIE = [PAL.verde, PAL.agua, PAL.lila, PAL.ambar, '#38C9BE', PAL.coral, PAL.gris];
 const serieColor = i => SERIE[i % SERIE.length];
 
+/* el logo dentro de la app (acceso y clave): la carpeta sola, sin fondo. Va dibujado aquí para que nunca falte */
+const LOGO = '<svg class="mark" viewBox="14 18 72 66" aria-hidden="true"><path d="M16 30a10 10 0 0 1 10-10h18c7 0 9 4 12 8s5 6 10 6h8a10 10 0 0 1 10 10v26a12 12 0 0 1-12 12H28a12 12 0 0 1-12-12z" fill="' + PAL.verde + '"/><g fill="none" stroke="#0B0B0B" stroke-width="6" stroke-linecap="round"><path d="M30 50c5-5.5 10-5.5 15 0s10 5.5 15 0 7-4 10-2"/><path d="M30 65c5-5.5 10-5.5 15 0s10 5.5 15 0 7-4 10-2"/></g></svg>';
+
 /* tipos de movimiento: nombre, títulos del registro y flecha (como Retirar, Recargar e Intercambiar) */
 const TIPOS = {
   gasto:{ nombre:'Gasto', corto:'Gasto', nuevo:'Nuevo gasto', editar:'Editar gasto', signo:'−', icono:'<path d="M12 19V5M6 11l6-6 6 6"/>' },
