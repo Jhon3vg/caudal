@@ -35,7 +35,7 @@ function mesTiles(p){
   return '<section class="mes"><div class="tiles">' +
     carpeta('green', tipoIcono('ingreso', 20), money(m.inc), 'Entró', 'data-mesver="ingreso"') +
     carpeta('coral', tipoIcono('gasto', 20), money(m.exp), 'Salió', 'data-mesver="gasto"') +
-    carpeta('gray wide', ICO_BILLETERA, money(Math.abs(m.queda)), m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : m.inc ? 'Gastaste de más' : 'Gastado sin ingresos registrados', 'data-mesver="queda"') +
+    carpeta((m.queda >= 0 ? 'lila' : 'ambar') + ' wide', ICO_BILLETERA, money(Math.abs(m.queda)), m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : m.inc ? 'Gastaste de más' : 'Gastado sin ingresos registrados', 'data-mesver="queda"') +
     '</div></section>';
 }
 /* renglón de detalle: nombre a la izquierda y valor a la derecha, siempre en una línea */
@@ -50,8 +50,8 @@ function mesSheet(k){
   const p = period(ui.offset), m = mesDatos(p), cab = (t, v, cls, s) => '<div class="sheet-h"><b id="sheet-title">' + t + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><section class="card glow"><span class="label">' + esc(pLabel(p)) + '</span><div class="tile-v num ' + cls + '">' + v + '</div>' + (s ? '<span class="tile-s">' + s + '</span>' : '') + '</section>';
   if (k === 'queda') {
     const pl = planFor(p), libre = pl ? planQueda(pl, p, planReal(pl, p)) : m.queda;
-    return openSheet(cab(m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : 'Gastaste de más', money(Math.abs(m.queda)), m.queda >= 0 ? 'pos' : 'gas', '') +
-      '<div>' + dato('Entró', money(m.inc, true), 'pos') + dato('Salió', signo(-m.exp), 'gas') + dato(m.queda >= 0 ? 'Queda' : 'Faltó', signo(m.queda)) + '</div>' +
+    return openSheet(cab(m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : 'Gastaste de más', money(Math.abs(m.queda)), m.queda >= 0 ? 'que' : 'warn', '') +
+      '<div>' + dato('Entró', money(m.inc, true), 'pos') + dato('Salió', signo(-m.exp), 'gas') + dato(m.queda >= 0 ? 'Queda' : 'Faltó', signo(m.queda), m.queda >= 0 ? 'que' : 'warn') + '</div>' +
       (m.actual ? '<p class="insight">' + (libre > 0 ? 'Puedes gastar hasta <b>' + money(libre / Math.max(1, m.dias)) + (m.dias > 1 ? ' por día' : ' hoy') + '</b>' + (pl ? ' según tu Plan' : '') + (m.dias > 1 ? ' y te alcanza hasta el ' + fmtShort(p.end) + ' (' + m.dias + ' días).' : ': es el último día del periodo.') : 'Ya no queda plata libre para ' + (m.dias > 1 ? 'los ' + m.dias + ' días que faltan.' : 'hoy, el último día del periodo.')) + '</p>' : '') +
       '<button class="btn ghost block" type="button" data-menugo="analisis">Ver cómo va el periodo</button></div>');
   }
@@ -68,17 +68,20 @@ function mesSheet(k){
   openSheet(h);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-mesver]'); if (b) mesSheet(b.dataset.mesver); });
-/* el círculo del periodo (Análisis): de lo que entró, cuánto salió y cuánto queda, y si va bien o mal */
+/* el círculo del periodo (Análisis): dos anillos a la misma escala. Afuera lo que entró (verde); adentro lo que salió
+   (rojo) y lo que queda (lila). Si salió más de lo que entró, al anillo de afuera le falta un pedazo: es lo que faltó (ámbar). */
 function mesCirculo(p){
-  const m = mesDatos(p), e = mesEstado(m), r = 50, L = 2 * Math.PI * r, f = m.inc ? Math.min(1, m.exp / m.inc) : 0, hueco = f > 0 && f < 1 ? 5 : 0;
-  const arco = (col, ini, largo) => largo > 0 ? '<circle cx="64" cy="64" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="15" stroke-dasharray="' + largo.toFixed(1) + ' ' + (L - largo).toFixed(1) + '" stroke-dashoffset="' + (-ini).toFixed(1) + '" transform="rotate(-90 64 64)"/>' : '';
-  const fila = (k, col, n, v, x) => '<button type="button" data-mesver="' + k + '"><i style="background:' + col + '"></i><span>' + n + (x ? '<small>' + x + '</small>' : '') + '</span><b class="num">' + v + '</b></button>';
-  const vs = vsAntes(m.exp, m.antes.exp, m.actual);
+  const m = mesDatos(p), e = mesEstado(m), tope = Math.max(m.inc, m.exp), vs = vsAntes(m.exp, m.antes.exp, m.actual);
+  /* tramo de un anillo de a hasta b (de 0 a 1), con puntas redondas; deja aire entre tramos sin cambiar la proporción a la vista */
+  const anillo = (r, g, tramos) => { const L = 2 * Math.PI * r, l = tramos.filter(t => t.v > 0), aire = l.length > 1 ? (g + 5) / L : 0; let a = 0;
+    return '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="' + PAL.velo(.07) + '" stroke-width="' + g + '"/>' + l.map(({ v, c }) => { const x = v / tope, largo = Math.max(.001, x - aire), ini = a + (x - largo) / 2; a += x;
+      return l.length > 1 ? '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="' + g + '" stroke-linecap="round" stroke-dasharray="' + (largo * L).toFixed(1) + ' ' + L.toFixed(1) + '" transform="rotate(' + (ini * 360 - 90).toFixed(1) + ' 100 100)"/>' : '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="' + g + '"/>'; }).join(''); };
+  const dat = (k, cls, n, v, x) => '<button type="button" class="c-' + cls + '" data-mesver="' + k + '"><span>' + n + '</span><b class="num">' + v + '</b><small>' + x + '</small></button>';
+  const pc = v => m.inc ? pctDe(v, m.inc) + '%' : '–', sobra = m.queda >= 0;
   return '<section class="card circ"><div class="card-h"><h2>Cómo va el periodo</h2><em class="est ' + e.k + '">' + e.t + '</em></div>' +
-    '<div class="circ-in"><svg viewBox="0 0 128 128" role="img" aria-label="' + (m.inc ? 'Salió el ' + m.pct + '% de lo que entró' : 'Sin ingresos en el periodo') + '"><circle cx="64" cy="64" r="' + r + '" fill="none" stroke="' + PAL.velo(.08) + '" stroke-width="15"/>' +
-    (m.inc ? arco(PAL.coral, 0, L * f - hueco) + arco(PAL.verde, L * f, L * (1 - f) - hueco) : '') +
-    '<text x="64" y="' + (m.inc ? 67 : 70) + '" text-anchor="middle" class="cp">' + (m.inc ? m.pct + '%' : '–') + '</text>' + (m.inc ? '<text x="64" y="82" text-anchor="middle" class="cs">gastado</text>' : '') + '</svg>' +
-    '<div class="circ-l">' + fila('ingreso', 'transparent;box-shadow:inset 0 0 0 2px ' + PAL.tinta, 'Entró', money(m.inc)) + fila('gasto', PAL.coral, 'Salió', money(m.exp), m.inc ? m.pct + '%' : '') +
-    fila('queda', m.queda >= 0 ? PAL.verde : PAL.rojo, m.queda >= 0 ? 'Queda' : 'Faltó', money(Math.abs(m.queda)), m.inc && m.queda >= 0 ? (100 - m.pct) + '%' : '') + '</div></div>' +
+    '<svg viewBox="0 0 200 200" role="img" aria-label="' + (m.inc ? 'Salió el ' + m.pct + '% de lo que entró' : 'Sin ingresos en el periodo') + '">' +
+    anillo(90, 9, [{ v:m.inc, c:PAL.verde }, { v:sobra ? 0 : -m.queda, c:PAL.ambar }]) + anillo(70, 19, [{ v:m.exp, c:PAL.coral }, { v:sobra ? m.queda : 0, c:PAL.lila }]) +
+    '<text x="100" y="' + (m.inc ? 108 : 112) + '" text-anchor="middle" class="cp">' + (m.inc ? m.pct + '%' : '–') + '</text>' + (m.inc ? '<text x="100" y="126" text-anchor="middle" class="cs">gastado</text>' : '') + '</svg>' +
+    '<div class="circ-l">' + dat('ingreso', 'green', 'Entró', money(m.inc), m.inc ? '100%' : '–') + dat('gasto', 'coral', 'Salió', money(m.exp), pc(m.exp)) + dat('queda', sobra ? 'lila' : 'ambar', sobra ? 'Queda' : 'Faltó', money(Math.abs(m.queda)), pc(Math.abs(m.queda))) + '</div>' +
     '<p class="insight">' + e.d + (vs ? ' Gasto: ' + vs + '.' : '') + '</p></section>';
 }
