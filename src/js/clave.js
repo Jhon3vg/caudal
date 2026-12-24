@@ -36,6 +36,7 @@ const PIN_TXT = {
 };
 const PIN_BORRAR = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-6 6M11 9l6 6"/></svg>';
 function pinPintar(mal){
+  if (!PIN_TXT[PIN.modo]) return pinCerrar(); /* sin un modo válido no se pinta: nunca dejar la pantalla tapada */
   let el = document.getElementById('pin');
   if (!el) { el = document.createElement('div'); el.id = 'pin'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); }
   document.documentElement.classList.add('pinon');
@@ -135,7 +136,8 @@ function claveCard(){
 
 /* ----- eventos ----- */
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-pk],[data-pinacc]'); if (!b || b.disabled) return;
+  /* data-pk solo cuenta dentro de la pantalla de la clave (#pin): fuera de ella otro botón con ese nombre abría una clave vacía en negro */
+  const b = e.target.closest('#pin [data-pk],[data-pinacc]'); if (!b || b.disabled) return;
   const k = b.dataset.pk, a = b.dataset.pinacc;
   if (k === 'cancelar') return pinCerrar();
   if (k === 'olvido') return pinMostrar('olvido');

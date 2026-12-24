@@ -75,11 +75,11 @@ const chipsPersona = (id, l, val) => l.map(x => '<button type="button" class="ch
 function notaPersonaCampo(id, k, n, v, de){
   n = (n || '').trim();
   const val = v || '', l = n ? notasPersonaHab(k, n, de, val) : [];
-  return '<div class="field"><label class="label" for="' + id + '">Comentario</label><input class="inp" id="' + id + '" value="' + esc(val) + '" placeholder="Escribe tu comentario" autocomplete="off" data-pk="' + esc(k) + '" data-pn="' + esc(n) + '" data-pde="' + esc(de || '') + '">' +
+  return '<div class="field"><label class="label" for="' + id + '">Comentario</label><input class="inp" id="' + id + '" value="' + esc(val) + '" placeholder="Escribe tu comentario" autocomplete="off" data-npk="' + esc(k) + '" data-npn="' + esc(n) + '" data-npde="' + esc(de || '') + '">' +
     '<div class="chips" id="' + id + '-sug" style="margin:8px 0 4px">' + chipsPersona(id, l, val) + '</div></div>';
 }
-document.addEventListener('input', e => { const i = e.target; if (!i.dataset || i.dataset.pk === undefined || !i.dataset.pn) return;
-  const box = document.getElementById(i.id + '-sug'); if (box) box.innerHTML = chipsPersona(i.id, notasPersonaHab(i.dataset.pk, i.dataset.pn, i.dataset.pde, i.value), i.value); });
+document.addEventListener('input', e => { const i = e.target; if (!i.dataset || i.dataset.npk === undefined || !i.dataset.npn) return;
+  const box = document.getElementById(i.id + '-sug'); if (box) box.innerHTML = chipsPersona(i.id, notasPersonaHab(i.dataset.npk, i.dataset.npn, i.dataset.npde, i.value), i.value); });
 /* lo escrito en el campo, limpio y con su forma habitual ('' si está vacío) */
 const notaPersonaLeer = id => { const i = document.getElementById(id); return i ? notaCanon(i.value) : ''; };
 document.addEventListener('click', e => {

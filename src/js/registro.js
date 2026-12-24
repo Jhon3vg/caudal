@@ -1,18 +1,29 @@
 /* Hoja de registro: nuevo o editar gasto, ingreso, transferencia o ajuste; gasto dividido. */
-let F = null, LOCKY = 0;
+let F = null, LOCKY = 0, SHEET_T = null; /* SHEET_T: espera para esconder la hoja al cerrarla */
 function openSheet(html){
+  /* si una hoja se cerró hace un instante, su espera ya no debe esconder la que se abre ahora (dejaba la pantalla bloqueada) */
+  clearTimeout(SHEET_T); SHEET_T = null;
   $('#sheet').classList.remove('t-gasto', 't-ingreso', 't-transferencia', 't-ajuste');
   const sh = $('#sheet'), sc = $('#scrim');
-  if (sh.hidden) sheetPushed(); /* Android: atrás cierra la ventana */
+  /* Android: atrás cierra la ventana. Si otra hoja se acaba de cerrar, su "atrás" pendiente se cancela aquí: si no, cerraba la nueva */
+  if (sh.hidden || SHEET_POP) sheetPushed();
   sh.className = 'sheet'; sh.innerHTML = '<div class="grab"></div>' + html; sh.hidden = false; sc.hidden = false; sh.scrollTop = 0;
   if (!document.body.classList.contains('lock')) { LOCKY = window.scrollY; document.body.style.top = -LOCKY + 'px'; document.body.classList.add('lock'); }
   requestAnimationFrame(() => { sh.classList.add('on'); sc.classList.add('on'); });
 }
 function closeSheet(){
   sheetClosed(); duenoCerrar(); AC = null;
+  /* la hoja real se cierra de una vez (así lo que se abra enseguida nunca la encuentra a medio cerrar);
+     lo que se ve bajar es una copia sin ids ni toques que se borra sola */
   const sh = $('#sheet'), sc = $('#scrim');
-  sh.classList.remove('on'); sc.classList.remove('on');
-  setTimeout(() => { sh.hidden = true; sc.hidden = true; sh.innerHTML = ''; sh.className = 'sheet'; }, 260);
+  clearTimeout(SHEET_T);
+  if (!sh.hidden && sh.classList.contains('on')) {
+    const fx = sh.cloneNode(true), y = sh.scrollTop; fx.removeAttribute('id'); fx.setAttribute('aria-hidden', 'true'); fx.classList.add('sheet-out');
+    fx.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    sh.after(fx); fx.scrollTop = y; requestAnimationFrame(() => fx.classList.remove('on')); setTimeout(() => fx.remove(), 340);
+  }
+  sh.hidden = true; sh.innerHTML = ''; sh.className = 'sheet'; sc.classList.remove('on');
+  SHEET_T = setTimeout(() => { SHEET_T = null; if (sh.hidden) sc.hidden = true; }, 260);
   if (document.body.classList.contains('lock')) { document.body.classList.remove('lock'); document.body.style.top = ''; window.scrollTo(0, LOCKY); }
   F = null; SM = null; BF = null; if (typeof MF !== 'undefined') MF = null; RF = null; PF = null; IF = null; CQ = null; CQ_RET = null; if (REC) { try { REC.stop(); } catch (_) {} REC = null; }
 }
