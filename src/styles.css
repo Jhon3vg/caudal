@@ -27,11 +27,13 @@
   --ink:#FFFFFF;
   --muted:#A2A2A2;
   --faint:#6A6A6A;
-  /* código de colores: verde la marca y lo que entra, rojo lo que sale, azul las transferencias, gris lo neutro.
+  /* código de colores: verde la marca y lo que entra, rojo lo que sale, azul las transferencias, lila lo que queda
+     y lo neutro. Gris solo para lo guardado (cuentas cerradas).
      Los mismos valores viven en paleta.js */
   --green:#A8F568;
   --coral:#FF6B62;
   --teal:#62B0FF;
+  --lila:#B9A6FF;
   --gray:#2B2B2B;
   --gray2:#383838;
   --main:var(--green);     /* la marca: botón principal y lo elegido */
@@ -71,7 +73,7 @@ input,select,textarea{font:inherit;color:inherit}
 @media (pointer:coarse){input,select,textarea{font-size:max(16px,1em)}}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:10px}
 .num{font-variant-numeric:tabular-nums}
-.pos{color:var(--pos)} .neg{color:var(--neg)} .warn{color:var(--warn)} .muted{color:var(--muted)} .gas{color:var(--out)} .mov{color:var(--move)}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .warn{color:var(--warn)} .muted{color:var(--muted)} .gas{color:var(--out)} .mov{color:var(--move)} .que{color:var(--lila)}
 .desk-only{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -119,7 +121,7 @@ input,select,textarea{font:inherit;color:inherit}
 
 /* ---------- 4. Componentes ---------- */
 /* la carpeta: cuerpo redondeado con una pestaña arriba a la izquierda que baja en curva. --c es su color */
-.c-green{--c:var(--green)} .c-coral{--c:var(--coral)} .c-teal{--c:var(--teal)} .c-gray{--c:var(--gray)} .c-gray2{--c:var(--gray2)}
+.c-green{--c:var(--green)} .c-coral{--c:var(--coral)} .c-teal{--c:var(--teal)} .c-lila{--c:var(--lila)} .c-ambar{--c:var(--warn)} .c-pin{--c:#1A1A1A} .c-gray{--c:var(--gray)} .c-gray2{--c:var(--gray2)}
 .folder{position:relative;isolation:isolate;min-width:0;color:var(--on-c);text-align:left}
 .folder.c-gray,.folder.c-gray2{color:var(--ink)}
 /* la pestaña y su bajada en curva son una sola pieza (máscara); el cuerpo va debajo */
@@ -157,6 +159,9 @@ button.cta{display:flex;align-items:center;justify-content:space-between;gap:12p
 button.cta .num{flex:none;font-size:16px;font-weight:600}
 .cta.on{display:flex;flex-direction:column;gap:12px;padding-top:26px;animation:ctain .22s ease-out}
 .cta.on .ctan{font-size:20px}
+.cta.on{cursor:pointer}
+.ctah{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left}
+.ctah svg{flex:none;opacity:.6}
 @keyframes ctain{from{transform:translateY(10px);opacity:.5}}
 .ctat{margin-top:-10px;font-size:33px;font-weight:600;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}
 .ctas-t{margin-top:-8px;font-size:12px;color:var(--muted)}
@@ -374,19 +379,16 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .legend i{display:inline-block;width:14px;border-top:2px solid}
 .legend i.dash{border-top-style:dashed}
 .legend i.box{width:9px;height:9px;border:0;border-radius:50%}
-/* el círculo del periodo: rojo lo que salió, verde lo que queda */
-.circ-in{display:flex;align-items:center;gap:16px}
-.circ-in>svg{flex:0 0 128px;width:128px;height:128px}
-@media (max-width:379px){.circ-in{gap:12px}.circ-in>svg{flex-basis:108px;width:108px;height:108px}.circ-l b{font-size:13px}}
-.circ .cp{font-size:27px;font-weight:600;fill:var(--ink)}
-.circ .cs{font-size:10.5px;fill:var(--muted)}
-.circ-l{flex:1;min-width:0;display:flex;flex-direction:column}
-.circ-l button{display:flex;align-items:center;gap:9px;width:100%;min-height:46px;padding:6px 0;border-top:1px solid var(--line);text-align:left}
-.circ-l button:first-child{border-top:0}
-.circ-l b{font-size:14px;font-weight:600;white-space:nowrap}
-.circ-l i{flex:none;width:9px;height:9px;border-radius:50%}
-.circ-l span{flex:1;font-size:12.5px;color:var(--muted)}
-.circ-l small{display:block;margin-top:-1px;font-size:11px;color:var(--faint)}
+/* el círculo del periodo: dos anillos y, debajo, cada valor con el color de su tramo */
+.circ>svg{display:block;width:min(212px,62vw);margin:2px auto 0}
+.circ .cp{font-size:36px;font-weight:600;letter-spacing:-.02em;fill:var(--ink)}
+.circ .cs{font-size:12.5px;fill:var(--muted)}
+.circ-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-inline:-4px}
+.circ-l button{display:flex;flex-direction:column;min-width:0;padding:10px 6px 9px;border-radius:16px;background:color-mix(in srgb,var(--c) 15%,var(--surface));text-align:center}
+.circ-l span{font-size:12px;font-weight:600;color:var(--c)}
+.circ-l b{font-size:clamp(11px,3.4vw,14px);font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.circ-l small{font-size:11px;color:var(--muted)}
+.circ .insight{text-align:center}
 .ritmo{display:flex;flex-direction:column;gap:12px}
 .cats .card-h>b{font-size:16px;font-weight:600}
 .note b{color:var(--ink);font-weight:600}
@@ -748,23 +750,27 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8) sepia(1)
 /* clave de acceso: pantalla de bloqueo con teclado numérico, por encima de todo */
 html.pinon,html.pinon body{overflow:hidden}
 #pin{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px 24px calc(24px + var(--safe-b));overflow:auto;background:var(--bg);overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
-.pin-in{width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center;text-align:center}
-.pin-in h1{margin:22px 0 4px;font-family:var(--font-d);font-size:22px;font-weight:600}
-.pin-dots{display:flex;gap:18px;margin:30px 0 12px}
-.pin-dots i{width:14px;height:14px;border-radius:3px;border:1.5px solid var(--muted);transition:background .12s,border-color .12s}
-.pin-dots i.on{background:var(--brand);border-color:var(--brand)}
+/* clave: arriba el saludo y los puntos; abajo, una carpeta con las teclas en círculos negros, como los íconos de la app */
+.pin-in{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.pin-in h1{margin:20px 0 2px;font-size:26px;font-weight:600;line-height:1.2;letter-spacing:-.01em}
+.pin-dots{display:flex;gap:16px;margin:24px 0 8px}
+.pin-dots i{width:16px;height:16px;border-radius:50%;background:var(--surface-3);transition:background .12s,transform .12s}
+.pin-dots i.on{background:var(--main);transform:scale(1.12)}
 .pin-dots.mal{animation:pinmal .36s}
-.pin-dots.mal i{border-color:var(--alert)}
+.pin-dots.mal i{background:var(--alert)}
 @keyframes pinmal{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 .pin-msg{min-height:20px;font-size:13px;color:var(--alert)}
-.pin-kb{display:grid;grid-template-columns:repeat(3,72px);gap:16px 26px;margin-top:18px}
-.pin-kb button{position:relative;height:72px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-family:var(--font-d);font-size:25px;font-weight:600;display:grid;place-items:center}
-.pin-kb button:active{border-color:var(--brand);color:var(--brand)}
+.c-pin{width:100%;margin-top:10px;padding:38px 22px 22px}
+.pin-kb{display:grid;grid-template-columns:repeat(3,74px);justify-content:space-between;gap:12px 0}
+.pin-kb button{position:relative;display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:#000;color:var(--ink);font-size:27px;font-weight:500;line-height:1;transition:background .12s,color .12s}
+.pin-kb button:active{background:var(--main);color:var(--on-c)}
+@media (max-height:700px){.pin-in h1{margin-top:12px;font-size:22px}.pin-dots{margin:16px 0 4px}.c-pin{margin-top:4px;padding:30px 26px 16px}.pin-kb{grid-template-columns:repeat(3,62px);gap:9px 0}.pin-kb button{width:62px;height:62px;font-size:24px}.pin-pie{margin-top:12px}}
 .pin-kb button:disabled{opacity:.35}
 .pin-kb .pin-hap{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
-.pin-kb .txt{background:none;border:0;font-family:var(--font);font-size:12.5px;line-height:1.3;color:var(--muted)}
+.pin-kb .txt{background:none;font-size:12.5px;line-height:1.3;color:var(--muted)}
 .pin-olv{width:100%;margin-top:22px}
-.pin-kb .bio{background:none;border:0;color:var(--brand)}
+.pin-kb .bio{background:none;color:var(--main)}
+.pin-kb .txt:active{background:none;color:var(--ink)}
 .pin-pie{margin-top:18px}
 .pin-pie .txt{font-size:13px;color:var(--muted)}
 /* explorar (solo computador): tablas mes a mes */

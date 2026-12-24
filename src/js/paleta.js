@@ -8,6 +8,7 @@ const PAL = {
   rosa:'#FF6B62',      // rojo suave: gastos y lo que se pasa del límite (el nombre se conserva)
   rojo:'#FF4763',      // inicio de la curva del gasto
   lavanda:'#62B0FF',   // azul: transferencias y ahorro (el nombre se conserva)
+  lila:'#B9A6FF',      // lo que queda y lo neutro
   ambar:'#FFC65C',     // avisos y ajustes
   agua:'#62B0FF',
   coral:'#FF6B62',
@@ -17,7 +18,7 @@ const PAL = {
   velo: a => 'rgba(255,255,255,' + a + ')' // líneas de rejilla y referencias tenues
 };
 /* orden fijo para series, cuentas y categorías */
-const SERIE = [PAL.verde, PAL.agua, PAL.ambar, '#B9A6FF', '#38C9BE', PAL.coral, PAL.gris];
+const SERIE = [PAL.verde, PAL.agua, PAL.lila, PAL.ambar, '#38C9BE', PAL.coral, PAL.gris];
 const serieColor = i => SERIE[i % SERIE.length];
 
 /* tipos de movimiento: nombre, títulos del registro y flecha (como Retirar, Recargar e Intercambiar) */
