@@ -116,10 +116,10 @@ function rvPersona(it, i){
     '<input class="inp" data-rv="' + i + '" data-f="persona" value="' + esc(it.persona || '') + '" placeholder="¿Con quién?" list="rv-gente" autocomplete="off" aria-label="Persona"><datalist id="rv-gente">' + gente + '</datalist>' +
     (cuenta ? '<div class="field"><span class="label">' + lbl + '</span><div class="cgrid">' + S.accounts.filter(a => !a.hidden && !esDeuda(a) && !isCard(a)).map(a => '<button type="button" class="ctile sm" data-rvacc="' + i + '" data-id="' + esc(a.id) + '" aria-pressed="' + (it.accountId === a.id) + '"><span class="nm">' + esc(accShort(a.id)) + '</span></button>').join('') + '</div></div>' : '') +
     '<input class="inp" data-rv="' + i + '" data-f="note" value="' + esc(it.note || '') + '" placeholder="Escribe tu comentario" aria-label="Comentario">' +
-    (sug && it.note !== sug ? '<div class="chips"><button type="button" class="chip" data-rvnota="' + i + '" data-v="' + esc(sug) + '">' + esc(sug) + '</button></div>' : '') +
+    (sug && it.note !== sug ? '<div class="chips"><button type="button" class="chip" data-rvnota="' + i + '" data-rvtxt="' + esc(sug) + '">' + esc(sug) + '</button></div>' : '') +
     '<input class="inp" type="date" data-rv="' + i + '" data-f="date" value="' + it.date + '" aria-label="Fecha">' +
     (it.err ? '<span class="err" style="margin:0">' + esc(it.err) + '</span>' : '') + '</div>';
 }
 /* sugerencia de comentario en la revisión: solo se pone si la persona la toca */
 document.addEventListener('click', e => { const b = e.target.closest('[data-rvnota]'); if (!b || !SM || !SM.items) return;
-  const it = SM.items[+b.dataset.rvnota]; if (!it) return; it.note = b.dataset.v; drawReview(); });
+  const it = SM.items[+b.dataset.rvnota]; if (!it) return; it.note = b.dataset.rvtxt; drawReview(); });
