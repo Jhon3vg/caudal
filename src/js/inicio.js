@@ -36,28 +36,18 @@ function txRow(t){
   return '<button class="row" data-tx="' + esc(t.id) + '">' + icon + '<div class="rmain"><b>' + esc(note || title) + (t.pending ? '<em class="tagp">' + (t.type === 'transferencia' ? 'por mover' : 'por confirmar') + '</em>' : '') + (t.grp ? '<em class="tagd">÷ dividido</em>' : '') + '</b><span>' + esc(note ? title : sub) + '</span></div><div class="ramt num"><span class="' + cls + '">' + amt + '</span>' + (note && sub ? '<small>' + esc(sub) + '</small>' : '') + '</div></button>';
 }
 
-
-/* accesos rápidos de la tarjeta principal: un toque para registrar cada tipo de movimiento */
-const accesos = () => { const n = (S.bills || []).length ? billsDue() : -1;
-  return '<div class="qa' + (n >= 0 ? ' q4' : '') + '">' + ['gasto', 'ingreso', 'transferencia'].map(k => '<button type="button" data-add="' + k + '"><span class="qa-i">' + tipoIcono(k, 20) + '</span>' + TIPOS[k].corto + '</button>').join('') +
-    (n >= 0 ? '<button type="button" data-billall><span class="qa-i"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>' + (n ? '<i class="qa-n">' + n + '</i>' : '') + '</span>Servicios</button>' : '') + '</div>'; };
+/* Inicio: registrar, el mes en cuatro carpetas, los avisos, los pagos que vienen y los movimientos. */
 function vInicio(p){
-  const { inc, exp } = totalsTuyo(p), today = iso(new Date());
-  const head = '<div class="hello"><h1>Hola' + (userName() ? ', <em>' + esc(userName()) + '</em>' : '') + '</h1><p>Así va tu dinero del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>';
-  let out = '';
-  const demo = offlineBanner() + installBanner() + pasosCard() + (!S.demo ? '' : '<div class="banner"><span><b>Estos son datos de ejemplo</b> para que veas cómo funciona. Cuando quieras, arma tu Caudal con tus cuentas reales.</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="bienvenida">Configurar mi Caudal</button><button class="btn sm ghost" data-go="ajustes" data-sec="datos">Importar respaldo</button></span></div>');
-  out += semanalCard() + inboxCard() + pendingCard() + movesCard() + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges());
-  const notices = out; out = '';
-  out += mesCard(p); /* entró, salió y quedó en un solo bloque (mes.js) */
-  const hero = out + deudasInicio(p) + constanciaCard(); out = ''; /* constancia.js */ /* las deudas van justo después del saldo */
-  const bud = budCard(p), ases = '', bills = billsCard() + upcomingCard();
-
-  const accs = ''; /* las cuentas viven solo en la pestaña Cuentas (con su movimiento del periodo) */
-
+  const today = iso(new Date());
+  const head = '<div class="hello"><h1>Hola' + (userName() ? ', ' + esc(userName()) : '') + '</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>';
+  const pasos = pasosCard();
+  const demo = offlineBanner() + installBanner() + (!S.demo ? '' : '<div class="banner"><span><b>Estos son datos de ejemplo</b> para que veas cómo funciona. Cuando quieras, arma tu Caudal con tus cuentas reales.</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="bienvenida">Configurar mi Caudal</button><button class="btn sm ghost" data-go="ajustes" data-sec="datos">Importar respaldo</button></span></div>');
+  const notices = semanalCard() + inboxCard() + pendingCard() + movesCard() + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges());
+  const bills = billsCard() + upcomingCard();
   let txs = S.transactions.filter(t => inP(t, p) && !hiddenTx(t));
+  if (isDesk()) return vInicioDesk(p, { head, demo:pasos + demo, notices, bills, txs });
   const f = ui.txf || 'todos';
-  if (isDesk()) return vInicioDesk(p, { head, demo, notices, hero, bud, ases, bills, accs, txs, inc, exp });
-  out += '<section class="card" id="movs"><div class="card-h"><h2>Movimientos</h2><button class="pill" data-buscar aria-label="Buscar movimientos">🔍 Buscar</button></div><p class="note" style="padding:0;margin:-6px 0 8px">' + txs.length + ' en el periodo</p>' +
+  let out = '<section class="card" id="movs"><div class="card-h"><h2>Movimientos</h2><span class="aside">' + txs.length + ' en el periodo</span></div>' +
     '<div class="pills">' + [['todos','Todos'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k, l]) => '<button class="pill" data-txf="' + k + '" aria-pressed="' + (f === k) + '">' + l + '</button>').join('') + '</div>';
   if (f !== 'todos') txs = txs.filter(t => t.type === f);
   if (ui.accFilter) { const a = accById(ui.accFilter); txs = txs.filter(t => t.accountId === ui.accFilter || t.toAccountId === ui.accFilter);
@@ -77,31 +67,19 @@ function vInicio(p){
   out += '</div>';
   if (cut) out += '<button class="btn ghost block" data-alltx>Ver los ' + totalTx + ' movimientos</button>';
   else if (ui.allTx && totalTx > 10) out += '<button class="btn ghost block" data-alltx>Mostrar menos</button>';
-  return head + demo + smartPill() + notices + hero + bills + bud + ases + accs + out + '</section>';
+  return head + smartPill() + demo + mesTiles(p) + pasos + notices + bills + out + '</section>';
 }
 
 /* ---------- computador: Inicio como tablero ----------
    Mismas piezas que el celular, organizadas para pantalla ancha: indicadores arriba,
    movimientos en tabla a la izquierda y el resumen del mes a la derecha. */
 function vInicioDesk(p, x){
-  const b = balances(), disp = dispTotal(b);
-  const pp = period(ui.offset - 1), pt = totals(pp), ti = todayIdx(p), N = daysIn(p);
-  /* comparación justa: el periodo anterior hasta el mismo día */
-  const prevTo = iso(new Date(pp.start.getTime() + Math.max(0, ti) * 864e5));
-  const pExp = S.transactions.filter(t => t.type === 'gasto' && t.date >= pp.s && t.date <= prevTo).reduce((a, t) => a + t.amount, 0);
-  const rate = x.inc ? Math.round((x.inc - x.exp) / x.inc * 100) : null;
-  const dExp = pExp ? Math.round((x.exp - pExp) / pExp * 100) : null;
-  const kpi = (lbl, val, sub, cls) => '<div class="kpi"><span class="label">' + lbl + '</span><b class="num ' + (cls || '') + '">' + val + '</b><small>' + sub + '</small></div>';
-  const kpis = kpi('Entró', money(x.inc), pt.inc ? 'Periodo anterior: ' + money(pt.inc) : 'En este periodo') +
-    kpi('Salió', money(x.exp), dExp === null ? 'Día ' + (ti + 1) + ' de ' + N : '<span class="' + (dExp > 0 ? 'neg' : 'pos') + '">' + (dExp > 0 ? '↑ ' : '↓ ') + Math.abs(dExp) + '%</span> vs. el periodo anterior a hoy') +
-    kpi('Te quedó', money(x.inc - x.exp), rate !== null ? rate + '% de lo que entró' : 'Sin ingresos registrados', x.inc - x.exp < 0 ? 'neg' : '') +
-    kpi('Disponible', money(disp), S.accounts.filter(a => !a.hidden && !esDeuda(a)).length + ' cuentas · <button class="lnk" data-go="cuentas">ver</button>');
   return '<div class="dash">' +
-    '<div class="dhead">' + x.head + smartPill() + '</div>' +
-    '<div class="kpis">' + kpis + '</div>' +
+    '<div class="dhead">' + x.head + '</div>' +
+    '<div class="kpis">' + mesTiles(p) + '</div>' +
     (x.demo || x.notices ? '<div class="dnotes">' + x.demo + x.notices + '</div>' : '') +
     '<div class="dmain">' + movsDesk(p, x.txs) + '</div>' +
-    '<aside class="dside">' + x.hero + x.bills + x.bud + x.accs + x.ases + '</aside></div>';
+    '<aside class="dside">' + x.bills + '</aside></div>';
 }
 function txCells(t){
   const a = accById(t.accountId), nm = id => { const z = accById(id); return z ? accShort(z.id) : '?'; };

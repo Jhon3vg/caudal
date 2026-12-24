@@ -177,7 +177,7 @@ const EXAMPLES = ['almuerzo 25 mil y taxi 12', 'ayer mercado 180 mil con la tarj
 function smartOpen(mode){
   SM = { text:SM && !SM.items ? SM.text : '', files:[], items:null, busy:false, origin:'smart' };
   drawSmart();
-  if (mode === 'voz') setTimeout(startVoice, 320);
+  if (mode === 'voz') setTimeout(() => { if (SM) startVoice(); }, 320);
   else if (mode === 'foto') setTimeout(() => { const i = $('#sm-photo'); if (i) i.click(); }, 320);
   else setTimeout(() => { const t = $('#sm-text'); if (t) t.focus(); }, 320);
 }
