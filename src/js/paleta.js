@@ -3,21 +3,21 @@
    en sus atributos, así que los colores viven aquí con los mismos valores.
    Si cambias un color, cámbialo en los dos lugares. */
 const PAL = {
-  lima:'#E0F564',      // la marca (carpetas y dato principal)
+  lima:'#A8F568',      // la marca: el mismo verde de los ingresos (el nombre se conserva)
   verde:'#A8F568',     // ingresos y lo que va bien
-  rosa:'#FF7C62',      // coral: lo que se pasa del límite y la curva del gasto (el nombre se conserva)
+  rosa:'#FF6B62',      // rojo suave: gastos y lo que se pasa del límite (el nombre se conserva)
   rojo:'#FF4763',      // inicio de la curva del gasto
-  lavanda:'#38C9BE',   // transferencias y ahorro (aguamarina; el nombre se conserva)
+  lavanda:'#62B0FF',   // azul: transferencias y ahorro (el nombre se conserva)
   ambar:'#FFC65C',     // avisos y ajustes
-  agua:'#38C9BE',
-  coral:'#FF7C62',
+  agua:'#62B0FF',
+  coral:'#FF6B62',
   gris:'#9A9A9A',
   tinta:'#FFFFFF',
   superficie:'#141414', // fondo de tarjeta (borde de puntos en las gráficas)
   velo: a => 'rgba(255,255,255,' + a + ')' // líneas de rejilla y referencias tenues
 };
-/* orden fijo para series, cuentas y categorías: los cuatro colores de las carpetas primero */
-const SERIE = [PAL.lima, PAL.verde, PAL.coral, PAL.agua, PAL.ambar, '#B9A6FF', PAL.gris];
+/* orden fijo para series, cuentas y categorías */
+const SERIE = [PAL.verde, PAL.agua, PAL.ambar, '#B9A6FF', '#38C9BE', PAL.coral, PAL.gris];
 const serieColor = i => SERIE[i % SERIE.length];
 
 /* tipos de movimiento: nombre, títulos del registro y flecha (como Retirar, Recargar e Intercambiar) */

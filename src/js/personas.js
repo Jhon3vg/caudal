@@ -37,7 +37,7 @@ function vPersonas(){
   const AT = ajenaTotales(), enCuentas = cuentasOrden().reduce((a, c) => a + ((ajenaPorCuenta(balances())[c.id] || {}).v || 0), 0);
   let h = '<div class="hello"><h1>Personas</h1><p>Con quién tienes plata pendiente</p></div>' + deudasCierre() +
     '<div class="tiles">' + carpeta('coral', tipoIcono('gasto', 20), money(s('debes')), 'Le debes') + carpeta('teal', ICO_BILLETERA, money(s('suya')), 'Tienes de otros') +
-    carpeta('lime', tipoIcono('ingreso', 20), money(s('teDebe')), 'Te deben') + carpeta('green', tipoIcono('ajuste', 20), 'Nuevo', 'Le debo, me dejó o presté', 'data-dnueva') + '</div>' +
+    carpeta('green', tipoIcono('ingreso', 20), money(s('teDebe')), 'Te deben') + carpeta('gray', tipoIcono('ajuste', 20), 'Nuevo', 'Le debo, me dejó o presté', 'data-dnueva') + '</div>' +
     ajenaDesglose(AT, enCuentas);
   const sob = deudaSobrantes();
   if (sob.length) h += '<section class="card"><div class="card-h"><h2>Revisa estos pagos</h2><span class="aside warn">' + money(sob.reduce((s, x) => s + x.v, 0)) + '</span></div>' +
@@ -53,7 +53,7 @@ function vPersonas(){
 function personaFila(p){
   const neto = p.teDebe - p.debes - p.suya, abierta = personaAbierta(p);
   return '<button class="prow" data-persona="' + esc(p.key) + '"><span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t"><b>' + esc(p.nombre) + '</b><span>' + (abierta ? personaResumen(p).replace(/^./, c => c.toUpperCase()) : 'Último movimiento ' + fmtShort(parseISO(p.ult))) + '</span></span>' +
-    (abierta ? '<span class="num ' + (neto < 0 ? 'neg' : 'pos') + '">' + (neto < 0 ? '−' : '+') + money(Math.abs(neto)).replace('$ ', '$') + '</span>' : '<span class="pos">✓</span>') + CHEV + '</button>';
+    (abierta ? '<span class="num ' + (neto < 0 ? 'neg' : 'pos') + '">' + (neto < 0 ? '−' : '+') + money(Math.abs(neto)).replace('$\u00a0', '$') + '</span>' : '<span class="pos">✓</span>') + CHEV + '</button>';
 }
 
 /* ----- hoja de una persona: totales, acciones e historial ----- */

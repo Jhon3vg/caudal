@@ -20,7 +20,7 @@ SALIDAS = [('icon-192.png', 192, sangre), ('icon-512.png', 512, sangre), ('apple
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']) if os.path.exists('/usr/bin/google-chrome') else await p.chromium.launch()
         for nombre, lado, fuente in SALIDAS:
             pg = await b.new_page(viewport={'width': lado, 'height': lado})
             await pg.set_content('<style>html,body{margin:0}svg{display:block;width:%dpx;height:%dpx}</style>%s' % (lado, lado, fuente))

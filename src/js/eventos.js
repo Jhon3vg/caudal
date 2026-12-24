@@ -74,7 +74,7 @@ window.addEventListener('popstate', () => {
 document.addEventListener('click', e => {
   const el = e.target.closest('button,[data-close]'); if (!el) return;
   const d = el.dataset;
-  if ((el.closest('.nav-in') || el.classList.contains('gear')) && d.v) return go(d.v);
+  if (el.closest('.nav-in') && d.v) return go(d.v);
   if (el.id === 'fab' || d.add !== undefined) return txForm(null, d.add);
   if (el.id === 'prev') { ui.offset--; return render(); }
   if (el.id === 'next') { ui.offset++; return render(); }
@@ -126,13 +126,13 @@ $('#scrim').addEventListener('click', closeSheet);
     n.insertBefore(f, isDesk() ? n.firstElementChild : n.querySelector('button[data-v="analisis"]')); };
   place(); DESK_MQ.addEventListener ? DESK_MQ.addEventListener('change', place) : DESK_MQ.addListener(place);
 })();
-/* menú de la esquina: lo que no está en la barra de abajo */
+/* "Más": lo que no se usa a diario y por eso no está en la barra de abajo. Franjas con forma de carpeta, una por sección */
 function menuSheet(){
-  const ir = (v, color, icono, nombre) => carpeta(color, icono, nombre, '', 'data-menugo="' + v + '"');
-  openSheet('<div class="sheet-h"><b id="sheet-title">Menú</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="tiles menu">' +
-    ir('plan', 'lime', ICO('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'), 'Plan') +
-    ir('asistente', 'green', ICO('<path d="M5 18.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5z"/>'), 'Asistente') +
-    ir('ajustes', 'coral', ICO('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'), 'Ajustes') + '</div>');
+  const ir = (v, color, icono, nombre, que) => '<button type="button" class="folder franja c-' + color + '" data-menugo="' + v + '"><span class="fico">' + icono + '</span><span class="t"><b>' + nombre + '</b><span>' + que + '</span></span>' + CHEV + '</button>';
+  openSheet('<div class="sheet-h"><b id="sheet-title">Más secciones</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="franjas">' +
+    ir('plan', 'green', ICO('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'), 'Plan', 'Ponle límite a tus gastos y mira cuánto te queda') +
+    ir('asistente', 'teal', ICO('<path d="M5 18.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5z"/>'), 'Asistente', 'Pregúntale por tu plata y te responde') +
+    ir('ajustes', 'gray', ICO('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'), 'Ajustes', 'Cuentas, categorías, avisos, clave y copias') + '</div>');
 }
 document.addEventListener('click', e => {
   if (e.target.closest('#menubtn')) return menuSheet();
