@@ -36,7 +36,7 @@ function catSheet(id, sub){
   list.sort((a, b) => b.amount - a.amount);
   h += '<div class="field"><div class="card-h"><span class="label">' + list.length + (list.length === 1 ? ' movimiento' : ' movimientos') + (CS.sub ? ' · filtrado' : '') + ', de mayor a menor</span>' + (CS.sub ? '<button class="pill" data-csub="">Ver todos</button>' : '') + '</div>' +
     (list.length ? '<div>' + list.map(txRow).join('') + '</div>' : '<div class="empty">Sin movimientos.</div>') + '</div>';
-  h += '<p class="note" style="padding:0">Toca un movimiento para editarlo o cambiarle la categoría.</p></div>';
+  h += (c ? '<button class="btn ghost block" type="button" data-buscar="catper:' + esc(c.id) + '">Buscar en otros periodos</button>' : '') + '</div>';
   tipHide(); openSheet(h);
 }
 document.addEventListener('click', e => {
