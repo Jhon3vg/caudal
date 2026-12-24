@@ -154,7 +154,7 @@ function vPlan(p){
       else msg = 'Quedan ' + money(b - s);
       const sobra = (g ? 'Gastado ' : 'Guardado ') + money(s) + ' de ' + money(b);
       const c0 = g ? cat(i.cats[0]) : null;
-      out += '<button class="bullet pitem" data-pitem="' + esc(i.id) + '"><div class="catline"><span class="em">' + esc(g ? ((c0 && c0.emoji) || '•') : '⤵') + '</span><span class="nm">' + esc(i.name) + '</span><span class="am num ' + cls + '">' + msg + '</span></div>' +
+      out += '<button class="bullet pitem" ' + (g ? 'data-pbud' : 'data-pitem') + '="' + esc(i.id) + '"><div class="catline"><span class="em">' + esc(g ? ((c0 && c0.emoji) || '•') : '⤵') + '</span><span class="nm">' + esc(i.name) + '</span><span class="am num ' + cls + '">' + msg + '</span></div>' +
         '<div class="btrack"><div class="fill ' + (cls === 'pos' ? '' : cls) + '" style="width:' + (s / mx * 100).toFixed(1) + '%' + (g ? '' : ';background:var(--in)') + '"></div><div class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></div>' + (isCur && g && !isFijo(i) ? '<div class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></div>' : '') + '</div>' +
         '<div class="meta num"><span>' + sobra + ((i.every || 1) > 1 ? ' · se paga ' + everyTxt(i.every) + ', apartas ' + money(i.amount) + ' al mes' : g && isFijo(i) ? ' · pago fijo' : '') + '</span><span>' + esc(accShort(i.acc)) + '</span></div></button>';
     }
@@ -362,34 +362,6 @@ document.addEventListener('change', e => {
 /* proyección de cierre del periodo: los rubros de gasto frecuente (3 o más movimientos) siguen su ritmo;
    los de pago puntual (servicios, cuotas) se cuentan por su valor de plan o lo ya pagado si fue más */
 
-/* ----- Inicio: avance de cada presupuesto del plan ----- */
-function budCard(p){
-  const pl = planFor(p); if (!pl) return '';
-  const gasto = pl.items.filter(isGastoItem); if (!gasto.length) return '';
-  const R = planReal(pl, p), N = daysIn(p), ti = todayIdx(p), today = iso(new Date());
-  const isCur = today >= p.s && today <= p.e, el = isCur ? (ti + 1) / N : 1, daysLeft = isCur ? N - ti : 0;
-  const rows = gasto.map(i => { const b = itemBudget(pl, i, p), s = R.r[i.id] || 0; return { i, b, s, pct:b ? s / b : (s ? 9 : 0) }; })
-    .sort((x, y) => (y.s > y.b && !quietItem(y.i)) - (x.s > x.b && !quietItem(x.i)) || y.pct - x.pct);
-  const open = ui.budAll, show = open ? rows : rows.slice(0, 4);
-  let h = '<section class="card"><div class="card-h"><h2>Tus presupuestos</h2><button class="pill" data-go="plan">Plan</button></div>' +
-    (isCur ? '<p class="note" style="padding:0;margin:-4px 0 6px">▾ dónde deberías ir hoy · │ tope</p>' : '');
-  for (const { i, b, s } of show) {
-    const left = b - s, mx = Math.max(b, s, 1) * 1.04, ideal = b * el, c0 = cat(i.cats[0]);
-    let cls = '', msg;
-    const fx = isFijo(i);
-    if (s > b * 1.02 && !quietItem(i)) { cls = 'neg'; msg = 'Te pasaste ' + money(s - b); }
-    else if (fx) [cls, msg] = fijoState(s, b);
-    else { msg = 'Quedan ' + money(Math.max(0, left)); if (isCur && s > ideal * 1.1 && s > 0) cls = 'warn'; }
-    /* a la derecha, lo que queda de cada presupuesto; abajo, lo gastado frente al tope */
-    const gastado = 'Gastado ' + money(s) + ' de ' + money(b);
-    const sub = fx ? 'Pago fijo · ' + gastado : isCur && daysLeft && left > 0 ? gastado + ' · ' + money(left / daysLeft) + ' por día' : gastado;
-    h += '<button class="bullet pitem" data-pbud="' + esc(i.id) + '"><div class="catline"><span class="em">' + esc((c0 && c0.emoji) || '•') + '</span><span class="nm">' + esc(i.name) + '</span><span class="am num ' + cls + '">' + msg + '</span></div>' +
-      '<div class="btrack"><div class="fill ' + (cls === 'pos' ? '' : cls) + '" style="width:' + (s / mx * 100).toFixed(1) + '%"></div><div class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></div>' + (isCur && !fx ? '<div class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></div>' : '') + '</div>' +
-      '<div class="meta num"><span>' + sub + '</span>' + (cls === 'warn' ? '<span class="warn">Vas rápido</span>' : '') + '</div></button>';
-  }
-  if (rows.length > 4) h += '<button class="btn ghost block" data-budall>' + (open ? 'Ver menos' : 'Ver los ' + rows.length + ' presupuestos') + '</button>';
-  return h + '</section>';
-}
 function budSheet(id){
   const p = period(ui.offset), pl = planFor(p), it = pl && pl.items.find(i => i.id === id); if (!it) return;
   const list = S.transactions.filter(t => (t.type === 'gasto' || t.type === 'transferencia') && inP(t, p) && itemOfCat(pl, t.categoryId) === it && enRubro(t, pl, p) > 0);
@@ -403,8 +375,7 @@ function budSheet(id){
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   if (el.dataset.pbud) { e.stopPropagation(); return budSheet(el.dataset.pbud); }
-  if (el.dataset.budall !== undefined) { e.stopPropagation(); ui.budAll = !ui.budAll; return render(); }
-  if (el.dataset.pitemgo) { e.stopPropagation(); closeSheet(); go('plan'); return; }
+  if (el.dataset.pitemgo) { e.stopPropagation(); const pl = planFor(period(ui.offset)), it = pl && pl.items.find(i => i.id === el.dataset.pitemgo); closeSheet(); if (ui.view !== 'plan') go('plan'); if (it) { PF = pl; itemSheet(it); } return; }
 }, true);
 
 /* ----- al registrar: cuánto queda en ese presupuesto antes de guardar ----- */

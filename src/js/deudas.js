@@ -262,16 +262,12 @@ function deudasConteo(){
   const l = personasLista().filter(p => p.key !== '_'), n = l.reduce((a, p) => a + (p.debes > 0) + (p.suya > 0) + (p.teDebe > 0), 0), g = l.filter(personaAbierta).length;
   return n + (n === 1 ? ' pendiente' : ' pendientes') + ' · ' + g + (g === 1 ? ' persona' : ' personas');
 }
-function deudasInicio(p){
-  if (!deudaAcc('pagar') && !deudaAcc('cobrar') && !deudaAcc('pausa')) return '';
-  const ab = deudasAbiertas(), today = iso(new Date());
-  const faltan = today >= p.s && today <= p.e ? Math.round((parseISO(p.e) - parseISO(today)) / 864e5) + 1 : null, cierre = faltan !== null && faltan <= 5;
-  if (!ab.length) return cierre ? '<div class="banner"><span><b>Sin deudas abiertas.</b> Llegas al cierre del periodo sin deber ni que te deban.</span></div>' : '';
-  const debes = ab.filter(x => x.k !== 'cobrar').reduce((a, x) => a + x.falta, 0), teDeben = ab.filter(x => x.k === 'cobrar').reduce((a, x) => a + x.falta, 0);
-  return '<section class="card"><div class="card-h"><h2>Revisa tus deudas</h2><span class="aside">' + (cierre ? '<b class="warn">' + (faltan === 1 ? 'Hoy cierra el periodo' : 'Faltan ' + faltan + ' días para el cierre') + '</b>' : deudasConteo()) + '</span></div>' +
-    '<div class="stats3 two-col"><div><span>Debes</span><b class="num' + (debes ? ' neg' : '') + '">' + money(debes) + '</b></div><div><span>Te deben</span><b class="num">' + money(teDeben) + '</b></div></div>' +
-    '<p class="note" style="padding:0">' + (cierre ? 'Págalas o cóbralas antes del cierre para que el sobrante del periodo sea real.' : 'La plata de otros ya está descontada de tu disponible; las deudas en pausa no, hasta que las pagues.') + '</p>' +
-    '<button class="btn ghost block" data-go="personas">Ver por persona y registrar abonos</button></section>';
+/* aviso en Personas en los últimos días del periodo: paga o cobra antes del cierre */
+function deudasCierre(){
+  const p = period(0), ab = deudasAbiertas(), today = iso(new Date());
+  const faltan = Math.round((parseISO(p.e) - parseISO(today)) / 864e5) + 1;
+  if (!ab.length || faltan > 5) return '';
+  return '<div class="banner"><span><b>' + (faltan === 1 ? 'Hoy cierra el periodo' : 'Faltan ' + faltan + ' días para el cierre') + '.</b> Paga o cobra lo pendiente para que el sobrante del periodo sea real.</span></div>';
 }
 
 /* ----- hoja de Por pagar o Por cobrar: cada concepto por separado, con su propio pago ----- */

@@ -1,20 +1,10 @@
-<!-- Logo de Caudal (diseño tablero lima): dos olas lima con brillo sobre negro y un borde lima fino; el punto es la plata que llega.
-     Fuente de los íconos PNG (python3 src/marca/iconos.py). El mismo trazo, en pequeño, es la marca dentro de la app. -->
+<!-- Logo de Caudal (diseño carpetas): una carpeta lima sobre negro con dos olas negras.
+     Fuente de los íconos PNG (python3 src/marca/iconos.py). -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <defs>
-    <radialGradient id="luz" cx=".5" cy=".15" r=".9">
-      <stop offset="0" stop-color="#1B2A0A"/><stop offset="1" stop-color="#070A05"/>
-    </radialGradient>
-    <filter id="brillo" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-  </defs>
-  <rect width="100" height="100" rx="22" fill="url(#luz)"/>
-  <g filter="url(#brillo)">
-    <g fill="none" stroke="#A6F028" stroke-width="8.5" stroke-linecap="round">
-      <path d="M20 41c7.5-8 15-8 22.5 0s15 8 22.5 0"/>
-      <path d="M20 60c7.5-8 15-8 22.5 0s15 8 22.5 0"/>
-    </g>
-    <circle cx="79" cy="60" r="5.5" fill="#C6FF52"/>
+  <rect width="100" height="100" rx="22" fill="#000000"/>
+  <path d="M16 30a10 10 0 0 1 10-10h18c7 0 9 4 12 8s5 6 10 6h8a10 10 0 0 1 10 10v26a12 12 0 0 1-12 12H28a12 12 0 0 1-12-12z" fill="#E0F564"/>
+  <g fill="none" stroke="#0B0B0B" stroke-width="6" stroke-linecap="round">
+    <path d="M30 50c5-5.5 10-5.5 15 0s10 5.5 15 0 7-4 10-2"/>
+    <path d="M30 65c5-5.5 10-5.5 15 0s10 5.5 15 0 7-4 10-2"/>
   </g>
 </svg>

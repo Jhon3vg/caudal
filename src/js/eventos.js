@@ -120,16 +120,24 @@ document.addEventListener('click', e => {
     txBorrar([F.id]); save(); const ret = CQ_RET; closeSheet(); render(); if (ret) setTimeout(ret, 300); return toast('Movimiento eliminado'); }
 });
 $('#scrim').addEventListener('click', closeSheet);
-/* el botón de registrar va dentro de la barra lateral en computador y flota sobre la barra en el celular */
+/* el botón de registrar va primero en la barra lateral (computador) y en el centro de la barra de abajo (celular) */
 (() => {
   const place = () => { const f = $('#fab'), n = $('.nav-in'); if (!f || !n) return;
-    if (isDesk()) { if (n.firstChild !== f) n.insertBefore(f, n.firstChild); } else if (f.parentNode !== document.body) document.body.appendChild(f); };
+    n.insertBefore(f, isDesk() ? n.firstElementChild : n.querySelector('button[data-v="analisis"]')); };
   place(); DESK_MQ.addEventListener ? DESK_MQ.addEventListener('change', place) : DESK_MQ.addListener(place);
 })();
-/* en el celular el botón se encoge a un círculo al bajar y vuelve a mostrar su nombre al subir */
-(() => { let y0 = 0;
-  addEventListener('scroll', () => { const y = scrollY; document.body.classList.toggle('fab-min', y > 80 && y >= y0); y0 = y; }, { passive:true });
-})();
+/* menú de la esquina: lo que no está en la barra de abajo */
+function menuSheet(){
+  const ir = (v, color, icono, nombre) => carpeta(color, icono, nombre, '', 'data-menugo="' + v + '"');
+  openSheet('<div class="sheet-h"><b id="sheet-title">Menú</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="tiles menu">' +
+    ir('plan', 'lime', ICO('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'), 'Plan') +
+    ir('asistente', 'green', ICO('<path d="M5 18.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5z"/>'), 'Asistente') +
+    ir('ajustes', 'coral', ICO('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'), 'Ajustes') + '</div>');
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#menubtn')) return menuSheet();
+  const b = e.target.closest('[data-menugo]'); if (b) { closeSheet(); go(b.dataset.menugo); }
+});
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
 
 document.addEventListener('input', e => {
