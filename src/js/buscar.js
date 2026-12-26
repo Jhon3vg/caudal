@@ -43,7 +43,7 @@ function bqSugerencias(){
 const bqHayFiltro = () => !!(BQ.q.trim() || BQ.tipo || BQ.per !== '' || BQ.cat || BQ.persona || BQ.cuenta);
 function buscarSheet(ini){
   BQ = { q:'', tipo:'', per:'', desde:'', hasta:'', cat:'', persona:'', cuenta:'', ver:'fecha', lim:60, ...(ini || {}) };
-  openSheet('<div class="sheet-h"><b id="sheet-title">Buscar movimientos</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form bq"></div>');
+  openSheet('<div class="sheet-h"><b id="sheet-title">Buscar movimientos</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form bq"></div>', 'movs');
   bqDibujar();
 }
 /* el formulario completo (al abrir y al limpiar); al escribir solo se repinta el resultado, para no perder el teclado */

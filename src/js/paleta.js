@@ -8,8 +8,13 @@ const PAL = {
   rosa:'#FF6B62',      // rojo suave: gastos y lo que se pasa del límite (el nombre se conserva)
   rojo:'#FF4763',      // inicio de la curva del gasto
   lavanda:'#62B0FF',   // azul: transferencias y ahorro (el nombre se conserva)
-  lila:'#B9A6FF',      // lo que queda y lo neutro
-  ambar:'#FFC65C',     // avisos y ajustes
+  lila:'#B9A6FF',      // cuentas
+  turquesa:'#3FD6C6',  // análisis y lo que te queda
+  rosado:'#FFA3CF',    // personas
+  amarillo:'#FFE45E',  // plan
+  naranja:'#FFA347',   // avisos, servicios y lo que faltó
+  fucsia:'#E56BFF',    // asistente
+  plata:'#C9CDD6',     // ajustes
   agua:'#62B0FF',
   coral:'#FF6B62',
   gris:'#9A9A9A',
@@ -17,9 +22,12 @@ const PAL = {
   superficie:'#141414', // fondo de tarjeta (borde de puntos en las gráficas)
   velo: a => 'rgba(255,255,255,' + a + ')' // líneas de rejilla y referencias tenues
 };
-/* orden fijo para series, cuentas y categorías */
-const SERIE = [PAL.verde, PAL.agua, PAL.lila, PAL.ambar, '#38C9BE', PAL.coral, PAL.gris];
+/* orden fijo para series, cuentas y categorías (siempre con leyenda). Sin verde, rojo ni azul: esos dicen entra, sale y se mueve */
+const SERIE = [PAL.lila, PAL.turquesa, PAL.amarillo, PAL.rosado, PAL.naranja, PAL.fucsia, PAL.gris];
 const serieColor = i => SERIE[i % SERIE.length];
+
+/* el color de cada pantalla (data-tono en styles.css): casi todas se llaman igual que su color */
+const TONO_VISTA = { inicio:'marca' };
 
 /* el logo dentro de la app (acceso y clave): el mismo dibujo del ícono (src/marca/logo.svg), sin recuadro.
    Va dibujado aquí para que nunca falte; la corriente se pinta del color del fondo, sin recortes con id que se puedan cruzar */

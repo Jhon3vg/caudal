@@ -65,9 +65,9 @@ function billsCard(){
   const all = billList(); if (!all.length) return '';
   const list = all.filter(x => !x.c.cy.paid && x.c.dPay <= 5), head = '<div class="card-h"><h2>Servicios</h2><button class="pill" data-billall>Ver todos</button></div>';
   if (!list.length) { const n = all.find(x => !x.c.cy.paid);
-    return '<section class="card">' + head + '<p class="insight">Nada por pagar en estos días.' + (n ? ' El próximo es <b>' + esc(n.b.name) + '</b>, ' + n.c.label.replace('Págala en', 'en').toLowerCase() + '.' : '') + '</p></section>'; }
+    return '<section data-tono="avisos" class="card">' + head + '<p class="insight">Nada por pagar en estos días.' + (n ? ' El próximo es <b>' + esc(n.b.name) + '</b>, ' + n.c.label.replace('Págala en', 'en').toLowerCase() + '.' : '') + '</p></section>'; }
   const u = list.filter(x => x.c.state !== 'espera').length;
-  return '<section class="card">' + head + '<p class="insight">' + (u ? '<b>' + u + (u === 1 ? ' recibo para pagar ya.' : ' recibos para pagar ya.') + '</b> El resto sigue rindiendo en tu cuenta hasta su día de pago.' : 'Se acercan estos pagos. Cada recibo sigue rindiendo en tu cuenta hasta su día de pago.') + '</p>' +
+  return '<section data-tono="avisos" class="card">' + head + '<p class="insight">' + (u ? '<b>' + u + (u === 1 ? ' recibo para pagar ya.' : ' recibos para pagar ya.') + '</b> El resto sigue rindiendo en tu cuenta hasta su día de pago.' : 'Se acercan estos pagos. Cada recibo sigue rindiendo en tu cuenta hasta su día de pago.') + '</p>' +
     '<div>' + list.map(x => billRow(x.b, x.c)).join('') + '</div></section>';
 }
 const billsDue = () => billList().filter(x => !x.c.cy.paid && x.c.dPay <= 5).length;
@@ -81,7 +81,7 @@ function servicesSheet(){
     '<span class="tile-s">Con Pagar ↗ copio el número de cuenta y abro el sitio. Al volver, registras el valor y el recibo queda al día.</span></section>' +
     (list.length ? '<div>' + list.map(x => billRow(x.b, x.c, true)).join('') + '</div>' : '<p class="insight">Aún no tienes recibos.</p>') +
     (earned > 0 ? '<p class="insight">Este año pagar a tiempo y no antes te ha dejado <b>≈ ' + money(earned) + '</b> en rendimientos.</p>' : '') +
-    '<button class="btn ghost block" data-newbill>Agregar recibo</button>');
+    '<button class="btn ghost block" data-newbill>Agregar recibo</button>', 'avisos');
 }
 /* ir a pagar: abre el sitio, copia la cuenta y, al volver a la app, pregunta el valor para registrarlo */
 let BGO = null;
@@ -166,7 +166,7 @@ function billSheet(b){
   h += '<div class="err" id="b-err"></div><button class="btn ' + (BF.id ? 'ghost' : '') + ' block" type="submit">' + (BF.id ? 'Guardar cambios' : 'Crear recibo') + '</button>';
   if (BF.id) h += '<button class="btn ghost block" type="button" id="b-ics">Agregar al calendario del celular</button><button class="btn ghost block" type="button" id="b-del">Eliminar recibo</button>';
   h += '</form>';
-  openSheet(h); billLive();
+  openSheet(h, 'avisos'); billLive();
 }
 /* frase de resumen y campos que dependen de lo elegido */
 function billLive(){

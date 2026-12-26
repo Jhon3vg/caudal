@@ -8,7 +8,7 @@ function catSheet(id, sub){
     const rows = Object.entries(m).sort((a, b) => b[1].total - a[1].total).slice(7);
     let h = '<div class="sheet-h"><b id="sheet-title">Otras categorías</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><div>' +
       rows.map(([cid, x]) => { const c = cat(cid); return '<button class="acc" data-cs="' + esc(cid) + '"><span class="nm">' + esc((c ? c.emoji + ' ' + c.name : 'Sin categoría')) + '</span><span class="am num">' + money(x.total) + '</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>'; }).join('') + '</div></div>';
-    tipHide(); return openSheet(h);
+    tipHide(); return openSheet(h, 'analisis');
   }
   const c = cat(id), x = m[id] || { total:0, subs:{} };
   const inCat = t => { const tc = cat(t.categoryId), pc = parentOf(tc); return (pc ? pc.id : '_') === id; };
@@ -37,7 +37,7 @@ function catSheet(id, sub){
   h += '<div class="field"><div class="card-h"><span class="label">' + list.length + (list.length === 1 ? ' movimiento' : ' movimientos') + (CS.sub ? ' · filtrado' : '') + ', de mayor a menor</span>' + (CS.sub ? '<button class="pill" data-csub="">Ver todos</button>' : '') + '</div>' +
     (list.length ? '<div>' + list.map(txRow).join('') + '</div>' : '<div class="empty">Sin movimientos.</div>') + '</div>';
   h += (c ? '<button class="btn ghost block" type="button" data-buscar="catper:' + esc(c.id) + '">Buscar en otros periodos</button>' : '') + '</div>';
-  tipHide(); openSheet(h);
+  tipHide(); openSheet(h, 'analisis');
 }
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-kind="tree"] [data-cid]'); if (g) { e.stopPropagation(); return catSheet(g.dataset.cid); }
@@ -101,7 +101,7 @@ function daySheet(ds){
   h += '</section>';
   h += list.length ? '<div>' + list.map(txRow).join('') + '</div><p class="note" style="padding:0">Toca un movimiento para editarlo.</p>' : '<div class="empty">No registraste movimientos ese día.</div>';
   h += '<button class="btn ghost block" type="button" data-dayadd="' + ds + '">Registrar un gasto en este día</button></div>';
-  tipHide(); openSheet(h);
+  tipHide(); openSheet(h, 'analisis');
 }
 document.addEventListener('click', e => {
   const c = e.target.closest('.cal .c[data-day]'); if (c) { e.stopPropagation(); return daySheet(c.dataset.day); }

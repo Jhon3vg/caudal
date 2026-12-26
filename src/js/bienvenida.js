@@ -34,7 +34,7 @@ function bienvenidaDraw(){
   }
   h += '<div class="err" id="bv-err"></div><div class="two">' + (P > 1 ? '<button type="button" class="btn ghost" data-bvatras>Atrás</button>' : '<span></span>') +
     '<button type="button" class="btn accent" data-bvsig>' + (P < 3 ? 'Siguiente' : 'Listo, empezar') + '</button></div></div>';
-  if ($('#sheet').hidden) openSheet(h); else $('#sheet').innerHTML = '<div class="grab"></div>' + h;
+  if ($('#sheet').hidden) openSheet(h, 'marca'); else hojaTono('marca').innerHTML = '<div class="grab"></div>' + h;
 }
 const bvLeer = () => {
   const n = $('#bv-nombre'), o = $('#bv-otra'), d = $('#bv-dia');

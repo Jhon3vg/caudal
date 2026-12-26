@@ -126,7 +126,7 @@ function catForm(c){
         '<button class="btn block ghost" data-catunir="' + esc(c.id) + '" style="margin-top:8px">Pasar todo y eliminar</button></div>'; }
     h += '</div>';
   }
-  if ($('#sheet').hidden) openSheet(h); else { $('#sheet').innerHTML = '<div class="grab"></div>' + h; $('#sheet').scrollTop = 0; }
+  if ($('#sheet').hidden) openSheet(h, 'analisis'); else { hojaTono('analisis').innerHTML = '<div class="grab"></div>' + h; $('#sheet').scrollTop = 0; }
 }
 
 /* en qué rubro del plan vigente cuenta la categoría, o el botón para agregarla */

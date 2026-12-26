@@ -188,7 +188,7 @@ function avEditDraw(){
     (propio ? '' : '<p class="note" style="padding:0;margin:0">Si lo eliminas, lo recuperas cuando quieras desde + Nuevo.</p>');
   if (!propio && (k === 'diario' || k === 'cierre')) h += '<button class="btn block ghost" type="button" data-avereset>Volver al mensaje de Caudal</button>';
   h += '</div>';
-  if ($('#sheet').hidden) openSheet(h); else $('#sheet').innerHTML = '<div class="grab"></div>' + h;
+  if ($('#sheet').hidden) openSheet(h, 'avisos'); else hojaTono('avisos').innerHTML = '<div class="grab"></div>' + h;
 }
 const aveLeer = () => { const v = id => { const el = $('#ave-' + id); return el ? el.value.trim() : null; };
   for (const [id, key] of [['tit', 'titulo'], ['txt', 'texto'], ['h', 'h'], ['fecha', 'fecha'], ['dia', 'dia']]) { const x = v(id); if (x !== null) AVE[key] = x; } };
@@ -224,7 +224,7 @@ document.addEventListener('click', e => {
     if (!rec.length) { AVE = avNuevoPropio(); return avEditDraw(); }
     return openSheet('<div class="sheet-h"><b id="sheet-title">Nuevo recordatorio</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
       '<button class="btn accent block" type="button" data-avpedit="">Crear uno propio</button>' +
-      '<div class="pgroup">O recupera uno de Caudal</div><div>' + rec.map(([k, t], i) => '<div class="set deuda"' + (i ? '' : ' style="border-top:0"') + '><div class="t"><b>' + t + '</b><span>' + avResumen(k) + '</span></div><button class="pill" data-avrest="' + k + '">Agregar</button></div>').join('') + '</div></div>'); }
+      '<div class="pgroup">O recupera uno de Caudal</div><div>' + rec.map(([k, t], i) => '<div class="set deuda"' + (i ? '' : ' style="border-top:0"') + '><div class="t"><b>' + t + '</b><span>' + avResumen(k) + '</span></div><button class="pill" data-avrest="' + k + '">Agregar</button></div>').join('') + '</div></div>', 'avisos'); }
   if (d.avrest) { e.stopPropagation(); const k = d.avrest; closeSheet(); avGuardar(c => { c.tipos[k] = { ...((c.tipos || {})[k] || {}), borrado:false, on:true }; }); return toast('Recordatorio agregado'); }
   if (d.avpedit !== undefined) { e.stopPropagation(); const R = avPropios().find(x => x.id === d.avpedit);
     AVE = R ? { modo:'propio', ...JSON.parse(JSON.stringify(R)) } : avNuevoPropio(); return avEditDraw(); }

@@ -29,7 +29,7 @@ function accSheet(id, prefill){
   const recent = S.transactions.filter(t => (t.accountId === id || t.toAccountId === id) && !hiddenTx(t)).slice(0, 8);
   if (recent.length) h += '<section class="card" style="padding:12px 16px"><div class="card-h"><h2 style="font-size:15px">Últimos movimientos</h2></div>' + recent.map(txRow).join('') + '</section>';
   h += '<button class="btn ghost block" type="button" data-cqlist="' + esc(id) + '">Ver todos sus movimientos</button></div>';
-  openSheet(h);
+  openSheet(h, 'cuentas');
   if (prefill != null) { if (prefill < 0) CQ.sign = -1; cqCompare(); }
 }
 
