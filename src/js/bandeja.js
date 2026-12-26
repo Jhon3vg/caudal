@@ -41,5 +41,5 @@ function autoInbox(){
 }
 function inboxCard(){
   const n = (S.inbox || []).length; if (!n) return '';
-  return '<section class="card glow"><div class="card-h"><h2>Por revisar</h2><span class="pill">' + n + '</span></div><p class="insight">Llegaron solos desde tu celular. Confírmalos para que cuenten en tus números.</p><button class="btn" data-inbox>Revisar ahora</button></section>';
+  return '<section data-tono="avisos" class="card glow"><div class="card-h"><h2>Por revisar</h2><span class="pill">' + n + '</span></div><p class="insight">Llegaron solos desde tu celular. Confírmalos para que cuenten en tus números.</p><button class="btn" data-inbox>Revisar ahora</button></section>';
 }

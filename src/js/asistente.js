@@ -1,13 +1,13 @@
 /* ---------- Asistente con IA: por confirmar, cuadre con el banco, revisión semanal y cierre del periodo ---------- */
 const catPath = id => { const c = cat(id), pc = parentOf(c); return pc ? pc.name + (c && c.parentId ? ' > ' + c.name : '') : 'Sin categoría'; };
 const txLine = t => [t.id, t.date, t.type, t.amount, t.type === 'transferencia' ? 'a ' + ((accById(t.toAccountId) || {}).name || '') : catPath(t.categoryId), (accById(t.accountId) || {}).name || '', (t.note || '').replace(/[|\n]/g, ' '), t.pending ? 'por confirmar' : ''].join(' | ');
-const aiLoading = (title, msg) => openSheet('<div class="sheet-h"><b id="sheet-title">' + title + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><div class="empty">' + msg + '</div></div>');
+const aiLoading = (title, msg) => openSheet('<div class="sheet-h"><b id="sheet-title">' + title + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><div class="empty">' + msg + '</div></div>', 'asistente');
 
 /* ----- por confirmar ----- */
 function pendingCard(){
   const list = S.transactions.filter(t => t.pending && t.type !== 'transferencia').sort((a, b) => b.date.localeCompare(a.date));
   if (!list.length) return '';
-  return '<section class="card"><div class="card-h"><h2>Por confirmar</h2><span class="pill">' + list.length + '</span></div>' +
+  return '<section data-tono="avisos" class="card"><div class="card-h"><h2>Por confirmar</h2><span class="pill">' + list.length + '</span></div>' +
     '<p class="insight">Valores aproximados. Ábrelos, pon el valor real (la app del banco lo tiene) y quita la marca. También puedes cuadrar la cuenta con la IA.</p>' +
     list.slice(0, 6).map(txRow).join('') + (list.length > 6 ? '<p class="note" style="padding:0">Y ' + (list.length - 6) + ' más.</p>' : '') + '</section>';
 }
@@ -43,7 +43,7 @@ function iaGuardadosCard(){
 function iaVer(id){
   const r = IAN.guardados.find(x => x.id === id); if (!r) return; const d = r.data || {};
   if (r.kind === 'cierre') { cierreCargar(r); return cierreDraw(); }
-  openSheet('<div class="sheet-h"><b id="sheet-title">' + esc(d.titulo || 'Tu semana') + '</b>' + ttsBtn('semg', (d.titulo || 'Tu semana') + '. ' + (d.resumen || ''), true) + '<button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><p class="note" style="padding:0">Semana del ' + fmtShort(parseISO(r.date)) + '</p>' + semanalBody(d.resumen || '') + '</div>');
+  openSheet('<div class="sheet-h"><b id="sheet-title">' + esc(d.titulo || 'Tu semana') + '</b>' + ttsBtn('semg', (d.titulo || 'Tu semana') + '. ' + (d.resumen || ''), true) + '<button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><p class="note" style="padding:0">Semana del ' + fmtShort(parseISO(r.date)) + '</p>' + semanalBody(d.resumen || '') + '</div>', 'asistente');
 }
 document.addEventListener('click', e => { if (!e.target.closest('[data-iaall]')) return; e.stopPropagation(); ui.iaAll = !ui.iaAll; render(); }, true);
 
@@ -127,7 +127,7 @@ async function cierreRun(){
     const r = await iaCall(prompt, true, null, 'ask');
     CIE = { p, texto:r.texto || '', ajustes:(r.ajustes || []).map(a => ({ ...a, nuevo:Math.round(+a.nuevo || 0), item:pl && pl.items.find(i => i.id === a.itemId) })).filter(a => a.item && a.nuevo > 0 && a.nuevo !== a.item.amount) };
     aprAdd(r.aprendizajes, 'cierre'); lsSet('cierre', p.s); cierreGuardar(); render(); cierreDraw();
-  } catch (e) { openSheet('<div class="sheet-h"><b id="sheet-title">Cierre del periodo</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><div class="err">' + esc(aiErr(e)) + '</div><button class="btn block" data-cierre>Intentar de nuevo</button></div>'); }
+  } catch (e) { openSheet('<div class="sheet-h"><b id="sheet-title">Cierre del periodo</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><div class="err">' + esc(aiErr(e)) + '</div><button class="btn block" data-cierre>Intentar de nuevo</button></div>', 'asistente'); }
 }
 function cierreGuardar(){ if (CIE) iaGuardar('cierre-' + CIE.p.s, 'cierre', { ps:CIE.p.s, pe:CIE.p.e, texto:CIE.texto, ajustes:CIE.ajustes.map(({ itemId, nuevo, razon, done }) => ({ itemId, nuevo, razon, done:!!done })) }, CIE.p.s); }
 /* arma CIE desde un cierre guardado: los ajustes se vuelven a enlazar con los rubros del plan de ese periodo */
@@ -145,7 +145,7 @@ function cierreDraw(){
     h += '</section>';
   }
   h += '<p class="note" style="padding:0">Puedes volver a verlo en Asistente › Tus análisis guardados.</p></div>';
-  if ($('#sheet').hidden) openSheet(h); else { const sc = $('#sheet').scrollTop; $('#sheet').innerHTML = '<div class="grab"></div>' + h; $('#sheet').scrollTop = sc; }
+  if ($('#sheet').hidden) openSheet(h, 'asistente'); else { const sc = $('#sheet').scrollTop; hojaTono('asistente').innerHTML = '<div class="grab"></div>' + h; $('#sheet').scrollTop = sc; }
 }
 /* aplica el ajuste en la versión del plan vigente desde este periodo (la crea si hace falta) */
 function cierreApply(i){
@@ -361,11 +361,11 @@ function semanalCard(){
   /* solo cuando se abre desde la notificación del domingo; después queda en los análisis guardados */
   if (!/[?&]semanal=1/.test(location.search) || lsGet('semanalVisto') === s.id) return '';
   const d = s.data || {};
-  return '<section class="card glow semcard"><div class="card-h"><h2>' + esc(d.titulo || 'Tu semana') + '</h2>' + (ttsBtn('sem', (d.titulo || 'Tu semana') + '. ' + (d.resumen || ''), true) || SPARK) + '</div>' + semanalBody(d.resumen || '') +
+  return '<section data-tono="asistente" class="card glow semcard"><div class="card-h"><h2>' + esc(d.titulo || 'Tu semana') + '</h2>' + (ttsBtn('sem', (d.titulo || 'Tu semana') + '. ' + (d.resumen || ''), true) || SPARK) + '</div>' + semanalBody(d.resumen || '') +
     '<p class="note" style="padding:0;margin:8px 0 0">Queda guardado en Asistente › Tus análisis guardados.</p><div class="semact"><button class="btn sm ghost" data-semvisto="' + esc(s.id) + '">Listo</button><button class="btn sm" data-go="asistente">Preguntar algo</button></div></section>';
 }
 /* el resumen llega como texto con viñetas: cada viñeta se muestra como tarjeta pequeña.
-   Color con intención: ámbar si pide acción, verde si es un logro. Si la viñeta trae un porcentaje, lleva barra. */
+   Color con intención: naranja si pide acción, verde si es un logro. Si la viñeta trae un porcentaje, lleva barra. */
 function semanalBody(txt){
   const lines = String(txt).split('\n').map(l => l.trim()).filter(Boolean);
   const bul = lines.filter(l => /^[-•]\s*/.test(l)), intro = lines.filter(l => !/^[-•]\s*/.test(l));
@@ -400,7 +400,7 @@ function metaSheet(m){
     '<div class="field"><label class="label" for="m-acc">Dónde la ahorras</label><select class="inp" id="m-acc"><option value="">No tiene cuenta propia</option>' + accs.map(a => '<option value="' + esc(a.id) + '"' + (MF.acc === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>').join('') + '</select>' +
     '<span class="tile-s">Si eliges un bolsillo, el avance es su saldo.</span></div>' +
     '<div class="field" id="m-ah-f"' + (MF.acc ? ' hidden' : '') + '><label class="label" for="m-ah">Lo que ya tienes ahorrado</label><input class="inp num" id="m-ah" inputmode="numeric" value="' + (MF.ahorrado ? nf.format(MF.ahorrado) : '') + '" placeholder="0"></div>' +
-    '<div class="err" id="m-err"></div><button class="btn accent block" type="submit">Guardar meta</button>' + (MF.nueva ? '' : '<button class="btn ghost block" type="button" data-metadel>Eliminar meta</button>') + '</form>');
+    '<div class="err" id="m-err"></div><button class="btn accent block" type="submit">Guardar meta</button>' + (MF.nueva ? '' : '<button class="btn ghost block" type="button" data-metadel>Eliminar meta</button>') + '</form>', 'asistente');
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-metanew],[data-metaed],[data-metadel]'); if (!b) return; e.stopPropagation();

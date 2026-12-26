@@ -1,41 +1,58 @@
 /* Ajustes: secciones, buscador y navegación entre ellas. */
 const SI = p => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
 const SET_SECS = [
-  { id:'general', t:'General', k:'nombre saludo periodo mes sueldo salario dia inicio corte',
+  { id:'general', tono:'ajustes', t:'General', k:'nombre saludo periodo mes sueldo salario dia inicio corte',
     i:SI('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
     s:() => (S.settings.periodMode === 'sueldo' ? 'Periodo según tu sueldo' : 'Periodo desde el día ' + S.settings.startDay) },
-  { id:'cuentas', t:'Cuentas', k:'cuentas nombre grupo tarjeta credito banco nequi efectivo ahorro ocultar eliminar orden editar billetera',
+  { id:'cuentas', tono:'cuentas', t:'Cuentas', k:'cuentas nombre grupo tarjeta credito banco nequi efectivo ahorro ocultar eliminar orden editar billetera',
     i:SI('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/>'),
     s:() => { const n = S.accounts.filter(a => !a.hidden && !esDeuda(a)).length; return n + (n === 1 ? ' cuenta' : ' cuentas') + ' · nombres, grupos y tarjetas'; } },
-  { id:'recibos', t:'Recibos y pagos fijos', k:'recibos servicios luz agua gas internet vencimiento vence recordatorio rendimiento pagos programados arriendo suscripciones nomina',
+  { id:'recibos', tono:'avisos', t:'Recibos y pagos fijos', k:'recibos servicios luz agua gas internet vencimiento vence recordatorio rendimiento pagos programados arriendo suscripciones nomina',
     i:SI('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>'),
     s:() => { const bs = (S.bills || []).filter(b => b.active !== false); if (!bs.length) return 'Aún no tienes recibos'; const n = bs.map(b => ({ b, c:billCycle(b) })).filter(x => !x.c.cy.paid).sort((x, y) => x.c.pay - y.c.pay)[0];
       return bs.length + (bs.length === 1 ? ' recibo' : ' recibos') + (n ? ' · ' + n.b.name + ': ' + n.c.label.toLowerCase() : ' · todo pagado'); } },
-  { id:'avisos', t:'Avisos', k:'notificaciones push recordatorio hora repaso tarjeta celular alertas',
+  { id:'avisos', tono:'avisos', t:'Avisos', k:'notificaciones push recordatorio hora repaso tarjeta celular alertas',
     i:SI('<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>'),
     s:() => typeof AV !== 'undefined' && AV.on ? 'Activados en este celular' : 'Desactivados' },
-  { id:'categorias', t:'Categorías', k:'categorias subcategorias gastos ingresos editar renombrar nombre emoji nueva crear ocultar eliminar borrar orden unir juntar mover tipo',
+  { id:'categorias', tono:'analisis', t:'Categorías', k:'categorias subcategorias gastos ingresos editar renombrar nombre emoji nueva crear ocultar eliminar borrar orden unir juntar mover tipo',
     i:SI('<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'),
     s:() => { const n = t => S.categories.filter(c => !c.parentId && !c.hidden && c.type === t).length; return n('gasto') + ' de gasto · ' + n('ingreso') + ' de ingreso'; } },
-  { id:'presupuesto', t:'Presupuesto', k:'presupuesto limite meta ingresos plan',
+  { id:'colores', tono:'ajustes', t:'Colores', k:'color codigo leyenda significado que significa verde rojo azul morado turquesa rosado amarillo naranja fucsia plata cobre gris',
+    i:SI('<path d="M12 3.5s6.5 6.6 6.5 11a6.5 6.5 0 0 1-13 0c0-4.4 6.5-11 6.5-11z"/>'), s:() => 'Qué significa cada color' },
+  { id:'presupuesto', tono:'plan', t:'Presupuesto', k:'presupuesto limite meta ingresos plan',
     i:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'),
     s:() => (S.plans || []).length ? 'Límites en tu Plan' : money(expenseBudgetTotal()) + ' al mes' },
-  { id:'asistente', t:'Asistente con IA', k:'ia inteligencia artificial perfil creditos consumo claude saldo lo que debe saber',
+  { id:'asistente', tono:'asistente', t:'Asistente con IA', k:'ia inteligencia artificial perfil creditos consumo claude saldo lo que debe saber',
     i:SI('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>'),
     show:() => !!iaCard(), s:() => 'Lo que sabe de ti y cuánto gasta' },
-  { id:'atajos', t:'Registro automático', k:'atajos android macrodroid notificacion banco sms compartir llave direccion',
+  { id:'atajos', tono:'movs', t:'Registro automático', k:'atajos android macrodroid notificacion banco sms compartir llave direccion',
     i:SI('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'), s:() => 'Notificaciones del banco, SMS y compartir' },
-  { id:'cuenta', t:'Cuenta y nube', k:'nube supabase sesion cerrar sincronizar correo cuenta entrar salir',
+  { id:'cuenta', tono:'ajustes', t:'Cuenta y nube', k:'nube supabase sesion cerrar sincronizar correo cuenta entrar salir',
     i:SI('<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 10.5 3.75 3.75 0 0 0 7 18z"/>'),
     show:() => typeof sb !== 'undefined' && !!sb, s:() => typeof session !== 'undefined' && session ? (session.user.email || 'Sesión iniciada') : 'Solo en este dispositivo' },
-  { id:'seguridad', t:'Seguridad', k:'clave pin codigo contraseña bloqueo bloquear acceso privacidad olvide huella rostro cara biometria biometrico',
+  { id:'seguridad', tono:'ajustes', t:'Seguridad', k:'clave pin codigo contraseña bloqueo bloquear acceso privacidad olvide huella rostro cara biometria biometrico',
     i:SI('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
     s:() => S.settings.pin ? 'Clave activa · ' + pinTiempoTxt() : 'Sin clave de acceso' },
-  { id:'datos', t:'Datos y respaldos', k:'respaldo backup copia importar money manager json icloud restaurar pegar descargar borrar empezar de cero',
+  { id:'datos', tono:'ajustes', t:'Datos y respaldos', k:'respaldo backup copia importar money manager json icloud restaurar pegar descargar borrar empezar de cero',
     i:SI('<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>'),
     s:() => nf.format(S.transactions.length) + ' movimientos · ' + backupAge().split('.')[0].replace('Archivo con todos tus datos', 'sin respaldo descargado') },
 ];
+const setTono = id => (SET_SECS.find(x => x.id === id) || {}).tono || 'ajustes';
 const setSecs = () => SET_SECS.filter(x => !x.show || x.show());
+/* referencia de colores (solo se lee): tono de styles.css, nombre del color, a qué corresponde y dónde se ve */
+const COLORES = [
+  ['entra', 'Verde', 'Ingresos', 'Lo que entra, Inicio y el botón de registrar'],
+  ['sale', 'Rojo', 'Egresos', 'Lo que sale'],
+  ['movs', 'Azul', 'Movimientos', 'Transferencias, historial y plata de otros'],
+  ['cuentas', 'Morado', 'Cuentas', 'Tus cuentas y sus saldos'],
+  ['analisis', 'Turquesa', 'Análisis', 'Categorías, lo que te queda y lo disponible'],
+  ['personas', 'Rosado', 'Personas', 'Lo pendiente con cada quien'],
+  ['plan', 'Amarillo', 'Plan', 'Rubros y presupuestos'],
+  ['avisos', 'Naranja', 'Avisos', 'Servicios por pagar, pendientes y lo que faltó'],
+  ['asistente', 'Fucsia', 'Asistente', 'Todo lo que hace la inteligencia artificial'],
+  ['ajustes', 'Plata', 'Ajustes', 'Configuración de la app'],
+  ['explorar', 'Cobre', 'Explorar', 'Solo en el computador'],
+];
 function setSecBody(id){
   if (id === 'general') { const sm = S.settings.periodMode === 'sueldo', sc = salaryCat(), p0 = period(0);
     return '<section class="card"><div class="card-h"><h2>Tú</h2></div><div><div class="set" style="border-top:0"><div class="t"><b>Tu nombre</b><span>Para el saludo de inicio.</span></div><input type="text" id="uname" value="' + esc(userName()) + '" autocomplete="off" aria-label="Tu nombre"></div></div></section>' +
@@ -54,6 +71,8 @@ function setSecBody(id){
       '<section class="card"><div class="card-h"><h2>Meta de ingresos</h2></div><div>' + inc.map(bRow).join('') + '</div></section>';
     return out + '<section class="card"><div class="card-h"><h2>Categorías</h2><button class="pill" data-setsec="categorias">Editar</button></div><p class="insight">Crea, renombra, ordena o une tus categorías de gasto e ingreso en Categorías.</p></section>'; }
   if (id === 'categorias') return catsAdminCard();
+  if (id === 'colores') return '<section class="card"><div class="card-h"><h2>Código de colores</h2></div><div>' + COLORES.map(([t, c, n, d], i) =>
+    '<div class="set"' + (i ? '' : ' style="border-top:0"') + '><i class="colref" data-tono="' + t + '" aria-hidden="true"></i><div class="t"><b>' + n + '</b><span>' + d + '</span></div><span class="colnom">' + c + '</span></div>').join('') + '</div></section>';
   if (id === 'asistente') return iaCard();
   if (id === 'atajos') return shortcutsCard();
   if (id === 'cuenta') return cloudCard();
@@ -73,7 +92,7 @@ function setSecBody(id){
 }
 const CHEV = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>';
 function setMenu(cur){
-  return '<nav class="card setmenu" aria-label="Secciones de ajustes">' + setSecs().map(x => '<button class="setrow" data-setsec="' + x.id + '"' + (cur === x.id ? ' aria-current="true"' : '') + '><span class="sico">' + x.i + '</span><span class="t"><b>' + x.t + '</b><span>' + esc(x.s()) + '</span></span>' + CHEV + '</button>').join('') + '</nav>';
+  return '<nav class="card setmenu" aria-label="Secciones de ajustes">' + setSecs().map(x => '<button class="setrow" data-setsec="' + x.id + '" data-tono="' + x.tono + '"' + (cur === x.id ? ' aria-current="true"' : '') + '><span class="sico">' + x.i + '</span><span class="t"><b>' + x.t + '</b><span>' + esc(x.s()) + '</span></span>' + CHEV + '</button>').join('') + '</nav>';
 }
 /* índice del buscador: títulos de cada fila de cada sección, más palabras clave de la sección */
 let SETIDX = null;
@@ -97,7 +116,7 @@ function setResults(q){
   const hits = setIndex().filter(r => tk.every(w => r.hay.includes(w))).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0)).slice(0, 14);
   if (!hits.length) return '<section class="card"><p class="insight">No encontré ajustes con «' + esc(q) + '». Prueba con otra palabra, por ejemplo recibos, respaldo o avisos.</p></section>';
   return '<section class="card setmenu">' + hits.map(r => { const x = SET_SECS.find(s => s.id === r.sec);
-    return '<button class="setrow" data-setsec="' + r.sec + '" data-sett="' + esc(r.top ? '' : r.text) + '"><span class="sico">' + x.i + '</span><span class="t"><b>' + esc(r.text) + '</b><span>' + esc(r.top ? r.sub : secT[r.sec] + (r.sub ? ' · ' + r.sub : '')) + '</span></span>' + CHEV + '</button>'; }).join('') + '</section>';
+    return '<button class="setrow" data-setsec="' + r.sec + '" data-tono="' + x.tono + '" data-sett="' + esc(r.top ? '' : r.text) + '"><span class="sico">' + x.i + '</span><span class="t"><b>' + esc(r.text) + '</b><span>' + esc(r.top ? r.sub : secT[r.sec] + (r.sub ? ' · ' + r.sub : '')) + '</span></span>' + CHEV + '</button>'; }).join('') + '</section>';
 }
 function vAjustes(){
   SETIDX = null;
@@ -107,7 +126,7 @@ function vAjustes(){
   const search = '<label class="setq"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="setq" value="' + esc(q) + '" placeholder="Buscar en ajustes" autocomplete="off" enterkeyhint="search" aria-label="Buscar en ajustes">' + (q ? '<button class="x" data-setclear aria-label="Borrar búsqueda">✕</button>' : '') + '</label>';
   const side = search + '<div id="setres">' + (q ? setResults(q) : setMenu(desk ? sec : null)) + '</div>';
   if (desk) { const x = secs.find(s => s.id === sec);
-    return '<div class="hello"><h1>Ajustes</h1><p>Busca un ajuste o elige una sección</p></div><div class="setdesk"><aside>' + side + '</aside><div class="setmain"><h2 class="sech"><span class="sico">' + x.i + '</span>' + x.t + '</h2>' + setSecBody(sec) + '</div></div>'; }
+    return '<div class="hello"><h1>Ajustes</h1><p>Busca un ajuste o elige una sección</p></div><div class="setdesk"><aside>' + side + '</aside><div class="setmain" data-tono="' + x.tono + '"><h2 class="sech"><span class="sico">' + x.i + '</span>' + x.t + '</h2>' + setSecBody(sec) + '</div></div>'; }
   if (sec && !q) { const x = secs.find(s => s.id === sec);
     return '<div class="sethead"><button class="setback" data-setback aria-label="Volver a Ajustes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Ajustes</button><h1>' + x.t + '</h1></div>' + setSecBody(sec); }
   return '<div class="hello"><h1>Ajustes</h1><p>Busca un ajuste o elige una sección</p></div>' + side;

@@ -34,7 +34,7 @@ function fundField(){
 /* Inicio: traslados pendientes */
 function movesCard(){
   const list = pendingMoves(); if (!list.length) return '';
-  return '<section class="card"><div class="card-h"><h2>Por mover</h2><span class="pill">' + list.length + '</span></div>' +
+  return '<section data-tono="avisos" class="card"><div class="card-h"><h2>Por mover</h2><span class="pill">' + list.length + '</span></div>' +
     '<p class="insight">Compras con la tarjeta que se pagan desde otro bolsillo. Haz el traslado en tu banco y toca Listo.</p>' +
     list.map(t => '<div class="set"><div class="t"><b>' + money(t.amount) + ' de ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)) + '</b><span>' + esc((t.note || '').replace(/^Para la tarjeta: /, '')) + ' · ' + fmtShort(parseISO(t.date)) + '</span></div><button class="btn sm" type="button" data-movedone="' + esc(t.id) + '">Listo</button></div>').join('') + '</section>';
 }
@@ -89,7 +89,7 @@ function fsDraw(msg){
     else if (ok.length) h += '<button class="btn accent block" type="button" data-fsall>Marcar todo como cuadrado</button>';
   }
   h += '</div>';
-  if ($('#sheet').hidden) openSheet(h); else $('#sheet').innerHTML = '<div class="grab"></div>' + h;
+  if ($('#sheet').hidden) openSheet(h, 'cuentas'); else hojaTono('cuentas').innerHTML = '<div class="grab"></div>' + h;
 }
 async function fsRun(){
   const accs = S.accounts.filter(a => !a.hidden);

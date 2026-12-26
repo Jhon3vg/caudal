@@ -1,13 +1,16 @@
 /* Hoja de registro: nuevo o editar gasto, ingreso, transferencia o ajuste; gasto dividido. */
 let F = null, LOCKY = 0, SHEET_T = null; /* SHEET_T: espera para esconder la hoja al cerrarla */
-function openSheet(html){
+/* pone el color de la sección en la hoja (data-tono) y devuelve la hoja, para repintarla sin cerrarla */
+function hojaTono(t){ const sh = $('#sheet'); sh.dataset.tono = t || 'marca'; return sh; }
+/* cada llamada dice de qué sección es la hoja; sin decirlo, usa el color de la pantalla donde está */
+function openSheet(html, tono){
   /* si una hoja se cerró hace un instante, su espera ya no debe esconder la que se abre ahora (dejaba la pantalla bloqueada) */
   clearTimeout(SHEET_T); SHEET_T = null;
   $('#sheet').classList.remove('t-gasto', 't-ingreso', 't-transferencia', 't-ajuste');
   const sh = $('#sheet'), sc = $('#scrim');
   /* Android: atrás cierra la ventana. Si otra hoja se acaba de cerrar, su "atrás" pendiente se cancela aquí: si no, cerraba la nueva */
   if (sh.hidden || SHEET_POP) sheetPushed();
-  sh.className = 'sheet'; sh.innerHTML = '<div class="grab"></div>' + html; sh.hidden = false; sc.hidden = false; sh.scrollTop = 0;
+  hojaTono(tono || document.body.dataset.tono); sh.className = 'sheet'; sh.innerHTML = '<div class="grab"></div>' + html; sh.hidden = false; sc.hidden = false; sh.scrollTop = 0;
   if (!document.body.classList.contains('lock')) { LOCKY = window.scrollY; document.body.style.top = -LOCKY + 'px'; document.body.classList.add('lock'); }
   requestAnimationFrame(() => { sh.classList.add('on'); sc.classList.add('on'); });
 }
@@ -90,7 +93,7 @@ function drawForm(){
   h += '<button class="btn accent block" type="submit">' + (F.id ? (F.pending ? 'Guardar' : 'Guardar cambios') : 'Registrar') + '</button>';
   if (F.id) h += '<button class="btn block ' + (ui.delArm ? 'danger' : 'ghost') + '" type="button" id="f-del">' + (ui.delArm ? 'Toca otra vez para eliminar' : (F.grp ? 'Eliminar el gasto completo' : 'Eliminar movimiento')) + '</button>';
   h += '</div></form>';
-  if ($('#sheet').hidden) openSheet(h); else { $('#sheet').innerHTML = '<div class="grab"></div>' + h; }
+  if ($('#sheet').hidden) openSheet(h, 'marca'); else { hojaTono('marca').innerHTML = '<div class="grab"></div>' + h; }
   { const cl = $('#sheet').classList; cl.remove('t-gasto', 't-ingreso', 't-transferencia', 't-ajuste'); cl.add('t-' + F.type); }
   notaAlto($('#f-note'));
 }
