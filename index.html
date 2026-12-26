@@ -802,6 +802,9 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .setmenu{gap:0;padding:6px 16px}
 .setrow{display:flex;align-items:center;gap:13px;width:100%;padding:12px 0;text-align:left}
 .sico{flex:none;width:34px;height:34px;border-radius:var(--r-ctl);display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);color:var(--brand)}
+.colref{flex:none;width:26px;height:26px;border-radius:50%;background:var(--main)}
+.colref+.t{flex:1}
+.colnom{flex:none;font-size:13px;color:var(--muted)}
 .setrow[aria-current="true"] .sico{background:var(--brand);color:var(--on-brand)}
 .sethead{display:flex;flex-direction:column;gap:6px;padding:0 2px}
 .sethead h1{margin:0;font-family:var(--font-d);font-size:24px;font-weight:600}
@@ -1097,7 +1100,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261226161916';
+const BUILD = '20261226162548';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2124,6 +2127,8 @@ const SET_SECS = [
   { id:'categorias', tono:'analisis', t:'Categorías', k:'categorias subcategorias gastos ingresos editar renombrar nombre emoji nueva crear ocultar eliminar borrar orden unir juntar mover tipo',
     i:SI('<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'),
     s:() => { const n = t => S.categories.filter(c => !c.parentId && !c.hidden && c.type === t).length; return n('gasto') + ' de gasto · ' + n('ingreso') + ' de ingreso'; } },
+  { id:'colores', tono:'ajustes', t:'Colores', k:'color codigo leyenda significado que significa verde rojo azul morado turquesa rosado amarillo naranja fucsia plata cobre gris',
+    i:SI('<path d="M12 3.5s6.5 6.6 6.5 11a6.5 6.5 0 0 1-13 0c0-4.4 6.5-11 6.5-11z"/>'), s:() => 'Qué significa cada color' },
   { id:'presupuesto', tono:'plan', t:'Presupuesto', k:'presupuesto limite meta ingresos plan',
     i:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'),
     s:() => (S.plans || []).length ? 'Límites en tu Plan' : money(expenseBudgetTotal()) + ' al mes' },
@@ -2144,6 +2149,20 @@ const SET_SECS = [
 ];
 const setTono = id => (SET_SECS.find(x => x.id === id) || {}).tono || 'ajustes';
 const setSecs = () => SET_SECS.filter(x => !x.show || x.show());
+/* referencia de colores (solo se lee): tono de styles.css, nombre del color, a qué corresponde y dónde se ve */
+const COLORES = [
+  ['entra', 'Verde', 'Ingresos', 'Lo que entra, Inicio y el botón de registrar'],
+  ['sale', 'Rojo', 'Egresos', 'Lo que sale'],
+  ['movs', 'Azul', 'Movimientos', 'Transferencias, historial y plata de otros'],
+  ['cuentas', 'Morado', 'Cuentas', 'Tus cuentas y sus saldos'],
+  ['analisis', 'Turquesa', 'Análisis', 'Categorías, lo que te queda y lo disponible'],
+  ['personas', 'Rosado', 'Personas', 'Lo pendiente con cada quien'],
+  ['plan', 'Amarillo', 'Plan', 'Rubros y presupuestos'],
+  ['avisos', 'Naranja', 'Avisos', 'Servicios por pagar, pendientes y lo que faltó'],
+  ['asistente', 'Fucsia', 'Asistente', 'Todo lo que hace la inteligencia artificial'],
+  ['ajustes', 'Plata', 'Ajustes', 'Configuración de la app'],
+  ['explorar', 'Cobre', 'Explorar', 'Solo en el computador'],
+];
 function setSecBody(id){
   if (id === 'general') { const sm = S.settings.periodMode === 'sueldo', sc = salaryCat(), p0 = period(0);
     return '<section class="card"><div class="card-h"><h2>Tú</h2></div><div><div class="set" style="border-top:0"><div class="t"><b>Tu nombre</b><span>Para el saludo de inicio.</span></div><input type="text" id="uname" value="' + esc(userName()) + '" autocomplete="off" aria-label="Tu nombre"></div></div></section>' +
@@ -2162,6 +2181,8 @@ function setSecBody(id){
       '<section class="card"><div class="card-h"><h2>Meta de ingresos</h2></div><div>' + inc.map(bRow).join('') + '</div></section>';
     return out + '<section class="card"><div class="card-h"><h2>Categorías</h2><button class="pill" data-setsec="categorias">Editar</button></div><p class="insight">Crea, renombra, ordena o une tus categorías de gasto e ingreso en Categorías.</p></section>'; }
   if (id === 'categorias') return catsAdminCard();
+  if (id === 'colores') return '<section class="card"><div class="card-h"><h2>Código de colores</h2></div><div>' + COLORES.map(([t, c, n, d], i) =>
+    '<div class="set"' + (i ? '' : ' style="border-top:0"') + '><i class="colref" data-tono="' + t + '" aria-hidden="true"></i><div class="t"><b>' + n + '</b><span>' + d + '</span></div><span class="colnom">' + c + '</span></div>').join('') + '</div></section>';
   if (id === 'asistente') return iaCard();
   if (id === 'atajos') return shortcutsCard();
   if (id === 'cuenta') return cloudCard();

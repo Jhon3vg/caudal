@@ -784,6 +784,9 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .setmenu{gap:0;padding:6px 16px}
 .setrow{display:flex;align-items:center;gap:13px;width:100%;padding:12px 0;text-align:left}
 .sico{flex:none;width:34px;height:34px;border-radius:var(--r-ctl);display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);color:var(--brand)}
+.colref{flex:none;width:26px;height:26px;border-radius:50%;background:var(--main)}
+.colref+.t{flex:1}
+.colnom{flex:none;font-size:13px;color:var(--muted)}
 .setrow[aria-current="true"] .sico{background:var(--brand);color:var(--on-brand)}
 .sethead{display:flex;flex-direction:column;gap:6px;padding:0 2px}
 .sethead h1{margin:0;font-family:var(--font-d);font-size:24px;font-weight:600}
