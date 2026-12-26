@@ -93,7 +93,7 @@ input,select,textarea{font:inherit;color:inherit}
 @media (pointer:coarse){input,select,textarea{font-size:max(16px,1em)}}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:10px}
 .num{font-variant-numeric:tabular-nums}
-.pos{color:var(--pos)} .neg{color:var(--neg)} .warn{color:var(--warn)} .muted{color:var(--muted)} .gas{color:var(--out)} .mov{color:var(--move)} .que{color:var(--turquesa)}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .warn{color:var(--warn)} .muted{color:var(--muted)} .gas{color:var(--out)} .mov{color:var(--move)} .que{color:var(--turquesa)} .per{color:var(--rosado)}
 .desk-only{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -231,7 +231,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 /* tarjeta destacada: la de la cifra principal */
 .card.hero,.card.glow{background:var(--surface-2)}
 .mes{display:flex;flex-direction:column;gap:10px}
-.est{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--green);color:var(--on-c);font-style:normal;font-size:11.5px;font-weight:600}
+.est{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--turquesa);color:var(--on-c);font-style:normal;font-size:11.5px;font-weight:600}
 .est.ojo{background:var(--warn)}
 .est.mal{background:var(--coral)}
 .est:not(.bien,.ojo,.mal){background:var(--surface-3);color:var(--muted)}
@@ -485,7 +485,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .aj-row .t b{font-weight:500}
 .aj-row .t span{font-size:11.5px;color:var(--muted)}
 .aj-row .t span b{font-weight:600}
-.aj-row.comp .t>b::after{content:" (compartido)";font-size:11.5px;font-weight:400;color:var(--move)}
+.aj-row.comp .t>b::after{content:" (compartido)";font-size:11.5px;font-weight:400;color:var(--main)}
 .aj-ctl{flex:none;display:flex;align-items:center;gap:4px;padding:3px;border-radius:999px;background:var(--surface-2)}
 .aj-row.on .aj-ctl{box-shadow:inset 0 0 0 1.5px var(--main)}
 .aj-ctl input{width:92px;border:0;outline:none;background:none;text-align:center;font-weight:600;color:var(--ink)}
@@ -876,8 +876,8 @@ html.pinon,html.pinon body{overflow:hidden}
 .dueno-card>b{font-family:var(--font-d);font-size:18px;font-weight:600}
 .acom-t{padding:4px 14px;gap:0}
 .quien{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
-.quien em{padding:1px 7px;border:1px solid var(--line-2);border-radius:999px;font-family:var(--font-d);font-size:12.5px;font-weight:600;font-style:normal;color:var(--muted)}
-.quien em.mio{border-color:var(--brand);color:var(--brand)}
+.quien em{padding:1px 7px;border:1px solid var(--line-2);border-radius:999px;font-family:var(--font-d);font-size:12.5px;font-weight:600;font-style:normal;color:var(--rosado)}
+.quien em.mio{color:var(--turquesa)}
 
 /* ---------- 9. Computador: barra lateral, tableros y formularios en panel ---------- */
 @media (min-width:860px){

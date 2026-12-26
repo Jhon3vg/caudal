@@ -19,7 +19,7 @@ function chartRitmo(p){
   const cumc = cum(dc), spent = cumc[ti], ideal = B * (ti + 1) / N;
   const daysLeft = N - ti - 1;
   const proj = !isCur ? spent : spent + (spent / (ti + 1)) * daysLeft, pasa = B > 0 && proj > B;
-  const colProj = pasa ? PAL.rosa : PAL.lima;
+  const colProj = pasa ? PAL.rosa : PAL.turquesa;
   const cifras = B > 0
     ? '<div class="stats3"><div><span>' + (isCur ? 'Llevas' : 'Gastaste') + '</span><b class="num gas">' + money(spent) + '</b></div>' + (isCur ? '<div><span>Ideal a hoy</span><b class="num">' + money(ideal) + '</b></div><div><span>Si sigues así</span><b class="num ' + (pasa ? 'gas' : 'pos') + '">' + money(proj) + '</b></div>' : '<div><span>' + TP.nombre + '</span><b class="num">' + money(B) + '</b></div>') + '</div>'
     : '<p class="insight">Registra tus ingresos o arma tu Plan para comparar.</p>';
@@ -163,7 +163,7 @@ function chartPeriodos(){
   CH.cols = [];
   data.forEach((d, i) => {
     const cx = L + cw * (i + .5), pos = d.net >= 0, top = Math.min(Y(d.net), y0), h = Math.max(2, Math.abs(Y(d.net) - y0));
-    const col = pos ? PAL.verde : PAL.rosa, rate = d.inc ? Math.round(d.net / d.inc * 100) : null;
+    const col = pos ? PAL.turquesa : PAL.naranja, rate = d.inc ? Math.round(d.net / d.inc * 100) : null;
     g += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + col + '" fill-opacity="' + (d.cur && isLive ? .45 : .85) + '"' + (d.cur && isLive ? ' stroke="' + col + '" stroke-dasharray="3 3"' : '') + '/>';
     g += '<text x="' + cx.toFixed(1) + '" y="' + (pos ? top - 7 : top + h + 13).toFixed(1) + '" text-anchor="middle" style="fill:' + col + ';font-size:10.5px;font-weight:600">' + (pos ? '+' : '−') + short(Math.abs(d.net)) + '</text>';
     g += '<text x="' + cx.toFixed(1) + '" y="' + (H - 21) + '" text-anchor="middle" style="' + (d.cur ? 'fill:var(--ink);font-weight:600;' : '') + 'font-size:11px">' + d.l + (d.cur && isLive ? '*' : '') + '</text>';
@@ -177,7 +177,7 @@ function chartPeriodos(){
   let ins = avgRate !== null ? (avgNet < 0 ? 'En promedio te faltan <b>' : 'En promedio te quedan <b>') + money(Math.abs(avgNet)) + '</b> al mes (' + avgRate + '%).' : '';
   return '<section class="card"><div class="card-h"><h2>Cuánto te queda cada mes</h2><span class="aside">últimos 6 periodos</span></div>' + (ins ? '<p class="insight">' + ins + '</p>' : '') +
     '<div class="chart" data-kind="cols"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Lo que queda cada periodo: ingresos menos gastos">' + g + '</svg></div>' +
-    '<div class="legend"><span><i class="box" style="background:' + PAL.verde + '"></i>Te sobró</span><span><i class="box" style="background:' + PAL.rosa + '"></i>Te faltó</span></div>' +
+    '<div class="legend"><span><i class="box" style="background:' + PAL.turquesa + '"></i>Te sobró</span><span><i class="box" style="background:' + PAL.naranja + '"></i>Te faltó</span></div>' +
     '<p class="note">El % es la parte de lo que entró que te quedó.' + (isLive ? ' * En curso.' : '') + '</p></section>';
 }
 

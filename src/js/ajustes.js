@@ -41,12 +41,12 @@ const setTono = id => (SET_SECS.find(x => x.id === id) || {}).tono || 'ajustes';
 const setSecs = () => SET_SECS.filter(x => !x.show || x.show());
 /* referencia de colores (solo se lee): tono de styles.css, nombre del color, a qué corresponde y dónde se ve */
 const COLORES = [
-  ['entra', 'Verde', 'Ingresos', 'Lo que entra, Inicio y el botón de registrar'],
+  ['entra', 'Verde', 'Ingresos', 'Lo que entra, registrar y lo que ya quedó listo'],
   ['sale', 'Rojo', 'Egresos', 'Lo que sale'],
-  ['movs', 'Azul', 'Movimientos', 'Transferencias, historial y plata de otros'],
+  ['movs', 'Azul', 'Movimientos', 'Transferencias entre tus cuentas e historial'],
   ['cuentas', 'Morado', 'Cuentas', 'Tus cuentas y sus saldos'],
   ['analisis', 'Turquesa', 'Análisis', 'Categorías, lo que te queda y lo disponible'],
-  ['personas', 'Rosado', 'Personas', 'Lo pendiente con cada quien'],
+  ['personas', 'Rosado', 'Personas', 'Lo pendiente con cada quien y la plata de otros'],
   ['plan', 'Amarillo', 'Plan', 'Rubros y presupuestos'],
   ['avisos', 'Naranja', 'Avisos', 'Servicios por pagar, pendientes y lo que faltó'],
   ['asistente', 'Fucsia', 'Asistente', 'Todo lo que hace la inteligencia artificial'],
