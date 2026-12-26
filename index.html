@@ -579,7 +579,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .sheet.t-ingreso{--tc:var(--in);--tcs:rgba(168,245,104,.08)}
 .sheet.t-transferencia{--tc:var(--move);--tcs:rgba(98,176,255,.08)}
 .sheet.t-ajuste{--tc:var(--adjust);--tcs:rgba(201,205,214,.08)}
-.sheet[class*="t-"]{--brand:var(--tc)}
+.sheet[class*="t-"]{--main:var(--tc);--brand:var(--tc)}
 .sheet-h .ttl{font-size:clamp(15.5px,4.6vw,18px)}
 .ttl{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .tbadge{display:none;flex:none;width:34px;height:34px;border-radius:8px;place-items:center;background:var(--tcs);border:1px solid color-mix(in srgb,var(--tc) 40%,transparent);color:var(--tc)}
@@ -895,7 +895,8 @@ html.pinon,html.pinon body{overflow:hidden}
 .acom-t{padding:4px 14px;gap:0}
 .quien{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
 .quien em{padding:1px 7px;border:1px solid var(--line-2);border-radius:999px;font-family:var(--font-d);font-size:12.5px;font-weight:600;font-style:normal;color:var(--rosado)}
-.quien em.mio{color:var(--turquesa)}
+.quien em.mio{color:var(--muted)}
+.set>.num{white-space:nowrap}
 
 /* ---------- 9. Computador: barra lateral, tableros y formularios en panel ---------- */
 @media (min-width:860px){
@@ -1109,7 +1110,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261226170649';
+const BUILD = '20261226171311';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1777,7 +1778,7 @@ function vInicio(p){
   out += '</div>';
   if (cut) out += '<button class="btn ghost block" data-alltx>Ver los ' + totalTx + ' movimientos</button>';
   else if (ui.allTx && totalTx > 10) out += '<button class="btn ghost block" data-alltx>Mostrar menos</button>';
-  return head.replace('<div class="hello">', '<div class="hello con"><div>').replace(/<\/div>$/, '</div><button type="button" class="btn sm" data-smart="voz" aria-label="Registrar por voz">' + MIC + 'Por voz</button></div>') + demo + mesTiles(p) + pasos + notices + bills + out + '</section>';
+  return head.replace('<div class="hello">', '<div class="hello con"><div>').replace(/<\/div>$/, '</div><button type="button" class="btn sm" data-tono="asistente" data-smart="voz" aria-label="Registrar por voz">' + MIC + 'Por voz</button></div>') + demo + mesTiles(p) + pasos + notices + bills + out + '</section>';
 }
 
 /* ---------- computador: Inicio como tablero ----------
@@ -1860,7 +1861,7 @@ function chartRitmo(p){
   const proj = !isCur ? spent : spent + (spent / (ti + 1)) * daysLeft, pasa = B > 0 && proj > B;
   const colProj = pasa ? PAL.rosa : PAL.turquesa;
   const cifras = B > 0
-    ? '<div class="stats3"><div><span>' + (isCur ? 'Llevas' : 'Gastaste') + '</span><b class="num gas">' + money(spent) + '</b></div>' + (isCur ? '<div><span>Ideal a hoy</span><b class="num">' + money(ideal) + '</b></div><div><span>Si sigues así</span><b class="num ' + (pasa ? 'gas' : 'pos') + '">' + money(proj) + '</b></div>' : '<div><span>' + TP.nombre + '</span><b class="num">' + money(B) + '</b></div>') + '</div>'
+    ? '<div class="stats3"><div><span>' + (isCur ? 'Llevas' : 'Gastaste') + '</span><b class="num gas">' + money(spent) + '</b></div>' + (isCur ? '<div><span>Ideal a hoy</span><b class="num">' + money(ideal) + '</b></div><div><span>Si sigues así</span><b class="num ' + (pasa ? 'gas' : '') + '">' + money(proj) + '</b></div>' : '<div><span>' + TP.nombre + '</span><b class="num">' + money(B) + '</b></div>') + '</div>'
     : '<p class="insight">Registra tus ingresos o arma tu Plan para comparar.</p>';
   const W = 340, H = 210, L = 40, R = 12, T = 18, Bm = 24, pw = W - L - R, ph = H - T - Bm;
   const X = i => L + (N <= 1 ? 0 : i * pw / (N - 1)), xb = i => L + (i + .5) * pw / N;
@@ -1928,7 +1929,7 @@ function chartCategorias(p){
   const m = spentByParent(p, 'gasto'), pm = spentByParent(period(ui.offset - 1), 'gasto');
   const rows = Object.entries(m).sort((a, b) => b[1].total - a[1].total);
   const total = rows.reduce((a, r) => a + r[1].total, 0);
-  const titulo = '<div class="card-h"><h2>En qué se va</h2><b class="num gas">' + money(total) + '</b></div>';
+  const titulo = '<div class="card-h"><h2>En qué se va</h2><b class="num">' + money(total) + '</b></div>';
   if (!rows.length) return '<section class="card">' + titulo + '<div class="empty">Sin gastos en este periodo.</div></section>';
   const filas = rows.map(([id, x]) => { const pv = pm[id] ? pm[id].total : 0;
     let dl = 'nuevo'; if (pv) { const d = Math.round((x.total - pv) / pv * 100); dl = Math.abs(d) < 5 ? 'igual que antes' : Math.abs(d) + '% ' + (d > 0 ? 'más' : 'menos') + ' que antes'; }
@@ -2122,7 +2123,7 @@ function cuentasVerSheet(k){
   const fila = (a, v) => '<button type="button" class="dato" data-accsheet="' + esc(a.id) + '"><span>' + esc(accShort(a.id)) + '</span><b class="num' + (v < 0 ? ' neg' : '') + '">' + signo(v) + '</b>' + CHEV + '</button>';
   if (k === 'disp') { const l = r.vis.filter(a => !a.apart).map(a => [a, tuyoYAjeno(b, aj, a, false).tuyo]).filter(x => x[1]).sort((x, y) => y[1] - x[1]);
     return openSheet(cab('Disponible tuyo', r.disp, 'que', 'Lo que puedes usar') +
-      '<div>' + dato('En tus cuentas', signo(r.total)) + (r.otros ? dato('De otras personas', signo(-r.otros), 'per') : '') + (r.apartado ? dato('Apartado en ' + esc(r.aparts.map(a => accShort(a.id)).join(', ')), signo(-r.apartado)) : '') + (r.debe > 0 ? dato('Por pagar o reponer', signo(-r.debe), 'warn') : '') + dato('Disponible tuyo', signo(r.disp), 'que') + '</div>' +
+      '<div>' + dato('En tus cuentas', signo(r.total)) + (r.otros ? dato('De otras personas', signo(-r.otros)) : '') + (r.apartado ? dato('Apartado en ' + esc(r.aparts.map(a => accShort(a.id)).join(', ')), signo(-r.apartado)) : '') + (r.debe > 0 ? dato('Por pagar o reponer', signo(-r.debe)) : '') + dato('Disponible tuyo', signo(r.disp)) + '</div>' +
       (l.length ? '<div class="field"><span class="label">Lo tuyo en cada cuenta</span><div>' + l.map(x => fila(...x)).join('') + '</div></div>' : '') + '</div>', 'analisis'); }
   /* total: lo que cambió desde que empezó el periodo y cada cuenta con su parte tuya y de otros */
   const ayer = new Date(p.start); ayer.setDate(ayer.getDate() - 1); const b0 = balances(iso(ayer)), antes = r.vis.reduce((x, a) => x + (b0[a.id] || 0), 0), cambio = r.total - antes;
@@ -2198,7 +2199,7 @@ const COLORES = [
   ['personas', 'Rosado', 'Personas', 'Lo pendiente con cada quien y la plata de otros'],
   ['plan', 'Amarillo', 'Plan', 'Rubros y presupuestos'],
   ['avisos', 'Naranja', 'Avisos', 'Servicios por pagar, pendientes y lo que faltó'],
-  ['asistente', 'Fucsia', 'Asistente', 'Todo lo que hace la inteligencia artificial'],
+  ['asistente', 'Fucsia', 'Asistente', 'Inteligencia artificial y registro por voz'],
   ['ajustes', 'Plata', 'Ajustes', 'Configuración de la app'],
   ['explorar', 'Cobre', 'Explorar', 'Solo en el computador'],
 ];
@@ -2321,12 +2322,12 @@ function catSheet(id, sub){
   const pl = planFor(p), it = pl ? itemOfCat(pl, id) : null;
   const dl = (a, b) => !b ? '' : Math.abs(a - b) / b < .05 ? '≈ igual' : (a > b ? '↑ ' : '↓ ') + Math.round(Math.abs(a - b) / b * 100) + '%';
   let h = '<div class="sheet-h"><b id="sheet-title">' + esc((c && c.emoji ? c.emoji + ' ' : '') + (c ? c.name : 'Sin categoría')) + '</b>' + (c ? '<button class="pill" data-cated="' + esc(c.id) + '">Editar</button>' : '') + '<button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
-  h += '<section class="card glow" style="padding:16px"><span class="label">' + esc(pLabel(p)) + '</span><div class="tile-v num">' + money(x.total) + '</div>' +
+  h += '<section class="card glow" style="padding:16px"><span class="label">' + esc(pLabel(p)) + '</span><div class="tile-v num gas">' + money(x.total) + '</div>' +
     '<div class="stats3" style="margin-top:6px"><div><span>Del gasto total</span><b class="num">' + (total ? Math.round(x.total / total * 100) : 0) + '%</b></div>' +
-    '<div><span>Periodo anterior</span><b class="num">' + money(prevT) + '</b><span class="' + (x.total > prevT ? 'gas' : 'que') + '" style="font-size:11.5px">' + dl(x.total, prevT) + '</span></div>' +
-    '<div><span>Promedio 3 meses</span><b class="num">' + money(avg3) + '</b><span class="' + (x.total > avg3 ? 'gas' : 'que') + '" style="font-size:11.5px">' + dl(x.total, avg3) + '</span></div></div>';
+    '<div><span>Periodo anterior</span><b class="num">' + money(prevT) + '</b><span class="' + (x.total > prevT ? 'gas' : 'muted') + '" style="font-size:11.5px">' + dl(x.total, prevT) + '</span></div>' +
+    '<div><span>Promedio 3 meses</span><b class="num">' + money(avg3) + '</b><span class="' + (x.total > avg3 ? 'gas' : 'muted') + '" style="font-size:11.5px">' + dl(x.total, avg3) + '</span></div></div>';
   if (it) { const b = itemBudget(pl, it, p), s0 = planReal(pl, p).r[it.id], s = quietItem(it) ? Math.min(s0, b) : s0;
-    h += '<div class="bullet" style="border-top:0;padding-bottom:0"><div class="catline"><span class="nm">Rubro del plan: ' + esc(it.name) + '</span><span class="am num ' + (s > b ? 'neg' : '') + '">' + (s > b ? 'Te pasaste ' + money(s - b) : 'Quedan ' + money(b - s)) + '</span></div><div class="btrack"><div class="fill ' + (s > b ? 'neg' : '') + '" style="width:' + Math.min(100, s / Math.max(b, 1) * 100).toFixed(1) + '%"></div></div></div>'; }
+    h += '<div class="bullet" data-tono="plan" style="border-top:0;padding-bottom:0"><div class="catline"><span class="nm">Rubro del plan: ' + esc(it.name) + '</span><span class="am num ' + (s > b ? 'neg' : '') + '">' + (s > b ? 'Te pasaste ' + money(s - b) : 'Quedan ' + money(b - s)) + '</span></div><div class="btrack"><div class="fill ' + (s > b ? 'neg' : '') + '" style="width:' + Math.min(100, s / Math.max(b, 1) * 100).toFixed(1) + '%"></div></div></div>'; }
   h += '</section>';
   const subs = Object.entries(x.subs).sort((a, b) => b[1] - a[1]);
   if (subs.length > 1 || (subs.length === 1 && subs[0][0] !== '_self')) {
@@ -2396,7 +2397,7 @@ function daySheet(ds){
   const byCat = {}; for (const t of exp) { const pc = parentOf(cat(t.categoryId)); const k = pc ? pc.id : '_'; byCat[k] = (byCat[k] || 0) + t.amount; }
   const pl = planFor(periodFor(ds)), inPlan = pl ? exp.filter(t => itemOfCat(pl, t.categoryId)).reduce((a, t) => a + t.amount, 0) : null;
   let h = '<div class="sheet-h"><b id="sheet-title">' + DIAL[d.getDay()] + ' ' + d.getDate() + ' de ' + MESL[d.getMonth()] + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
-  h += '<section class="card glow" style="padding:16px"><span class="label">Gastaste ese día</span><div class="tile-v num">' + money(tot) + '</div><span class="tile-s">' + exp.length + (exp.length === 1 ? ' gasto' : ' gastos') +
+  h += '<section class="card glow" style="padding:16px"><span class="label">Gastaste ese día</span><div class="tile-v num' + (tot ? ' gas' : '') + '">' + money(tot) + '</div><span class="tile-s">' + exp.length + (exp.length === 1 ? ' gasto' : ' gastos') +
     (inPlan !== null && tot ? ' · ' + money(inPlan) + ' dentro del plan' + (tot - inPlan > 0 ? ', ' + money(tot - inPlan) + ' fuera' : '') : '') + (inc ? ' · entraron ' + money(inc) : '') + '</span>';
   const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
   if (cats.length > 1) h += '<div class="flowbar" style="margin-top:12px" aria-hidden="true">' + cats.map(([k, v], i) => '<i style="width:' + (v / tot * 100).toFixed(1) + '%;background:' + serieColor(i) + '"></i>').join('') + '</div>' +
@@ -5307,7 +5308,7 @@ function cardSummary(){
     const due = a.card.due ? nextDay(a.card.due) : null, cut = a.card.cut ? nextDay(a.card.cut) : null;
     return '<section class="card glow"><div class="card-h"><h2>' + esc(a.name) + '</h2>' + (due ? '<span class="pill">Pago ' + due.getDate() + ' ' + MES[due.getMonth()] + '</span>' : '') + '</div>' +
       '<div class="stats3"><div><span>Debes</span><b class="num">' + money(debt) + '</b></div><div><span>En ' + esc(accShort(pk)) + '</span><b class="num">' + money(have) + '</b></div>' +
-      '<div><span>' + (left >= 0 ? 'Te sobran' : 'Te faltan') + '</span><b class="num ' + (left < 0 ? 'warn' : 'que') + '">' + money(Math.abs(left)) + '</b></div></div>' +
+      '<div><span>' + (left >= 0 ? 'Te sobran' : 'Te faltan') + '</span><b class="num ' + (left < 0 ? 'warn' : '') + '">' + money(Math.abs(left)) + '</b></div></div>' +
       (mv ? '<p class="note" style="padding:0">Cuenta ' + money(mv) + ' que tienes pendiente por mover a ' + esc(accShort(pk)) + '.</p>' : '') +
       (cut ? '<p class="note" style="padding:0">Próximo corte: ' + cut.getDate() + ' de ' + MESL[cut.getMonth()] + '. Lo de ' + esc(accShort(pk)) + ' después de pagar es lo que te queda libre.</p>' : '') +
       '<div class="two"><button class="btn" type="button" data-cardpay="' + esc(a.id) + '"' + (debt ? '' : ' disabled') + '>Pagar tarjeta</button><button class="btn ghost" type="button" data-foto>Cuadrar con captura</button></div></section>';
@@ -6113,7 +6114,7 @@ function personasVerSheet(k){
     '<section class="card glow"><span class="label">' + (l.length ? plural(l.length, 'persona', 'personas') : 'Nada pendiente') + '</span><div class="tile-v num ' + V.cls + '">' + money(total) + '</div></section>';
   if (!l.length) h += '<div class="empty">' + V.nada + '</div>';
   else h += '<div>' + l.map(p => { const its = p.items.filter(it => it.falta && DEU_KIND[k](it)), desde = its.map(it => it.t.date).sort()[0];
-    return '<div class="pver"><button type="button" class="pver-t" data-persona="' + esc(p.key) + '"><span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t"><b>' + esc(p.nombre) + '</b><span>' + (its.length > 1 ? its.length + ' pendientes desde el ' : 'Desde el ') + (desde ? fmtShort(parseISO(desde)) : '') + '</span></span><b class="num ' + V.cls + '">' + money(p[k]) + '</b></button>' +
+    return '<div class="pver"><button type="button" class="pver-t" data-persona="' + esc(p.key) + '"><span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t"><b>' + esc(p.nombre) + '</b><span>' + (its.length > 1 ? its.length + ' pendientes desde el ' : 'Desde el ') + (desde ? fmtShort(parseISO(desde)) : '') + '</span></span><b class="num">' + money(p[k]) + '</b></button>' +
       '<button type="button" class="pill solid" data-perspagar="' + k + '|' + esc(p.key) + '">' + V.btn + '</button></div>'; }).join('') + '</div>';
   /* la plata de otros: dónde está, sumando a todos */
   if (k === 'suya' && l.length) { const m = {}, AT = ajenaTotales(); for (const x of ajenaPersonas().values()) for (const id in x.acc) if (x.acc[id]) m[id] = (m[id] || 0) + x.acc[id];
@@ -6286,7 +6287,7 @@ function mesSheet(k){
   if (k === 'queda') {
     const pl = planFor(p), libre = pl ? planQueda(pl, p, planReal(pl, p)) : m.queda;
     return openSheet(cab(m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : 'Gastaste de más', money(Math.abs(m.queda)), m.queda >= 0 ? 'que' : 'warn', '') +
-      '<div>' + dato('Entró', money(m.inc, true), 'pos') + dato('Salió', signo(-m.exp), 'gas') + dato(m.queda >= 0 ? 'Queda' : 'Faltó', signo(m.queda), m.queda >= 0 ? 'que' : 'warn') + '</div>' +
+      '<div>' + dato('Entró', money(m.inc, true), 'pos') + dato('Salió', signo(-m.exp), 'gas') + dato(m.queda >= 0 ? 'Queda' : 'Faltó', signo(m.queda)) + '</div>' +
       (m.actual ? '<p class="insight">' + (libre > 0 ? 'Puedes gastar hasta <b>' + money(libre / Math.max(1, m.dias)) + (m.dias > 1 ? ' por día' : ' hoy') + '</b>' + (pl ? ' según tu Plan' : '') + (m.dias > 1 ? ' y te alcanza hasta el ' + fmtShort(p.end) + ' (' + m.dias + ' días).' : ': es el último día del periodo.') : 'Ya no queda plata libre para ' + (m.dias > 1 ? 'los ' + m.dias + ' días que faltan.' : 'hoy, el último día del periodo.')) + '</p>' : '') +
       '<button class="btn ghost block" type="button" data-menugo="analisis">Ver cómo va el periodo</button></div>', m.queda >= 0 ? 'analisis' : 'avisos');
   }
@@ -7685,7 +7686,7 @@ function drawForm(){
   const fb = balances(), faj = ajenaPorCuenta(fb);
   const accChips = (key) => { const l = cuentasElegibles(fb, F[key]), extra = S.accounts.filter(a => a.id === F[key] && !l.includes(a) && !esDeuda(a));
     return '<div class="cgrid">' + l.concat(extra).map(a => cuentaTile(a, 'data-fa="' + key + '" data-id="' + esc(a.id) + '"', F[key] === a.id, fb, faj)).join('') + '</div>'; };
-    let h = '<div class="sheet-h"><b id="sheet-title" class="ttl"><span class="tbadge">' + tipoIcono(F.type) + '</span>' + (F.id ? TIPOS[F.type].editar : TIPOS[F.type].nuevo) + '</b>' + (F.id ? '' : '<button class="pill solid" id="go-smart" type="button" aria-label="Registrar con IA">✦ IA</button>') + '<button class="x" data-close aria-label="Cerrar">✕</button></div><form class="form" id="txf" novalidate>';
+    let h = '<div class="sheet-h"><b id="sheet-title" class="ttl"><span class="tbadge">' + tipoIcono(F.type) + '</span>' + (F.id ? TIPOS[F.type].editar : TIPOS[F.type].nuevo) + '</b>' + (F.id ? '' : '<button class="pill solid" data-tono="asistente" id="go-smart" type="button" aria-label="Registrar con IA">✦ IA</button>') + '<button class="x" data-close aria-label="Cerrar">✕</button></div><form class="form" id="txf" novalidate>';
   /* pestañas de tipo con un indicador que se desliza; el resto del formulario es la "página" que se mueve con el dedo */
   h += '<div class="seg tabs" role="group" aria-label="Tipo" style="--n:' + types.length + ';--i:' + types.findIndex(([k]) => k === F.type) + '"><i class="seg-ind" aria-hidden="true"></i>' +
     types.map(([k, l]) => '<button type="button" data-ft="' + k + '" aria-pressed="' + (F.type === k) + '">' + l + '</button>').join('') + '</div><div class="fpage">';

@@ -49,7 +49,7 @@ const COLORES = [
   ['personas', 'Rosado', 'Personas', 'Lo pendiente con cada quien y la plata de otros'],
   ['plan', 'Amarillo', 'Plan', 'Rubros y presupuestos'],
   ['avisos', 'Naranja', 'Avisos', 'Servicios por pagar, pendientes y lo que faltó'],
-  ['asistente', 'Fucsia', 'Asistente', 'Todo lo que hace la inteligencia artificial'],
+  ['asistente', 'Fucsia', 'Asistente', 'Inteligencia artificial y registro por voz'],
   ['ajustes', 'Plata', 'Ajustes', 'Configuración de la app'],
   ['explorar', 'Cobre', 'Explorar', 'Solo en el computador'],
 ];

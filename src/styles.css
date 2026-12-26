@@ -561,7 +561,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .sheet.t-ingreso{--tc:var(--in);--tcs:rgba(168,245,104,.08)}
 .sheet.t-transferencia{--tc:var(--move);--tcs:rgba(98,176,255,.08)}
 .sheet.t-ajuste{--tc:var(--adjust);--tcs:rgba(201,205,214,.08)}
-.sheet[class*="t-"]{--brand:var(--tc)}
+.sheet[class*="t-"]{--main:var(--tc);--brand:var(--tc)}
 .sheet-h .ttl{font-size:clamp(15.5px,4.6vw,18px)}
 .ttl{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .tbadge{display:none;flex:none;width:34px;height:34px;border-radius:8px;place-items:center;background:var(--tcs);border:1px solid color-mix(in srgb,var(--tc) 40%,transparent);color:var(--tc)}
@@ -877,7 +877,8 @@ html.pinon,html.pinon body{overflow:hidden}
 .acom-t{padding:4px 14px;gap:0}
 .quien{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
 .quien em{padding:1px 7px;border:1px solid var(--line-2);border-radius:999px;font-family:var(--font-d);font-size:12.5px;font-weight:600;font-style:normal;color:var(--rosado)}
-.quien em.mio{color:var(--turquesa)}
+.quien em.mio{color:var(--muted)}
+.set>.num{white-space:nowrap}
 
 /* ---------- 9. Computador: barra lateral, tableros y formularios en panel ---------- */
 @media (min-width:860px){

@@ -93,7 +93,7 @@ function cuentasVerSheet(k){
   const fila = (a, v) => '<button type="button" class="dato" data-accsheet="' + esc(a.id) + '"><span>' + esc(accShort(a.id)) + '</span><b class="num' + (v < 0 ? ' neg' : '') + '">' + signo(v) + '</b>' + CHEV + '</button>';
   if (k === 'disp') { const l = r.vis.filter(a => !a.apart).map(a => [a, tuyoYAjeno(b, aj, a, false).tuyo]).filter(x => x[1]).sort((x, y) => y[1] - x[1]);
     return openSheet(cab('Disponible tuyo', r.disp, 'que', 'Lo que puedes usar') +
-      '<div>' + dato('En tus cuentas', signo(r.total)) + (r.otros ? dato('De otras personas', signo(-r.otros), 'per') : '') + (r.apartado ? dato('Apartado en ' + esc(r.aparts.map(a => accShort(a.id)).join(', ')), signo(-r.apartado)) : '') + (r.debe > 0 ? dato('Por pagar o reponer', signo(-r.debe), 'warn') : '') + dato('Disponible tuyo', signo(r.disp), 'que') + '</div>' +
+      '<div>' + dato('En tus cuentas', signo(r.total)) + (r.otros ? dato('De otras personas', signo(-r.otros)) : '') + (r.apartado ? dato('Apartado en ' + esc(r.aparts.map(a => accShort(a.id)).join(', ')), signo(-r.apartado)) : '') + (r.debe > 0 ? dato('Por pagar o reponer', signo(-r.debe)) : '') + dato('Disponible tuyo', signo(r.disp)) + '</div>' +
       (l.length ? '<div class="field"><span class="label">Lo tuyo en cada cuenta</span><div>' + l.map(x => fila(...x)).join('') + '</div></div>' : '') + '</div>', 'analisis'); }
   /* total: lo que cambió desde que empezó el periodo y cada cuenta con su parte tuya y de otros */
   const ayer = new Date(p.start); ayer.setDate(ayer.getDate() - 1); const b0 = balances(iso(ayer)), antes = r.vis.reduce((x, a) => x + (b0[a.id] || 0), 0), cambio = r.total - antes;
