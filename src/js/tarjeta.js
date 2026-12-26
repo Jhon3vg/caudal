@@ -49,7 +49,7 @@ function cardSummary(){
     const due = a.card.due ? nextDay(a.card.due) : null, cut = a.card.cut ? nextDay(a.card.cut) : null;
     return '<section class="card glow"><div class="card-h"><h2>' + esc(a.name) + '</h2>' + (due ? '<span class="pill">Pago ' + due.getDate() + ' ' + MES[due.getMonth()] + '</span>' : '') + '</div>' +
       '<div class="stats3"><div><span>Debes</span><b class="num">' + money(debt) + '</b></div><div><span>En ' + esc(accShort(pk)) + '</span><b class="num">' + money(have) + '</b></div>' +
-      '<div><span>' + (left >= 0 ? 'Te sobran' : 'Te faltan') + '</span><b class="num ' + (left < 0 ? 'neg' : 'pos') + '">' + money(Math.abs(left)) + '</b></div></div>' +
+      '<div><span>' + (left >= 0 ? 'Te sobran' : 'Te faltan') + '</span><b class="num ' + (left < 0 ? 'warn' : '') + '">' + money(Math.abs(left)) + '</b></div></div>' +
       (mv ? '<p class="note" style="padding:0">Cuenta ' + money(mv) + ' que tienes pendiente por mover a ' + esc(accShort(pk)) + '.</p>' : '') +
       (cut ? '<p class="note" style="padding:0">Próximo corte: ' + cut.getDate() + ' de ' + MESL[cut.getMonth()] + '. Lo de ' + esc(accShort(pk)) + ' después de pagar es lo que te queda libre.</p>' : '') +
       '<div class="two"><button class="btn" type="button" data-cardpay="' + esc(a.id) + '"' + (debt ? '' : ' disabled') + '>Pagar tarjeta</button><button class="btn ghost" type="button" data-foto>Cuadrar con captura</button></div></section>';
