@@ -2,7 +2,7 @@
 document.addEventListener('click', e => {
   const el = e.target.closest('button,[data-smart]'); if (!el) return;
   const d = el.dataset;
-  if (d.smart) { if (d.smart === 'banco') { SM = { text:EXAMPLES[3], files:[], items:null, origin:'smart' }; closeSheetNow(); drawSmart(); return; } closeSheetNow(); return smartOpen(d.smart); }
+  if (d.smart) { if (d.smart === 'banco') { SM = { text:EJEMPLO_BANCO, files:[], items:null, origin:'smart' }; closeSheetNow(); drawSmart(); return; } closeSheetNow(); return smartOpen(d.smart); }
   if (d.inbox !== undefined) return openInbox();
   if (d.askex) return ask(ASK_EX[+d.askex]);
   if (d.newrec !== undefined) return recForm(null);
@@ -16,7 +16,6 @@ document.addEventListener('click', e => {
   if (el.id === 'sm-go') return smartGo();
   if (el.id === 'sm-mic') { const t = $('#sm-text'); if (t) SM.text = t.value; return startVoice(); }
   if (el.id === 'sm-clear') { SM.text = ''; SM.files = []; return drawSmart(); }
-  if (d.ex) { SM.text = EXAMPLES[+d.ex]; drawSmart(); return; }
   if (d.rmph) { SM.files.splice(+d.rmph, 1); const t = $('#sm-text'); if (t) SM.text = t.value; return drawSmart(); }
   if (d.rvpend) { const it = SM.items[+d.rvpend]; if (it) it.pending = !it.pending; return drawReview(); }
   if (d.rvdel) { const it = SM.items.splice(+d.rvdel, 1)[0]; if (it && it.inboxId) { S.inbox = (S.inbox || []).filter(x => x.id !== it.inboxId); save(); } if (!SM.items.length) { const o = SM.origin; SM = null; closeSheet(); render(); return toast(o === 'inbox' ? 'Bandeja vacía' : 'Descartado'); } return drawReview(); }

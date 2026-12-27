@@ -68,7 +68,7 @@ function accountIn(text){
     const sc = hit * 1000 + (use[a.id] || 0); if (sc > bv) { bv = sc; best = a.id; } }
   return best;
 }
-const INCOME = /\b(recibiste|recibi|me pagaron|me consignaron|te consignaron|te enviaron|me enviaron|abono|consignacion|deposito|ingreso|nomina|salario|sueldo|prima|reembolso)\b/;
+const INCOME = /\b(recibiste|recibi|me pagaron|me consignaron|te consignaron|te enviaron|me enviaron|abono|consignacion|deposito|ingreso|nomina|salario|sueldo|prima|reembolso|me (?:pago|consigno|transfirio|paso|mando|envio|giro|regalo))\b/;
 
 function bankParse(raw){
   const s = String(raw).replace(/\s+/g, ' ').trim(), n = norm(s);
@@ -159,7 +159,7 @@ async function aiParse(text, files, conPersonas){
     '- pending: true si el usuario no está seguro del valor ("como", "más o menos", "aprox", "por ahí", "no me acuerdo bien"); si no, false.\n\n' +
     'Categorías (id | tipo | nombre):\n' + catList() + '\n\nCuentas (id | nombre | grupo):\n' + S.accounts.filter(a => !a.hidden).map(a => a.id + ' | ' + a.name + ' | ' + a.group).join('\n') +
     '\n\nAsí suele clasificar el usuario (nota → categoría):\n' + hints +
-    '\n\nResponde SOLO con JSON: {"items":[{"type":"gasto","amount":0,"date":"YYYY-MM-DD","categoryId":"","accountId":null,"toAccountId":null,"note":"","pending":false,"ajena":0,"ajenaPaid":false,"ajenaTo":null}]} (solo si es una persona: {"type":"persona","pt":"debo","persona":"Nombre","amount":0,"date":"YYYY-MM-DD","accountId":null})\n\nContenido del usuario:\n<<<\n' + (text || '(sin texto, ver imagen)') + '\n>>>';
+    '\n\nResponde SOLO con JSON: {"items":[{"type":"gasto","amount":0,"date":"YYYY-MM-DD","categoryId":"","accountId":null,"toAccountId":null,"note":"","pending":false,"ajena":0,"ajenaPaid":false,"ajenaTo":null}]} (solo si es una persona: {"type":"persona","pt":"debo","persona":"Nombre","amount":0,"date":"YYYY-MM-DD","accountId":null,"note":""})\n\nContenido del usuario:\n<<<\n' + (text || '(sin texto, ver imagen)') + '\n>>>';
   const opts = { modelTier:files.length ? 'default' : 'quick', cache:false };
   if (files.length) opts.images = await Promise.all(files.map(shrink));
   const r = SAMPLE ? await SAMPLE.json(prompt, opts) : await iaCall(prompt, true, opts.images);
@@ -172,7 +172,15 @@ const aiErr = e => ({ no_credits:'Se acabaron los créditos de la IA. Recárgalo
 let SM = null, REC = null;
 const MIC = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const SPARK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>';
-const EXAMPLES = ['almuerzo 25 mil y taxi 12', 'ayer mercado 180 mil con la tarjeta', 'me pagaron el salario 4 millones', 'le debo 100 mil a Laura', 'Pedro me dejó 50 mil', 'Bancolombia: Compraste $45.900 en EXITO CALLE 80 con tu T.Deb *1234, el 11/10/2026 a las 13:20.'];
+const EJEMPLO_BANCO = 'Bancolombia: Compraste $45.900 en EXITO CALLE 80 con tu T.Deb *1234, el 11/10/2026 a las 13:20.';
+/* qué se puede decir: una línea por tipo, con un ejemplo. Si ya tiene un concepto que repite con alguien, el ejemplo es el suyo */
+function smartGuia(){
+  const m = new Map(); for (const t of S.transactions) if (t.note && personaClase(t) === 'guardo') { const k = notaCanon(t.note); if (k.length <= 18) m.set(k, (m.get(k) || 0) + 1); }
+  const top = [...m].sort((a, b) => b[1] - a[1])[0], hab = top && top[1] > 1 ? personaHabitual(top[0] + ' 50 mil') : null;
+  const l = [['Gastos e ingresos', 'Almuerzo 25 mil en efectivo'], ['Con personas', 'Laura me dejó 50 mil de la rifa'], ['Varios a la vez', 'Taxi 12 mil y mercado 80 mil']];
+  if (hab) l.splice(2, 0, ['Lo que repites', top[0] + ' 50 mil', 'queda con ' + hab.persona]);
+  return '<div class="field"><span class="label">Qué puedes decir</span><div class="guia">' + l.map(([t, x, q]) => '<div><b>' + t + '</b><span>“' + esc(x) + '”' + (q ? ', ' + esc(q) : '') + '</span></div>').join('') + '</div></div>';
+}
 
 function smartOpen(mode){
   SM = { text:SM && !SM.items ? SM.text : '', files:[], items:null, busy:false, origin:'smart' };
@@ -190,8 +198,7 @@ function drawSmart(msg){
     (thumbs ? '<div class="thumbs">' + thumbs + '</div>' : '') +
     '<div class="err" id="sm-err" style="margin-top:0">' + esc(msg || '') + '</div>' +
     '<button class="btn block" id="sm-go"' + (SM.busy ? ' disabled' : '') + '>' + (SM.busy ? 'Leyendo…' : 'Analizar') + '</button>' +
-    '<div class="field"><span class="label">Prueba con</span><div class="pills">' + EXAMPLES.map((x, i) => '<button class="pill ex" data-ex="' + i + '">' + esc(x.length > 34 ? 'Notificación de Bancolombia' : x) + '</button>').join('') + '</div></div>' +
-    '<p class="note" style="padding:0">Puedes escribir varios a la vez, también lo de personas ("le debo…", "me dejó…", "le presté…", "le pagué…", "aparté… para…"). Uso tu historial para elegir categoría y cuenta, y la IA cuando hace falta o hay una foto. Siempre revisas antes de guardar.</p></div>';
+    smartGuia() + '<p class="note" style="padding:0">También puedes pegar la notificación del banco. Siempre revisas antes de guardar.</p></div>';
   if ($('#sheet').hidden) openSheet(h, 'asistente'); else { hojaTono('asistente').innerHTML = '<div class="grab"></div>' + h; $('#sheet').classList.remove('t-gasto', 't-ingreso', 't-transferencia', 't-ajuste'); }
 }
 function startVoice(){
@@ -210,22 +217,23 @@ function startVoice(){
   } catch (_) { fallback(); }
 }
 /* si la IA lo dejó como gasto o ingreso, pero su concepto es uno que ya usas con una persona, se registra como antes */
-function habitualIA(it){
-  if (!it || (it.type !== 'gasto' && it.type !== 'ingreso') || !it.note || it.ajena) return it;
+function habitualIA(it, dicho){
+  if (!it || GASTO_DICHO.test(sinTilde(dicho || '').toLowerCase()) || (it.type !== 'gasto' && it.type !== 'ingreso') || !it.note || it.ajena) return it;
   let h = null; try { h = personaHabitual(it.note + ' ' + it.amount); } catch (_) {}
   return h ? { ...h, amount:it.amount, date:it.date || h.date, accountId:h.pt === 'debo' ? null : it.accountId && accById(it.accountId) && !isCard(accById(it.accountId)) ? it.accountId : h.accountId, src:'ia' } : it;
 }
 async function smartGo(force){
   if (!SM || SM.busy) return;
   const ta = $('#sm-text'); if (ta) SM.text = ta.value;
-  const text = SM.text.trim();
+  const text = numerosDichos(SM.text.trim());
   if (!text && !SM.files.length) return drawSmart('Escribe algo, dicta o adjunta una foto.');
-  let items = [], engine = 'local';
-  if (!SM.files.length && !force) { const pr = personaParse(text); items = pr.items.length ? pr.items.concat(pr.resto ? localParse(pr.resto) : []) : localParse(text); }
+  /* lo de personas que ya se entendió aquí se queda como está; a la IA solo va lo demás */
+  let items = [], engine = 'local', fijos = [], resto = text;
+  if (!SM.files.length && !force) { const pr = personaParse(text); fijos = pr.items; resto = pr.resto; items = fijos.concat(resto ? localParse(resto) : []); }
   const need = force || SM.files.length || !items.length || items.some(i => i.type !== 'transferencia' && i.type !== 'persona' && !i.categoryId);
   if (need && aiOn()) {
     SM.busy = true; if (!SM.items) drawSmart(); else drawReview();
-    try { const r = await aiParse(text, SM.files, true); if (r.length) { items = r.map(habitualIA); engine = 'ia'; } }
+    try { const r = await aiParse(resto, SM.files, true); if (r.length) { items = fijos.concat(r.map(x => habitualIA(x, resto))); engine = 'ia'; } }
     catch (e) { SM.busy = false; if (!items.length) return SM.items ? drawReview(aiErr(e)) : drawSmart(aiErr(e)); }
     SM.busy = false;
   } else if (need && SM.files.length) return drawSmart('Leer fotos necesita la IA, que no está disponible en esta vista.');

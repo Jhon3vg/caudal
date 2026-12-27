@@ -52,6 +52,7 @@ const COLORES = [
   ['asistente', 'Fucsia', 'Asistente', 'Inteligencia artificial y registro por voz'],
   ['ajustes', 'Plata', 'Ajustes', 'Configuración de la app'],
   ['explorar', 'Cobre', 'Explorar', 'Solo en el computador'],
+  ['general', 'Blanco', 'General', 'Todos y lo que no es de un tema'],
 ];
 function setSecBody(id){
   if (id === 'general') { const sm = S.settings.periodMode === 'sueldo', sc = salaryCat(), p0 = period(0);
