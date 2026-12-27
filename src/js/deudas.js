@@ -4,6 +4,8 @@
      esa plata está en tu cuenta pero no es tuya.
    En pausa: lo que debes y no tienes en tus cuentas (un ajuste negativo en la cuenta "Deudas en pausa",
      que está apartada). No resta de tu disponible hasta que la pagas desde una de tus cuentas.
+     Si te la prestaron y sí entró, es una transferencia de En pausa a tu cuenta (it.entro): sube tu saldo y tu disponible,
+     no cuenta como ingreso del periodo y queda en lo que le debes. Se paga igual que cualquier otra deuda en pausa.
    Por cobrar: lo que prestaste. Está apartada: no suma a tu disponible hasta que te paguen.
    Los pagos son transferencias con src 'deuda' y auto = id de la deuda, para saber cuánto falta de cada una.
    Prestar plata de otra persona: el préstamo lleva t.de = nombre de la dueña. Esa plata sale de su parte en tu cuenta
@@ -42,10 +44,10 @@ function deudasTodas(){
     const guardo = !!P && t.type === 'transferencia' && t.accountId === P.id && t.src !== 'deuda';
     const k = P && ((t.type === 'gasto' && t.accountId === P.id) || guardo) ? 'pagar'
       : C && t.type === 'transferencia' && t.toAccountId === C.id && t.src !== 'deuda' ? 'cobrar'
-      : Z && t.type === 'ajuste' && t.accountId === Z.id && t.amount < 0 ? 'pausa' : null;
+      : Z && t.accountId === Z.id && ((t.type === 'ajuste' && t.amount < 0) || (t.type === 'transferencia' && t.src !== 'deuda')) ? 'pausa' : null;
     if (!k) continue;
     const monto = Math.abs(t.amount), ab = (abonos[t.id] || []).slice(), pagado = ab.reduce((a, x) => a + x.amount, 0);
-    out.push({ t, k, guardo, monto, abonos:ab, pagado, falta:Math.max(0, monto - pagado) });
+    out.push({ t, k, guardo, entro:k === 'pausa' && t.type === 'transferencia', monto, abonos:ab, pagado, falta:Math.max(0, monto - pagado) });
   }
   out.sort((a, b) => a.t.date.localeCompare(b.t.date) || (a.t.ts || 0) - (b.t.ts || 0));
   porPersona.sort((a, b) => a.date.localeCompare(b.date) || (a.ts || 0) - (b.ts || 0));
@@ -70,13 +72,14 @@ function deudasTodas(){
 }
 const deudaSobrantes = () => { deudasTodas(); return DCACHE ? DCACHE.sobra : []; };
 const deudaItem = id => deudasTodas().find(x => x.t.id === id) || null;
-/* de qué tipo es un movimiento con persona: debes | suya | teDebe | apartar | debo | guardo | preste (null si no es con persona) */
+/* de qué tipo es un movimiento con persona: debes | suya | teDebe | apartar | debo | presto | guardo | preste (null si no es con persona) */
 function movClase(t, por){
   if (!t || !t.persona) return null;
   if (t.lig) return 'apartar';
   if (t.src === 'deuda') { if (t.auto && t.auto[0] === '*') return t.auto.slice(1); const it = t.auto && (por ? por.get(t.auto) : deudaItem(t.auto)); return it ? deudaClase(it) : null; }
   const P = deudaAcc('pagar'), C = deudaAcc('cobrar'), Z = deudaAcc('pausa');
   if (t.type === 'ajuste' && Z && t.accountId === Z.id) return 'debo';
+  if (t.type === 'transferencia' && Z && t.accountId === Z.id) return 'presto';
   if (t.type === 'transferencia' && P && t.accountId === P.id) return 'guardo';
   if (t.type === 'transferencia' && C && t.toAccountId === C.id) return 'preste';
   return null;
@@ -196,7 +199,7 @@ const deudaAuto = t => !!(t.persona && t.note && normP(t.note).includes(normP(t.
 const deudaNombre = t => t.persona ? t.persona + (t.note && !deudaAuto(t) ? ' · ' + t.note : '') : deudaConcepto(t);
 /* comentario sugerido para cada movimiento con personas: uno por tipo, con el nombre, para reconocer de un vistazo qué fue.
    Solo se sugiere (botón bajo el campo): el comentario lo escribe o elige la persona y se guarda tal cual. */
-const NOTA_TIPO = { debes:'Pago a', suya:'Devolución a', teDebe:'Pago de', apartar:'Apartado para', debo:'Deuda con', guardo:'Plata de', preste:'Préstamo a' };
+const NOTA_TIPO = { debes:'Pago a', suya:'Devolución a', teDebe:'Pago de', apartar:'Apartado para', debo:'Deuda con', presto:'Préstamo de', guardo:'Plata de', preste:'Préstamo a' };
 const notaPersona = (k, n, de) => (NOTA_TIPO[k] || 'Pago a') + ' ' + (n || '').trim() + (k === 'preste' && de ? ' (plata de ' + de + ')' : '');
 function deudaPagoNota(it){
   const n = (it.t.persona || '').trim(), c = deudaAuto(it.t) ? '' : it.t.note || '';
@@ -230,7 +233,7 @@ function deudaNotasViejas(){
   return cambio;
 }
 /* qué dice cada fila según el caso */
-const deudaVerbo = it => it.k === 'cobrar' ? 'Te debe' : it.guardo ? 'Es suya, la tienes tú' : it.k === 'pausa' ? 'Le debes · en pausa' : 'Le debes';
+const deudaVerbo = it => it.k === 'cobrar' ? 'Te debe' : it.guardo ? 'Es suya, la tienes tú' : it.entro ? 'Le debes · te prestó' : it.k === 'pausa' ? 'Le debes · en pausa' : 'Le debes';
 const deudaBoton = it => it.k === 'cobrar' ? 'Me pagó' : it.guardo ? 'Devolver' : 'Pagar';
 
 /* ----- un préstamo descuenta del presupuesto del rubro de donde salió (su categoryId apunta al rubro).
@@ -288,7 +291,7 @@ function deudaVerSheet(id){
   const { t, k, abonos, pagado, falta, monto } = it, pagar = k !== 'cobrar';
   const h = '<div class="sheet-h"><b id="sheet-title">' + esc(deudaNombre(t)) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     '<section class="card glow" style="padding:16px"><span class="label">' + (falta ? (pagar ? 'Te falta pagar' : 'Te falta recibir') : 'Saldada ✓') + '</span><div class="tile-v num">' + money(falta || monto) + '</div>' +
-    '<span class="tile-s">' + (it.guardo ? 'Plata de otra persona' : pagar ? 'Deuda' : 'Préstamo' + (t.de ? ' con plata de ' + esc(t.de) + ',' : '')) + ' de ' + money(monto) + ' del ' + fmtShort(parseISO(t.date)) + (pagado ? ' · abonado ' + money(pagado) : '') + '</span></section>' +
+    '<span class="tile-s">' + (it.guardo ? 'Plata de otra persona' : it.entro ? 'Te prestó y llegó a ' + esc(accShort(t.toAccountId)) + ', deuda' : pagar ? 'Deuda' : 'Préstamo' + (t.de ? ' con plata de ' + esc(t.de) + ',' : '')) + ' de ' + money(monto) + ' del ' + fmtShort(parseISO(t.date)) + (pagado ? ' · abonado ' + money(pagado) : '') + '</span></section>' +
     '<div><span class="label">Abonos</span>' + (abonos.length ? abonos.map(x => '<div class="set"><div class="t"><b class="num">' + money(x.amount) + '</b><span>' + fmtShort(parseISO(x.date)) + ' · ' + (pagar ? 'desde ' : 'a ') + esc(accShort(pagar ? x.accountId : x.toAccountId)) + '</span></div><button class="pill" data-tx="' + esc(x.id) + '">Editar</button></div>').join('') : '<p class="note" style="padding:0">Aún no hay abonos.</p>') + '</div>' +
     (falta ? '<button class="btn accent block" data-dpay="' + esc(t.id) + '">' + (it.guardo ? 'Registrar que se la devolviste' : pagar ? 'Registrar un pago' : 'Registrar lo que te pagaron') + '</button>' : '') +
     '<p class="note" style="padding:0">Puedes pagar el total o abonar por partes; cada abono queda aquí con su fecha.</p></div>';
@@ -435,12 +438,18 @@ document.addEventListener('input', e => {
 
 /* ----- nueva deuda con persona: los tres casos de Personas › + Nuevo -----
    debo:   le debes a alguien y esa plata no está en tus cuentas: queda en pausa (no resta del disponible).
+   presto: le debes a alguien porque te prestó y la plata sí entró a una de tus cuentas. Es la otra respuesta de "Le debo":
+           en la hoja es una pregunta más (DN_ENTRO), no un cuarto caso.
    guardo: tienes plata de otra persona en una de tus cuentas: está ahí, pero no es tuya (resta del disponible).
    preste: le prestaste a alguien: sale de tu cuenta y queda por cobrar. */
 const DN_TIPOS = [
-  ['guardo', 'Me dejó o prestó plata', 'Está en una de tus cuentas, pero es de otra persona: no cuenta como tuya hasta que se la devuelvas.'],
-  ['debo', 'Le debo a alguien', 'La plata no está en tus cuentas. Queda en pausa y no resta de tu disponible hasta que la pagues.'],
+  ['guardo', 'Me dejó plata', 'Está en una de tus cuentas, pero es suya: no cuenta como tuya hasta que se la devuelvas.'],
+  ['debo', 'Le debo a alguien', ''],
   ['preste', 'Le presté a alguien', 'Sale de tu cuenta y queda por cobrar. No suma a tu disponible hasta que te pague.']
+];
+const DN_ENTRO = [
+  ['debo', 'No, queda pendiente', 'La deuda queda en pausa: no cambia tus cuentas ni resta de tu disponible hasta que la pagues.'],
+  ['presto', 'Sí, me la prestó', 'Entra a tu cuenta y puedes usarla, y queda registrado que se la debes. No cuenta como ingreso.']
 ];
 let DN = null;
 /* lo que ya registraste con personas, para repetirlo con un toque (el valor queda listo para cambiarlo): lo más reciente de cada tipo y persona */
@@ -448,28 +457,30 @@ function deudaRepetir(){
   const P = deudaAcc('pagar'), C = deudaAcc('cobrar'), Z = deudaAcc('pausa'), vistos = new Set(), r = [];
   for (const t of S.transactions.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0))) {
     if (!t.persona || t.src === 'deuda' || t.lig) continue;
-    const tipo = Z && t.type === 'ajuste' && t.accountId === Z.id && t.amount < 0 ? 'debo' : P && t.type === 'transferencia' && t.accountId === P.id ? 'guardo' : C && t.type === 'transferencia' && t.toAccountId === C.id ? 'preste' : null;
+    const tipo = Z && t.type === 'ajuste' && t.accountId === Z.id && t.amount < 0 ? 'debo' : Z && t.type === 'transferencia' && t.accountId === Z.id ? 'presto' : P && t.type === 'transferencia' && t.accountId === P.id ? 'guardo' : C && t.type === 'transferencia' && t.toAccountId === C.id ? 'preste' : null;
     if (!tipo) continue; const k = tipo + '|' + normP(t.persona); if (vistos.has(k)) continue; vistos.add(k);
-    r.push({ tipo, persona:t.persona.trim(), amt:Math.abs(t.amount), acc:tipo === 'guardo' ? t.toAccountId : tipo === 'preste' ? t.accountId : null, de:t.de || '' });
+    r.push({ tipo, persona:t.persona.trim(), amt:Math.abs(t.amount), acc:tipo === 'guardo' || tipo === 'presto' ? t.toAccountId : tipo === 'preste' ? t.accountId : null, de:t.de || '' });
   }
   return r.slice(0, 3);
 }
-const DN_CORTO = { debo:'le debo', guardo:'plata suya', preste:'le presté' };
+const DN_CORTO = { debo:'le debo', presto:'me prestó', guardo:'plata suya', preste:'le presté' };
 function deudaNuevaSheet(k){
   DN = { tipo:k === 'cobrar' ? 'preste' : k === 'pausa' ? 'debo' : k === 'pagar' ? 'guardo' : 'debo', persona:'', note:'', acc:lastAccount(), de:'', rep:deudaRepetir() };
   deudaNuevaDraw();
 }
 function deudaNuevaDraw(){
-  const [, , ayuda] = DN_TIPOS.find(x => x[0] === DN.tipo), cuenta = DN.tipo !== 'debo';
+  const debe = DN.tipo === 'debo' || DN.tipo === 'presto', [, , ayuda] = (debe ? DN_ENTRO : DN_TIPOS).find(x => x[0] === DN.tipo), cuenta = DN.tipo !== 'debo';
+  const chips = l => '<div class="chips">' + l.map(([id, t]) => '<button type="button" class="chip" data-dntipo="' + id + '" aria-pressed="' + (DN.tipo === id || (l === DN_TIPOS && debe && id === 'debo')) + '">' + t + '</button>').join('') + '</div>', pie = '<span class="tile-s">' + ayuda + '</span>';
   const b = balances(), aj = ajenaPorCuenta(b), opts = cuentasElegibles(b, DN.acc).filter(a => !isCard(a)), gente = personasUsadas();
   const h = '<div class="sheet-h"><b id="sheet-title">Plata con otra persona</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form dnueva">' +
     (DN.rep.length ? '<div class="field"><span class="label">Rápidos</span><div class="pills">' + DN.rep.map((q, i) => '<button type="button" class="pill" data-dnrep="' + i + '">' + esc(q.persona) + ' · ' + DN_CORTO[q.tipo] + '</button>').join('') + '</div></div>' : '') +
-    '<div class="field"><span class="label">¿Qué pasó?</span><div class="chips">' + DN_TIPOS.map(([id, t]) => '<button type="button" class="chip" data-dntipo="' + id + '" aria-pressed="' + (DN.tipo === id) + '">' + t + '</button>').join('') + '</div><span class="tile-s">' + ayuda + '</span></div>' +
+    '<div class="field"><span class="label">¿Qué pasó?</span>' + chips(DN_TIPOS) + (debe ? '' : pie) + '</div>' +
+    (debe ? '<div class="field"><span class="label">¿Esa plata entró a tus cuentas?</span>' + chips(DN_ENTRO) + pie + '</div>' : '') +
     '<div class="field"><label class="label" for="dn-persona">¿Con quién?</label><input class="inp" id="dn-persona" value="' + esc(DN.persona) + '" placeholder="Nombre de la persona" autocomplete="off"><span class="tile-s" id="dn-sum">' + dnSuma() + '</span>' +
       (gente.length ? '<div class="chips" style="margin-top:8px">' + gente.map(g => '<button type="button" class="chip" data-dnper="' + esc(g) + '" aria-pressed="' + (DN.persona.toLowerCase() === g.toLowerCase()) + '">' + esc(g) + '</button>').join('') + '</div>' : '') + '</div>' +
     '<div class="field"><label class="label" for="dn-amt">Valor</label><div class="amount" style="padding:10px 16px"><span>$</span><input id="dn-amt" inputmode="numeric" class="num" value="' + (DN.amt ? nf.format(DN.amt) : '') + '" placeholder="0" style="font-size:28px"></div></div>' +
     dnDeField() +
-    (cuenta ? '<div class="field"><span class="label">' + (DN.tipo === 'guardo' ? '¿En qué cuenta está?' : '¿De qué cuenta salió?') + '</span><div class="cgrid">' + opts.map(a => cuentaTile(a, 'data-dnacc="' + esc(a.id) + '"', DN.acc === a.id, b, aj)).join('') + '</div></div>' : '') +
+    (cuenta ? '<div class="field"><span class="label">' + (DN.tipo === 'guardo' ? '¿En qué cuenta está?' : DN.tipo === 'presto' ? '¿A qué cuenta entró?' : '¿De qué cuenta salió?') + '</span><div class="cgrid">' + opts.map(a => cuentaTile(a, 'data-dnacc="' + esc(a.id) + '"', DN.acc === a.id, b, aj)).join('') + '</div></div>' : '') +
     notaPersonaCampo('dn-note', DN.tipo, DN.persona, DN.note, DN.tipo === 'preste' && DN.de) +
     '<div class="err" id="dn-err"></div><button class="btn accent block" type="button" data-dngo>Guardar</button></div>';
   if ($('#sheet').hidden) openSheet(h, 'personas'); else hojaTono('personas').innerHTML = '<div class="grab"></div>' + h;
@@ -488,9 +499,10 @@ function deudaNuevaAplicar(o){
     if (o.amt > l) return { err:'De ' + de + ' solo tienes ' + money(l) + ' sin prestar. Presta eso de su plata y el resto como tuyo, en otro registro.' }; }
   const base = { id:uid(), amount:o.amt, date:o.date || iso(new Date()), ts:Date.now(), note:o.note || deudaNuevaNota(o.tipo, persona, de), persona, ...(de ? { de } : {}) };
   if (o.tipo === 'debo') S.transactions.push({ ...base, type:'ajuste', amount:-o.amt, accountId:deudaCrear('pausa').id, src:'deuda-nueva' });
+  else if (o.tipo === 'presto') S.transactions.push({ ...base, type:'transferencia', accountId:deudaCrear('pausa').id, toAccountId:o.acc });
   else if (o.tipo === 'guardo') S.transactions.push({ ...base, type:'transferencia', accountId:deudaCrear('pagar').id, toAccountId:o.acc });
   else S.transactions.push({ ...base, type:'transferencia', accountId:o.acc, toAccountId:deudaCrear('cobrar').id });
-  return { msg:o.tipo === 'debo' ? 'Deuda en pausa con ' + persona : o.tipo === 'guardo' ? 'Plata de ' + persona + ' apartada' : 'Préstamo a ' + persona + (de ? ' con plata de ' + de : '') + ' registrado' };
+  return { msg:o.tipo === 'debo' ? 'Deuda en pausa con ' + persona : o.tipo === 'presto' ? 'Entró a ' + accShort(o.acc) + ' y se la debes a ' + persona : o.tipo === 'guardo' ? 'Plata de ' + persona + ' apartada' : 'Préstamo a ' + persona + (de ? ' con plata de ' + de : '') + ' registrado' };
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;

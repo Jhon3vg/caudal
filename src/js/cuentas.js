@@ -85,16 +85,26 @@ function cuentasTotales(){
   return '<div class="tiles">' + carpeta('lila wide ctatot', ICO_BILLETERA, signo(r.total), !l.length ? 'En tus cuentas, todo disponible' : 'En tus cuentas' + (aparte > 0 ? '<br>' + money(aparte) + ' ' + [r.apartado ? 'apartado' : '', r.debe > 0 ? 'por pagar' : ''].filter(Boolean).join(' y ') : ''), 'data-ctasver="total"') +
     l.map(x => carpeta(x[0] + (l.length === 1 ? ' wide' : ''), x[1], x[2], x[3], x[4])).join('') + '</div>';
 }
-/* detalle al tocar: total = en qué cuentas está y de quién es; disp = la resta que lo explica.
-   "De otras personas" abre la misma hoja de Personas (personasVerSheet) para no repetir */
+/* dónde está lo tuyo o lo de otros, cuenta por cuenta, con su parte del total: la usan Disponible tuyo y De otras personas.
+   l = [[cuenta, valor]] */
+function cuentasDonde(l, color){
+  if (!l.length) return ''; l.sort((x, y) => y[1] - x[1]); const tot = l.reduce((s, x) => s + Math.max(0, x[1]), 0) || 1;
+  return '<div class="field"><span class="label">Dónde está</span><div>' + l.map(([a, v]) => { const pc = Math.max(0, v) / tot * 100;
+    return '<button type="button" class="ctaparte" data-accsheet="' + esc(a.id) + '"><span class="l1"><span>' + esc(accShort(a.id)) + '</span><small>' + (v > 0 ? (pc < .5 ? '<1' : Math.round(pc)) + '%' : '') + '</small><b class="num' + (v < 0 ? ' neg' : '') + '">' + signo(v) + '</b></span><span class="ctaparte-b"><i style="width:' + pc.toFixed(1) + '%;background:' + color + '"></i></span></button>'; }).join('') + '</div></div>';
+}
+/* detalle al tocar: total = en qué cuentas está y de quién es; disp = dónde está lo tuyo.
+   "De otras personas" abre la hoja de Personas (personasVerSheet), que muestra lo mismo de la plata de otros */
 function cuentasVerSheet(k){
   const r = cuentasReparto(), p = period(0), { b, aj } = r;
   const cab = (t, v, cls, x) => '<div class="sheet-h"><b id="sheet-title">' + t + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><section class="card glow"><span class="label">' + x + '</span><div class="tile-v num ' + cls + '">' + signo(v) + '</div></section>';
-  const fila = (a, v) => '<button type="button" class="dato" data-accsheet="' + esc(a.id) + '"><span>' + esc(accShort(a.id)) + '</span><b class="num' + (v < 0 ? ' neg' : '') + '">' + signo(v) + '</b>' + CHEV + '</button>';
-  if (k === 'disp') { const l = r.vis.filter(a => !a.apart).map(a => [a, tuyoYAjeno(b, aj, a, false).tuyo]).filter(x => x[1]).sort((x, y) => y[1] - x[1]);
-    return openSheet(cab('Disponible tuyo', r.disp, 'que', 'Lo que puedes usar') +
-      '<div>' + dato('En tus cuentas', signo(r.total)) + (r.otros ? dato('De otras personas', signo(-r.otros)) : '') + (r.apartado ? dato('Apartado en ' + esc(r.aparts.map(a => accShort(a.id)).join(', ')), signo(-r.apartado)) : '') + (r.debe > 0 ? dato('Por pagar o reponer', signo(-r.debe)) : '') + dato('Disponible tuyo', signo(r.disp)) + '</div>' +
-      (l.length ? '<div class="field"><span class="label">Lo tuyo en cada cuenta</span><div>' + l.map(x => fila(...x)).join('') + '</div></div>' : '') + '</div>', 'analisis'); }
+  if (k === 'disp') { const l = r.vis.filter(a => !a.apart).map(a => [a, tuyoYAjeno(b, aj, a, false).tuyo]).filter(x => x[1]);
+    /* solo lo que no está en la pantalla: en qué cuentas, lo que no cuadra con esa suma y cuánto quedaría libre de deudas */
+    const debes = deudasAbiertas().reduce((s, it) => s + (it.k === 'pausa' ? it.falta : 0), 0), x = [];
+    if (r.debe > 0) x.push(dato('Ya restado: por pagar o reponer', signo(-r.debe)));
+    if (r.apartado) x.push(dato('Aparte, en ' + esc(r.aparts.map(a => accShort(a.id)).join(', ')), signo(r.apartado)));
+    if (debes) x.push(dato('Si pagas lo que debes, te queda', signo(r.disp - debes)));
+    return openSheet(cab('Disponible tuyo', r.disp, 'que', 'Lo que puedes usar') + cuentasDonde(l, PAL.turquesa) + (x.length ? '<div>' + x.join('') + '</div>' : '') +
+      (r.otros ? '<button type="button" class="btn ghost block" data-acomodar="">' + tipoIcono('transferencia') + 'Acomodar la plata</button>' : '') + '</div>', 'analisis'); }
   /* total: lo que cambió desde que empezó el periodo y cada cuenta con su parte tuya y de otros */
   const ayer = new Date(p.start); ayer.setDate(ayer.getDate() - 1); const b0 = balances(iso(ayer)), antes = r.vis.reduce((x, a) => x + (b0[a.id] || 0), 0), cambio = r.total - antes;
   const l = r.tops.map(a => [a, tuyoYAjeno(b, aj, a, true)]).sort((x, y) => y[1].tot - x[1].tot), max = l.reduce((x, y) => x + Math.max(0, y[1].tot), 0) || 1, pc = v => (Math.max(0, v) / max * 100).toFixed(1) + '%';
