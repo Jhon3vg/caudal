@@ -54,7 +54,7 @@ function bqDibujar(){
   const pers = bqPeriodos().map(({ o, p }) => op(o, (o === 0 ? 'Este periodo' : o === -1 ? 'El anterior' : pLabel(p)) + (o === 0 || o === -1 ? ' (' + pLabel(p) + ')' : ''), BQ.per)).join('');
   const cats = k => S.categories.filter(c => c.type === k && !c.parentId && (!c.hidden || c.id === BQ.cat)).sort((a, b) => (a.order || 0) - (b.order || 0)).map(c => op(c.id, (c.emoji ? c.emoji + ' ' : '') + c.name, BQ.cat)).join('');
   box.innerHTML = '<label class="bqq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="bq-q" type="search" autocomplete="off" placeholder="Comentario, nombre o valor" aria-label="Buscar" value="' + esc(BQ.q) + '"></label>' +
-    '<div class="pills tipos">' + [['','Todo'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k, l]) => '<button type="button" class="pill" data-bqtipo="' + k + '" aria-pressed="' + (BQ.tipo === k) + '">' + l + '</button>').join('') + '</div>' +
+    '<div class="pills tipos">' + [['','Todo'],['ingreso','Ingresos'],['gasto','Gastos'],['transferencia','Transferencias']].map(([k, l]) => '<button type="button" class="pill" data-bqtipo="' + k + '" aria-pressed="' + (BQ.tipo === k) + '">' + l + '</button>').join('') + '</div>' +
     '<div class="bqs">' + sel('per', 'Periodo', op('', 'Todos', BQ.per) + pers + op('fechas', 'Elegir fechas…', BQ.per)) +
     sel('cat', 'Categoría', op('', 'Todas', BQ.cat) + (BQ.cat === '_' ? op('_', 'Sin categoría', '_') : '') + '<optgroup label="Gastos">' + cats('gasto') + '</optgroup><optgroup label="Ingresos">' + cats('ingreso') + '</optgroup>') +
     sel('persona', 'Persona', op('', 'Todas', BQ.persona) + personasLista().filter(p => p.key !== '_').map(p => op(p.key, p.nombre, BQ.persona)).join('')) +
@@ -66,7 +66,7 @@ function bqDibujar(){
 /* lo que suma una lista: gastos en rojo, ingresos en verde y transferencias en azul, solo lo que haya */
 function bqSuma(l){
   const s = k => l.reduce((a, t) => a + (t.type === k ? t.amount : 0), 0);
-  return [['gasto', 'gas', 'Gastos', '−'], ['ingreso', 'pos', 'Ingresos', '+'], ['transferencia', 'mov', 'Transferencias', '']].map(([k, c, n, g]) => ({ c, n, g, v:s(k) })).filter(x => x.v);
+  return [['ingreso', 'pos', 'Ingresos', '+'], ['gasto', 'gas', 'Gastos', '−'], ['transferencia', 'mov', 'Transferencias', '']].map(([k, c, n, g]) => ({ c, n, g, v:s(k) })).filter(x => x.v);
 }
 function bqGrupos(l){
   const g = new Map(), pers = BQ.ver === 'periodo' ? bqPeriodos() : [];
