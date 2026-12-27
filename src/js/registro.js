@@ -80,8 +80,10 @@ function drawForm(){
       : '</div><div class="field"><span class="label">Cuenta</span>' + (deu ? deudaNota() : accChips('accountId')) + '</div>' + (deu ? '' : fundField() + excField());
     if (g && !m) { mas += deudaToggle() + (deu ? '' : ajenaField()); masOn = deu || !!(F.ajena && F.ajena.on); }
   } else if (F.type === 'transferencia') {
-    const deu = esDeuda(accById(F.toAccountId));
-    h += '<div class="field"><span class="label">Desde</span>' + accChips('accountId') + '</div><div class="field"><span class="label">Hacia</span>' + (deu ? deudaNota() : accChips('toAccountId')) + deudaToggle() + '</div>' + (deu ? deudaRubro() : '');
+    const deu = esDeuda(accById(F.toAccountId)), da = accById(F.accountId), quien = esc((F.persona || '').trim() || 'otra persona');
+    /* plata que vino de una persona: no se ofrece otra cuenta de origen, porque dejaría de ser deuda sin avisar */
+    const orig = !esDeuda(da) ? '' : da.debt === 'pausa' ? 'Te la prestó ' + quien + ' y se la debes.' : da.debt === 'pagar' ? 'Es plata de ' + quien + '.' : 'Es un pago de ' + quien + '.';
+    h += '<div class="field"><span class="label">Desde</span>' + (orig ? '<p class="note" style="padding:0;margin:0">' + orig + ' Para cambiar qué fue, elimínalo y regístralo de nuevo.</p>' : accChips('accountId')) + '</div><div class="field"><span class="label">Hacia</span>' + (deu ? deudaNota() : accChips('toAccountId')) + (orig ? '' : deudaToggle()) + '</div>' + (deu ? deudaRubro() : '');
   } else {
     h += '<div class="field"><span class="label">Cuenta</span>' + accChips('accountId') + '</div><div class="seg" role="group" aria-label="Sentido del ajuste"><button type="button" data-sign="1" aria-pressed="' + (F.amount >= 0) + '">Sumar al saldo</button><button type="button" data-sign="-1" aria-pressed="' + (F.amount < 0) + '">Restar al saldo</button></div>';
   }

@@ -15,8 +15,8 @@ function mesDatos(p){
   const { inc, exp } = totalsTuyo(p), today = iso(new Date()), actual = today >= p.s && today <= p.e;
   const N = daysIn(p), ti = todayIdx(p), pp = period(ui.offset - 1);
   /* el periodo anterior, hasta el mismo día */
-  const antes = totalsTuyo({ ...pp, e:actual ? iso(new Date(pp.start.getFullYear(), pp.start.getMonth(), pp.start.getDate() + ti)) : pp.e });
-  return { p, inc, exp, queda:inc - exp, actual, N, ti, dias:N - ti, pct:pctDe(exp, inc), antes };
+  const pAntes = { ...pp, e:actual ? iso(new Date(pp.start.getFullYear(), pp.start.getMonth(), pp.start.getDate() + ti)) : pp.e }, antes = totalsTuyo(pAntes);
+  return { pAntes, p, inc, exp, queda:inc - exp, actual, N, ti, dias:N - ti, pct:pctDe(exp, inc), antes };
 }
 /* cómo va: compara lo gastado con los días que han pasado (la misma cuenta del ritmo ideal) */
 function mesEstado(m){
@@ -46,13 +46,24 @@ function catFila(id, v, total, extra, tipo){
   return '<button type="button" class="catrow ' + tipo + '" ' + (tipo === 'gasto' ? 'data-cid="' + esc(id) + '"' : 'data-buscar="cat:' + esc(id) + '"') + '><span class="fico">' + esc(c && c.emoji ? c.emoji : '•') + '</span><span class="nm"><span class="l1"><b>' + esc(c ? c.name : 'Sin categoría') + '</b><b class="num">' + money(v) + '</b></span>' +
     '<i class="cbar"><i style="width:' + Math.max(2, x * 100).toFixed(1) + '%"></i></i><small>' + (x < .005 ? '<1' : Math.round(x * 100)) + '%' + (extra ? ' · ' + extra : '') + '</small></span></button>';
 }
+/* gasto por categoría principal en un periodo */
+function gastoPorCat(p){ const r = {}; for (const t of S.transactions) if (t.type === 'gasto' && inP(t, p)) { const c = parentOf(cat(t.categoryId)), id = c ? c.id : '_'; r[id] = (r[id] || 0) + t.amount; } return r; }
+/* la categoría que más creció frente al periodo anterior al mismo día (null si no hay con qué comparar o nada subió) */
+function mesSubio(m){
+  if (!m.antes.exp) return null;
+  const a = gastoPorCat(m.pAntes), x = Object.entries(gastoPorCat(m.p)).map(([id, v]) => [id, v - (a[id] || 0)]).sort((p, q) => q[1] - p[1])[0];
+  return x && x[1] > 0 ? { n:(cat(x[0]) || {}).name || 'Sin categoría', v:x[1] } : null;
+}
 function mesSheet(k){
   const p = period(ui.offset), m = mesDatos(p), cab = (t, v, cls, s) => '<div class="sheet-h"><b id="sheet-title">' + t + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><section class="card glow"><span class="label">' + esc(pLabel(p)) + '</span><div class="tile-v num ' + cls + '">' + v + '</div>' + (s ? '<span class="tile-s">' + s + '</span>' : '') + '</section>';
   if (k === 'queda') {
-    const pl = planFor(p), libre = pl ? planQueda(pl, p, planReal(pl, p)) : m.queda;
+    const pl = planFor(p), libre = pl ? planQueda(pl, p, planReal(pl, p)) : m.queda, l = [], subio = mesSubio(m);
+    /* nada de repetir Entró y Salió, que ya se ven en Inicio: solo lo que ayuda a decidir */
+    if (m.actual && libre > 0) l.push(dato(m.dias > 1 ? 'Por día hasta el ' + fmtShort(p.end) : 'Para hoy, último día', money(libre / Math.max(1, m.dias))));
+    if (m.antes.inc || m.antes.exp) l.push(dato('El periodo anterior' + (m.actual ? ' a hoy' : '') + (m.antes.inc >= m.antes.exp ? ', te quedaba' : ', te faltaba'), money(Math.abs(m.antes.inc - m.antes.exp))));
+    if (subio) l.push(dato('Subió más: ' + esc(subio.n), money(subio.v, true)));
     return openSheet(cab(m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : 'Gastaste de más', money(Math.abs(m.queda)), m.queda >= 0 ? 'que' : 'warn', '') +
-      '<div>' + dato('Entró', money(m.inc, true), 'pos') + dato('Salió', signo(-m.exp), 'gas') + dato(m.queda >= 0 ? 'Queda' : 'Faltó', signo(m.queda)) + '</div>' +
-      (m.actual ? '<p class="insight">' + (libre > 0 ? 'Puedes gastar hasta <b>' + money(libre / Math.max(1, m.dias)) + (m.dias > 1 ? ' por día' : ' hoy') + '</b>' + (pl ? ' según tu Plan' : '') + (m.dias > 1 ? ' y te alcanza hasta el ' + fmtShort(p.end) + ' (' + m.dias + ' días).' : ': es el último día del periodo.') : 'Ya no queda plata libre para ' + (m.dias > 1 ? 'los ' + m.dias + ' días que faltan.' : 'hoy, el último día del periodo.')) + '</p>' : '') +
+      (l.length ? '<div>' + l.join('') + '</div>' : '') +
       '<button class="btn ghost block" type="button" data-menugo="analisis">Ver cómo va el periodo</button></div>', m.queda >= 0 ? 'analisis' : 'avisos');
   }
   const gasto = k === 'gasto', l = S.transactions.filter(t => t.type === k && inP(t, p) && (gasto || !esDeOtros(t)));
@@ -62,8 +73,8 @@ function mesSheet(k){
   let h = cab(gasto ? 'Salió' : 'Entró', money(total), gasto ? 'gas' : 'pos', plural(l.length, gasto ? 'gasto' : 'ingreso', gasto ? 'gastos' : 'ingresos') + (vsAntes(total, gasto ? m.antes.exp : m.antes.inc, m.actual) ? ' · ' + vsAntes(total, gasto ? m.antes.exp : m.antes.inc, m.actual) : ''));
   if (!l.length) return openSheet(h + '<div class="empty">' + (gasto ? 'Sin gastos' : 'Sin ingresos') + ' en este periodo.</div></div>', gasto ? 'sale' : 'entra');
   const deOtros = gasto ? 0 : S.transactions.reduce((s, t) => s + (t.type === 'ingreso' && inP(t, p) && esDeOtros(t) ? t.amount : 0), 0);
-  h += '<div>' + (gasto ? dato('Promedio por día', money(total / (m.ti + 1))) + dato('Día de más gasto: ' + fmtShort(parseISO(dia[0])), money(dia[1])) : '') + dato((gasto ? 'Gasto' : 'Ingreso') + ' más grande: ' + esc(max.note || 'sin comentario'), money(max.amount)) + (deOtros ? dato('No cuenta: plata de otras personas', money(deOtros)) : '') + '</div>' +
-    '<div class="field"><span class="label">' + (gasto ? 'En lo que más gastaste' : 'De dónde entró') + '</span><div data-kind="tree">' + cats.slice(0, gasto ? 3 : 8).map(([id, v]) => catFila(id, v, total, '', k)).join('') + '</div></div>' +
+  h += '<div>' + dato((gasto ? 'Día que más gastaste: ' : 'Día que más entró: ') + fmtShort(parseISO(dia[0])), money(dia[1])) + dato((gasto ? 'Gasto' : 'Ingreso') + ' más grande: ' + esc(max.note || 'sin comentario'), money(max.amount)) + (deOtros ? dato('No cuenta: plata de otras personas', money(deOtros)) : '') + '</div>' +
+    '<div class="field"><span class="label">' + (gasto ? 'En lo que más gastaste' : 'De dónde entró más') + '</span><div data-kind="tree">' + cats.slice(0, 3).map(([id, v]) => catFila(id, v, total, '', k)).join('') + '</div></div>' +
     '<button class="btn block" type="button" data-buscar="tipo:' + k + '">Ver ' + (l.length === 1 ? 'el movimiento' : 'los ' + l.length + ' movimientos') + '</button></div>';
   openSheet(h, gasto ? 'sale' : 'entra');
 }

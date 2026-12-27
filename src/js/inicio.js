@@ -24,7 +24,8 @@ function txRow(t){
   if (t.type === 'transferencia') {
     const b = accById(t.toAccountId);
     icon = '<div class="ico mov"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></div>';
-    title = t.lig ? 'Plata apartada' : 'Transferencia'; sub = t.lig ? 'Se queda en ' + (b ? accShort(b.id) : '?') + ' · ya es suya' : (a ? a.name : '?') + ' → ' + (b ? b.name : '?'); amt = money(t.amount); cls = 'mov';
+    const pr = a && a.debt === 'pausa' && t.src !== 'deuda'; /* te prestaron: entró a tu cuenta y la debes */
+    title = t.lig ? 'Plata apartada' : pr ? 'Te prestaron' : 'Transferencia'; sub = t.lig ? 'Se queda en ' + (b ? accShort(b.id) : '?') + ' · ya es suya' : pr ? (t.persona ? t.persona + ' → ' : 'Entró a ') + (b ? accShort(b.id) : '?') : (a ? a.name : '?') + ' → ' + (b ? b.name : '?'); amt = money(t.amount); cls = 'mov';
   } else if (t.type === 'ajuste') {
     icon = '<div class="ico">±</div>'; title = t.src === 'cuadre' ? 'Cuadre de cuenta' : 'Ajuste de saldo'; sub = a ? a.name : ''; amt = money(t.amount, true); cls = 'muted';
   } else {
