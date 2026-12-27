@@ -55,7 +55,7 @@ function xExplorer(){
     '<div class="xfil">' +
     '<label>Desde<input type="date" class="inp" data-xf="from" value="' + esc(f.from) + '"></label>' +
     '<label>Hasta<input type="date" class="inp" data-xf="to" value="' + esc(f.to) + '"></label>' +
-    '<label>Tipo<select class="inp" data-xf="type">' + [['','Todos'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k, l]) => '<option value="' + k + '"' + (f.type === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
+    '<label>Tipo<select class="inp" data-xf="type">' + [['','Todos'],['ingreso','Ingresos'],['gasto','Gastos'],['transferencia','Transferencias']].map(([k, l]) => '<option value="' + k + '"' + (f.type === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
     '<label>Categoría<select class="inp" data-xf="cat">' + cats + '</select></label>' +
     '<label>Cuenta<select class="inp" data-xf="acc"><option value="">Todas</option>' + S.accounts.filter(a => !a.hidden && !esDeuda(a)).map(a => '<option value="' + esc(a.id) + '"' + (f.acc === a.id ? ' selected' : '') + '>' + esc(accShort(a.id)) + '</option>').join('') + '</select></label>' +
     '<label>Monto mínimo<input class="inp num" inputmode="numeric" data-xf="min" value="' + (f.min ? nf.format(f.min) : '') + '" placeholder="0"></label>' +

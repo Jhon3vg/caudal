@@ -82,7 +82,8 @@
   --r-tile:18px;
   --r-field:16px;
   --r-ctl:14px;
-  --nav-h:72px;
+  --nav-b:68px;            /* alto de la barra flotante */
+  --nav-h:calc(var(--nav-b) + 12px); /* lo que ocupa con su separación de abajo */
   --safe-b:env(safe-area-inset-bottom,0px);
 }
 
@@ -147,9 +148,12 @@ input,select,textarea{font:inherit;color:inherit}
 .hello h1 em{font-style:normal}
 .hello p{margin:3px 0 0;font-size:13px;color:var(--muted)}
 /* barra inferior: solo los íconos; la sección elegida lleva su nombre debajo. Al centro, registrar */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:0 0 var(--safe-b);background:var(--bg)}
-.nav-in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;height:var(--nav-h);padding:0 10px}
-.nav-in>button[data-v]{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--faint);transition:color .2s}
+/* flota sobre el contenido: vidrio oscuro que deja ver un poco lo de atrás y, debajo, un degradado para que se lea */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:0 14px calc(12px + var(--safe-b));pointer-events:none}
+.nav::before{content:"";position:absolute;z-index:-1;inset:-28px 0 0;background:linear-gradient(to top,rgba(0,0,0,.8),rgba(0,0,0,.28) 50%,transparent)}
+.nav-in{max-width:484px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;height:var(--nav-b);padding:0 8px;border:1px solid rgba(255,255,255,.09);border-radius:999px;background:linear-gradient(to bottom,rgba(48,48,48,.94),rgba(22,22,22,.94));box-shadow:0 10px 28px rgba(0,0,0,.55);pointer-events:auto}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.nav-in{background:linear-gradient(to bottom,rgba(44,44,44,.7),rgba(16,16,16,.78));-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}}
+.nav-in>button[data-v]{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#C4C4C4;transition:color .2s}
 .nav-in>button[data-v] span{font-size:10.5px;font-weight:500;line-height:1;opacity:0;transition:opacity .2s}
 .nav-in>button[aria-current="page"]{color:var(--main)}
 .nav-in>button[aria-current="page"] span{opacity:1}
@@ -284,6 +288,8 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .chip[aria-pressed="true"],.card .chip[aria-pressed="true"]{background:var(--main);color:var(--on-c);font-weight:600}
 .chip-en{font-size:11px;font-weight:400;opacity:.7}
 .chip-en::before{content:"· "}
+/* Todos no es un tipo: va en blanco, para no confundirse con Transferencias (azul) */
+[data-txf="todos"],[data-bqtipo=""]{--dot:var(--ink)}
 [data-ft="gasto"],[data-txf="gasto"],[data-bqtipo="gasto"],[data-xmtype="gasto"]{--dot:var(--coral)}
 [data-ft="ingreso"],[data-txf="ingreso"],[data-bqtipo="ingreso"],[data-xmtype="ingreso"]{--dot:var(--in)}
 [data-ft="transferencia"],[data-txf="transferencia"],[data-bqtipo="transferencia"]{--dot:var(--move)}
@@ -399,8 +405,12 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .pver-t>.num{flex:none;font-size:14px;font-weight:600;white-space:nowrap}
 .pver .pill{flex:none}
 .prow svg{flex:none;color:var(--faint)}
+.pagrega{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.pagrega button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;padding:12px 4px 11px;border-radius:var(--r-tile);background:var(--surface-2);font-size:clamp(11.5px,3.3vw,13px);font-weight:500;text-align:center;white-space:nowrap}
+.pagrega button:active{background:var(--surface-3)}
+.pagrega i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#000}
 .form.pers button.set{width:100%;text-align:left;border-top:1px solid var(--line)}
-.form.pers .label+button.set{border-top:0}
+.form.pers .label+.set{border-top:0}
 .chev{flex:none;color:var(--faint)}
 .cq>.btn.block,.cq #cq-res>.btn.block{margin-top:8px}
 .distlg{display:flex;flex-direction:column;gap:7px}
@@ -901,7 +911,7 @@ html.pinon,html.pinon body{overflow:hidden}
 /* ---------- 9. Computador: barra lateral, tableros y formularios en panel ---------- */
 @media (min-width:860px){
   .app{max-width:none;padding:0 32px 56px 272px}
-  .nav{background:none}
+  .nav::before{display:none}
   .nav-in{grid-template-columns:none;padding:0}
   .nav-in>button[data-v] span{font-size:13.5px;opacity:1}
   .bname{display:inline;margin:0 8px}
@@ -1110,7 +1120,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261226171311';
+const BUILD = '20261227182800';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1759,7 +1769,7 @@ function vInicio(p){
   if (isDesk()) return vInicioDesk(p, { head, demo:pasos + demo, notices, bills, txs });
   const f = ui.txf || 'todos';
   let out = '<section data-tono="movs" class="card" id="movs"><div class="card-h"><h2>Movimientos</h2><span class="aside">' + txs.length + ' en el periodo</span></div>' +
-    buscarBarra() + '<div class="pills tipos">' + [['todos','Todos'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k, l]) => '<button class="pill" data-txf="' + k + '" aria-pressed="' + (f === k) + '">' + l + '</button>').join('') + '</div>';
+    buscarBarra() + '<div class="pills tipos">' + [['todos','Todos'],['ingreso','Ingresos'],['gasto','Gastos'],['transferencia','Transferencias']].map(([k, l]) => '<button class="pill" data-txf="' + k + '" aria-pressed="' + (f === k) + '">' + l + '</button>').join('') + '</div>';
   if (f !== 'todos') txs = txs.filter(t => t.type === f);
   if (ui.accFilter) { const a = accById(ui.accFilter); txs = txs.filter(t => t.accountId === ui.accFilter || t.toAccountId === ui.accFilter);
     out += '<div class="filter">Solo ' + esc(a ? a.name : 'cuenta') + '<button data-clearf aria-label="Quitar filtro">✕</button></div>'; }
@@ -1829,7 +1839,7 @@ function movsDesk(p, txs){
     filt = '<div class="filter">Solo ' + esc(a ? a.name : 'cuenta') + '<button data-clearf aria-label="Quitar filtro">✕</button></div>'; }
   MV = { p, txs };
   return '<section data-tono="movs" class="card mcard" id="movs"><div class="card-h"><h2>Movimientos</h2><span class="aside">' + txs.length + ' en el periodo</span></div>' +
-    '<div class="mtools"><div class="pills">' + [['todos','Todos'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k, l]) => '<button class="pill" data-txf="' + k + '" aria-pressed="' + (f === k) + '">' + l + '</button>').join('') + '</div>' +
+    '<div class="mtools"><div class="pills">' + [['todos','Todos'],['ingreso','Ingresos'],['gasto','Gastos'],['transferencia','Transferencias']].map(([k, l]) => '<button class="pill" data-txf="' + k + '" aria-pressed="' + (f === k) + '">' + l + '</button>').join('') + '</div>' +
     '<label class="msearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="txq" placeholder="Buscar nota, categoría, cuenta o valor" autocomplete="off" value="' + esc(ui.txq || '') + '"></label></div>' + filt +
     '<div class="mt-h"><span>Fecha</span><span>Descripción</span><span>Categoría</span><span>Cuenta</span><span style="text-align:right">Valor</span></div><div id="mtbody">' + movsBody(p, txs) + '</div></section>';
 }
@@ -4572,7 +4582,7 @@ function xExplorer(){
     '<div class="xfil">' +
     '<label>Desde<input type="date" class="inp" data-xf="from" value="' + esc(f.from) + '"></label>' +
     '<label>Hasta<input type="date" class="inp" data-xf="to" value="' + esc(f.to) + '"></label>' +
-    '<label>Tipo<select class="inp" data-xf="type">' + [['','Todos'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k, l]) => '<option value="' + k + '"' + (f.type === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
+    '<label>Tipo<select class="inp" data-xf="type">' + [['','Todos'],['ingreso','Ingresos'],['gasto','Gastos'],['transferencia','Transferencias']].map(([k, l]) => '<option value="' + k + '"' + (f.type === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
     '<label>Categoría<select class="inp" data-xf="cat">' + cats + '</select></label>' +
     '<label>Cuenta<select class="inp" data-xf="acc"><option value="">Todas</option>' + S.accounts.filter(a => !a.hidden && !esDeuda(a)).map(a => '<option value="' + esc(a.id) + '"' + (f.acc === a.id ? ' selected' : '') + '>' + esc(accShort(a.id)) + '</option>').join('') + '</select></label>' +
     '<label>Monto mínimo<input class="inp num" inputmode="numeric" data-xf="min" value="' + (f.min ? nf.format(f.min) : '') + '" placeholder="0"></label>' +
@@ -6128,6 +6138,13 @@ function personaFila(p){
     (abierta ? '<span class="num ' + (neto >= 0 ? 'pos' : p.debes ? 'gas' : 'per') + '">' + (neto < 0 ? '−' : '+') + money(Math.abs(neto)).replace('$\u00a0', '$') + '</span>' : '<span class="pos">✓</span>') + CHEV + '</button>';
 }
 
+/* agregar algo con esta persona: tres botones en un renglón, en el mismo orden y color de los totales que tienen encima */
+function personaAgregar(p){
+  return '<div><span class="label">Agregar con ' + esc(p.nombre) + '</span><div class="pagrega">' +
+    [['debo', 'gas', 'gasto', 'Le debo'], ['guardo', 'per', '', 'Me dejó plata'], ['preste', 'pos', 'ingreso', 'Le presté']].map(([id, c, ic, t]) =>
+      '<button type="button" data-pnueva="' + id + '"><i class="' + c + '" aria-hidden="true">' + (ic ? tipoIcono(ic, 18) : ICO_BILLETERA) + '</i>' + t + '</button>').join('') + '</div></div>';
+}
+
 /* ----- hoja de una persona: totales, acciones e historial ----- */
 let PS = null;
 function personaSheet(key){
@@ -6156,10 +6173,9 @@ function personaSheet(key){
   const h = '<div class="sheet-h"><b id="sheet-title">' + esc(p.nombre) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form pers">' +
     '<section class="card glow" style="padding:16px"><div class="stats3"><div><span>Le debes</span><b class="num' + (p.debes ? ' gas' : '') + '">' + money(p.debes) + '</b></div><div><span>Tienes suyo</span><b class="num' + (p.suya ? ' per' : '') + '">' + money(p.suya) + '</b></div><div><span>Te debe</span><b class="num' + (p.teDebe ? ' pos' : '') + '">' + money(p.teDebe) + '</b></div></div>' +
     (personaAbierta(p) ? '' : '<p class="note" style="padding:0;margin:10px 0 0">A paz y salvo ✓</p>') +
-    '</section>' + (donde ? '<div><span class="label">Dónde está su plata</span>' + donde + '</div>' : '') +
+    '</section>' + personaAgregar(p) + (donde ? '<div><span class="label">Dónde está su plata</span>' + donde + '</div>' : '') +
     accion('debes', 'Pagarle') + (p.debes ? '<button class="btn ghost block" type="button" data-ppagar="apartar">Apartar para pagarle · ' + money(p.debes) + '</button><p class="note" style="padding:0;margin:-6px 0 0">Usa tu plata de una cuenta, pero se queda ahí: pasa a ser suya y baja lo que le debes.</p>' : '') + accion('suya', 'Devolverle su plata') + accion('teDebe', 'Registrar que te pagó') +
     (p.key !== '_' ? '<button class="btn ghost block" type="button" data-buscar="persona:' + esc(p.key) + '">Ver todos sus movimientos</button>' : '') +
-    '<div class="field"><span class="label">Agregar con ' + esc(p.nombre) + '</span><div class="chips">' + DN_TIPOS.map(([id, t]) => '<button type="button" class="chip" data-pnueva="' + id + '">+ ' + t.replace(' a alguien', '').replace(' de alguien', ' suya') + '</button>').join('') + '</div><span class="tile-s">Se suma a su total.</span></div>' +
     '<div><span class="label">Historial</span>' + ev.map(x => x.acomodo ? '<div class="set deuda"><span class="t"><b>' + esc(x.txt) + '</b><span>' + fmtShort(parseISO(x.d)) + ' · ' + x.nota + '</span></span><span class="num">' + money(x.v) + '</span><button type="button" class="pill" data-undueno="' + esc(x.id) + '">Deshacer</button></div>'
       : '<button class="set deuda" type="button" ' + (x.tx ? 'data-tx' : 'data-dver') + '="' + esc(x.id) + '"><span class="t"><b>' + esc(x.txt) + '</b><span>' + fmtShort(parseISO(x.d)) + (x.nota ? ' · ' + esc(x.nota) : '') + '</span></span><span class="num' + (x.sube ? '' : ' pos') + '">' + (x.sube ? '' : '✓ ') + money(x.v) + '</span></button>').join('') + '</div></div>';
   if ($('#sheet').hidden) openSheet(h, 'personas'); else hojaTono('personas').innerHTML = '<div class="grab"></div>' + h;
@@ -8441,7 +8457,7 @@ function bqDibujar(){
   const pers = bqPeriodos().map(({ o, p }) => op(o, (o === 0 ? 'Este periodo' : o === -1 ? 'El anterior' : pLabel(p)) + (o === 0 || o === -1 ? ' (' + pLabel(p) + ')' : ''), BQ.per)).join('');
   const cats = k => S.categories.filter(c => c.type === k && !c.parentId && (!c.hidden || c.id === BQ.cat)).sort((a, b) => (a.order || 0) - (b.order || 0)).map(c => op(c.id, (c.emoji ? c.emoji + ' ' : '') + c.name, BQ.cat)).join('');
   box.innerHTML = '<label class="bqq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="bq-q" type="search" autocomplete="off" placeholder="Comentario, nombre o valor" aria-label="Buscar" value="' + esc(BQ.q) + '"></label>' +
-    '<div class="pills tipos">' + [['','Todo'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k, l]) => '<button type="button" class="pill" data-bqtipo="' + k + '" aria-pressed="' + (BQ.tipo === k) + '">' + l + '</button>').join('') + '</div>' +
+    '<div class="pills tipos">' + [['','Todo'],['ingreso','Ingresos'],['gasto','Gastos'],['transferencia','Transferencias']].map(([k, l]) => '<button type="button" class="pill" data-bqtipo="' + k + '" aria-pressed="' + (BQ.tipo === k) + '">' + l + '</button>').join('') + '</div>' +
     '<div class="bqs">' + sel('per', 'Periodo', op('', 'Todos', BQ.per) + pers + op('fechas', 'Elegir fechas…', BQ.per)) +
     sel('cat', 'Categoría', op('', 'Todas', BQ.cat) + (BQ.cat === '_' ? op('_', 'Sin categoría', '_') : '') + '<optgroup label="Gastos">' + cats('gasto') + '</optgroup><optgroup label="Ingresos">' + cats('ingreso') + '</optgroup>') +
     sel('persona', 'Persona', op('', 'Todas', BQ.persona) + personasLista().filter(p => p.key !== '_').map(p => op(p.key, p.nombre, BQ.persona)).join('')) +
@@ -8453,7 +8469,7 @@ function bqDibujar(){
 /* lo que suma una lista: gastos en rojo, ingresos en verde y transferencias en azul, solo lo que haya */
 function bqSuma(l){
   const s = k => l.reduce((a, t) => a + (t.type === k ? t.amount : 0), 0);
-  return [['gasto', 'gas', 'Gastos', '−'], ['ingreso', 'pos', 'Ingresos', '+'], ['transferencia', 'mov', 'Transferencias', '']].map(([k, c, n, g]) => ({ c, n, g, v:s(k) })).filter(x => x.v);
+  return [['ingreso', 'pos', 'Ingresos', '+'], ['gasto', 'gas', 'Gastos', '−'], ['transferencia', 'mov', 'Transferencias', '']].map(([k, c, n, g]) => ({ c, n, g, v:s(k) })).filter(x => x.v);
 }
 function bqGrupos(l){
   const g = new Map(), pers = BQ.ver === 'periodo' ? bqPeriodos() : [];
