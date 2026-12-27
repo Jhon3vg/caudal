@@ -64,7 +64,7 @@
   --r-tile:18px;
   --r-field:16px;
   --r-ctl:14px;
-  --velo:rgba(0,0,0,.92);  /* negro que deja ver apenas lo de atrás: franja de arriba y barra de abajo */
+  --velo:rgba(0,0,0,.82);  /* negro que deja ver un poco lo de atrás: franja de arriba y barra de abajo */
   --nav-b:68px;            /* alto de la barra flotante */
   --nav-h:calc(var(--nav-b) + 12px); /* lo que ocupa con su separación de abajo */
   --safe-b:env(safe-area-inset-bottom,0px);
@@ -132,10 +132,9 @@ input,select,textarea{font:inherit;color:inherit}
 .hello h1 em{font-style:normal}
 .hello p{margin:3px 0 0;font-size:13px;color:var(--muted)}
 /* barra inferior: solo los íconos; la sección elegida lleva su nombre debajo. Al centro, registrar */
-/* flota sobre el contenido con el mismo negro de la franja de arriba (--velo); el borde fino marca su forma y un degradado limpia lo que queda debajo */
+/* flota sobre el contenido con el mismo negro de la franja de arriba (--velo); negro parejo, sin degradado, sombra ni desenfoque; el borde fino marca su forma */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:0 14px calc(12px + var(--safe-b));pointer-events:none}
-.nav::before{content:"";position:absolute;z-index:-1;inset:-28px 0 0;background:linear-gradient(to top,rgba(0,0,0,.8),rgba(0,0,0,.28) 50%,transparent)}
-.nav-in{max-width:484px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;height:var(--nav-b);padding:0 8px;border:1px solid rgba(255,255,255,.13);border-radius:999px;background:var(--velo);box-shadow:0 10px 28px rgba(0,0,0,.55);pointer-events:auto}
+.nav-in{max-width:484px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;height:var(--nav-b);padding:0 8px;border:1px solid rgba(255,255,255,.13);border-radius:999px;background:var(--velo);pointer-events:auto}
 .nav-in>button[data-v]{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#C4C4C4;transition:color .2s}
 .nav-in>button[data-v] span{font-size:10.5px;font-weight:500;line-height:1;opacity:0;transition:opacity .2s}
 .nav-in>button[aria-current="page"]{color:var(--main)}
@@ -898,7 +897,6 @@ html.pinon,html.pinon body{overflow:hidden}
 /* ---------- 9. Computador: barra lateral, tableros y formularios en panel ---------- */
 @media (min-width:860px){
   .app{max-width:none;padding:0 32px 56px 272px}
-  .nav::before{display:none}
   .nav-in{grid-template-columns:none;padding:0}
   .nav-in>button[data-v] span{font-size:13.5px;opacity:1}
   .bname{display:inline;margin:0 8px}
