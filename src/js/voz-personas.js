@@ -31,27 +31,70 @@ function personaBuscar(nombre){
   const k = normP(nombre); if (!k) return null; const l = personasLista().filter(p => p.key !== '_');
   return l.find(p => p.key === k) || l.find(p => p.key.split(' ')[0] === k.split(' ')[0]) || null;
 }
+/* palabras que dicen qué pasó o cuánto, no el concepto */
+const PV_VERBOS = new Set(['debo','quede','debiendo','debiendole','adeudo','preste','aparte','separe','reserve','dejo','dio','presto','entrego','dejaron','tengo','devolvi','pague','abone','transferi','consigne','envie','pago','pagaron','abono','devolvio','consigno','transfirio','paso','mando','envio','giro','guardo','guarde','guardar','plata','dinero','anota','registra','eran','son','fue','fueron','mill','millon','luca','lucas','medio']);
+const PV_UNE = new Set(['de','del','la','el','los','las','para','por','en','con','a','al','que','y','un','una','unos','unas','su','mi','lo','sus','mis']);
+/* dijo que gastó: entonces no es plata de nadie más, aunque el concepto se parezca a uno que usa con alguien */
+const GASTO_DICHO = /\b(gaste|gastamos|compre|compramos|pague|pagamos|me costo|costo)\b/;
+const palabras = s => notaClave(s).split(' ').filter(w => w.length > 2 && !/\d/.test(w) && !PT_NO_NOMBRE.has(w));
+/* la persona ya registrada que se nombra en cualquier parte de la frase */
+function personaDicha(p){
+  const w = new Set(notaClave(p).split(' ')), l = personasLista().filter(x => x.key !== '_' && notaClave(x.nombre).split(' ').every(k => w.has(k))).sort((a, b) => b.key.length - a.key.length);
+  return l.length ? l[0].nombre : '';
+}
+/* el comentario que ya usa con personas y que viene en lo dicho ("Tienda"), primero el de esa persona; '' si no hay */
+function notaUsual(p, persona){
+  const dicho = new Set(palabras(p)), de = new Set(notaClave(persona).split(' ')); let mejor = null;
+  for (const t of S.transactions) { if (!t.persona || !t.note || hiddenTx(t) || NOTAS_APP.has(notaClave(t.note))) continue;
+    const w = palabras(t.note); if (!w.length || !w.every(x => dicho.has(x)) || w.every(x => de.has(x))) continue;
+    const sc = w.length * 1e14 + (normP(t.persona) === normP(persona) ? 1e13 : 0) + (t.ts || 0); if (!mejor || sc > mejor.sc) mejor = { n:t.note, sc }; }
+  return mejor ? notaCanon(mejor.n) : '';
+}
+/* el concepto que dijo: uno de los suyos si coincide; si no, lo que queda de la frase sin persona, valor, fecha ni cuenta. Se puede cambiar al revisar */
+function conceptoDicho(p, persona, acc){
+  const u = notaUsual(p, persona); if (u) return u;
+  const a = accById(acc), fuera = new Set(notaClave(persona + ' ' + (a ? a.name : '')).split(' ')), t = p.match(/[\p{L}]+|\d[\d.,\/-]*/gu) || [];
+  let r = [], une = [];
+  for (const x of t) { const w = normP(x);
+    if (PV_UNE.has(w)) { if (r.length) une.push(x.toLowerCase()); continue; }
+    if (/^\d/.test(w) || w.length < 3 || fuera.has(w) || PV_VERBOS.has(w) || PT_NO_NOMBRE.has(w)) { une = []; continue; }
+    r.push(...une, x); une = []; }
+  const n = r.join(' ').slice(0, 60); return n ? n[0].toUpperCase() + n.slice(1) : '';
+}
+/* si ese nombre es en realidad un concepto suyo ("la tienda me dejó…") */
+const esConcepto = n => { const w = palabras(n); return !personaBuscar(n) && w.length > 0 && S.transactions.some(t => t.persona && t.note && w.every(x => palabras(t.note).includes(x))); };
+/* la última cuenta donde le guardaste plata a esa persona */
+function cuentaDeGuardo(persona){
+  const t = S.transactions.filter(t => t.persona && normP(t.persona) === normP(persona) && personaClase(t) === 'guardo').sort((a, b) => (b.ts || 0) - (a.ts || 0))[0], a = t && accById(t.toAccountId);
+  return a && !a.hidden ? a.id : null;
+}
 function personaDeParte(p){
   const sp = p.replace(/\b\d{1,2}[\/-]\d{1,2}\b/g, ' '), am = amountsIn(sp); if (!am.length) return null;
   const plain = sinTilde(p).toLowerCase(), a = am[am.length - 1]; let v = a.v; if (!a.unit && !a.money && v > 0 && v < 1000) v *= 1000;
   const trasA = desde => { const m = /\ba\s+(?!\d)/.exec(plain.slice(desde)); return m ? nombreTras(p, desde + m.index + m[0].length) : ''; };
+  const alrededor = m => nombreAntes(p, m.index) || nombreTras(p, m.index + m[0].length) || nombreTras(sp, a.i + a.len);
   let tipo = null, nombre = '', m;
-  if ((m = /\b(?:le\s+)?(?:debo|quede debiendo|adeudo)\b/.exec(plain))) { tipo = 'debo'; nombre = trasA(m.index + m[0].length); }
+  if ((m = /\b(?:le\s+)?(?:debo|quede debiendo(?:le)?|adeudo)\b/.exec(plain))) { tipo = 'debo'; nombre = trasA(m.index + m[0].length); }
   else if ((m = /\b(?:le\s+)?preste\b/.exec(plain))) { tipo = 'preste'; nombre = trasA(m.index + m[0].length); }
   else if ((m = /\b(?:aparte|separe|reserve)\b/.exec(plain)) && /\bpara\b/.test(plain)) { tipo = 'apartar'; const q = /\bpara\s+(?:pagarle\s+a\s+|pagar\s+a\s+|pagarle\s+)?/.exec(plain); nombre = nombreTras(p, q.index + q[0].length); }
-  else if ((m = /\bme\s+(?:dejo|dio|presto|entrego|dejaron)\b/.exec(plain))) { tipo = 'guardo'; nombre = nombreAntes(p, m.index) || nombreTras(p, m.index + m[0].length); }
+  else if ((m = /\bme\s+(?:dejo|dio|presto|entrego|dejaron)\b/.exec(plain))) { tipo = 'guardo'; nombre = alrededor(m); }
   else if ((m = /\btengo\b[^.]*?\bde\s+(?!\d)/.exec(plain))) { tipo = 'guardo'; nombre = nombreTras(p, m.index + m[0].length); }
   else if ((m = /\ble\s+(devolvi|pague|abone|transferi|consigne|envie)\b/.exec(plain))) { tipo = m[1] === 'devolvi' ? 'devolver' : 'pago'; nombre = trasA(m.index + m[0].length); }
-  else if ((m = /\bme\s+(?:pago|pagaron|abono|devolvio|consigno|transfirio)\b/.exec(plain))) { tipo = 'cobrar'; nombre = nombreAntes(p, m.index) || nombreTras(p, m.index + m[0].length); }
+  else if ((m = /\bme\s+(?:pago|pagaron|abono|devolvio)\b/.exec(plain))) { tipo = 'cobrar'; nombre = alrededor(m); }
+  else if ((m = /\bme\s+(?:consigno|transfirio|paso|mando|envio|giro)\b/.exec(plain))) { tipo = 'llego'; nombre = alrededor(m); }
+  if (tipo && (!nombre || esConcepto(nombre))) nombre = personaDicha(p);
+  if (tipo && !nombre && tipo !== 'guardo' && tipo !== 'llego') return null; /* "le debo a la tienda": no es plata de quien usa ese concepto */
   if (!tipo || !nombre) return personaHabitual(p);
   const pl = personaBuscar(nombre);
+  /* "me consignó", "me pasó": si te debía, te pagó; si suele dejarte plata, es plata suya; si no, es un ingreso normal */
+  if (tipo === 'llego') { tipo = pl && pl.teDebe > 0 ? 'cobrar' : pl && cuentaDeGuardo(pl.nombre) ? 'guardo' : null; if (!tipo) return null; }
   /* pagos, cobros y apartados solo si esa persona de verdad tiene algo abierto: si no, es un gasto o ingreso normal */
   if (tipo === 'pago' || tipo === 'apartar') { if (!pl || !(pl.debes > 0)) return null; }
   else if (tipo === 'devolver') { if (!pl || !(pl.suya > 0)) return null; }
   else if (tipo === 'cobrar') { if (!pl || !(pl.teDebe > 0)) return null; }
-  const persona = pl ? pl.nombre : personaCanon(nombre);
-  const acc = accountIn(p) || (tipo === 'devolver' && ajenaLibre(persona).acc) || (tipo === 'apartar' && cuentaConPlataPropia()) || lastAccount();
-  return { type:'persona', pt:tipo, persona, amount:v, date:dateIn(p), note:'', accountId:acc, src:'texto' };
+  const persona = pl ? pl.nombre : personaCanon(nombre), dicha = accountIn(p);
+  const acc = dicha || (tipo === 'devolver' && ajenaLibre(persona).acc) || (tipo === 'apartar' && cuentaConPlataPropia()) || (tipo === 'guardo' && cuentaDeGuardo(persona)) || lastAccount();
+  return { type:'persona', pt:tipo, persona, amount:v, date:dateIn(p), note:conceptoDicho(p, persona, dicha), accountId:acc, src:'texto' };
 }
 /* qué fue un movimiento de persona ya guardado: debo, guardo o preste (null si es otra cosa) */
 function personaClase(t){
@@ -66,23 +109,49 @@ function personaClase(t){
    de un movimiento de persona anterior ("tienda mamá 50 mil" y antes guardaste "Tienda mamá" como plata de tu mamá),
    se registra igual: misma persona, mismo tipo, mismo concepto y la misma cuenta, salvo que digas otra. */
 function personaHabitual(p){
+  if (GASTO_DICHO.test(sinTilde(p).toLowerCase())) return null;
   const sp = p.replace(/\b\d{1,2}[\/-]\d{1,2}\b/g, ' '), am = amountsIn(sp); if (!am.length) return null;
   const a = am[am.length - 1]; let v = a.v; if (!a.unit && !a.money && v > 0 && v < 1000) v *= 1000;
-  const pal = s => notaClave(s).split(' ').filter(w => w.length > 2 && !/\d/.test(w) && !PT_NO_NOMBRE.has(w));
-  const dicho = new Set(pal(p)); if (!dicho.size) return null;
+  const dicho = new Set(palabras(p)), quien = personaDicha(p); if (!dicho.size) return null;
   let mejor = null;
   for (const t of S.transactions) { const k = personaClase(t); if (!k || !t.note) continue;
-    const w = pal(t.note); if (!w.length || !w.every(x => dicho.has(x))) continue;
-    const sc = w.length * 1e13 + (t.ts || 0); if (!mejor || sc > mejor.sc) mejor = { t, k, sc }; }
+    const w = palabras(t.note); if (!w.length || !w.every(x => dicho.has(x))) continue;
+    const sc = (quien && normP(t.persona) === normP(quien) ? 1e15 : 0) + w.length * 1e13 + (t.ts || 0); if (!mejor || sc > mejor.sc) mejor = { t, k, sc }; }
   if (!mejor) return null;
-  const { t, k } = mejor, prev = accById(k === 'guardo' ? t.toAccountId : t.accountId);
+  const { t, k } = mejor, c = notaClave(t.note);
+  /* sin nombrar a nadie, un concepto que usa más en sus gastos o ingresos es de eso, no de una persona */
+  if (!quien) { let otros = 0, suyos = 0; for (const x of S.transactions) if (x.note && notaClave(x.note) === c) { if (personaClase(x)) suyos++; else if (x.type === 'gasto' || x.type === 'ingreso') otros++; } if (otros > suyos) return null; }
+  /* mismo concepto con otra persona conocida ("tienda Laura"): vale para quien nombró */
+  const persona = quien || t.persona, prev = normP(persona) === normP(t.persona) ? accById(k === 'guardo' ? t.toAccountId : t.accountId) : accById(k === 'guardo' ? cuentaDeGuardo(persona) : null);
   const acc = k === 'debo' ? null : accountIn(p) || (prev && !prev.hidden ? prev.id : lastAccount());
-  return { type:'persona', pt:k, persona:t.persona, amount:v, date:dateIn(p), note:t.note, accountId:acc, src:'texto' };
+  return { type:'persona', pt:k, persona, amount:v, date:dateIn(p), note:t.note, accountId:acc, src:'texto' };
+}
+/* valores dichos en palabras: "treinta y cinco mil" → 35000, "un millón y medio" → 1500000. Solo si llevan mil o millón */
+const NUM_DICHO = (() => { const o = {}; 'un uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte veintiuno veintidos veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve'.split(' ').forEach((w, i) => { o[w] = i || 1; });
+  o.una = 1; o.veintiun = 21; 'treinta cuarenta cincuenta sesenta setenta ochenta noventa'.split(' ').forEach((w, i) => { o[w] = 30 + i * 10; });
+  o.cien = o.ciento = 100; 'doscientos trescientos cuatrocientos quinientos seiscientos setecientos ochocientos novecientos'.split(' ').forEach((w, i) => { o[w] = 200 + i * 100; }); return o; })();
+function numerosDichos(text){
+  const t = String(text).split(/(\s+)/), k = i => sinTilde(t[i] || '').toLowerCase().replace(/[.,;]$/, ''), es = w => Object.prototype.hasOwnProperty.call(NUM_DICHO, w), escala = w => w === 'mil' || w === 'millon' || w === 'millones';
+  let out = '';
+  for (let i = 0; i < t.length; i++) { const w = k(i);
+    if (!(es(w) || w === 'mil') || /\d$/.test(k(i - 2))) { out += t[i]; continue; }
+    let j = i, tot = 0, cur = 0, hay = false, fin = i;
+    for (; j < t.length; j += 2) { const x = k(j);
+      if (es(x)) cur += NUM_DICHO[x];
+      else if (x === 'mil') { tot += (cur || 1) * 1e3; cur = 0; hay = true; }
+      else if (x === 'millon' || x === 'millones') { tot = (tot + cur || 1) * 1e6; cur = 0; hay = true; if (k(j + 2) === 'y' && k(j + 4) === 'medio') { tot += 5e5; j += 4; } }
+      else if (x === 'y' && cur % 100 >= 30 && cur % 10 === 0 && es(k(j + 2)) && NUM_DICHO[k(j + 2)] < 10) continue;
+      else break;
+      fin = j; if (/[.,;]$/.test(t[j])) break; }
+    if (!hay) { out += t[i]; continue; }
+    out += (tot + cur) + ((t[fin].match(/[.,;]$/) || [''])[0]); i = fin; }
+  return out;
 }
 /* separa lo que es de personas de lo demás: { items, resto } (resto = texto que sigue siendo gastos o ingresos normales) */
 function personaParse(text){
   const parts = String(text).replace(/\n+/g, ' , ').split(/\s*(?:(?<!\d),|,(?!\d)|;|\+|\sy\s|\se\s)\s*/i).map(x => x.trim()).filter(Boolean), merged = [];
-  for (const p of parts) { if (amountsIn(p.replace(/\b\d{1,2}[\/-]\d{1,2}\b/g, ' ')).length || !merged.length) merged.push(p); else merged[merged.length - 1] += ' ' + p; }
+  const conValor = p => amountsIn(p.replace(/\b\d{1,2}[\/-]\d{1,2}\b/g, ' ')).length > 0;
+  for (const p of parts) { if (!merged.length || (conValor(p) && conValor(merged[merged.length - 1]))) merged.push(p); else merged[merged.length - 1] += ' ' + p; }
   const items = [], resto = [];
   for (const p of merged) { let it = null; try { it = personaDeParte(p); } catch (_) {} if (it) items.push(it); else resto.push(p); }
   return { items, resto:resto.join(' , ') };
@@ -91,12 +160,15 @@ function personaParse(text){
 function personaIA(x){
   if (!x || x.type !== 'persona' || !PT[x.pt]) return null;
   const amount = Math.round(Math.abs(+x.amount || 0)), nombre = String(x.persona || '').trim(); if (!amount || !nombre) return null;
-  const a = accById(x.accountId), pl = personaBuscar(nombre);
-  return { type:'persona', pt:x.pt, persona:pl ? pl.nombre : personaCanon(nombre), amount, date:/^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : iso(new Date()), note:'', accountId:a && !isCard(a) && !esDeuda(a) ? a.id : lastAccount(), src:'ia' };
+  const a = accById(x.accountId), pl = personaBuscar(nombre); const quien = pl ? pl.nombre : personaCanon(nombre), n = notaCanon(String(x.note || '')).slice(0, 60);
+  return { type:'persona', pt:x.pt, persona:quien, amount, date:/^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : iso(new Date()), note:n && (notaUsual(n, quien) || n), accountId:a && !isCard(a) && !esDeuda(a) ? a.id : lastAccount(), src:'ia' };
 }
 /* qué le cuenta la IA de las personas que ya existen, para que sepa si es un pago o un gasto normal */
 const personaPrompt = () => { const l = personasLista().filter(p => p.key !== '_' && personaAbierta(p)).map(p => p.nombre + ' (' + personaResumen(p) + ')');
-  return '- persona: si el movimiento es con otra persona por plata que se debe, se presta o se guarda, usa type "persona" con pt: debo (el usuario le debe y esa plata no está en sus cuentas), guardo (alguien le dejó o le prestó plata que queda en su cuenta), preste (el usuario le prestó), pago (el usuario le pagó lo que le debe), devolver (el usuario le devolvió plata que le había dejado), cobrar (la persona le pagó lo que le debía) o apartar (el usuario separa plata de su cuenta para pagarle, sin entregársela todavía). Para estos usa persona = nombre y accountId = cuenta donde queda o de donde sale la plata (null en debo). Gastos, ingresos y transferencias entre sus cuentas NO son persona.\n' +
+  const m = new Map(); for (const t of S.transactions) { const k = personaClase(t); if (k && t.note) { const c = notaCanon(t.note) + ' → ' + t.persona + ', ' + k; m.set(c, (m.get(c) || 0) + 1); } }
+  const usos = [...m].sort((a, b) => b[1] - a[1]).slice(0, 20).map(x => x[0]);
+  return '- persona: si el movimiento es con otra persona por plata que se debe, se presta o se guarda, usa type "persona" con pt: debo (el usuario le debe y esa plata no está en sus cuentas), guardo (alguien le dejó o le prestó plata que queda en su cuenta), preste (el usuario le prestó), pago (el usuario le pagó lo que le debe), devolver (el usuario le devolvió plata que le había dejado), cobrar (la persona le pagó lo que le debía) o apartar (el usuario separa plata de su cuenta para pagarle, sin entregársela todavía). Para estos usa persona = nombre y accountId = cuenta donde queda o de donde sale la plata (null en debo) y note = el concepto que dijo ("" si no dijo ninguno). Gastos, ingresos y transferencias entre sus cuentas NO son persona.\n' +
+    (usos.length ? 'Así anota lo de personas (concepto → persona, pt): ' + usos.join('; ') + '. Si dice uno de esos conceptos sin decir que lo compró o lo gastó, es de esa persona.\n' : '') +
     (l.length ? 'Personas con saldo abierto: ' + l.join('; ') + '.\n' : ''); };
 /* se aplica una persona de la revisión con las mismas funciones de la hoja de Personas */
 function personaVozAplicar(it){
@@ -106,7 +178,7 @@ function personaVozAplicar(it){
 }
 function rvPersona(it, i){
   /* el comentario lo escribe la persona; Caudal solo sugiere el de su tipo con un toque (nunca lo pone ni lo cambia solo) */
-  const sug = (it.persona || '').trim() ? notaPersona(PT_K[it.pt] || it.pt, it.persona.trim()) : '';
+  const sug = (it.persona || '').trim() && !(it.note || '').trim() ? notasPersonaHab(PT_K[it.pt] || it.pt, it.persona.trim(), null, '') : [];
   const op = Object.keys(PT).map(k => '<option value="' + k + '"' + (it.pt === k ? ' selected' : '') + '>' + PT[k] + '</option>').join('');
   const cuenta = it.pt !== 'debo', lbl = { guardo:'¿En qué cuenta está?', cobrar:'¿A qué cuenta llegó?', apartar:'Se queda en', devolver:'¿De qué cuenta sale?' }[it.pt] || '¿De qué cuenta sale?';
   const gente = personasLista().filter(p => p.key !== '_').map(p => '<option value="' + esc(p.nombre) + '"></option>').join('');
@@ -116,7 +188,7 @@ function rvPersona(it, i){
     '<input class="inp" data-rv="' + i + '" data-f="persona" value="' + esc(it.persona || '') + '" placeholder="¿Con quién?" list="rv-gente" autocomplete="off" aria-label="Persona"><datalist id="rv-gente">' + gente + '</datalist>' +
     (cuenta ? '<div class="field"><span class="label">' + lbl + '</span><div class="cgrid">' + S.accounts.filter(a => !a.hidden && !esDeuda(a) && !isCard(a)).map(a => '<button type="button" class="ctile sm" data-rvacc="' + i + '" data-id="' + esc(a.id) + '" aria-pressed="' + (it.accountId === a.id) + '"><span class="nm">' + esc(accShort(a.id)) + '</span></button>').join('') + '</div></div>' : '') +
     '<input class="inp" data-rv="' + i + '" data-f="note" value="' + esc(it.note || '') + '" placeholder="Escribe tu comentario" aria-label="Comentario">' +
-    (sug && it.note !== sug ? '<div class="chips"><button type="button" class="chip" data-rvnota="' + i + '" data-rvtxt="' + esc(sug) + '">' + esc(sug) + '</button></div>' : '') +
+    (sug.length ? '<div class="chips">' + sug.map(x => '<button type="button" class="chip" data-rvnota="' + i + '" data-rvtxt="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</div>' : '') +
     '<input class="inp" type="date" data-rv="' + i + '" data-f="date" value="' + it.date + '" aria-label="Fecha">' +
     (it.err ? '<span class="err" style="margin:0">' + esc(it.err) + '</span>' : '') + '</div>';
 }

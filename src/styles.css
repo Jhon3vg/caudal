@@ -71,6 +71,7 @@
 
 /* el color de cada sección. Se hereda: basta ponerlo en la pantalla, la hoja o la tarjeta */
 [data-tono="marca"],.fab,.toast,.kbd-hint,#pin{--main:var(--green);--brand:var(--green)}
+[data-tono="general"]{--main:var(--ink);--brand:var(--ink)}
 [data-tono="entra"]{--main:var(--green);--brand:var(--green)}
 [data-tono="sale"]{--main:var(--coral);--brand:var(--coral)}
 [data-tono="movs"]{--main:var(--teal);--brand:var(--teal)}
@@ -260,7 +261,6 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .card .pill,.card .chip,.card .seg button{background:var(--surface-3)}
 .pill{height:32px;padding-inline:13px}
 .pill[aria-pressed="true"],.pill.solid,.seg button[aria-pressed="true"],.card .pill[aria-pressed="true"],.card .pill.solid,.card .seg button[aria-pressed="true"]{background:var(--main);color:var(--on-c);font-weight:600}
-.pill.ex{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{height:36px;padding-inline:15px}
 .seg.sm button{height:30px;padding-inline:12px;font-size:12px}
@@ -387,6 +387,11 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .pver-t>.num{flex:none;font-size:14px;font-weight:600;white-space:nowrap}
 .pver .pill{flex:none}
 .prow svg{flex:none;color:var(--faint)}
+.guia{margin-top:6px}
+.guia>div{display:flex;flex-direction:column;gap:1px;padding:10px 0;border-top:1px solid var(--line)}
+.guia>div:first-child{border-top:0}
+.guia b{font-size:13px;font-weight:500}
+.guia span{font-size:12.5px;color:var(--muted)}
 .pagrega{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .pagrega button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;padding:12px 4px 11px;border-radius:var(--r-tile);background:var(--surface-2);font-size:clamp(11.5px,3.3vw,13px);font-weight:500;text-align:center;white-space:nowrap}
 .pagrega button:active{background:var(--surface-3)}
