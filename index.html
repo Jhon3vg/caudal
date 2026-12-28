@@ -393,6 +393,9 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .prow .t b{font-size:13.5px;font-weight:600}
 .prow .t span{font-size:11.5px;color:var(--muted)}
 .prow .num{font-size:14.5px;font-weight:600;white-space:nowrap}
+.prow .pval{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:3px}
+.prow .pval em{font-style:normal}
+.prow .pval em.gas{color:var(--coral)}.prow .pval em.per{color:var(--rosado)}.prow .pval em.pos{color:var(--green)}
 .pver{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}
 .pver:first-child{border-top:0}
 .pver-t{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:12px 0;text-align:left}
@@ -1141,7 +1144,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261228185425';
+const BUILD = '20261228190717';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -6251,10 +6254,13 @@ function personasVerSheet(k0){
   if (suyas) h += '<button type="button" class="btn ghost block" data-acomodar="">' + tipoIcono('transferencia') + 'Acomodar la plata</button>';
   openSheet(h + '<button type="button" class="btn ' + (l.length ? 'ghost ' : '') + 'block" data-dnueva="' + V.nuevo + '">' + V.nt + '</button></div>', 'personas');
 }
+/* cada cosa pendiente con su valor, en el color de su carpeta. No se juntan en una sola cifra: al gastar plata suya, Le debes sube y
+   Tienes suyo baja lo mismo, y el total junto parecía no cambiar (pedido de Yeferson, 28 dic). Así las filas suman lo de las carpetas de arriba */
 function personaFila(p){
-  const neto = p.teDebe - p.debes - p.suya, abierta = personaAbierta(p);
-  return '<button class="prow" data-persona="' + esc(p.key) + '"><span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t"><b>' + esc(p.nombre) + '</b><span>' + (abierta ? personaResumen(p).replace(/^./, c => c.toUpperCase()) : 'Último movimiento ' + fmtShort(parseISO(p.ult))) + '</span></span>' +
-    (abierta ? '<span class="num ' + (neto >= 0 ? 'pos' : p.debes ? 'gas' : 'per') + '">' + (neto < 0 ? '−' : '+') + money(Math.abs(neto)).replace('$\u00a0', '$') + '</span>' : '<span class="pos">✓</span>') + CHEV + '</button>';
+  const abierta = personaAbierta(p), v = [['Le debes', p.debes, 'gas'], ['Tienes suyo', p.suya, 'per'], ['Te debe', p.teDebe, 'pos']].filter(x => x[1]);
+  return '<button class="prow" data-persona="' + esc(p.key) + '"><span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t"><b>' + esc(p.nombre) + '</b>' +
+    (abierta ? v.map(([n, x, c]) => '<span class="pval"><span>' + n + '</span><em class="num ' + c + '">' + money(x) + '</em></span>').join('') : '<span>Último movimiento ' + fmtShort(parseISO(p.ult)) + '</span>') + '</span>' +
+    (abierta ? '' : '<span class="pos">✓</span>') + CHEV + '</button>';
 }
 
 /* agregar algo con esta persona: tres botones en un renglón, en el mismo orden y color de los totales que tienen encima */

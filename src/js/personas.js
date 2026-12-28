@@ -77,10 +77,13 @@ function personasVerSheet(k0){
   if (suyas) h += '<button type="button" class="btn ghost block" data-acomodar="">' + tipoIcono('transferencia') + 'Acomodar la plata</button>';
   openSheet(h + '<button type="button" class="btn ' + (l.length ? 'ghost ' : '') + 'block" data-dnueva="' + V.nuevo + '">' + V.nt + '</button></div>', 'personas');
 }
+/* cada cosa pendiente con su valor, en el color de su carpeta. No se juntan en una sola cifra: al gastar plata suya, Le debes sube y
+   Tienes suyo baja lo mismo, y el total junto parecía no cambiar (pedido de Yeferson, 28 dic). Así las filas suman lo de las carpetas de arriba */
 function personaFila(p){
-  const neto = p.teDebe - p.debes - p.suya, abierta = personaAbierta(p);
-  return '<button class="prow" data-persona="' + esc(p.key) + '"><span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t"><b>' + esc(p.nombre) + '</b><span>' + (abierta ? personaResumen(p).replace(/^./, c => c.toUpperCase()) : 'Último movimiento ' + fmtShort(parseISO(p.ult))) + '</span></span>' +
-    (abierta ? '<span class="num ' + (neto >= 0 ? 'pos' : p.debes ? 'gas' : 'per') + '">' + (neto < 0 ? '−' : '+') + money(Math.abs(neto)).replace('$\u00a0', '$') + '</span>' : '<span class="pos">✓</span>') + CHEV + '</button>';
+  const abierta = personaAbierta(p), v = [['Le debes', p.debes, 'gas'], ['Tienes suyo', p.suya, 'per'], ['Te debe', p.teDebe, 'pos']].filter(x => x[1]);
+  return '<button class="prow" data-persona="' + esc(p.key) + '"><span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t"><b>' + esc(p.nombre) + '</b>' +
+    (abierta ? v.map(([n, x, c]) => '<span class="pval"><span>' + n + '</span><em class="num ' + c + '">' + money(x) + '</em></span>').join('') : '<span>Último movimiento ' + fmtShort(parseISO(p.ult)) + '</span>') + '</span>' +
+    (abierta ? '' : '<span class="pos">✓</span>') + CHEV + '</button>';
 }
 
 /* agregar algo con esta persona: tres botones en un renglón, en el mismo orden y color de los totales que tienen encima */
