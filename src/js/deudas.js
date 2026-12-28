@@ -115,16 +115,20 @@ function ajenaPersonas(){
     const u = Math.min(v, p.usado); p.usado -= u; v -= u;
     for (const c of Object.keys(held).sort((a, b) => (held[b].get(k) || 0) - (held[a].get(k) || 0))) { if (v <= 0) break; v -= sacar(c, k, v); } };
   const tx = S.transactions.slice().sort((a, b) => a.date.localeCompare(b.date) || (a.ts || 0) - (b.ts || 0));
+  /* un acomodo o reposición que quedó anotado antes que su pago el mismo día no encuentra qué mover: lo que le faltó
+     se completa al terminar ese día (28 dic: así quedaban reposiciones "pendientes" que la persona ya había resuelto) */
+  let espera = [], diaEn = '';
+  const acomodar = (t, a) => { const k = normP(t.de); if (!m.has(k) || !propia(t.fund)) return a; let q;
+    if (t.src === 'dueno') { const h0 = H(t.accountId).get(k) || 0; q = Math.min(a, h0); H(t.accountId).set(k, h0 - q); }
+    else { q = Math.min(a, m.get(k).usado); m.get(k).usado -= q; }
+    if (q) { const h = H(t.fund); h.set(k, (h.get(k) || 0) + q); } desborde(t.fund, null, t); return a - q; };
+  const cerrarDia = () => { const l = espera; espera = []; for (const [t, a] of l) acomodar(t, a); };
   for (const t of tx) {
+    if (t.date !== diaEn) { cerrarDia(); diaEn = t.date; }
     const a = t.amount;
     if (t.type === 'transferencia' && t.pending) continue;
     /* acomodo (dueno.js): su plata pasa de una cuenta a otra sin que cambie ningún saldo, o repones la que usaste */
-    if (t.src === 'dueno' || t.src === 'repone') { const k = normP(t.de);
-      if (m.has(k) && propia(t.fund)) { let q;
-        if (t.src === 'dueno') { const h0 = H(t.accountId).get(k) || 0; q = Math.min(a, h0); H(t.accountId).set(k, h0 - q); }
-        else { q = Math.min(a, m.get(k).usado); m.get(k).usado -= q; }
-        if (q) { const h = H(t.fund); h.set(k, (h.get(k) || 0) + q); } desborde(t.fund, null, t); }
-      continue; }
+    if (t.src === 'dueno' || t.src === 'repone') { const falta = acomodar(t, a); if (falta > 0) espera.push([t, falta]); continue; }
     /* transferencia en la que dijiste de quién era la plata que pasabas (Acomodar › La paso en el banco) */
     if (t.type === 'transferencia' && t.de && t.src !== 'deuda' && propia(t.accountId) && propia(t.toAccountId)) { const k = normP(t.de), h0 = H(t.accountId).get(k) || 0, q = Math.min(a, h0); H(t.accountId).set(k, h0 - q);
       bal[t.accountId] = (bal[t.accountId] || 0) - a; bal[t.toAccountId] = (bal[t.toAccountId] || 0) + a; if (q) { const h = H(t.toAccountId); h.set(k, (h.get(k) || 0) + q); }
@@ -156,6 +160,7 @@ function ajenaPersonas(){
     if (entra) bal[entra] = (bal[entra] || 0) + v;
     if (sale && propia(sale)) desborde(sale, t.type === 'transferencia' && propia(t.toAccountId) ? t.toAccountId : null, t);
   }
+  cerrarDia();
   /* si en una cuenta queda menos plata que la de otros, lo que falta salió con este movimiento: va a la cuenta destino o queda como usado */
   function desborde(id, destino, por){
     const tot = totH(id), sobra = tot - Math.max(0, bal[id] || 0); if (sobra <= 0) return;
