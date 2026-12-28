@@ -1,5 +1,5 @@
 /* El mes en tres carpetas (solo Inicio): lo que entró (verde), lo que salió (rojo) y lo que queda.
-   Tocar una abre su detalle (mesSheet). El círculo con el porcentaje y si el periodo va bien o mal vive en Análisis (mesCirculo).
+   Tocar una abre su detalle (mesSheet). El círculo con el porcentaje y si el periodo va bien o mal vive en Análisis (circulo.js).
    La plata de otras personas no cuenta: solo se mide lo tuyo (totalsTuyo, consultas.js). */
 const pctDe = (v, base) => base > 0 ? Math.round(v / base * 100) : 0;
 const ICO = d => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
@@ -40,7 +40,7 @@ function mesTiles(p){
 }
 /* renglón de detalle: nombre a la izquierda y valor a la derecha, siempre en una línea */
 const dato = (n, v, cls) => '<div class="dato"><span>' + n + '</span><b class="num ' + (cls || '') + '">' + v + '</b></div>';
-/* renglón de categoría con su barra: lo usan En qué se va y el detalle de Entró y Salió */
+/* renglón de categoría con su barra: lo usan la lista de categorías del círculo y el detalle de Entró y Salió */
 function catFila(id, v, total, extra, tipo){
   const c = cat(id), x = total ? v / total : 0;
   return '<button type="button" class="catrow ' + tipo + '" ' + (tipo === 'gasto' ? 'data-cid="' + esc(id) + '"' : 'data-buscar="cat:' + esc(id) + '"') + '><span class="fico">' + esc(c && c.emoji ? c.emoji : '•') + '</span><span class="nm"><span class="l1"><b>' + esc(c ? c.name : 'Sin categoría') + '</b><b class="num">' + money(v) + '</b></span>' +
@@ -64,7 +64,7 @@ function mesSheet(k){
     if (subio) l.push(dato('Subió más: ' + esc(subio.n), money(subio.v, true)));
     return openSheet(cab(m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : 'Gastaste de más', money(Math.abs(m.queda)), m.queda >= 0 ? 'que' : 'warn', '') +
       (l.length ? '<div>' + l.join('') + '</div>' : '') +
-      '<button class="btn ghost block" type="button" data-menugo="analisis">Ver cómo va el periodo</button></div>', m.queda >= 0 ? 'analisis' : 'avisos');
+      (ui.view === 'analisis' ? '' : '<button class="btn ghost block" type="button" data-menugo="analisis">Ver cómo va el periodo</button>') + '</div>', m.queda >= 0 ? 'analisis' : 'avisos');
   }
   const gasto = k === 'gasto', l = S.transactions.filter(t => t.type === k && inP(t, p) && (gasto || !esDeOtros(t)));
   const total = gasto ? m.exp : m.inc, porCat = {}, porDia = {};
@@ -79,20 +79,3 @@ function mesSheet(k){
   openSheet(h, gasto ? 'sale' : 'entra');
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-mesver]'); if (b) mesSheet(b.dataset.mesver); });
-/* el círculo del periodo (Análisis): dos anillos a la misma escala. Afuera lo que entró (verde); adentro lo que salió
-   (rojo) y lo que queda (turquesa). Si salió más de lo que entró, al anillo de afuera le falta un pedazo: es lo que faltó (naranja). */
-function mesCirculo(p){
-  const m = mesDatos(p), e = mesEstado(m), tope = Math.max(m.inc, m.exp), vs = vsAntes(m.exp, m.antes.exp, m.actual);
-  /* tramo de un anillo de a hasta b (de 0 a 1), con puntas redondas; deja aire entre tramos sin cambiar la proporción a la vista */
-  const anillo = (r, g, tramos) => { const L = 2 * Math.PI * r, l = tramos.filter(t => t.v > 0), aire = l.length > 1 ? (g + 5) / L : 0; let a = 0;
-    return '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="' + PAL.velo(.07) + '" stroke-width="' + g + '"/>' + l.map(({ v, c }) => { const x = v / tope, largo = Math.max(.001, x - aire), ini = a + (x - largo) / 2; a += x;
-      return l.length > 1 ? '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="' + g + '" stroke-linecap="round" stroke-dasharray="' + (largo * L).toFixed(1) + ' ' + L.toFixed(1) + '" transform="rotate(' + (ini * 360 - 90).toFixed(1) + ' 100 100)"/>' : '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="' + g + '"/>'; }).join(''); };
-  const dat = (k, cls, n, v, x) => '<button type="button" class="c-' + cls + '" data-mesver="' + k + '"><span>' + n + '</span><b class="num">' + v + '</b><small>' + x + '</small></button>';
-  const pc = v => m.inc ? pctDe(v, m.inc) + '%' : '–', sobra = m.queda >= 0;
-  return '<section class="card circ"><div class="card-h"><h2>Cómo va el periodo</h2><em class="est ' + e.k + '">' + e.t + '</em></div>' +
-    '<svg viewBox="0 0 200 200" role="img" aria-label="' + (m.inc ? 'Salió el ' + m.pct + '% de lo que entró' : 'Sin ingresos en el periodo') + '">' +
-    anillo(90, 9, [{ v:m.inc, c:PAL.verde }, { v:sobra ? 0 : -m.queda, c:PAL.naranja }]) + anillo(70, 19, [{ v:m.exp, c:PAL.coral }, { v:sobra ? m.queda : 0, c:PAL.turquesa }]) +
-    '<text x="100" y="' + (m.inc ? 108 : 112) + '" text-anchor="middle" class="cp">' + (m.inc ? m.pct + '%' : '–') + '</text>' + (m.inc ? '<text x="100" y="126" text-anchor="middle" class="cs">gastado</text>' : '') + '</svg>' +
-    '<div class="circ-l">' + dat('ingreso', 'green', 'Entró', money(m.inc), m.inc ? '100%' : '–') + dat('gasto', 'coral', 'Salió', money(m.exp), pc(m.exp)) + dat('queda', sobra ? 'turquesa' : 'naranja', sobra ? 'Queda' : 'Faltó', money(Math.abs(m.queda)), pc(Math.abs(m.queda))) + '</div>' +
-    '<p class="insight">' + e.d + (vs ? ' Gasto: ' + vs + '.' : '') + '</p></section>';
-}
