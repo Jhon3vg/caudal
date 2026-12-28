@@ -20,22 +20,25 @@
 :root{
   color-scheme:dark;
   --bg:#000000;
-  --surface:#141414;
-  --surface-2:#1F1F1F;
-  --surface-3:#2C2C2C;
+  /* del fondo hacia arriba, cada capa un paso más clara: fondo, ventana, tarjeta, campo y botón */
+  --sheet:#111010;
+  --surface:#1B1A1A;
+  --surface-2:#292727;
+  --surface-3:#3A3737;
   --line:rgba(255,255,255,.08);
   --line-2:rgba(255,255,255,.18);
   --ink:#FFFFFF;
-  --muted:#A2A2A2;
-  --faint:#6A6A6A;
+  --muted:#ACA7A7;
+  --faint:#7B7676;
   /* los tres colores. Los mismos valores viven en paleta.js */
   --rojo:#E04A44;          /* rellenos rojos */
   --rojo-t:#EE6259;        /* el mismo rojo como texto sobre negro, más claro para que se lea */
+  --rojo-c:#F47C74;        /* texto rojo sobre un gris claro (cuentas guardadas, filtros) */
   --blanco:#F6F3F3;
-  --gris:#9B9696;          /* gris intermedio */
-  --humo:#353232;          /* gris oscuro: carpeta de apoyo, con texto blanco */
-  --gray:#2B2B2B;          /* carpetas guardadas, alternadas */
-  --gray2:#383838;
+  --gris:#A5A0A0;          /* gris intermedio */
+  --humo:#3A3737;          /* gris oscuro: carpeta de apoyo, con texto blanco */
+  --gray:#312F2F;          /* carpetas guardadas, alternadas */
+  --gray2:#474444;
   --main:var(--rojo);      /* botón principal */
   --on-c:#0B0B0B;          /* texto sobre una carpeta */
   --brand:var(--ink);      /* íconos, enlaces y lo elegido */
@@ -62,9 +65,10 @@
   --safe-b:env(safe-area-inset-bottom,0px);
 }
 
-/* data-tono dice de qué trata una pantalla, hoja, tarjeta o aviso. Casi todas usan el rojo; solo cambian lo que entra,
-   lo que se mueve y lo de otras personas, que van en su blanco o su gris */
+/* data-tono dice de qué trata una pantalla, hoja, tarjeta o aviso. El rojo es el de siempre; lo que entra va en blanco,
+   y lo que se mueve o es de otras personas, en gris */
 [data-tono="entra"]{--main:var(--blanco)}
+[data-tono="sale"],[data-tono="avisos"],[data-tono="asistente"]{--main:var(--rojo)} /* en rojo aunque estén dentro de algo blanco o gris (voz e IA en un ingreso, "Usar la de…" en la pregunta) */
 [data-tono="movs"],[data-tono="personas"]:not(body,.sheet){--main:var(--gris)}
 .toast:not([data-tono="sale"],[data-tono="avisos"],[data-tono="movs"],[data-tono="personas"]){--main:var(--blanco)}
 
@@ -133,8 +137,8 @@ input,select,textarea{font:inherit;color:inherit}
 /* la carpeta: cuerpo redondeado con una pestaña arriba a la izquierda que baja en curva. --c es su color */
 .c-rojo{--c:var(--rojo)} .c-blanco{--c:var(--blanco)} .c-gris{--c:var(--gris)} .c-humo,.c-falta{--c:var(--humo)} .c-pin{--c:#1A1A1A} .c-gray{--c:var(--gray)} .c-gray2{--c:var(--gray2)}
 .folder{position:relative;isolation:isolate;min-width:0;color:var(--on-c);text-align:left}
-.folder:is(.c-gray,.c-gray2,.c-humo,.c-falta){color:var(--ink)}
-.c-falta b{color:var(--rojo-t)} /* lo que faltó: apagada, con la cifra en rojo */
+.folder:is(.c-gray,.c-gray2,.c-humo,.c-falta){--neg:var(--rojo-c);color:var(--ink)}
+.c-falta b{color:var(--rojo-c)} /* lo que faltó: apagada, con la cifra en rojo */
 /* la pestaña y su bajada en curva son una sola pieza (máscara); el cuerpo va debajo */
 .folder::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:calc(56% + 36px);height:19px;border-radius:19px 0 0 0;background:var(--c);-webkit-mask:linear-gradient(#000 0 0) 0 0/calc(100% - 36px) 100% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 19' preserveAspectRatio='none'%3E%3Cpath d='M0 0C19 0 16 18 36 18V19H0Z'/%3E%3C/svg%3E") 100% 0/37px 100% no-repeat;mask:linear-gradient(#000 0 0) 0 0/calc(100% - 36px) 100% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 19' preserveAspectRatio='none'%3E%3Cpath d='M0 0C19 0 16 18 36 18V19H0Z'/%3E%3C/svg%3E") 100% 0/37px 100% no-repeat}
 .folder::after{content:"";position:absolute;z-index:-1;left:0;right:0;top:18px;bottom:0;border-radius:0 22px 22px 22px;background:var(--c)}
@@ -238,7 +242,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .btn.block{width:100%}
 .btn.ghost{background:var(--surface-2);color:var(--ink)}
 .sheet .card .btn.ghost,.card .btn.ghost{background:var(--surface-3)}
-.banner .btn.ghost{background:#3D3D3D}
+.banner .btn.ghost{background:var(--surface-3)}
 .btn.danger{background:var(--rojo);color:var(--on-c)}
 .lnk{padding:0;font:inherit;color:var(--rojo-t);font-weight:600}
 .lnk2{padding:4px 2px;font-size:12px;color:var(--muted)}
@@ -246,7 +250,9 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .pill,.seg button,.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;font-size:12.5px;font-weight:500;white-space:nowrap;background:var(--surface-2);color:var(--ink)}
 .card .pill,.card .chip,.card .seg button{background:var(--surface-3)}
 .pill{height:32px;padding-inline:13px}
-.pill[aria-pressed="true"],.pill.solid,.seg button[aria-pressed="true"],.card .pill[aria-pressed="true"],.card .pill.solid,.card .seg button[aria-pressed="true"]{background:var(--blanco);color:var(--on-c);font-weight:600}
+/* lo elegido va en blanco; el botón que hace algo, en rojo */
+.pill[aria-pressed="true"],.seg button[aria-pressed="true"],.card .pill[aria-pressed="true"],.card .seg button[aria-pressed="true"]{background:var(--blanco);color:var(--on-c);font-weight:600}
+.pill.solid,.card .pill.solid{background:var(--main);color:var(--on-c);font-weight:600}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{height:36px;padding-inline:15px}
 .seg.sm button{height:30px;padding-inline:12px;font-size:12px}
@@ -259,6 +265,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 /* Todos no es un tipo: va en blanco, para no confundirse con Transferencias (azul) */
 [data-txf="todos"],[data-bqtipo=""]{--dot:var(--ink)}
 [data-ft="gasto"],[data-txf="gasto"],[data-bqtipo="gasto"],[data-xmtype="gasto"]{--dot:var(--rojo)}
+[data-ft="gasto"]:not([aria-pressed="true"]),[data-txf="gasto"]:not([aria-pressed="true"]),[data-bqtipo="gasto"]:not([aria-pressed="true"]),[data-xmtype="gasto"]:not([aria-pressed="true"]){--dot:var(--rojo-c)}
 [data-ft="ingreso"],[data-txf="ingreso"],[data-bqtipo="ingreso"],[data-xmtype="ingreso"]{--dot:var(--in)}
 [data-ft="transferencia"],[data-txf="transferencia"],[data-bqtipo="transferencia"]{--dot:var(--move)}
 [data-ft="ajuste"]{--dot:var(--adjust)}
@@ -294,7 +301,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .busca-f{flex:none;display:grid;place-items:center;width:38px;height:38px;margin-right:4px;border-radius:50%;background:var(--on-c);color:var(--ink)}
 /* caja de escribir del chat */
 .ask{display:flex;align-items:center;gap:10px}
-.ask-in{flex:1;min-width:0;border-radius:14px;background:#3D3D3D;border:0}
+.ask-in{flex:1;min-width:0;border-radius:14px;background:var(--surface-3);border:0}
 .ask-in{height:48px;padding-inline:16px;color:var(--ink);outline:none;background:var(--surface-2)}
 .ask-in:focus{box-shadow:inset 0 0 0 1.5px var(--main)}
 .ask-ic{width:48px;height:48px;border-radius:14px;flex:none;display:grid;place-items:center;background:var(--main);color:var(--on-c)}
@@ -566,7 +573,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);opacity:0;transition:opacity .2s}
 .scrim.on{opacity:1}
 /* hoja que sube desde abajo: casi negra */
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;max-height:92vh;margin:0 auto;padding:10px 18px calc(20px + var(--safe-b));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border-radius:32px 32px 0 0;background:#0E0E0E;border:0;box-shadow:0 -14px 40px rgba(0,0,0,.75);transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;max-height:92vh;margin:0 auto;padding:10px 18px calc(20px + var(--safe-b));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border-radius:32px 32px 0 0;background:var(--sheet);border:0;box-shadow:0 -14px 40px rgba(0,0,0,.75);transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .sheet.on{transform:none}
 .hojasale{pointer-events:none} /* copia que baja al cerrar */
 .hojabajo{pointer-events:none;filter:brightness(.38)} /* la hoja de atrás mientras hay otra encima (volver.js) */
@@ -626,6 +633,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .sheet[class*="t-"] .ctile[aria-pressed="true"],
 .sheet[class*="t-"] .chip[aria-pressed="true"],
 .sheet[class*="t-"] .btn.accent{background:var(--tc);border-color:var(--tc);color:var(--on-tc)}
+.sheet:is(.t-transferencia,.t-ajuste) .btn.accent{background:var(--blanco);border-color:var(--blanco)} /* en gris parecería desactivado */
 .sheet[class*="t-"] .amount{background:var(--tcs);border-color:color-mix(in srgb,var(--tc) 45%,transparent)}
 .sheet[class*="t-"] .amount span,.sheet[class*="t-"] .amount input{color:var(--tc)}
 .sheet[class*="t-"] .amount input{}
@@ -639,7 +647,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .nsug .chip{flex:none;height:32px;font-size:13px;border-style:dashed;border-color:var(--line-2);color:var(--brand)}
 .bq-d{margin:10px 0 2px;font-size:11.5px;color:var(--muted)}
 /* buscar: qué, cuándo y de quién, siempre a la vista */
-.bqq{display:flex;align-items:center;gap:10px;height:50px;padding:0 16px;border-radius:var(--r-field);background:#3D3D3D;color:#C9C9C9}
+.bqq{display:flex;align-items:center;gap:10px;height:50px;padding:0 16px;border-radius:var(--r-field);background:var(--surface-3);color:#C9C9C9}
 .bqq:focus-within{box-shadow:inset 0 0 0 1.5px var(--main)}
 .bqq input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--ink);-webkit-appearance:none;appearance:none}
 .bqv{gap:5px}
@@ -839,7 +847,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .pdet>summary{border-top:0;list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pdet>summary::-webkit-details-marker{display:none}
 .pdet-d{margin-bottom:12px;padding:4px 14px 10px;border-radius:var(--r-tile);background:var(--surface-2)}
-.pdet-d .pill{margin-top:8px;background:#3D3D3D}
+.pdet-d .pill{margin-top:8px;background:var(--surface-3)}
 .setq{display:flex;align-items:center;gap:10px;height:46px;padding:0 8px 0 14px;border:1px solid var(--line-2);border-radius:var(--r-tile);background:var(--surface);color:var(--brand)}
 .setq:focus-within{border-color:var(--brand)}
 .setq input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--ink);-webkit-appearance:none;appearance:none}
@@ -929,10 +937,11 @@ html.pinon,html.pinon body{overflow:hidden}
 .xwide .insight b.pos{color:var(--pos)}
 /* de quién es la plata (dueno.js): la pregunta encima de la hoja y las etiquetas de dueño por cuenta */
 .dueno{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:rgba(0,0,0,.78)}
-.dueno-card{width:100%;max-width:440px;max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:14px;background:#141414;border:1px solid var(--brand)}
+.dueno-card{width:100%;max-width:440px;max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:14px;background:var(--surface);border:1px solid var(--brand)}
 .dq{flex-direction:column;gap:1px;height:auto;padding-block:11px}
 .dq b{font-weight:600}
 .dq small{font-size:12px;font-weight:500;opacity:.75}
+.dueno [data-tono="movs"]{--main:var(--blanco)} /* usar tu plata: en gris parecería desactivado */
 .dueno-card>b{font-family:var(--font-d);font-size:18px;font-weight:600}
 .acom-t{padding:4px 14px;gap:0}
 .quien{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
@@ -994,7 +1003,7 @@ html.pinon,html.pinon body{overflow:hidden}
   .view>.hello p{margin:0;font-size:12.5px}
   .tb-acc{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
   .tb-acc .pill{height:38px;padding-inline:16px;font-size:13.5px}
-  .tb-acc .pill[aria-pressed="true"]{background:var(--blanco);color:var(--on-c)}
+  .tb-acc .pill[aria-pressed="true"]{background:var(--rojo);color:var(--on-c)}
   .busca{display:flex;align-items:center;width:min(400px,36vw);height:42px;padding:0 5px 0 16px;border-radius:999px;background:var(--surface);color:var(--muted)}
   .busca:hover{background:var(--surface-2)}
   .busca-t{flex:1;display:flex;align-items:center;gap:10px;min-width:0;height:100%;padding:0;text-align:left;font-size:13.5px}
@@ -1130,11 +1139,11 @@ html.pinon,html.pinon body{overflow:hidden}
   /* Cuentas: la pila de carpetas en grises y, al lado, la abierta con sus movimientos */
   .tb-cc{display:grid;grid-template-columns:minmax(290px,4fr) minmax(0,8fr);gap:20px;align-items:start}
   .tb-pila{display:flex;flex-direction:column}
-  .tb-cta{--c:color-mix(in srgb,var(--gray2) calc(var(--i)*100%),var(--gray));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;width:100%;padding:32px 20px 38px;color:var(--ink);transition:transform .18s}
+  .tb-cta{--neg:var(--rojo-c);--c:color-mix(in srgb,var(--gray2) calc(var(--i)*100%),var(--gray));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;width:100%;padding:32px 20px 38px;color:var(--ink);transition:transform .18s}
   .tb-cta+.tb-cta{margin-top:-20px}
   .tb-cta:last-child{padding-bottom:22px}
   .tb-cta:hover{transform:translateY(-4px)}
-  .tb-cta[aria-pressed="true"]{--c:var(--rojo);--neg:var(--on-c);color:var(--on-c);transform:none}
+  .tb-cta[aria-pressed="true"]{--c:var(--blanco);--neg:#B3302B;color:var(--on-c);transform:none}
   .tb-cta .ctan{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600}
   .tb-cta>.num{font-size:19px;font-weight:600}
   .tb-cta .num.neg{color:var(--neg)}

@@ -5,15 +5,15 @@
 const PAL = {
   rojo:'#E04A44',      // gastos y donde hay que mirar
   blanco:'#F6F3F3',    // lo que entra y lo principal
-  gris:'#9B9696',      // lo que se mueve, lo de otros y lo de referencia
-  queda:'#6E6969',     // lo que queda: gris más bajo, para que al lado del rojo se separe
+  gris:'#A5A0A0',      // lo que se mueve, lo de otros y lo de referencia
+  queda:'#7A7474',     // lo que queda: gris más bajo, para que al lado del rojo se separe
   falta:'#8A302C',     // lo que faltó: el rojo apagado, para no confundirlo con lo gastado
   tinta:'#FFFFFF',
-  superficie:'#141414', // fondo de tarjeta (borde de puntos en las gráficas)
+  superficie:'#1B1A1A', // fondo de tarjeta (borde de puntos en las gráficas)
   velo: a => 'rgba(255,255,255,' + a + ')' // líneas de rejilla y referencias tenues
 };
 /* orden fijo para series, cuentas y categorías (siempre con leyenda): de lo que más pesa a lo que menos, alternando claro y oscuro */
-const SERIE = [PAL.rojo, PAL.blanco, '#8B8686', '#C6C1C1', '#5D5858', PAL.falta, '#423E3E'];
+const SERIE = [PAL.rojo, PAL.blanco, '#918B8B', '#CBC6C6', '#686262', PAL.falta, '#4B4646'];
 const serieColor = i => SERIE[i % SERIE.length];
 
 /* de qué trata cada pantalla (data-tono en styles.css): casi todas se llaman igual */
