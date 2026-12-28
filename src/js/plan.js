@@ -94,36 +94,22 @@ function donut(segs, size){
 const accShort = id => { const a = accById(id); if (!a) return 'Sin cuenta'; const m = a.name.match(/^\(([^)]+)\)/), n = m ? m[1].replace(/[^\p{L}\p{N} ]/gu, '').trim() : a.name;
   const ma = a.parentAcc && accById(a.parentAcc); return ma ? ma.name + ' · ' + n : n; }; /* una subcuenta lleva el nombre de su cuenta */
 
-function vPlan(p){
-  const pl = planFor(p);
-  let out = '<div class="hello"><h1>Tu <em>plan</em></h1><p>Lo que planeaste contra lo que pasó, del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>';
-  const metas = metasCard();
-  if (!pl) {
-    const has = Object.keys(S.budgets || {}).length;
-    return out + '<section class="card glow"><h2 style="margin:0;font-size:17px;font-weight:500">Arma tu plan del mes</h2><p class="insight">Define cuánto entra y a dónde va cada peso: lo que gastas por categoría y lo que guardas en tus cuentas de ahorro. Caudal lo compara con lo que registras y te arma el reparto del día de pago.</p>' +
-      '<button class="btn" data-pnew>' + (has ? 'Crear plan desde mis presupuestos' : 'Crear mi plan') + '</button></section>' + metas;
-  }
-  const R = planReal(pl, p), N = daysIn(p), ti = todayIdx(p), today = iso(new Date());
-  const isCur = today >= p.s && today <= p.e, el = isCur ? (ti + 1) / N : 1;
-  const total = planTotal(pl);
-  const left = planQueda(pl, p, R);
-  const free = pl.income - total;
-
-  /* en computador las secciones se reacomodan en columnas: se marcan los cortes */
-  const mk = [out.length];
-  /* resumen */
-  out += '<section class="card glow"><div class="card-h"><span class="label">' + (isCur ? 'Te queda por gastar del plan' : 'Quedó sin gastar del plan') + '</span><button class="pill solid" data-pedit>Editar plan</button></div>' +
-    '<div class="big num ' + (left < 0 ? 'neg' : '') + '">' + (left < 0 ? '<small>−</small>' : '') + '<small>$</small>' + nf.format(Math.abs(left)) + '</div>' +
-    '<div class="flowbar" aria-hidden="true">' + CLS.map(([k, col]) => { const v = pl.items.filter(i => i.cls === k).reduce((a, i) => a + i.amount, 0); return v ? '<i style="width:' + (v / Math.max(total, pl.income) * 100).toFixed(1) + '%;background:' + col + '"></i>' : ''; }).join('') + '</div>' +
-    '<div class="stats3"><div><span>Ingreso del plan</span><b class="num">' + money(pl.income) + '</b></div><div><span>Ha entrado</span><b class="num ' + (R.inc >= pl.income ? 'pos' : '') + '">' + money(R.inc) + '</b></div>' +
-    '<div><span>' + (free >= 0 ? 'Sin asignar' : 'Asignas de más') + '</span><b class="num ' + (free < 0 ? 'neg' : '') + '">' + money(Math.abs(free)) + '</b></div></div></section>';
-
-  mk.push(out.length);
-  out += repartirCard(pl, p, R, isCur);
-  mk.push(out.length);
-
-  /* cómo se reparte */
-  const mode = ui.pmode || 'cls';
+const planVacio = () => { const has = Object.keys(S.budgets || {}).length;
+  return '<section class="card glow"><h2 style="margin:0;font-size:17px;font-weight:500">Arma tu plan del mes</h2><p class="insight">Define cuánto entra y a dónde va cada peso: lo que gastas por categoría y lo que guardas en tus cuentas de ahorro. Caudal lo compara con lo que registras y te arma el reparto del día de pago.</p>' +
+      '<button class="btn" data-pnew>' + (has ? 'Crear plan desde mis presupuestos' : 'Crear mi plan') + '</button></section>'; };
+/* cómo va un rubro: lo usan la lista del Plan y las filas del tablero */
+function rubroEstado(pl, i, p, R){
+  const hoy = iso(new Date()), cur = hoy >= p.s && hoy <= p.e, s = R.r[i.id] || 0, b = itemBudget(pl, i, p), g = isGastoItem(i), ideal = g ? b * (cur ? (todayIdx(p) + 1) / daysIn(p) : 1) : b, c0 = g ? cat(i.cats[0]) : null;
+  let cls = '', msg;
+  if (!g) { msg = s >= b ? 'Guardado ✓' : s > 0 ? 'Faltan ' + money(b - s) : 'Por guardar'; cls = s >= b ? 'pos' : ''; }
+  else if (isFijo(i)) { [cls, msg] = fijoState(s, b); }
+  else if (s > b) { cls = 'neg'; msg = 'Te pasaste ' + money(s - b); }
+  else if (cur && s > ideal * 1.1 && s > 0) { cls = 'warn'; msg = 'Vas rápido · quedan ' + money(b - s); }
+  else msg = 'Quedan ' + money(b - s);
+  return { s, b, g, ideal, cls, msg, ico:g ? ((c0 && c0.emoji) || '•') : '⤵', nombre:partirEmoji(i.name).name };
+}
+function planMezcla(pl, R){
+  const total = planTotal(pl), mode = ui.pmode || 'cls';
   let segs;
   if (mode === 'cls') segs = CLS.map(([k, col]) => { const its = pl.items.filter(i => i.cls === k); return { name:k, color:col, v:its.reduce((a, i) => a + i.amount, 0), real:its.reduce((a, i) => a + R.r[i.id], 0) }; });
   else if (mode === 'flujo') { const f = pl.items.filter(isGastoItem), g = pl.items.filter(i => !isGastoItem(i));
@@ -131,12 +117,42 @@ function vPlan(p){
   else { const m = {}; for (const i of pl.items) { const k = i.acc || '_'; m[k] = m[k] || { name:accShort(i.acc), v:0, real:0 }; m[k].v += i.amount; m[k].real += R.r[i.id]; }
     segs = Object.values(m).sort((a, b) => b.v - a.v).map((s, k) => ({ ...s, color:serieColor(k) })); }
   segs = segs.filter(s => s.v > 0);
-  out += '<section class="card"><div class="card-h"><h2>Cómo se reparte</h2></div><div class="pills">' + [['cls','Clasificación'],['flujo','Flujo o guardado'],['acc','Por cuenta']].map(([k, l]) => '<button class="pill" data-pmode="' + k + '" aria-pressed="' + (mode === k) + '">' + l + '</button>').join('') + '</div>' +
+  return '<section class="card"><div class="card-h"><h2>Cómo se reparte</h2></div><div class="pills">' + [['cls','Clasificación'],['flujo','Flujo o guardado'],['acc','Por cuenta']].map(([k, l]) => '<button class="pill" data-pmode="' + k + '" aria-pressed="' + (mode === k) + '">' + l + '</button>').join('') + '</div>' +
     '<div class="pdonut">' + donut(segs, 132) + '<div class="plegend">' + segs.map(s => '<div><i style="background:' + s.color + '"></i><span class="nm">' + esc(s.name) + '</span><span class="num">' + money(s.v) + '</span><span class="pc num">' + Math.round(s.v / (pl.income || total || 1) * 100) + '%</span></div>').join('') + '</div></div>' +
     '<div>' + segs.map(s => { const pct = s.v ? s.real / s.v : 0;
       return '<div class="set"><div class="t"><b>' + esc(s.name) + '</b><span>' + money(s.real) + ' de ' + money(s.v) + ' ejecutado</span></div><span class="num ' + (pct > 1.001 ? 'neg' : '') + '">' + Math.round(pct * 100) + '%</span></div>'; }).join('') + '</div></section>';
+}
+/* lo que ningún rubro cubre */
+function planFuera(R){
+  if (!(R.out > 0 || R.fromSaved > 0)) return '';
+  const rows = Object.entries(R.outCats).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  return '<section class="card"><div class="card-h"><h2>Fuera del plan</h2><span class="aside num">' + money(R.out) + '</span></div>' +
+    '<p class="insight">' + (R.out > 0 ? 'Gastos en categorías que ningún rubro cubre.' : 'Todo tu gasto cae dentro de algún rubro.') + (R.fromSaved > 0 ? ' Además pagaste <b>' + money(R.fromSaved) + '</b> con tus ahorros.' : '') + '</p>' +
+    (rows.length ? '<div>' + rows.map(([id, v]) => { const c = cat(id); return '<div class="set"><div class="t"><b>' + esc(c ? c.emoji + ' ' + c.name : 'Sin categoría') + '</b></div><span class="num">' + money(v) + '</span></div>'; }).join('') + '</div>' : '') + '</section>';
+}
+function vPlan(p){
+  const pl = planFor(p);
+  let out = '<div class="hello"><h1>Tu <em>plan</em></h1><p>Lo que planeaste contra lo que pasó, del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>';
+  const metas = metasCard();
+  if (!pl) {
+    return out + planVacio() + metas;
+  }
+  const R = planReal(pl, p), N = daysIn(p), ti = todayIdx(p), today = iso(new Date());
+  const isCur = today >= p.s && today <= p.e, el = isCur ? (ti + 1) / N : 1;
+  const total = planTotal(pl);
+  const left = planQueda(pl, p, R);
+  const free = pl.income - total;
 
-  mk.push(out.length);
+  /* resumen */
+  out += '<section class="card glow"><div class="card-h"><span class="label">' + (isCur ? 'Te queda por gastar del plan' : 'Quedó sin gastar del plan') + '</span><button class="pill solid" data-pedit>Editar plan</button></div>' +
+    '<div class="big num ' + (left < 0 ? 'neg' : '') + '">' + (left < 0 ? '<small>−</small>' : '') + '<small>$</small>' + nf.format(Math.abs(left)) + '</div>' +
+    '<div class="flowbar" aria-hidden="true">' + CLS.map(([k, col]) => { const v = pl.items.filter(i => i.cls === k).reduce((a, i) => a + i.amount, 0); return v ? '<i style="width:' + (v / Math.max(total, pl.income) * 100).toFixed(1) + '%;background:' + col + '"></i>' : ''; }).join('') + '</div>' +
+    '<div class="stats3"><div><span>Ingreso del plan</span><b class="num">' + money(pl.income) + '</b></div><div><span>Ha entrado</span><b class="num ' + (R.inc >= pl.income ? 'pos' : '') + '">' + money(R.inc) + '</b></div>' +
+    '<div><span>' + (free >= 0 ? 'Sin asignar' : 'Asignas de más') + '</span><b class="num ' + (free < 0 ? 'neg' : '') + '">' + money(Math.abs(free)) + '</b></div></div></section>';
+
+  out += repartirCard(pl, p, R, isCur);
+
+  out += planMezcla(pl, R);
   /* rubros */
   out += '<section class="card p-rub"><div class="card-h"><h2>Rubros</h2><div class="pills">' + (isCur ? '<button class="pill solid" data-preac>Reacomodar</button>' : '') + '<button class="pill" data-padd>Agregar</button></div></div>';
   if (isCur) out += '<div class="legend"><span><i class="box" style="background:var(--brand)"></i>Gastado o guardado</span><span><span style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--muted)"></span>Dónde deberías ir hoy</span></div>';
@@ -145,13 +161,7 @@ function vPlan(p){
     const its = pl.items.filter(i => k === '_otros' ? !CLS.some(c => c[0] === i.cls) : i.cls === k); if (!its.length) continue;
     out += '<div class="pgroup"><i style="background:' + col + '"></i>' + (k === '_otros' ? 'Otros' : k) + '<span class="num">' + money(its.reduce((a, i) => a + i.amount, 0)) + '</span></div>';
     for (const i of its) {
-      const s = R.r[i.id], b = itemBudget(pl, i, p), mx = Math.max(b, s, 1) * 1.04, g = isGastoItem(i), ideal = g ? b * el : b;
-      let cls = '', msg;
-      if (!g) { msg = s >= b ? 'Guardado ✓' : s > 0 ? 'Faltan ' + money(b - s) : 'Por guardar'; cls = s >= b ? 'pos' : ''; }
-      else if (isFijo(i)) { [cls, msg] = fijoState(s, b); }
-      else if (s > b) { cls = 'neg'; msg = 'Te pasaste ' + money(s - b); }
-      else if (isCur && s > ideal * 1.1 && s > 0) { cls = 'warn'; msg = 'Vas rápido · quedan ' + money(b - s); }
-      else msg = 'Quedan ' + money(b - s);
+      const { s, b, g, ideal, cls, msg } = rubroEstado(pl, i, p, R), mx = Math.max(b, s, 1) * 1.04;
       const sobra = (g ? 'Gastado ' : 'Guardado ') + money(s) + ' de ' + money(b);
       const c0 = g ? cat(i.cats[0]) : null;
       out += '<button class="bullet pitem" ' + (g ? 'data-pbud' : 'data-pitem') + '="' + esc(i.id) + '"><div class="catline"><span class="em">' + esc(g ? ((c0 && c0.emoji) || '•') : '⤵') + '</span><span class="nm">' + esc(i.name) + '</span><span class="am num ' + cls + '">' + msg + '</span></div>' +
@@ -160,23 +170,8 @@ function vPlan(p){
     }
   }
   out += '</div></section>';
-  mk.push(out.length);
 
-  out += excCard(pl, p, R);
-  /* fuera del plan */
-  if (R.out > 0 || R.fromSaved > 0) {
-    const rows = Object.entries(R.outCats).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    out += '<section class="card"><div class="card-h"><h2>Fuera del plan</h2><span class="aside num">' + money(R.out) + '</span></div>' +
-      '<p class="insight">' + (R.out > 0 ? 'Gastos en categorías que ningún rubro cubre.' : 'Todo tu gasto cae dentro de algún rubro.') + (R.fromSaved > 0 ? ' Además pagaste <b>' + money(R.fromSaved) + '</b> con tus ahorros.' : '') + '</p>' +
-      (rows.length ? '<div>' + rows.map(([id, v]) => { const c = cat(id); return '<div class="set"><div class="t"><b>' + esc(c ? c.emoji + ' ' + c.name : 'Sin categoría') + '</b></div><span class="num">' + money(v) + '</span></div>'; }).join('') + '</div>' : '') + '</section>';
-  }
-
-  if (isDesk()) {
-    const seg = k => out.slice(mk[k], mk[k + 1] != null ? mk[k + 1] : out.length);
-    const hero = seg(0), rep = seg(1), mix = seg(2), rub = seg(3), side = seg(4);
-    return out.slice(0, mk[0]) + '<div class="pdesk"><div class="pd-top' + (rep ? '' : ' one') + '">' + hero + rep + '</div>' +
-      rub + '<div class="pd-r">' + mix + side + '</div>' + metas + '</div>';
-  }
+  out += excCard(pl, p, R) + planFuera(R);
   return out + metas;
 }
 

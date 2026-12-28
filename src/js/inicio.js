@@ -1,4 +1,4 @@
-/* Vistas: render general, filas de movimientos e Inicio (celular y tablero de computador). */
+/* Vistas: render general, filas de movimientos e Inicio. */
 function render(){
   if (billsAutoMatch()) setTimeout(save, 0);
   eyeSync();
@@ -11,12 +11,12 @@ function render(){
   const desk = isDesk() && TABLERO[ui.view], v = desk || { inicio:vInicio, analisis:vAnalisis, plan:vPlan, asistente:vAsistente, cuentas:vCuentas, personas:vPersonas, ajustes:vAjustes }[ui.view];
   tipHide();
   document.body.dataset.tono = TONO_VISTA[ui.view] || ui.view;
-  $('#main').innerHTML = '<div class="view v-' + ui.view + (desk ? ' tb' : '') + ((ui.view === 'inicio' || ui.view === 'plan') && isDesk() ? ' dashv' : '') + '"' + (ui.view === 'ajustes' && ui.setSec && !isDesk() ? ' data-tono="' + setTono(ui.setSec) + '"' : '') + '>' + v(p) + '</div>';
+  $('#main').innerHTML = '<div class="view v-' + ui.view + (desk ? ' tb' : '') + '"' + (ui.view === 'ajustes' && ui.setSec && !isDesk() ? ' data-tono="' + setTono(ui.setSec) + '"' : '') + '>' + v(p) + '</div>';
   cloudIcon();
   { const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = syncState; } }
   if (ui.view === 'ajustes' && ui.setFocus) { const i = document.getElementById('setq'); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) {} } }
   const pt = document.getElementById('ptitle'); if (pt) pt.textContent = { inicio:'Inicio', analisis:'Análisis', plan:'Plan', personas:'Personas', asistente:'Asistente', cuentas:'Cuentas', ajustes:'Ajustes' }[ui.view] || '';
-  if (desk) grAjustar();
+  if (desk) tbAjustar();
 }
 
 function txRow(t){
@@ -40,16 +40,16 @@ function txRow(t){
   return '<button class="row" data-tx="' + esc(t.id) + '">' + icon + '<div class="rmain"><b>' + esc(note || title) + (t.pending ? '<em class="tagp">' + (t.type === 'transferencia' ? 'por mover' : 'por confirmar') + '</em>' : '') + (t.grp ? '<em class="tagd">÷ dividido</em>' : '') + '</b><span>' + esc(note ? title : sub) + '</span></div><div class="ramt num"><span class="' + cls + '">' + amt + '</span>' + (note && sub ? '<small>' + esc(sub) + '</small>' : '') + '</div></button>';
 }
 
+const demoBanner = () => '<div class="banner"><span><b>Estos son datos de ejemplo</b> para que veas cómo funciona. Cuando quieras, arma tu Caudal con tus cuentas reales.</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="bienvenida">Configurar mi Caudal</button><button class="btn sm ghost" data-go="ajustes" data-sec="datos">Importar respaldo</button></span></div>';
 /* Inicio: registrar, el mes en tres carpetas, los avisos, los pagos que vienen y los movimientos. */
 function vInicio(p){
   const today = iso(new Date());
   const head = '<div class="hello"><h1>Hola' + (userName() ? ', ' + esc(userName()) : '') + '</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · <span style="white-space:nowrap">solo tu plata</span></p></div>';
   const pasos = pasosCard();
-  const demo = offlineBanner() + installBanner() + (!S.demo ? '' : '<div class="banner"><span><b>Estos son datos de ejemplo</b> para que veas cómo funciona. Cuando quieras, arma tu Caudal con tus cuentas reales.</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="bienvenida">Configurar mi Caudal</button><button class="btn sm ghost" data-go="ajustes" data-sec="datos">Importar respaldo</button></span></div>');
+  const demo = offlineBanner() + installBanner() + (S.demo ? demoBanner() : '');
   const notices = semanalCard() + inboxCard() + pendingCard() + movesCard() + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges());
   const bills = billsCard() + upcomingCard();
   let txs = S.transactions.filter(t => inP(t, p) && !hiddenTx(t));
-  if (isDesk()) return vInicioDesk(p, { head, demo:pasos + demo, notices, bills, txs });
   const f = ui.txf || 'todos';
   let out = '<section data-tono="movs" class="card" id="movs"><div class="card-h"><h2>Movimientos</h2><span class="aside">' + txs.length + ' en el periodo</span></div>' +
     buscarBarra() + '<div class="pills tipos">' + [['todos','Todos'],['ingreso','Ingresos'],['gasto','Gastos'],['transferencia','Transferencias']].map(([k, l]) => '<button class="pill" data-txf="' + k + '" aria-pressed="' + (f === k) + '">' + l + '</button>').join('') + '</div>';
@@ -74,17 +74,7 @@ function vInicio(p){
   return head.replace('<div class="hello">', '<div class="hello con"><div>').replace(/<\/div>$/, '</div><button type="button" class="btn sm" data-tono="asistente" data-smart="voz" aria-label="Registrar por voz">' + MIC + 'Por voz</button></div>') + demo + mesTiles(p) + pasos + notices + bills + out + '</section>';
 }
 
-/* ---------- computador: Inicio como tablero ----------
-   Mismas piezas que el celular, organizadas para pantalla ancha: indicadores arriba,
-   movimientos en tabla a la izquierda y el resumen del mes a la derecha. */
-function vInicioDesk(p, x){
-  return '<div class="dash">' +
-    '<div class="dhead">' + x.head + '</div>' +
-    '<div class="kpis">' + mesTiles(p) + '</div>' +
-    (x.demo || x.notices ? '<div class="dnotes">' + x.demo + x.notices + '</div>' : '') +
-    (x.bills ? '<div class="dside">' + x.bills + '</div>' : '') +
-    '<div class="dmain">' + movsDesk(p, x.txs) + '</div></div>';
-}
+/* ----- movimientos en tabla (Inicio en computador, tablero.js) ----- */
 function txCells(t){
   const a = accById(t.accountId), nm = id => { const z = accById(id); return z ? accShort(z.id) : '?'; };
   if (t.type === 'transferencia') return { ico:'⇄', desc:t.note || 'Transferencia', cat:t.lig ? 'Plata apartada' : 'Transferencia', acc:t.lig ? 'Se queda en ' + nm(t.toAccountId) : nm(t.accountId) + ' → ' + nm(t.toAccountId), amt:money(t.amount), cls:'mov' };
@@ -127,6 +117,6 @@ function movsDesk(p, txs){
     '<div class="mt-h"><span>Fecha</span><span>Descripción</span><span>Categoría</span><span>Cuenta</span><span style="text-align:right">Valor</span></div><div id="mtbody">' + movsBody(p, txs) + '</div></section>';
 }
 let MV = null;
-document.addEventListener('input', e => { if (e.target.id !== 'txq' || !MV) return; ui.txq = e.target.value; const b = document.getElementById('mtbody'); if (b) b.innerHTML = movsBody(MV.p, MV.txs); });
+document.addEventListener('input', e => { if (e.target.id !== 'txq' || !MV) return; ui.txq = e.target.value; const b = document.getElementById('mtbody'); if (b) { b.innerHTML = movsBody(MV.p, MV.txs); tbAjustar(); } });
 DESK_MQ.addEventListener ? DESK_MQ.addEventListener('change', () => render()) : DESK_MQ.addListener(() => render());
 window.addEventListener('scroll', () => document.body.classList.toggle('scrolled', window.scrollY > 40), { passive:true });

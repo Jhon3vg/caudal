@@ -97,6 +97,12 @@ function cuentasDonde(l, color){
   return '<div class="field"><span class="label">Dónde está</span><div>' + l.map(([a, v]) => { const pc = Math.max(0, v) / tot * 100;
     return '<button type="button" class="ctaparte" data-accsheet="' + esc(a.id) + '"><span class="l1"><span>' + esc(accShort(a.id)) + '</span><small>' + (v > 0 ? (pc < .5 ? '<1' : Math.round(pc)) + '%' : '') + '</small><b class="num' + (v < 0 ? ' neg' : '') + '">' + signo(v) + '</b></span><span class="ctaparte-b"><i style="width:' + pc.toFixed(1) + '%;background:' + color + '"></i></span></button>'; }).join('') + '</div></div>';
 }
+/* cada cuenta con su saldo y, en la barra, cuánto es tuyo y cuánto de otras personas */
+function cuentasPartes(r){
+  const l = r.tops.map(a => [a, tuyoYAjeno(r.b, r.aj, a, true)]).sort((x, y) => y[1].tot - x[1].tot), max = l.reduce((x, y) => x + Math.max(0, y[1].tot), 0) || 1, pc = v => (Math.max(0, v) / max * 100).toFixed(1) + '%';
+  return l.map(([a, x]) => '<button type="button" class="ctaparte" data-accsheet="' + esc(a.id) + '"><span class="l1"><span>' + esc(a.name) + '</span><small>' + (x.tot > 0 ? Math.round(x.tot / max * 100) + '%' : '') + '</small><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b></span>' +
+      '<span class="ctaparte-b"><i style="width:' + pc(x.tuyo) + ';background:' + PAL.turquesa + '"></i><i style="width:' + pc(x.ajeno) + ';background:' + PAL.rosado + '"></i></span></button>').join('');
+}
 /* detalle al tocar: total = en qué cuentas está y de quién es; disp = dónde está lo tuyo.
    "De otras personas" abre la hoja de Personas (personasVerSheet), que muestra lo mismo de la plata de otros */
 function cuentasVerSheet(k){
@@ -117,12 +123,10 @@ function cuentasVerSheet(k){
       (r.otros ? '<button type="button" class="btn ghost block" data-acomodar="">' + tipoIcono('transferencia') + 'Acomodar la plata</button>' : '') + '</div>', 'analisis'); }
   /* total: lo que cambió desde que empezó el periodo y cada cuenta con su parte tuya y de otros */
   const ayer = new Date(p.start); ayer.setDate(ayer.getDate() - 1); const b0 = balances(iso(ayer)), antes = r.vis.reduce((x, a) => x + (b0[a.id] || 0), 0), cambio = r.total - antes;
-  const l = r.tops.map(a => [a, tuyoYAjeno(b, aj, a, true)]).sort((x, y) => y[1].tot - x[1].tot), max = l.reduce((x, y) => x + Math.max(0, y[1].tot), 0) || 1, pc = v => (Math.max(0, v) / max * 100).toFixed(1) + '%';
   openSheet(cab('En tus cuentas', r.total, '', plural(r.tops.length, 'cuenta', 'cuentas')) +
     '<div>' + dato('Al empezar el periodo', signo(antes)) + dato('Cambio desde entonces', cambio ? money(cambio, true) : 'Sin cambio', cambio > 0 ? 'pos' : cambio < 0 ? 'gas' : '') + '</div>' +
     '<div class="field"><span class="label">Dónde está</span>' + (r.otros ? '<div class="legend"><span><i class="box" style="background:' + PAL.turquesa + '"></i>Tuyo</span><span><i class="box" style="background:' + PAL.rosado + '"></i>De otras personas</span></div>' : '') +
-    '<div>' + l.map(([a, x]) => '<button type="button" class="ctaparte" data-accsheet="' + esc(a.id) + '"><span class="l1"><span>' + esc(a.name) + '</span><small>' + (x.tot > 0 ? Math.round(x.tot / max * 100) + '%' : '') + '</small><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b></span>' +
-      '<span class="ctaparte-b"><i style="width:' + pc(x.tuyo) + ';background:' + PAL.turquesa + '"></i><i style="width:' + pc(x.ajeno) + ';background:' + PAL.rosado + '"></i></span></button>').join('') + '</div></div></div>', 'cuentas');
+    '<div>' + cuentasPartes(r) + '</div></div></div>', 'cuentas');
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-ctasver]'); if (b) cuentasVerSheet(b.dataset.ctasver); });
 function vCuentas(){
