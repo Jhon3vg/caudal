@@ -7,7 +7,7 @@
       termina en el total. Vibra al cambiar y frena suave. Al salir vuelve solo a su posición original.
    3. El segundo toque abre el detalle: en las categorías, su lista (catsSheet); en lo que queda o faltó, el suyo (mesSheet).
    El primer toque siempre es solo para girar, en cualquier parte del anillo (28 dic). El centro solo muestra el valor: tocarlo no hace nada.
-   Un punto en la unión marca el inicio, donde se ve el total. Tocar fuera o bajar por la pantalla lo desactiva. Solo lee. */
+   La separación más ancha marca el inicio, donde se ve el total. Tocar fuera o bajar por la pantalla lo desactiva. Solo lee. */
 const ARO = { ingreso:{ r:89, g:11, de:77, a:104 }, gasto:{ r:65, g:20, de:50, a:77 } }; /* radio, grosor y zona de toque */
 const ARO_MAX = 6; /* categorías antes de juntar en Otras */
 let GIRO = null; /* el anillo activo */
@@ -88,10 +88,10 @@ function giroActivar(k){
   if (tr) { const forma = tr.cloneNode(); forma.setAttribute('stroke', '#fff'); forma.removeAttribute('data-tramo'); capa.firstChild.appendChild(forma); tr.style.visibility = 'hidden'; }
   q.appendChild(capa);
   const re = q.querySelector('[data-resto]'); if (re) re.dataset.tr = P.length - 1;
-  /* el inicio: la separación de arriba se abre en un círculo pequeño con un punto. Gira con el anillo; ahí se engancha el total */
-  const ini = document.createElementNS(NS, 'g'), h = g * .13 + 1.9; ini.setAttribute('class', 'aro-ini');
-  ini.innerHTML = ((tr || re).nodeName === 'circle' ? '<path d="' + corte(0) + '" stroke="' + PAL.superficie + '" stroke-width="3.2"/>' : '') +
-    '<circle cx="100" cy="' + (100 - r) + '" r="' + h + '" fill="' + PAL.superficie + '"/><circle cx="100" cy="' + (100 - r) + '" r="' + (h * .52).toFixed(2) + '" fill="' + PAL.tinta + '"/>'; q.appendChild(ini);
+  /* el inicio: ahí la separación es más ancha que las demás y se ve el fondo, sin nada adentro (pedido de Yeferson). Gira con el anillo.
+     A cada lado toma como mucho un tercio de lo vecino, para no tapar un tramo mínimo */
+  const ini = document.createElementNS(NS, 'g'), lado = w => Math.min(3.1 / r * 180 / Math.PI, w * .35); ini.setAttribute('class', 'aro-ini');
+  ini.innerHTML = aroTrazo(aroArco(r, -lado(P[P.length - 1].w), lado(P[1].w)), g + 1.5, PAL.superficie); q.appendChild(ini);
   const marca = document.createElementNS(NS, 'path'); marca.setAttribute('class', 'aro-marca'); marca.setAttribute('d', 'M100 ' + y + 'l4 5.6h-8z');
   ['fill', 'stroke'].forEach(x => marca.setAttribute(x, PAL.tinta)); marca.setAttribute('stroke-width', '1.6'); marca.setAttribute('stroke-linejoin', 'round');
   const zona = sv.querySelector('[data-aro="' + k + '"]'); sv.insertBefore(marca, zona); marca.getBoundingClientRect(); sv.closest('.circ-g').dataset.activo = k;

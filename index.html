@@ -1129,7 +1129,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261228074916';
+const BUILD = '20261228080729';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -6343,7 +6343,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-mesv
       termina en el total. Vibra al cambiar y frena suave. Al salir vuelve solo a su posición original.
    3. El segundo toque abre el detalle: en las categorías, su lista (catsSheet); en lo que queda o faltó, el suyo (mesSheet).
    El primer toque siempre es solo para girar, en cualquier parte del anillo (28 dic). El centro solo muestra el valor: tocarlo no hace nada.
-   Un punto en la unión marca el inicio, donde se ve el total. Tocar fuera o bajar por la pantalla lo desactiva. Solo lee. */
+   La separación más ancha marca el inicio, donde se ve el total. Tocar fuera o bajar por la pantalla lo desactiva. Solo lee. */
 const ARO = { ingreso:{ r:89, g:11, de:77, a:104 }, gasto:{ r:65, g:20, de:50, a:77 } }; /* radio, grosor y zona de toque */
 const ARO_MAX = 6; /* categorías antes de juntar en Otras */
 let GIRO = null; /* el anillo activo */
@@ -6424,10 +6424,10 @@ function giroActivar(k){
   if (tr) { const forma = tr.cloneNode(); forma.setAttribute('stroke', '#fff'); forma.removeAttribute('data-tramo'); capa.firstChild.appendChild(forma); tr.style.visibility = 'hidden'; }
   q.appendChild(capa);
   const re = q.querySelector('[data-resto]'); if (re) re.dataset.tr = P.length - 1;
-  /* el inicio: la separación de arriba se abre en un círculo pequeño con un punto. Gira con el anillo; ahí se engancha el total */
-  const ini = document.createElementNS(NS, 'g'), h = g * .13 + 1.9; ini.setAttribute('class', 'aro-ini');
-  ini.innerHTML = ((tr || re).nodeName === 'circle' ? '<path d="' + corte(0) + '" stroke="' + PAL.superficie + '" stroke-width="3.2"/>' : '') +
-    '<circle cx="100" cy="' + (100 - r) + '" r="' + h + '" fill="' + PAL.superficie + '"/><circle cx="100" cy="' + (100 - r) + '" r="' + (h * .52).toFixed(2) + '" fill="' + PAL.tinta + '"/>'; q.appendChild(ini);
+  /* el inicio: ahí la separación es más ancha que las demás y se ve el fondo, sin nada adentro (pedido de Yeferson). Gira con el anillo.
+     A cada lado toma como mucho un tercio de lo vecino, para no tapar un tramo mínimo */
+  const ini = document.createElementNS(NS, 'g'), lado = w => Math.min(3.1 / r * 180 / Math.PI, w * .35); ini.setAttribute('class', 'aro-ini');
+  ini.innerHTML = aroTrazo(aroArco(r, -lado(P[P.length - 1].w), lado(P[1].w)), g + 1.5, PAL.superficie); q.appendChild(ini);
   const marca = document.createElementNS(NS, 'path'); marca.setAttribute('class', 'aro-marca'); marca.setAttribute('d', 'M100 ' + y + 'l4 5.6h-8z');
   ['fill', 'stroke'].forEach(x => marca.setAttribute(x, PAL.tinta)); marca.setAttribute('stroke-width', '1.6'); marca.setAttribute('stroke-linejoin', 'round');
   const zona = sv.querySelector('[data-aro="' + k + '"]'); sv.insertBefore(marca, zona); marca.getBoundingClientRect(); sv.closest('.circ-g').dataset.activo = k;
