@@ -21,8 +21,8 @@ const tbRubro = (e, attrs) => '<button type="button" class="tb-r" ' + attrs + '>
 function tbInicio(p){
   const m = mesDatos(p), anota = '<div class="busca" data-tono="asistente"><button type="button" class="busca-t" data-smart="texto">' + SPARK + '<span>Anota un movimiento…</span></button><button type="button" class="busca-f" data-smart="voz" aria-label="Registrar por voz">' + MIC + '</button></div>';
   return tbCab('Hola' + (userName() ? ', ' + esc(userName()) : ''), 'Solo tu plata', anota) + offlineBanner() + installBanner() + (S.demo ? demoBanner() : '') +
-    tbTiles([tbTile('green', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'), tbTile('coral', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'),
-      tbTile(m.queda < 0 ? 'naranja' : 'turquesa', m.queda < 0 ? (m.inc ? 'Gastaste de más' : 'Gastado sin ingresos') : m.actual ? 'Te queda' : 'Te quedó', money(Math.abs(m.queda)), m.actual ? 'día ' + (m.ti + 1) + ' de ' + m.N : 'periodo cerrado', 'data-mesver="queda"')]) +
+    tbTiles([tbTile('blanco', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'), tbTile('rojo', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'),
+      tbTile(m.queda < 0 ? 'falta' : 'gris', m.queda < 0 ? (m.inc ? 'Gastaste de más' : 'Gastado sin ingresos') : m.actual ? 'Te queda' : 'Te quedó', money(Math.abs(m.queda)), m.actual ? 'día ' + (m.ti + 1) + ' de ' + m.N : 'periodo cerrado', 'data-mesver="queda"')]) +
     tbFila([pasosCard()], 'libre') + tbFila([semanalCard()], 'libre') + tbFila([inboxCard(), pendingCard(), movesCard()], 'libre') + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges()) +
     tbFila([movsDesk(p, S.transactions.filter(t => inP(t, p) && !hiddenTx(t))), tbPorPagar()], 'dos-uno movs');
 }
@@ -62,8 +62,8 @@ const tbCifra = (n, v, sub, cls) => '<div><span>' + n + '</span><b class="num' +
 function tbCuentas(){
   const r = cuentasReparto(), aparte = r.apartado + Math.max(0, r.debe);
   return tbCab('Cuentas', '', (aiOn() ? '<button type="button" class="pill" data-foto>Cuadrar con captura</button>' : '') + (ajenaTotales().suya ? '<button type="button" class="pill" data-acomodar="">Acomodar la plata</button>' : '') + '<button type="button" class="pill" aria-pressed="true" data-newacc>+ Nueva cuenta</button>') +
-    tbTiles([tbTile('lila', 'En tus cuentas', signo(r.total), aparte > 0 ? money(aparte) + ' ' + [r.apartado ? 'apartado' : '', r.debe > 0 ? 'por pagar' : ''].filter(Boolean).join(' y ') : plural(r.tops.length, 'cuenta activa', 'cuentas activas'), 'data-ctasver="total"'),
-      tbTile('turquesa', 'Disponible tuyo', signo(r.disp), r.disp === r.total ? 'todo es tuyo' : 'lo que puedes usar', 'data-ctasver="disp"'), tbTile('rosado', 'De otras personas', money(r.otros), r.otros ? 'está en tus cuentas' : 'no guardas plata de nadie', 'data-persver="cuentas"')]) +
+    tbTiles([tbTile('blanco', 'En tus cuentas', signo(r.total), aparte > 0 ? money(aparte) + ' ' + [r.apartado ? 'apartado' : '', r.debe > 0 ? 'por pagar' : ''].filter(Boolean).join(' y ') : plural(r.tops.length, 'cuenta activa', 'cuentas activas'), 'data-ctasver="total"'),
+      tbTile('humo', 'Disponible tuyo', signo(r.disp), r.disp === r.total ? 'todo es tuyo' : 'lo que puedes usar', 'data-ctasver="disp"'), tbTile('gris', 'De otras personas', money(r.otros), r.otros ? 'está en tus cuentas' : 'no guardas plata de nadie', 'data-persver="cuentas"')]) +
     (r.tops.length ? '<div class="tb-cc"><div class="tb-pila">' + r.tops.map((a, i) => { const x = tuyoYAjeno(r.b, r.aj, a, true);
         return '<button type="button" class="folder tb-cta" style="--i:' + i % 2 + '" data-ctalado="' + esc(a.id) + '" aria-pressed="' + (a.id === ctaVista(r)) + '"><span class="ctan" title="' + esc(a.name) + '">' + esc(a.name) + '</span><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b></button>'; }).join('') + '</div><section class="card tb-panel" id="ctapanel">' + ctaPanel(ctaVista(r), r) + '</section></div>'
       : '<section class="card"><p class="insight">Aún no tienes cuentas. Agrega dónde guardas tu plata: efectivo, Nequi, tu banco…</p></section>') +
@@ -87,8 +87,8 @@ function tbPersonas(){
   const l = personasLista(), ab = l.filter(personaAbierta), paz = l.filter(x => !personaAbierta(x) && x.key !== '_'), s = k => ab.reduce((a, x) => a + x[k], 0), n = k => plural(ab.filter(x => x[k] > 0).length, 'persona', 'personas');
   const AT = ajenaTotales(), enC = cuentasReparto().otros;
   return tbCab('Personas', 'Con quién tienes plata pendiente', (AT.suya ? '<button type="button" class="pill" data-acomodar="">Acomodar la plata</button>' : '') + '<button type="button" class="pill" aria-pressed="true" data-dnueva>+ Nuevo</button>') + deudasCierre() +
-    tbTiles([tbTile('coral', 'Le debes', money(s('debes')), s('debes') ? 'a ' + n('debes') : 'no le debes a nadie', 'data-persver="debes"'), tbTile('green', 'Te deben', money(s('teDebe')), s('teDebe') ? n('teDebe') : 'nadie te debe', 'data-persver="teDebe"'),
-      tbTile('rosado', 'Tienes de otras personas', money(s('suya')), !s('suya') ? 'no guardas plata de nadie' : enC === s('suya') ? 'está en tus cuentas' : money(enC) + ' en tus cuentas', 'data-persver="suya"')]) +
+    tbTiles([tbTile('rojo', 'Le debes', money(s('debes')), s('debes') ? 'a ' + n('debes') : 'no le debes a nadie', 'data-persver="debes"'), tbTile('blanco', 'Te deben', money(s('teDebe')), s('teDebe') ? n('teDebe') : 'nadie te debe', 'data-persver="teDebe"'),
+      tbTile('gris', 'Tienes de otras personas', money(s('suya')), !s('suya') ? 'no guardas plata de nadie' : enC === s('suya') ? 'está en tus cuentas' : money(enC) + ' en tus cuentas', 'data-persver="suya"')]) +
     ajenaDesglose(AT, enC) + personasSobrantes() +
     tbFila(['<section class="card"><div class="card-h"><h2>Pendientes</h2>' + (ab.length ? '<span class="aside">' + deudasConteo() + '</span>' : '') + '</div>' + (ab.length ? '<div class="prows">' + ab.map(personaFila).join('') + '</div>' : '<div class="empty"><span>No tienes nada pendiente con nadie. Con <b>+ Nuevo</b> registras lo que debes, lo que prestaste o la plata que te dejaron.</span></div>') + '</section>'], 'libre') +
     tbFila([paz.length ? '<section class="card"><div class="card-h"><h2>A paz y salvo</h2><span class="aside">' + paz.length + '</span></div><div class="prows">' + paz.map(personaFila).join('') + '</div></section>' : ''], 'libre');
@@ -101,9 +101,9 @@ function tbPlan(p){
   const clase = (k, col, its) => { if (!its.length) return ''; const n = its.length, c = n < 4 ? n : n % 3 === 1 ? 2 : 3;
     return '<section class="card"><div class="card-h"><h2><i class="tb-cls" style="background:' + col + '"></i>' + k + '</h2><span class="aside num">' + money(its.reduce((a, i) => a + (R.r[i.id] || 0), 0)) + ' de ' + money(its.reduce((a, i) => a + itemBudget(pl, i, p), 0)) + '</span></div><div class="tb-rs" style="--n:' + c + '">' + its.map(i => tbRubro(rubroEstado(pl, i, p, R), (isGastoItem(i) ? 'data-pbud="' : 'data-pitem="') + esc(i.id) + '"')).join('') + '</div></section>'; };
   return tbCab('Plan', 'Lo que planeaste contra lo que pasó', (cur ? '<button type="button" class="pill" data-preac>Reacomodar</button>' : '') + '<button type="button" class="pill" data-padd>+ Rubro</button><button type="button" class="pill" aria-pressed="true" data-pedit>Editar plan</button>') +
-    tbTiles([tbTile(left < 0 ? 'naranja' : 'turquesa', cur ? 'Te queda por gastar' : 'Quedó sin gastar', signo(left), cur ? 'día ' + (todayIdx(p) + 1) + ' de ' + daysIn(p) : 'periodo cerrado'), tbTile('amarillo', 'Ingreso del plan', money(pl.income), 'cada mes'),
-      tbTile('green', 'Ha entrado', money(R.inc), pl.income ? pctDe(R.inc, pl.income) + '% de lo planeado' : ''), tbTile(libre < 0 ? 'naranja' : 'amarillo', libre < 0 ? 'Asignas de más' : 'Sin asignar', money(Math.abs(libre)), libre ? (libre < 0 ? 'supera tu ingreso' : 'aún sin destino') : 'todo tiene destino')]) +
-    tbFila([repartirCard(pl, p, R, cur), planMezcla(pl, R)], 'libre') + CLS.map(([k, col]) => clase(k, col, pl.items.filter(i => i.cls === k))).join('') + clase('Otros', PAL.gris, pl.items.filter(i => !CLS.some(c => c[0] === i.cls))) +
+    tbTiles([tbTile(left < 0 ? 'falta' : 'gris', cur ? 'Te queda por gastar' : 'Quedó sin gastar', signo(left), cur ? 'día ' + (todayIdx(p) + 1) + ' de ' + daysIn(p) : 'periodo cerrado'), tbTile('humo', 'Ingreso del plan', money(pl.income), 'cada mes'),
+      tbTile('blanco', 'Ha entrado', money(R.inc), pl.income ? pctDe(R.inc, pl.income) + '% de lo planeado' : ''), tbTile(libre < 0 ? 'falta' : 'humo', libre < 0 ? 'Asignas de más' : 'Sin asignar', money(Math.abs(libre)), libre ? (libre < 0 ? 'supera tu ingreso' : 'aún sin destino') : 'todo tiene destino')]) +
+    tbFila([repartirCard(pl, p, R, cur), planMezcla(pl, R)], 'libre') + CLS.map(([k, col]) => clase(k, col, pl.items.filter(i => i.cls === k))).join('') + clase('Otros', PAL.queda, pl.items.filter(i => !CLS.some(c => c[0] === i.cls))) +
     tbFila([excCard(pl, p, R), planFuera(R), metasCard()], 'libre');
 }
 

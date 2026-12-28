@@ -1,5 +1,5 @@
-/* El círculo del periodo (Análisis): dos anillos a la misma escala. Afuera lo que entró (verde); adentro lo que salió
-   (rojo) y lo que queda (turquesa). Si salió más de lo que entró, al de afuera le falta un pedazo: lo que faltó (naranja).
+/* El círculo del periodo (Análisis): dos anillos a la misma escala. Afuera lo que entró (blanco); adentro lo que salió
+   (rojo) y lo que queda (gris). Si salió más de lo que entró, al de afuera le falta un pedazo: lo que faltó (rojo apagado).
    Interacción (pedido de Yeferson, 27 dic):
    1. Un toque en un anillo lo activa. Sin activarlo no se mueve nada, así no estorba al bajar por la pantalla.
    2. Activado gira entero, con su mismo dibujo (también lo que queda o faltó): solo aparecen cortes finos entre categorías y un
@@ -46,10 +46,10 @@ function mesCirculo(p){
   return '<section class="card circ"><div class="card-h"><h2>Cómo va el periodo</h2><em class="est ' + e.k + '">' + e.t + '</em></div>' +
     '<div class="circ-g"><svg viewBox="-4 -4 208 208" role="img" aria-label="' + (m.inc ? 'Salió el ' + m.pct + '% de lo que entró' : 'Sin ingresos en el periodo') + '">' +
     '<circle cx="100" cy="100" r="50" fill="transparent"/>' +
-    anillo('ingreso', [{ v:m.inc, c:PAL.verde }, { v:sobra ? 0 : -m.queda, c:PAL.naranja, k:'queda' }]) + anillo('gasto', [{ v:m.exp, c:PAL.coral }, { v:sobra ? m.queda : 0, c:PAL.turquesa, k:'queda' }]) +
+    anillo('ingreso', [{ v:m.inc, c:PAL.blanco }, { v:sobra ? 0 : -m.queda, c:PAL.falta, k:'queda' }]) + anillo('gasto', [{ v:m.exp, c:PAL.rojo }, { v:sobra ? m.queda : 0, c:PAL.queda, k:'queda' }]) +
     '</svg><div class="circ-c" aria-live="polite">' + circCentro(m) + '</div></div>' +
     (m.inc || m.exp ? '<p class="circ-t">' + CIRC_T + '</p>' : '') +
-    '<div class="circ-l">' + dat('ingreso', 'green', 'Entró', money(m.inc), m.inc ? '100%' : '–') + dat('gasto', 'coral', 'Salió', money(m.exp), pc(m.exp)) + dat('queda', sobra ? 'turquesa' : 'naranja', sobra ? 'Queda' : 'Faltó', money(Math.abs(m.queda)), pc(Math.abs(m.queda))) + '</div>' +
+    '<div class="circ-l">' + dat('ingreso', 'blanco', 'Entró', money(m.inc), m.inc ? '100%' : '–') + dat('gasto', 'rojo', 'Salió', money(m.exp), pc(m.exp)) + dat('queda', sobra ? 'gris' : 'rojo', sobra ? 'Queda' : 'Faltó', money(Math.abs(m.queda)), pc(Math.abs(m.queda))) + '</div>' +
     '<p class="insight">' + e.d + (vs ? ' Gasto: ' + vs + '.' : '') + '</p></section>';
 }
 const CIRC_T = 'Toca un anillo para girarlo';

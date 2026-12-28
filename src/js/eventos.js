@@ -1,8 +1,7 @@
 /* Eventos generales, navegación, privacidad y arranque de la app. */
 let toastT;
-/* el aviso lleva el color de lo que pasó, con el mismo código de toda la app: sale (rojo) gastos y lo que quedas debiendo,
-   entra (verde) solo lo que entra, movs (azul) plata que cambia de cuenta, personas (rosado) plata de otros, y el de cada sección.
-   Sin tono es general (blanco); lo que no se pudo o falta va en naranja */
+/* el aviso lleva el color de lo que pasó: rojo (sale) gastos y lo que quedas debiendo, gris (movs, personas) plata que cambia
+   de cuenta y plata de otros, y blanco lo demás. Lo que no se pudo o falta también va en rojo */
 const TOAST_ALERTA = /^(No |Elige|Escribe|Arma |Cuadra el|Hay cambios|Esa deuda|Esta deuda|Este (navegador|celular|recibo)|Ya (tienes|repartiste))/;
 function toast(m, ms, tono){ const t = $('#toast'); t.dataset.tono = TOAST_ALERTA.test(m) ? 'avisos' : tono || 'general'; t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 2000); }
 function scrollMovs(){ requestAnimationFrame(() => { const m = document.getElementById('movs'); if (m) window.scrollTo({ top:m.getBoundingClientRect().top + window.scrollY - 70, behavior:'smooth' }); }); }
@@ -136,9 +135,9 @@ $('#scrim').addEventListener('click', closeSheet);
 function menuSheet(){
   const ir = (v, color, icono, nombre, que) => '<button type="button" class="folder franja c-' + color + '" data-menugo="' + v + '"><span class="fico">' + icono + '</span><span class="t"><b>' + nombre + '</b><span>' + que + '</span></span>' + CHEV + '</button>';
   openSheet('<div class="sheet-h"><b id="sheet-title">Más secciones</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="franjas">' +
-    ir('plan', 'amarillo', ICO('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'), 'Plan', 'Ponle límite a tus gastos y mira cuánto te queda') +
-    ir('asistente', 'fucsia', ICO('<path d="M5 18.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5z"/>'), 'Asistente', 'Pregúntale por tu plata y te responde') +
-    ir('ajustes', 'plata', ICO('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'), 'Ajustes', 'Cuentas, categorías, avisos, clave y copias') + '</div>');
+    ir('plan', 'rojo', ICO('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'), 'Plan', 'Ponle límite a tus gastos y mira cuánto te queda') +
+    ir('asistente', 'blanco', ICO('<path d="M5 18.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5z"/>'), 'Asistente', 'Pregúntale por tu plata y te responde') +
+    ir('ajustes', 'gris', ICO('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'), 'Ajustes', 'Cuentas, categorías, avisos, clave y copias') + '</div>');
 }
 document.addEventListener('click', e => {
   if (e.target.closest('#menubtn')) return menuSheet();

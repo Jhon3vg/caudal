@@ -46,8 +46,8 @@ function vPersonas(){
   const s = k => ab.reduce((a, p) => a + p[k], 0);
   const AT = ajenaTotales(), enCuentas = cuentasOrden().reduce((a, c) => a + ((ajenaPorCuenta(balances())[c.id] || {}).v || 0), 0);
   let h = '<div class="hello con"><div><h1>Personas</h1><p>Con quién tienes plata pendiente</p></div><button type="button" class="btn sm" data-dnueva>+ Nuevo</button></div>' + deudasCierre() +
-    '<div class="tiles">' + carpeta('coral', tipoIcono('gasto', 20), money(s('debes')), 'Le debes', 'data-persver="debes"') + carpeta('green', tipoIcono('ingreso', 20), money(s('teDebe')), 'Te deben', 'data-persver="teDebe"') +
-    carpeta('rosado wide', ICO_BILLETERA, money(s('suya')), 'Tienes de otras personas', 'data-persver="suya"') + '</div>' +
+    '<div class="tiles">' + carpeta('rojo', tipoIcono('gasto', 20), money(s('debes')), 'Le debes', 'data-persver="debes"') + carpeta('blanco', tipoIcono('ingreso', 20), money(s('teDebe')), 'Te deben', 'data-persver="teDebe"') +
+    carpeta('gris wide', ICO_BILLETERA, money(s('suya')), 'Tienes de otras personas', 'data-persver="suya"') + '</div>' +
     ajenaDesglose(AT, enCuentas) + personasSobrantes();
   h += '<section class="card"><div class="card-h"><h2>' + (ab.length ? 'Pendientes' : 'Personas') + '</h2>' + (ab.length ? '<span class="aside">' + deudasConteo() + '</span>' : '') + '</div>';
   if (ab.length) h += '<div class="prows">' + ab.map(personaFila).join('') + '</div>';
@@ -72,7 +72,7 @@ function personasVerSheet(k0){
   const suyas = k === 'suya' && l.length;
   if (suyas) { const m = {}, AT = ajenaTotales(); for (const x of ajenaPersonas().values()) for (const id in x.acc) if (x.acc[id]) m[id] = (m[id] || 0) + x.acc[id];
     const vis = new Set(cuentasOrden().map(a => a.id)), ids = Object.keys(m), ocultas = ids.filter(id => !vis.has(id)).reduce((s, id) => s + m[id], 0);
-    h += cuentasDonde(ids.filter(id => vis.has(id)).map(id => [accById(id), m[id]]), PAL.rosado) + (AT.fuera || ocultas ? '<div>' + (AT.fuera ? dato('Prestada a otra persona', money(AT.fuera)) : '') + (ocultas ? dato('En cuentas ocultas', money(ocultas)) : '') +
+    h += cuentasDonde(ids.filter(id => vis.has(id)).map(id => [accById(id), m[id]]), PAL.gris) + (AT.fuera || ocultas ? '<div>' + (AT.fuera ? dato('Prestada a otra persona', money(AT.fuera)) : '') + (ocultas ? dato('En cuentas ocultas', money(ocultas)) : '') +
       (solo ? dato('Es de ellos en total', money(total)) : '') + '</div>' : ''); }
   if (l.length) h += (suyas ? '<div class="field"><span class="label">De quién es</span>' : '') + '<div>' + l.map(p => { const its = p.items.filter(it => it.falta && DEU_KIND[k](it)), desde = its.map(it => it.t.date).sort()[0];
     return '<div class="pver"><button type="button" class="pver-t" data-persona="' + esc(p.key) + '"><span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t"><b>' + esc(p.nombre) + '</b><span>' + (its.length > 1 ? its.length + ' desde el ' : 'Desde el ') + (desde ? fmtShort(parseISO(desde)) : '') + '</span></span><b class="num">' + money(p[k]) + '</b></button>' +
@@ -81,7 +81,7 @@ function personasVerSheet(k0){
   openSheet(h + '<button type="button" class="btn ' + (l.length ? 'ghost ' : '') + 'block" data-dnueva="' + V.nuevo + '">' + V.nt + '</button></div>', 'personas');
 }
 /* un solo valor: todo lo que tienes pendiente con la persona (lo que le debes más lo suyo que tienes); cuánto es de cada cosa se ve al
-   abrirla. Lo que te debe es otra cosa y va aparte (pedido de Yeferson, 28 dic). Rojo si le debes algo, rosado si solo tienes plata suya */
+   abrirla. Lo que te debe es otra cosa y va aparte (pedido de Yeferson, 28 dic). Rojo si le debes algo, gris si solo tienes plata suya */
 function personaFila(p){
   const abierta = personaAbierta(p), v = [['Pendiente', p.debes + p.suya, p.debes ? 'gas' : 'per'], ['Te debe', p.teDebe, 'pos']].filter(x => x[1]);
   return '<button class="prow" data-persona="' + esc(p.key) + '"><span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t"><b>' + esc(p.nombre) + '</b>' +
@@ -143,8 +143,8 @@ function personaSheet(key){
   /* dónde está su plata: suma exactamente lo que tienes suyo */
   const fila = (txt, v, mover) => '<div class="set"><div class="t"><b>' + txt + '</b></div><span class="num">' + money(v) + '</span>' + (mover ? '<button type="button" class="pill" data-acomodar="' + esc(p.key + '|' + mover) + '">Mover</button>' : '') + '</div>';
   const donde = AP && p.suya > 0 ? Object.keys(AP.acc).map(id => fila(esc(accShort(id)), AP.acc[id], id)).join('') + (AP.fuera ? fila('Prestada a otra persona', AP.fuera) : '') : '';
-  /* colores (28 dic, sin saturar): solo lo que cambia algo con la persona: rojo le quedas debiendo, rosado te dejó plata, verde te debe,
-     azul su plata cambió de cuenta. Pagos, devoluciones y cobros son cosas cerradas: en blanco, con el visto verde.
+  /* colores (28 dic, sin saturar): solo lo que cambia algo con la persona: rojo le quedas debiendo, gris te dejó plata, blanco te debe,
+     gris su plata cambió de cuenta. Pagos, devoluciones y cobros son cosas cerradas: en blanco, con su visto.
      El comentario es el título; qué fue queda debajo */
   for (const x of ev) if (x.kind && x.nota) { const c = x.nota; x.nota = x.txt; x.txt = c; }
   ev.sort((a, b) => b.d.localeCompare(a.d) || b.ts - a.ts);

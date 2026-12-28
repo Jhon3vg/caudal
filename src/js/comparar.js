@@ -22,7 +22,7 @@ function mismoDiaSheet(){
   const p = period(ui.offset), m = mesDatos(p), prevs = previosConDatos(6), l = [[p, m.exp]].concat(prevs.map(q => [q, totalsTuyo(hastaMismoDia(m, q)).exp])), mx = Math.max(1, ...l.map(x => x[1])), prom = prevs.length ? l.slice(1).reduce((s, x) => s + x[1], 0) / prevs.length : 0;
   openSheet('<div class="sheet-h"><b id="sheet-title">' + (m.actual ? 'Hasta el día ' + (m.ti + 1) : 'Tus últimos periodos') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     '<section class="card glow"><span class="label">Lo que sueles gastar' + (m.actual ? ' hasta este día' : ' en un periodo') + '</span><div class="tile-v num">' + aprox(prom) + '</div><span class="tile-s">promedio de ' + plural(prevs.length, 'periodo', 'periodos') + '</span></section><div>' +
-    l.map(([q, v], i) => '<div class="ctaparte"><span class="l1"><span>' + esc(pLabel(q)) + '</span><small>' + (i ? '' : 'este periodo') + '</small><b class="num' + (i ? '' : ' gas') + '">' + money(v) + '</b></span><span class="ctaparte-b"><i style="width:' + (v / mx * 100).toFixed(1) + '%;background:' + (i ? PAL.gris : PAL.rosa) + '"></i></span></div>').join('') + '</div></div>', 'sale');
+    l.map(([q, v], i) => '<div class="ctaparte"><span class="l1"><span>' + esc(pLabel(q)) + '</span><small>' + (i ? '' : 'este periodo') + '</small><b class="num' + (i ? '' : ' gas') + '">' + money(v) + '</b></span><span class="ctaparte-b"><i style="width:' + (v / mx * 100).toFixed(1) + '%;background:' + (i ? PAL.gris : PAL.rojo) + '"></i></span></div>').join('') + '</div></div>', 'sale');
 }
 
 /* ----- Dónde cuidarte -----
@@ -54,7 +54,7 @@ function cuidarFilas(l, p){
     return '<button type="button" class="cui" ' + (pl ? 'data-pbud' : 'data-cs') + '="' + esc(x.id) + '"><span class="cui-n"><span class="em">' + esc(x.ico) + '</span><b>' + esc(x.n) + '</b><span class="num ' + (ya && !x.usual ? 'neg' : 'warn') + '">' + msg + '</span></span>' +
       '<span class="cui-b"><i class="cui-p" style="width:' + w(x.cierre) + '"></i><i class="cui-s" style="width:' + w(x.s) + '"></i><u style="left:' + w(x.tope) + '"></u></span>' +
       '<span class="cui-m num"><span>Llevas ' + money(x.s) + '</span><span>' + (vivo && x.cierre > x.s * 1.01 ? 'al cierre ' + short(x.cierre) + ' · ' : '') + (x.usual ? 'normal ' : 'límite ') + short(x.tope) + '</span></span></button>'; }).join('') + '</div>' +
-    '<div class="legend"><span><i class="box" style="background:var(--warn)"></i>Llevas</span>' + (vivo ? '<span><i class="box" style="background:color-mix(in srgb,var(--warn) 34%,var(--surface-3))"></i>Al cierre</span>' : '') + '<span><i style="width:2px;height:12px;border:0;background:var(--ink)"></i>' + (l.every(x => x.usual) ? 'Lo normal' : l.some(x => x.usual) ? 'Límite o lo normal' : 'Límite') + '</span></div>';
+    '<div class="legend"><span><i class="box" style="background:var(--rojo)"></i>Llevas</span>' + (vivo ? '<span><i class="box" style="background:color-mix(in srgb,var(--rojo) 34%,var(--surface-3))"></i>Al cierre</span>' : '') + '<span><i style="width:2px;height:12px;border:0;background:var(--ink)"></i>' + (l.every(x => x.usual) ? 'Lo normal' : l.some(x => x.usual) ? 'Límite o lo normal' : 'Límite') + '</span></div>';
 }
 function cuidarSheet(){ const p = period(ui.offset); openSheet('<div class="sheet-h"><b id="sheet-title">Dónde cuidarte</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' + cuidarFilas(cuidarDatos(p), p) + '</div>', 'avisos'); }
 function cuidarCard(p, max){

@@ -190,9 +190,9 @@ function setSync(st, msg){
   const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = st; }
 }
 /* ícono de nube del celular según el estado de la sincronización */
-/* el estado de tus datos es el ícono de la app en pequeño: verde sincronizado, naranja subiendo o por subir, rojo sin conexión,
-   gris si solo está en este dispositivo (pedido de Yeferson, 28 dic). Tocarlo dice qué pasa y reintenta */
-const LOGO_ESTADO = LOGO.replace(PAL.verde, 'currentColor');
+/* el estado de tus datos es el ícono de la app en pequeño: blanco sincronizado, gris subiendo o por subir, rojo sin conexión,
+   gris oscuro si solo está en este dispositivo (pedido de Yeferson, 28 dic). Tocarlo dice qué pasa y reintenta */
+const LOGO_ESTADO = LOGO.replace(PAL.rojo, 'currentColor');
 function cloudIcon(){
   const b = document.getElementById('cloudst'); if (!b) return;
   const st = syncState || 'local'; if (b.dataset.st === st && b.innerHTML) { b.setAttribute('aria-label', syncText()); return; }

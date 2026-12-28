@@ -17,8 +17,6 @@ const SET_SECS = [
   { id:'categorias', tono:'analisis', t:'Categorías', k:'categorias subcategorias gastos ingresos editar renombrar nombre emoji nueva crear ocultar eliminar borrar orden unir juntar mover tipo',
     i:SI('<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'),
     s:() => { const n = t => S.categories.filter(c => !c.parentId && !c.hidden && c.type === t).length; return n('gasto') + ' de gasto · ' + n('ingreso') + ' de ingreso'; } },
-  { id:'colores', tono:'ajustes', t:'Colores', k:'color codigo leyenda significado que significa verde rojo azul morado turquesa rosado amarillo naranja fucsia plata cobre gris',
-    i:SI('<path d="M12 3.5s6.5 6.6 6.5 11a6.5 6.5 0 0 1-13 0c0-4.4 6.5-11 6.5-11z"/>'), s:() => 'Qué significa cada color' },
   { id:'presupuesto', tono:'plan', t:'Presupuesto', k:'presupuesto limite meta ingresos plan',
     i:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'),
     s:() => (S.plans || []).length ? 'Límites en tu Plan' : money(expenseBudgetTotal()) + ' al mes' },
@@ -39,20 +37,6 @@ const SET_SECS = [
 ];
 const setTono = id => (SET_SECS.find(x => x.id === id) || {}).tono || 'ajustes';
 const setSecs = () => SET_SECS.filter(x => !x.show || x.show());
-/* referencia de colores (solo se lee): tono de styles.css, nombre del color, a qué corresponde y dónde se ve */
-const COLORES = [
-  ['entra', 'Verde', 'Ingresos', 'Lo que entra, registrar y lo que ya quedó listo'],
-  ['sale', 'Rojo', 'Egresos', 'Lo que sale'],
-  ['movs', 'Azul', 'Movimientos', 'Transferencias entre tus cuentas e historial'],
-  ['cuentas', 'Morado', 'Cuentas', 'Tus cuentas y sus saldos'],
-  ['analisis', 'Turquesa', 'Análisis', 'Categorías, lo que te queda y lo disponible'],
-  ['personas', 'Rosado', 'Personas', 'Lo pendiente con cada quien y la plata de otros'],
-  ['plan', 'Amarillo', 'Plan', 'Rubros y presupuestos'],
-  ['avisos', 'Naranja', 'Avisos', 'Servicios por pagar, pendientes y lo que faltó'],
-  ['asistente', 'Fucsia', 'Asistente', 'Inteligencia artificial y registro por voz'],
-  ['ajustes', 'Plata', 'Ajustes', 'Configuración de la app'],
-  ['general', 'Blanco', 'General', 'Todos y lo que no es de un tema'],
-];
 function setSecBody(id){
   if (id === 'general') { const sm = S.settings.periodMode === 'sueldo', sc = salaryCat(), p0 = period(0);
     return '<section class="card"><div class="card-h"><h2>Tú</h2></div><div><div class="set" style="border-top:0"><div class="t"><b>Tu nombre</b><span>Para el saludo de inicio.</span></div><input type="text" id="uname" value="' + esc(userName()) + '" autocomplete="off" aria-label="Tu nombre"></div></div></section>' +
@@ -71,8 +55,6 @@ function setSecBody(id){
       '<section class="card"><div class="card-h"><h2>Meta de ingresos</h2></div><div>' + inc.map(bRow).join('') + '</div></section>';
     return out + '<section class="card"><div class="card-h"><h2>Categorías</h2><button class="pill" data-setsec="categorias">Editar</button></div><p class="insight">Crea, renombra, ordena o une tus categorías de gasto e ingreso en Categorías.</p></section>'; }
   if (id === 'categorias') return catsAdminCard();
-  if (id === 'colores') return '<section class="card"><div class="card-h"><h2>Código de colores</h2></div><div>' + COLORES.map(([t, c, n, d], i) =>
-    '<div class="set"' + (i ? '' : ' style="border-top:0"') + '><i class="colref" data-tono="' + t + '" aria-hidden="true"></i><div class="t"><b>' + n + '</b><span>' + d + '</span></div><span class="colnom">' + c + '</span></div>').join('') + '</div></section>';
   if (id === 'asistente') return iaCard();
   if (id === 'atajos') return shortcutsCard();
   if (id === 'cuenta') return cloudCard();

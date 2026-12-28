@@ -63,7 +63,7 @@ function bqDibujar(){
     '<div id="bq-res"></div>';
   bqPintar();
 }
-/* lo que suma una lista: gastos en rojo, ingresos en verde y transferencias en azul, solo lo que haya */
+/* lo que suma una lista: gastos en rojo, ingresos en blanco y transferencias en gris, solo lo que haya */
 function bqSuma(l){
   const s = k => l.reduce((a, t) => a + (t.type === k ? t.amount : 0), 0);
   return [['ingreso', 'pos', 'Ingresos', '+'], ['gasto', 'gas', 'Gastos', '−'], ['transferencia', 'mov', 'Transferencias', '']].map(([k, c, n, g]) => ({ c, n, g, v:s(k) })).filter(x => x.v);

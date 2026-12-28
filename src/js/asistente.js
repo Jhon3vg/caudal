@@ -365,7 +365,7 @@ function semanalCard(){
     '<p class="note" style="padding:0;margin:8px 0 0">Queda guardado en Asistente › Tus análisis guardados.</p><div class="semact"><button class="btn sm ghost" data-semvisto="' + esc(s.id) + '">Listo</button><button class="btn sm" data-go="asistente">Preguntar algo</button></div></section>';
 }
 /* el resumen llega como texto con viñetas: cada viñeta se muestra como tarjeta pequeña.
-   Color con intención: naranja si pide acción, verde si es un logro. Si la viñeta trae un porcentaje, lleva barra. */
+   Color con intención: rojo si pide acción, blanco si es un logro. Si la viñeta trae un porcentaje, lleva barra. */
 function semanalBody(txt){
   const lines = String(txt).split('\n').map(l => l.trim()).filter(Boolean);
   const bul = lines.filter(l => /^[-•]\s*/.test(l)), intro = lines.filter(l => !/^[-•]\s*/.test(l));
