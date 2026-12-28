@@ -26,9 +26,9 @@ function catsSheet(tipo){
 
 /* ----- dibujo ----- */
 const aroCirc = (r, g, c, x) => '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="' + g + '"' + (x || '') + '/>';
-/* arco entre dos ángulos en grados desde arriba, en el sentido del reloj */
-function aroArco(r, a, b){ const pt = x => { const t = (x - 90) * Math.PI / 180; return (100 + r * Math.cos(t)).toFixed(2) + ' ' + (100 + r * Math.sin(t)).toFixed(2); };
-  return 'M' + pt(a) + 'A' + r + ' ' + r + ' 0 ' + (b - a > 180 ? 1 : 0) + ' 1 ' + pt(b); }
+/* arco entre dos ángulos en grados desde arriba, hacia la izquierda (contra el reloj, pedido de Yeferson, 28 dic) */
+function aroArco(r, a, b){ const pt = x => { const t = (-x - 90) * Math.PI / 180; return (100 + r * Math.cos(t)).toFixed(2) + ' ' + (100 + r * Math.sin(t)).toFixed(2); };
+  return 'M' + pt(a) + 'A' + r + ' ' + r + ' 0 ' + (b - a > 180 ? 1 : 0) + ' 0 ' + pt(b); }
 const aroTrazo = (d, g, c, x) => '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + g + '" ' + (x || '') + '/>';
 function mesCirculo(p){
   GIRO = null;
@@ -70,6 +70,9 @@ function aroParadas(k){
 /* la parada más cercana a un giro del dedo (que no tiene tope) y su centro */
 function giroCerca(P, u){ const t = Math.floor(u / 360), r = u - t * 360; let s = 0, d = 1e9, c = 0;
   P.concat([{ f:360 }]).forEach((x, i) => { const q = Math.abs(x.f - r); if (q < d) { d = q; s = i % P.length; c = t * 360 + x.f; } }); return { s, c }; }
+/* la parada que está bajo el marcador en este momento: cambia apenas entra en ella, sin esperar a que se centre.
+   El total es solo la unión de arriba */
+function giroBajo(P, u){ const v = ((giroDibujo(P, u) % 360) + 360) % 360; if (v < 1.4 || v > 358.6) return 0; const s = P.findIndex(x => !x.total && v < x.i + x.w); return s < 0 ? P.length - 1 : s; }
 /* del giro del dedo al del dibujo: coinciden en cada parada y en la vuelta completa */
 function giroDibujo(P, u){ const t = Math.floor(u / 360), r = u - t * 360; let k = P.length - 1; while (P[k].f > r) k--;
   const y = P[k + 1] || { f:360, v:360 }; return t * 360 + P[k].v + (y.v - P[k].v) * (r - P[k].f) / (y.f - P[k].f); }
@@ -77,7 +80,7 @@ function giroActivar(k){
   giroSoltar(true); const P = aroParadas(k), sv = $('.circ svg'); if (!P || !sv) return;
   const { r, g } = ARO[k], q = sv.querySelector('[data-arog="' + k + '"] .aro-q'), tr = q.querySelector('[data-tramo]'), color = tr.getAttribute('stroke'), NS = 'http://www.w3.org/2000/svg', y = 100 - r + g / 2 + 2;
   /* el mismo tramo pintado por categorías: la máscara es su propia forma */
-  const cats = P.filter(x => !x.total && !x.resto), corte = x => { const t = (x - 90) * Math.PI / 180, z = h => (100 + h * Math.cos(t)).toFixed(2) + ' ' + (100 + h * Math.sin(t)).toFixed(2); return 'M' + z(r - g / 2 - 1) + 'L' + z(r + g / 2 + 1); };
+  const cats = P.filter(x => !x.total && !x.resto), corte = x => { const t = (-x - 90) * Math.PI / 180, z = h => (100 + h * Math.cos(t)).toFixed(2) + ' ' + (100 + h * Math.sin(t)).toFixed(2); return 'M' + z(r - g / 2 - 1) + 'L' + z(r + g / 2 + 1); };
   const capa = document.createElementNS(NS, 'g'); capa.setAttribute('class', 'aro-r');
   const forma = tr.cloneNode(); forma.setAttribute('stroke', '#fff'); forma.removeAttribute('data-tramo');
   capa.innerHTML = '<mask id="aro-m" maskUnits="userSpaceOnUse" x="-4" y="-4" width="208" height="208"></mask><g mask="url(#aro-m)">' +
@@ -92,7 +95,7 @@ function giroActivar(k){
   const quieto = e => { if (e.cancelable) e.preventDefault(); }; zona.addEventListener('touchmove', quieto, { passive:false });
   GIRO = { k, P, u:0, sel:0, y:window.scrollY, q, sv, limpiar(){ capa.remove(); marca.remove(); tr.removeAttribute('style'); q.removeAttribute('transform'); if (re) { re.removeAttribute('style'); re.removeAttribute('data-tr'); } }, libre:() => zona.removeEventListener('touchmove', quieto) };
   $('.circ-t').textContent = 'Gíralo, o toca otra vez para ver la lista'; giroCentro(); pinVibrar(18);
-  giroAnimar(GIRO, 420, x => 8 * Math.sin(Math.PI * x)); /* un vaivén corto: dice que se puede girar */
+  GIRO.vaiven = true; giroAnimar(GIRO, 420, x => 8 * Math.sin(Math.PI * x), () => { if (GIRO) GIRO.vaiven = false; }); /* un vaivén corto: dice que se puede girar */
 }
 /* al salir, el anillo vuelve a su posición por el lado más corto. ya = sin animación (se va a activar otro) */
 let GIRO_VUELVE = null;
@@ -112,10 +115,10 @@ function giroCentro(){
   c.innerHTML = x.total ? (G.k === 'gasto' ? circCentro(mesDatos(period(ui.offset))) : '<b class="cp">100%</b><small>entró</small>')
     : '<span>' + esc(x.n) + '</span><b class="cp">' + (x.pc === null ? '–' : (x.pc < .5 ? '<1' : Math.round(x.pc)) + '%') + '</b><small class="num">' + money(x.m) + '</small>';
 }
-/* pone el anillo en un giro del dedo: hacia la izquierda sale primero la categoría más grande */
+/* pone el anillo en un giro del dedo: hacia la derecha sale primero la categoría más grande */
 function giroPoner(G, u){
-  G.u = u; G.q.setAttribute('transform', 'rotate(' + (-giroDibujo(G.P, u)).toFixed(2) + ' 100 100)');
-  if (GIRO !== G) return; const s = giroCerca(G.P, u).s; if (s === G.sel) return;
+  G.u = u; G.q.setAttribute('transform', 'rotate(' + giroDibujo(G.P, u).toFixed(2) + ' 100 100)');
+  if (GIRO !== G || G.vaiven) return; const s = giroBajo(G.P, u); if (s === G.sel) return;
   G.sel = s; if (!G.mudo) pinVibrar(s ? 11 : 22); giroPintar(G, s); giroCentro();
 }
 function giroAnimar(G, ms, en, listo){
@@ -126,7 +129,9 @@ function giroAnimar(G, ms, en, listo){
 /* al soltar el dedo: a la parada más cercana a donde llegaría con el impulso. Si giró con intención (más de 9 grados) y
    seguiría en la misma, pasa a la vecina: ninguna se siente trabada */
 function giroCaer(G, v, giro){
-  const n = G.P.length, a = G.u; let { s, c } = giroCerca(G.P, a + Math.max(-320, Math.min(320, v * 230)));
+  const n = G.P.length, a = G.u; const meta = a + Math.max(-320, Math.min(320, v * 230)); let { s, c } = giroCerca(G.P, meta);
+  /* se engancha en la que estás viendo, no en la vecina; al total, si queda junto a él */
+  if (s || Math.abs(meta - c) > 10) { const b = giroBajo(G.P, meta) || s; if (b !== s) { const t = Math.floor(meta / 360) * 360; s = b; c = t + G.P[b].f; } }
   if (Math.abs(giro) > 9 && Math.abs(c - G.de) < 1) { const j = s + (giro > 0 ? 1 : -1), t = Math.round((c - G.P[s].f) / 360); c = j >= n ? (t + 1) * 360 : j < 0 ? (t - 1) * 360 + G.P[n - 1].f : t * 360 + G.P[j].f; }
   giroAnimar(G, Math.max(200, Math.min(900, Math.abs(c - a) * 5)), x => a + (c - a) * (1 - Math.pow(1 - x, 3)));
 }
@@ -137,11 +142,11 @@ function giroCaer(G, v, giro){
     giro = false; d = null; if (!GIRO || !e.isPrimary || e.button || !e.target.closest) return; const z = e.target.closest('.circ-g [data-aro]');
     if (!z) { if (!e.target.closest('.circ-g') || e.target.nodeName === 'svg') giroSoltar(); return; }
     if (z.dataset.aro !== GIRO.k) return;
-    cancelAnimationFrame(GIRO.raf); GIRO.de = giroCerca(GIRO.P, GIRO.u).c; d = { suma:0, id:e.pointerId, a:ang(e, GIRO.sv), x:e.clientX, y:e.clientY, l:[] }; try { z.setPointerCapture(e.pointerId); } catch (_) {}
+    cancelAnimationFrame(GIRO.raf); GIRO.vaiven = false; GIRO.de = giroCerca(GIRO.P, GIRO.u).c; d = { suma:0, id:e.pointerId, a:ang(e, GIRO.sv), x:e.clientX, y:e.clientY, l:[] }; try { z.setPointerCapture(e.pointerId); } catch (_) {}
   });
   document.addEventListener('pointermove', e => {
     if (!d || e.pointerId !== d.id || !GIRO) return; if (!giro && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) return;
-    const a = ang(e, GIRO.sv); let x = d.a - a; /* a la izquierda suma */ if (x > 180) x -= 360; if (x < -180) x += 360; d.a = a; d.suma += x; giro = true;
+    const a = ang(e, GIRO.sv); let x = a - d.a; /* a la derecha suma */ if (x > 180) x -= 360; if (x < -180) x += 360; d.a = a; d.suma += x; giro = true;
     d.l.push([e.timeStamp, x]); if (d.l.length > 6) d.l.shift(); giroPoner(GIRO, GIRO.u + x);
   });
   const fin = e => { if (!d || e.pointerId !== d.id) return; const l = d.l, suma = d.suma, t = l.length > 1 ? e.timeStamp - l[0][0] : 0; d = null; if (!GIRO) return;
