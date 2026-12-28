@@ -981,7 +981,7 @@ html.pinon,html.pinon body{overflow:hidden}
   .busca-t{flex:1;display:flex;align-items:center;gap:10px;min-width:0;height:100%;padding:0;text-align:left;font-size:13.5px}
   .busca-t svg{flex:none;color:var(--main)}
   .busca-f{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--main);color:var(--on-c)}
-  .tb-k{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .tb-k{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px}
   .tb-k .tile{min-height:0;padding:30px 34px 14px 18px}
   .tb-k .tile b{margin:0;padding:0;font-size:23px}
   .tb-k .tile .fn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;opacity:.85}
@@ -1003,13 +1003,13 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-f.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
   .tb-f.n2.dos-uno{grid-template-columns:minmax(0,calc((200% - 16px)/3)) minmax(0,1fr)}
   .tb-f.n2.uno-dos{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
-  .tb-f.libre,.tb-f.baja,.tb-f.personas{height:auto}
-  .tb-f.baja,.tb-f.personas{--h:460px}
-  .tb-f.baja>.card,.tb-f.personas>.card{max-height:var(--h)}
-  .tb-f.personas{--h:640px}
-  .tb-f.movs{--h:600px}
-  .tb-f.ritmos,.tb-f.mapa{--h:500px}
-  .tb-f.dias{--h:600px}
+  .tb-f.libre{height:auto}
+  .tb-f.tarjetas{grid-template-columns:repeat(auto-fit,minmax(400px,1fr))}
+  /* una tarjeta manda el alto y la lista de al lado se acomoda a ella, con Ver más */
+  .tb-f.movs.n1{--h:640px}
+  .tb-f:is(.movs.n2,.dias):not(.abierta){height:auto}
+  .tb-f.movs.n2{min-height:560px}
+  .tb-f:not(.abierta):is(.movs.n2,.dias)>:is(#movs,.tb-cats){height:0;min-height:100%}
   /* lo que no cabe queda tras "Ver más" (tbAjustar); al abrirla la fila crece y sus tarjetas siguen parejas */
   .tb-no{display:none!important}
   .tb-mas{position:absolute;left:22px;right:22px;bottom:16px;height:36px;border-radius:999px;background:var(--surface-2);font-size:12.5px;font-weight:500}
@@ -1017,10 +1017,6 @@ html.pinon,html.pinon body{overflow:hidden}
   .abierta .tb-mas{position:static;flex:none;width:100%;margin-top:auto}
   .tb-f.abierta{height:auto!important;min-height:var(--h);grid-auto-rows:auto!important}
   .tb-f.abierta>*{max-height:none!important}
-  /* un apartado: su nombre y la pregunta que responde */
-  .apar{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:14px 4px 0}
-  .apar h2{margin:0;font-size:19px;font-weight:600}
-  .apar p{margin:0;font-size:13.5px;color:var(--muted)}
   /* varias tarjetas pequeñas como secciones de una sola */
   .tb-js{display:flex;flex-direction:column}
   .tb-js>*{overflow:visible;padding:14px 0!important;gap:8px!important;border-radius:0!important;background:none!important}
@@ -1028,12 +1024,9 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-js>:first-child{padding-top:0!important}
   .tb-js .card-h h2{font-size:14px}
   .tb-js .insight{font-size:12.5px;line-height:1.5}
-  .tb-pila{display:flex;flex-direction:column;gap:16px}
-  .tb-pila>.card{flex:1}
-  .tb-pila .two{margin-top:auto}
   /* un rubro por fila; en Plan, en columnas */
   .tb-r{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;padding:9px 6px;border-radius:14px;text-align:left;font-size:13.5px}
-  .tb-r:hover,.tb-m:hover{background:var(--surface-2)}
+  .tb-r:hover{background:var(--surface-2)}
   .tb-r .ico{grid-row:1/3}
   .tb-r .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
   .tb-r .am{font-size:12px;white-space:nowrap;color:var(--muted)}
@@ -1046,46 +1039,24 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-rs .tb-r{padding:13px 16px;border-radius:18px;background:var(--surface-2)}
   .tb-rs .tb-r:hover{background:var(--surface-3)}
   .tb-cls{display:inline-block;width:10px;height:10px;margin-right:9px;border-radius:50%}
-  /* una cuenta por fila: nombre y saldo, y debajo lo secundario */
-  .tb-m{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;width:100%;padding:10px 6px;border-radius:14px;text-align:left}
-  .tb-m b{font-size:13.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .tb-m b.num{font-weight:600;text-align:right}
-  .tb-l{margin-top:4px;padding-top:14px;border-top:1px solid var(--line)}
-  .tb-f.personas .ramt small{max-width:150px}
   .tb-f.movs :is(.mt-h,.trow){grid-template-columns:70px minmax(0,1.7fr) minmax(0,1.2fr) minmax(0,1.6fr) 104px}
-  .tb-m .neg{color:var(--neg)}
-  .tb-m span{font-size:12px;color:var(--muted)}
-  .tb-m span:last-child{text-align:right}
-  /* Inicio: el círculo toma el alto que queda; sus cifras ya están arriba */
-  .v-inicio .circ .circ-l{display:none}
-  .v-inicio .circ{justify-content:space-between}
-  .v-inicio .circ-g{width:min(300px,100%)}
   /* Análisis */
   .tb .chart[data-gr]{position:relative;flex:1;min-height:200px;margin:0}
   .tb .chart[data-gr] svg{position:absolute;inset:0;width:100%;height:100%}
   .tb .chart[data-gr] text{font-size:11px}
   .tb .ritmo .stats3 b{font-size:18px}
   .tb .ritmo .note{display:none}
-  .mdia{flex:1!important;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;min-height:0}
-  .mdia-c{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;text-align:center}
-  .mdia-t{flex:1;display:flex;align-items:flex-end;width:100%;min-height:0;margin-bottom:6px;overflow:hidden;border-radius:20px;background:var(--surface-2)}
-  .mdia-t i{width:100%;min-height:4px;background:color-mix(in srgb,var(--coral) 38%,var(--surface-2))}
-  .mdia-c.hoy i{background:var(--coral)}
-  .mdia-c>span:not(.delta){font-size:12px;color:var(--muted)}
-  .mdia-c.hoy>span:not(.delta){font-weight:600;color:var(--ink)}
-  .mdia-c>b{font-size:15px;font-weight:600;white-space:nowrap}
-  .mdia .delta{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:500}
-  /* En qué se va: el mapa a la izquierda y la lista a la derecha */
-  .mapa .tb-cats:has(>.chart){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:14px 28px}
-  .mapa .tb-cats>.card-h{grid-column:1/-1}
-  .mapa .tb-cats>.cats{align-self:start}
-  .mapa .tb-mas{left:calc(50% + 14px)}
-  .mapa.abierta .tb-mas{grid-column:2}
-  .mapa.abierta .chart{align-self:start;height:calc(var(--h) - 100px)}
+  /* el calendario del celular: los mismos círculos, repartidos en el ancho de la tarjeta */
+  .tb .cal{gap:8px}
+  .tb .cal .c{justify-self:center;width:min(100%,54px)}
+  .tb .cal .wd{font-size:12px}
+  .tb .cal .c{font-size:13px}
+  .tb-f.movs .bill{border-top:1px solid var(--line)}
+  .tb-f.movs .bill .sello{display:none} /* ya lo dice su renglón */
+  .tb-f.movs .bill:first-child{border-top:0}
+  .tb-f.movs .bill .rmain span{white-space:normal;line-height:1.35}
   .tb-f .catrow{gap:12px;padding-block:8px}
   .tb-f .catrow .fico{width:34px;height:34px}
-  .dias .cal{flex:1!important;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
-  .dias .cal .c{justify-self:center;width:auto;height:100%;max-height:52px}
   /* Asistente: la conversación y, al lado, lo de hoy */
   .tb-as{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
   .tb-as>.card{min-height:calc(100vh - 130px)}
@@ -1162,12 +1133,10 @@ html.pinon,html.pinon body{overflow:hidden}
 @media (min-width:860px) and (max-width:1099px){
   .tb-par{grid-template-columns:minmax(0,1fr)}
   .tb-f.n3,.tb-f.n4{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;grid-auto-rows:var(--h)}
-  .tb-f.n3.libre,.tb-f.n4.libre,.tb-f.n3.baja,.tb-f.n4.baja{grid-auto-rows:auto}
+  .tb-f.n3.libre,.tb-f.n4.libre{grid-auto-rows:auto}
   .tb-f.n3>:last-child{grid-column:1/-1}
-  .tb-f.uno{grid-template-rows:var(--h) auto}
-  .tb-f.uno>:last-child{height:auto;max-height:var(--h)}
-  .tb-f.movs,.tb-f.ritmos,.tb-f.personas{grid-template-columns:minmax(0,1fr)!important;height:auto}
-  .tb-f.movs,.tb-f.ritmos{grid-auto-rows:var(--h)}
+  .tb-f.uno-dos,.tb-f.movs,.tb-f.dias{grid-template-columns:minmax(0,1fr)!important}
+  .tb-f:not(.abierta):is(.movs.n2,.dias)>:is(#movs,.tb-cats){height:560px;min-height:0}
   .tb-rs{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}
   .tb-k{gap:10px}
   .tb-k .tile{padding:28px 28px 12px 14px}
