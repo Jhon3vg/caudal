@@ -1144,7 +1144,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261228190717';
+const BUILD = '20261228192338';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1533,6 +1533,8 @@ const DEFS = '<defs><linearGradient id="gSale" x1="0" y1="0" x2="0" y2="1"><stop
 const gastadaPaga = t => { const it = esGastada(t) && deudaItem(t.id); return !!(it && it.abonos.length); };
 const GASTADA_PAGA = 'Ya le pagaste algo de esta deuda. Elimina primero ese pago, en la hoja de la persona.';
 const pinta = t => t && [t.type, t.amount, t.date, t.accountId, t.toAccountId].join('|');
+/* reconoce un movimiento entre los recién hechos aunque cambie de id; #n distingue dos iguales */
+const llave = (t, l) => { const x = pinta(t); return x + '#' + l.slice(0, l.indexOf(t)).filter(y => pinta(y) === x).length; };
 const NOTA_ACOMODO = 'Acomodo de plata';
 const esPropia = a => !!a && !esDeuda(a) && !isCard(a);
 function plataAjena(){ const r = {}; for (const [k, p] of ajenaPersonas()) for (const id in p.acc) if (p.acc[id] > 0) (r[id] = r[id] || {})[k] = p.acc[id]; return r; }
@@ -1575,8 +1577,10 @@ function conReglas(aplica, listo, o){
   /* al editar algo que ya tenía cambios de dueño, si cambió el valor, la cuenta o la fecha se quitan y se decide otra vez,
      comparando con cómo estaría todo sin ese movimiento */
   let sin = null; const viejo = o && o.edita && S.transactions.find(t => t.id === o.edita);
-  if (viejo) { const f0 = pinta(viejo), suyos = new Set(S.transactions.filter(t => t.id === viejo.id || (viejo.grp && t.grp === viejo.grp)).map(t => t.id)), deEl = t => (t.src === 'dueno' || t.src === 'repone' || esGastada(t)) && suyos.has(t.lig);
-    if (S.transactions.some(deEl)) { const r = aplica(), cambio = (r && r.err) || pinta(S.transactions.find(t => t.id === viejo.id)) !== f0; volver(inicio);
+  /* en un gasto dividido cuentan todas sus partes: puede cambiar solo una */
+  const comoEsta = () => { const v = S.transactions.find(t => t.id === viejo.id), g = (v && v.grp) || viejo.grp; return S.transactions.filter(t => t.id === viejo.id || (g && t.grp === g)).map(pinta).sort().join('/'); };
+  if (viejo) { const f0 = comoEsta(), suyos = new Set(S.transactions.filter(t => t.id === viejo.id || (viejo.grp && t.grp === viejo.grp)).map(t => t.id)), deEl = t => (t.src === 'dueno' || t.src === 'repone' || esGastada(t)) && suyos.has(t.lig);
+    if (S.transactions.some(deEl)) { const r = aplica(), cambio = (r && r.err) || comoEsta() !== f0; volver(inicio);
       if (r && r.err) return r.err;
       if (cambio && S.transactions.some(t => deEl(t) && gastadaPaga(t))) return GASTADA_PAGA;
       if (cambio) { const sinEl = S.transactions.filter(t => !deEl(t)); S.transactions = sinEl.filter(t => !suyos.has(t.id)); DCACHE = null; const f = fotoEstado(); sin = { aj:f.aj, us:f.us }; S.transactions = sinEl; DCACHE = null; } } }
@@ -1586,7 +1590,7 @@ function conReglas(aplica, listo, o){
     /* cambios de dueño ya elegidos: siempre con hora posterior al movimiento que los causó, para que surtan efecto de una vez */
     if (extra.length) { const hechos = cambiados(antes), ult = Math.max(Date.now(), ...hechos.map(t => t.ts || 0));
       /* el movimiento se crea otra vez al guardar y puede llevar otro id: se busca por cómo es */
-      extra.forEach((x, i) => { const causa = hechos.find(t => pinta(t) === x.lig), ts = ult + 1 + i;
+      extra.forEach((x, i) => { const causa = hechos.find(t => llave(t, hechos) === x.lig), ts = ult + 1 + i;
         if (x.gastada) return S.transactions.push(gastadaTx(causa || hechos[0], x.persona, x.v, ts));
         const y = { ...x, ts }; if (causa) y.lig = causa.id; else delete y.lig; S.transactions.push(y); }); }
     const p = problema(antes, libres, permitidas);
@@ -1594,7 +1598,7 @@ function conReglas(aplica, listo, o){
     if (p) {
       const hechos = cambiados(antes), moviendo = hechos.some(t => t.type === 'transferencia' && t.src !== 'dueno' && t.accountId === p.acc && esPropia(accById(t.toAccountId)));
       const comp = compensar(antes, p, hechos, moviendo);
-      const elegir = cupos => { const causa = hechos.find(t => t.accountId === p.acc) || hechos[0], l = comp(cupos).map(x => ({ ...x, lig:pinta(causa) }));
+      const elegir = cupos => { const causa = hechos.find(t => t.accountId === p.acc) || hechos[0], l = comp(cupos).map(x => ({ ...x, lig:x.lig || llave(causa, hechos) }));
         extra.push(...l); libres.push(...l.filter(x => x.gastada).map(x => normP(x.persona))); seguir(p, cupos.reduce((s, c) => s + c[1], 0), cupos, moviendo); };
       volver(antes);
       duenoPreguntar(p, moviendo, {
@@ -1622,16 +1626,19 @@ function conReglas(aplica, listo, o){
    cupos = [[cuenta, valor]]: cuánto pone cada una; lo que no alcancen a cubrir queda como deuda en pausa (gastadaTx) */
 function compensar(f, p, hechos, moviendo){
   const aj = plataAjena(), hoy = iso(new Date()), fecha = hechos.reduce((d, t) => t.date > d ? t.date : d, hoy);
+  /* con cuál de los movimientos recién hechos se gastó cada parte: si van varios juntos (dividido, por voz), cada uno queda con lo suyo */
+  const de = new Map(p.de.map(([k]) => [k, ((ajenaPersonas().get(k) || {}).usos || []).filter(u => u.acc === p.acc).map(u => [hechos.find(t => t.id === u.id), u.v]).filter(u => u[0]).map(([t, v]) => [llave(t, hechos), v])]));
   return cupos => { const l = [], c = cupos.map(x => x.slice());
     const tomar = (v, fn) => { for (const x of c) { const q = Math.min(v, x[1]); if (q > 0) { fn(x[0], q); x[1] -= q; v -= q; } } return v; };
-    for (const [k, dec] of p.de) { const nombre = nombreP(k); let falta = dec;
+    for (const [k, dec] of p.de) { const nombre = nombreP(k), us = (de.get(k) || []).map(x => x.slice()); let falta = dec;
+      const porGasto = (v, fn) => { for (const u of us) { const q = Math.min(v, u[1]); if (q > 0) { fn(q, { lig:u[0] }); u[1] -= q; v -= q; } } if (v > 0) fn(v, {}); };
       /* en una transferencia propia, lo que llegó a la otra cuenta sigue siendo suyo. En cualquier otro movimiento, todo lo que faltó se gastó:
          no se resta nada más, para que Le debes suba siempre lo que decía la pregunta */
       if (moviendo) for (const id of Object.keys(aj)) { if (falta <= 0) break; if (id === p.acc) continue;
         const v = Math.min(falta, ((aj[id] || {})[k] || 0) - ((f.aj[id] || {})[k] || 0)); if (v <= 0) continue; falta -= v;
         tomar(v, (otra, q) => { if (id !== otra) l.push(acomodo(id, otra, nombre, q, fecha)); }); }
-      const debe = tomar(falta, (id, q) => l.push({ ...acomodo(id, id, nombre, q, fecha), src:'repone' }));
-      if (debe > 0) l.push({ gastada:true, persona:nombre, v:debe }); /* se guarda como deuda en pausa */
+      const debe = tomar(falta, (id, q) => porGasto(q, (z, lig) => l.push({ ...acomodo(id, id, nombre, z, fecha), src:'repone', ...lig })));
+      if (debe > 0) porGasto(debe, (z, lig) => l.push({ gastada:true, persona:nombre, v:z, ...lig })); /* se guarda como deuda en pausa */
     }
     return l; };
 }
@@ -6254,10 +6261,10 @@ function personasVerSheet(k0){
   if (suyas) h += '<button type="button" class="btn ghost block" data-acomodar="">' + tipoIcono('transferencia') + 'Acomodar la plata</button>';
   openSheet(h + '<button type="button" class="btn ' + (l.length ? 'ghost ' : '') + 'block" data-dnueva="' + V.nuevo + '">' + V.nt + '</button></div>', 'personas');
 }
-/* cada cosa pendiente con su valor, en el color de su carpeta. No se juntan en una sola cifra: al gastar plata suya, Le debes sube y
-   Tienes suyo baja lo mismo, y el total junto parecía no cambiar (pedido de Yeferson, 28 dic). Así las filas suman lo de las carpetas de arriba */
+/* un solo valor: todo lo que tienes pendiente con la persona (lo que le debes más lo suyo que tienes); cuánto es de cada cosa se ve al
+   abrirla. Lo que te debe es otra cosa y va aparte (pedido de Yeferson, 28 dic). Rojo si le debes algo, rosado si solo tienes plata suya */
 function personaFila(p){
-  const abierta = personaAbierta(p), v = [['Le debes', p.debes, 'gas'], ['Tienes suyo', p.suya, 'per'], ['Te debe', p.teDebe, 'pos']].filter(x => x[1]);
+  const abierta = personaAbierta(p), v = [['Pendiente', p.debes + p.suya, p.debes ? 'gas' : 'per'], ['Te debe', p.teDebe, 'pos']].filter(x => x[1]);
   return '<button class="prow" data-persona="' + esc(p.key) + '"><span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t"><b>' + esc(p.nombre) + '</b>' +
     (abierta ? v.map(([n, x, c]) => '<span class="pval"><span>' + n + '</span><em class="num ' + c + '">' + money(x) + '</em></span>').join('') : '<span>Último movimiento ' + fmtShort(parseISO(p.ult)) + '</span>') + '</span>' +
     (abierta ? '' : '<span class="pos">✓</span>') + CHEV + '</button>';
