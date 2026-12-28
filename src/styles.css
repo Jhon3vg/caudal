@@ -447,11 +447,13 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .circ-g [data-aro]{cursor:pointer;outline:none}
 .circ-g [data-arog]{transition:opacity .25s}
 .circ-g[data-activo] [data-arog]{opacity:.3}
-.circ-g[data-activo=gasto] [data-arog=gasto],.circ-g[data-activo=ingreso] [data-arog=ingreso]{opacity:0}
+.circ-g[data-activo=gasto] [data-arog=gasto],.circ-g[data-activo=ingreso] [data-arog=ingreso]{opacity:1}
 .circ-g[data-activo=gasto] [data-aro=gasto],.circ-g[data-activo=ingreso] [data-aro=ingreso]{touch-action:none;cursor:grab}
 .circ-g[data-activo] [data-aro=queda]{pointer-events:none}
-.aro-r{pointer-events:none}
-.aro-gira path{transition:opacity .15s}
+.circ-g [data-tr],.circ-g [data-resto]{transition:opacity .2s}
+.aro-r,.aro-marca{pointer-events:none}
+.aro-cortes,.aro-marca{opacity:0;transition:opacity .25s}
+.circ-g[data-activo] .aro-cortes,.circ-g[data-activo] .aro-marca{opacity:1}
 .circ-c{position:absolute;inset:27.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;pointer-events:none}
 .circ-c .cp{font-size:36px;line-height:1.1;font-weight:600;letter-spacing:-.02em}
 .circ-c small{font-size:12.5px;color:var(--muted);white-space:nowrap}
