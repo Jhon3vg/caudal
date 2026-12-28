@@ -29,6 +29,9 @@ const ajenaEn = f => { let s = 0; for (const p of ajenaPersonas().values()) for 
 /* lo que debes: ya está comprometido aunque la plata siga en tu cuenta */
 const debesTotal = b => { const P = deudaAcc('pagar'); return P ? Math.max(0, -(b[P.id] || 0)) : 0; };
 
+/* color de un movimiento, para su aviso: con personas, el mismo de Le debes (rojo), Te deben (verde) y Tienes de otras personas (rosado) */
+const TONO_CLASE = { debes:'sale', debo:'sale', presto:'sale', suya:'personas', guardo:'personas', apartar:'personas', teDebe:'entra', preste:'entra' };
+const tonoTx = t => !t ? 'general' : TONO_CLASE[movClase(t)] || ({ gasto:'sale', ingreso:'entra', transferencia:'movs' })[t.type] || 'general';
 /* qué tipo de saldo con la persona es cada deuda: debes (le debes), suya (su plata la tienes tú), teDebe (te debe) */
 const deudaClase = it => it.k === 'cobrar' ? 'teDebe' : it.guardo ? 'suya' : 'debes';
 /* todas las deudas con sus abonos (de la más antigua a la más reciente); las abiertas son las que tienen saldo.
@@ -42,7 +45,7 @@ function deudasTodas(){
   const P = deudaAcc('pagar'), C = deudaAcc('cobrar'), Z = deudaAcc('pausa'); if (!P && !C && !Z) { DCACHE = null; return []; }
   /* firma de todos los movimientos (fecha, tipo, cuentas, valor, persona…): si algo cambia, se recalcula */
   let firma = S.transactions.length + ':' + S.accounts.length;
-  { let h = 0; for (const x of S.transactions) { const s = x.id + x.date + x.type + x.amount + (x.accountId || '') + (x.toAccountId || '') + (x.auto || '') + (x.persona || '') + (x.de || '') + (x.pending ? 1 : 0) + (x.ts || 0) + (x.src || '') + (x.fund || '');
+  { let h = 0; for (const x of S.transactions) { const s = x.id + x.date + x.type + x.amount + (x.accountId || '') + (x.toAccountId || '') + (x.auto || '') + (x.persona || '') + (x.de || '') + (x.pending ? 1 : 0) + (x.ts || 0) + (x.src || '') + (x.fund || '') + (x.lig || '') + (x.src === 'repone' ? x.note : '');
       for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; } firma += ':' + h; }
   if (DCACHE && DCACHE.tx === S.transactions && DCACHE.firma === firma) return DCACHE.out;
   const abonos = {}, porPersona = [], sobra = [];
@@ -122,23 +125,26 @@ function ajenaPersonas(){
     if (id) v -= sacar(id, k, v);
     if (auto === '*tiene') { otras(); usado(); } else { usado(); otras(); } };
   /* su plata pasó de una cuenta a otra. Si es la segunda parte del mismo movimiento (lig), se junta en un solo paso */
-  const movio = (t, k, v, de, a) => { const l = m.get(k).movs, x = t.lig && de && l.find(z => z.id === t.lig && z.a === de && z.v > 0);
-    if (x) { const q = Math.min(x.v, v); x.v -= q; l.push({ id:t.id, d:t.date, ts:t.ts || 0, v:q, de:x.de, a }); v -= q; }
-    if (v > 0 && de !== a) l.push({ id:t.id, d:t.date, ts:t.ts || 0, v, de, a }); };
+  const movio = (t, k, v, de, a) => { const por = t.src === 'repone' || t.lig ? 'pago' : t.src === 'dueno' ? 'acomodo' : 'transf', l = m.get(k).movs, x = t.lig && de && l.find(z => z.id === t.lig && z.a === de && z.v > 0);
+    if (x) { const q = Math.min(x.v, v); x.v -= q; l.push({ id:t.id, d:t.date, ts:t.ts || 0, v:q, de:x.de, a, por }); v -= q; }
+    if (v > 0 && de !== a) l.push({ id:t.id, d:t.date, ts:t.ts || 0, v, de, a, por }); };
   const tx = S.transactions.slice().sort((a, b) => a.date.localeCompare(b.date) || (a.ts || 0) - (b.ts || 0));
-  /* un acomodo o reposición que quedó anotado antes que su pago el mismo día no encuentra qué mover: lo que le faltó
-     se completa al terminar ese día (28 dic: así quedaban reposiciones "pendientes" que la persona ya había resuelto) */
-  let espera = [], diaEn = '';
-  const acomodar = (t, a) => { const k = normP(t.de); if (!m.has(k) || !propia(t.fund)) return a; let q;
-    if (t.src === 'dueno') { const h0 = H(t.accountId).get(k) || 0; q = Math.min(a, h0); H(t.accountId).set(k, h0 - q); }
-    else { q = Math.min(a, m.get(k).usado); m.get(k).usado -= q; }
+  /* cada cambio de dueño solo vale para el pago que lo causó (lig). Los guardados antes no llevan lig: valen para lo que ya
+     existía al guardarlos, con un margen de 2 s, porque algunos quedaron con hora anterior a la de su pago; lo que en su momento
+     no encontró qué mover se completa al terminar el día. Sin este límite, el cambio suelto de un pago borrado se pegaba al
+     siguiente y anulaba "Usar la plata de" (error del 28 dic) */
+  let espera = [], diaEn = ''; const ids = new Set(S.transactions.map(t => t.id));
+  const suyo = (t, x) => t.lig ? x.id === t.lig : x.ts <= (t.ts || 0) + 2000;
+  const acomodar = (t, a, tarde) => { const k = normP(t.de); if (!m.has(k) || !propia(t.fund) || (t.lig && !ids.has(t.lig))) return 0; let q; const suma = l => l.reduce((s, x) => s + x.v, 0);
+    if (t.src === 'dueno') { const h0 = H(t.accountId).get(k) || 0; q = Math.min(a, h0, tarde ? suma(m.get(k).movs.filter(x => x.a === t.accountId && x.ts >= (t.ts || 0) && suyo(t, x))) : a); H(t.accountId).set(k, h0 - q); }
+    else { q = Math.min(a, m.get(k).usado, t.note === NOTA_ACOMODO ? suma(m.get(k).usos.filter(x => suyo(t, x))) : a); m.get(k).usado -= q; }
     if (q) { const h = H(t.fund), p = m.get(k); h.set(k, (h.get(k) || 0) + q);
       if (t.src === 'dueno') movio(t, k, q, t.accountId, t.fund);
       else if (t.note !== NOTA_ACOMODO) p.movs.push({ id:t.id, d:t.date, ts:t.ts || 0, v:q, a:t.fund, ap:true, nota:t.note }); /* la apartaste después para pagarle */
-      else { let r = q; for (let i = p.usos.length - 1; i >= 0 && r > 0; i--) { const u = p.usos[i], z = Math.min(r, u.v); if (!z) continue; u.v -= z; r -= z; movio(t, k, z, u.acc, t.fund); } /* pagaste con tu plata: ese gasto no fue con la suya, solo cambió de cuenta */
+      else { let r = q; for (let i = p.usos.length - 1; i >= 0 && r > 0; i--) { const u = p.usos[i], z = suyo(t, u) ? Math.min(r, u.v) : 0; if (!z) continue; u.v -= z; r -= z; movio(t, k, z, u.acc, t.fund); } /* pagaste con tu plata: ese gasto no fue con la suya, solo cambió de cuenta */
         if (r) movio(t, k, r, null, t.fund); } }
     desborde(t.fund, null, t); return a - q; };
-  const cerrarDia = () => { const l = espera; espera = []; for (const [t, a] of l) acomodar(t, a); };
+  const cerrarDia = () => { const l = espera; espera = []; for (const [t, a] of l) acomodar(t, a, true); };
   for (const t of tx) {
     if (t.date !== diaEn) { cerrarDia(); diaEn = t.date; }
     const a = t.amount;
@@ -365,7 +371,7 @@ document.addEventListener('click', e => {
     const e2 = conReglas(() => { S.transactions.push({ id:uid(), type:'transferencia', amount:v, date:iso(new Date()), ts:Date.now(), accountId:pagar ? cuenta : D.id, toAccountId:pagar ? D.id : cuenta,
         note:nota, src:'deuda', auto:it.t.id, ...(it.t.persona ? { persona:it.t.persona } : {}) }); },
       () => { sortTx(S); save(); DP = null; closeSheet(); render(); dpVolver();
-        toast(v === it.falta ? (it.guardo ? 'Plata devuelta' : pagar ? 'Deuda pagada' : 'Préstamo saldado') : 'Abono registrado · faltan ' + money(it.falta - v)); },
+        toast(v === it.falta ? (it.guardo ? 'Plata devuelta' : pagar ? 'Deuda pagada' : 'Préstamo saldado') : 'Abono registrado · faltan ' + money(it.falta - v), 0, TONO_CLASE[deudaClase(it)]); },
       { libres:it.guardo ? [normP(it.t.persona)] : [] });
     if (e2) err(e2); return; }
 }, true);
@@ -551,7 +557,7 @@ document.addEventListener('click', e => {
     const nota = notaPersonaLeer('dn-note');
     if (DN.persona && DN.amt && !nota) { $('#dn-err').textContent = 'Escribe el comentario.'; return; }
     const o = { ...DN, note:nota };
-    const e2 = conReglas(() => deudaNuevaAplicar(o), r => { sortTx(S); save(); DN = null; closeSheet(); render(); toast(r.msg); }, { libres:o.tipo === 'preste' && o.de ? [normP(o.de)] : [] });
+    const e2 = conReglas(() => deudaNuevaAplicar(o), r => { sortTx(S); save(); DN = null; closeSheet(); render(); toast(r.msg, 0, TONO_CLASE[o.tipo]); }, { libres:o.tipo === 'preste' && o.de ? [normP(o.de)] : [] });
     if (e2) $('#dn-err').textContent = e2; return;
   }
 }, true);

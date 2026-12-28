@@ -1,6 +1,10 @@
 /* Eventos generales, navegación, privacidad y arranque de la app. */
 let toastT;
-function toast(m, ms){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 2000); }
+/* el aviso lleva el color de lo que pasó, con el mismo código de toda la app: sale (rojo) gastos y lo que quedas debiendo,
+   entra (verde) solo lo que entra, movs (azul) plata que cambia de cuenta, personas (rosado) plata de otros, y el de cada sección.
+   Sin tono es general (blanco); lo que no se pudo o falta va en naranja */
+const TOAST_ALERTA = /^(No |Elige|Escribe|Arma |Cuadra el|Hay cambios|Esa deuda|Esta deuda|Este (navegador|celular|recibo)|Ya (tienes|repartiste))/;
+function toast(m, ms, tono){ const t = $('#toast'); t.dataset.tono = TOAST_ALERTA.test(m) ? 'avisos' : tono || 'general'; t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 2000); }
 function scrollMovs(){ requestAnimationFrame(() => { const m = document.getElementById('movs'); if (m) window.scrollTo({ top:m.getBoundingClientRect().top + window.scrollY - 70, behavior:'smooth' }); }); }
 const EYE_ON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5C4.6 9.6 8 7.5 12 7.5s7.4 2.1 9.5 6"/><circle cx="12" cy="14" r="2.6"/></svg>';
 const EYE_OFF = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10.5c2.1 3.4 5.5 5.3 9.5 5.3s7.4-1.9 9.5-5.3"/><path d="M5.6 14l-1.5 2M12 15.9v2.4M18.4 14l1.5 2M8.6 15.4l-.8 2.3M15.4 15.4l.8 2.3"/></svg>';
@@ -164,7 +168,7 @@ document.addEventListener('change', e => {
   else if (F && t.dataset.xacc !== undefined) { F.parts[+t.dataset.xacc].acc = t.value; const xr = $('#f-xres'); if (xr) xr.innerHTML = splitCuentas(); }
   if (t.id === 'paylast') { S.settings.payLast = Number(t.value); save(); render(); toast('Periodo actualizado'); }
   if (t.id === 'sday') { S.settings.startDay = Number(t.value); save(); ui.offset = 0; render(); toast('Periodo actualizado'); }
-  if (t.dataset.bud !== undefined) { const v = leerPesos(t.value); if (v) S.budgets[t.dataset.bud] = v; else delete S.budgets[t.dataset.bud]; save(); toast('Presupuesto guardado'); }
+  if (t.dataset.bud !== undefined) { const v = leerPesos(t.value); if (v) S.budgets[t.dataset.bud] = v; else delete S.budgets[t.dataset.bud]; save(); toast('Presupuesto guardado', 0, 'plan'); }
 });
 document.addEventListener('submit', e => {
   e.preventDefault();

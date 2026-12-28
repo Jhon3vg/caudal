@@ -308,13 +308,13 @@ document.addEventListener('click', e => {
   if (d.pver !== undefined) { const cur = planFor(period(0)) || planFor(period(ui.offset)); const p0 = period(0);
     if (cur && cur.start === p0.s) { toast('Ya tienes una versión desde el ' + fmtShort(p0.start) + ': edítala aquí', 3000); return planSheet(cur); }
     const pl = cur ? { ...JSON.parse(JSON.stringify(cur)), id:uid(), name:'Plan ' + MESL[p0.start.getMonth()] + ' ' + p0.start.getFullYear(), start:p0.s } : newPlan(false);
-    pl.items.forEach(i => i.id = uid()); (S.plans = S.plans || []).push(pl); save(); render(); toast('Versión creada desde el ' + fmtShort(p0.start)); return planSheet(pl); }
+    pl.items.forEach(i => i.id = uid()); (S.plans = S.plans || []).push(pl); save(); render(); toast('Versión creada desde el ' + fmtShort(p0.start), 0, 'plan'); return planSheet(pl); }
   if (d.pitem) { const pl = (PF && PF.items.some(i => i.id === d.pitem)) ? PF : planFor(period(ui.offset)); if (!pl) return; PF = pl; return itemSheet(pl.items.find(i => i.id === d.pitem)); }
   if (d.padd !== undefined) { if (!PF) PF = planFor(period(ui.offset)); return itemSheet(null); }
   if (d.prep || d.prepall !== undefined || d.pexc) {
     const p = period(ui.offset), pl = planFor(p); if (!pl || !pl.from) return toast('Elige la cuenta donde llega el sueldo');
-    if (d.pexc) return moverPlata(() => { planMove(pl, pl.surplus, +d.pexc, 'Sobrante del plan'); }, () => { save(); render(); toast('Sobrante movido a ' + accShort(pl.surplus)); });
-    return moverPlata(() => ({ n:planRepartir(pl, p, d.prepall !== undefined ? null : d.prep) }), ({ n }) => { save(); render(); toast(n === 1 ? 'Movido' : n + ' transferencias registradas', 2600); });
+    if (d.pexc) return moverPlata(() => { planMove(pl, pl.surplus, +d.pexc, 'Sobrante del plan'); }, () => { save(); render(); toast('Sobrante movido a ' + accShort(pl.surplus), 0, 'movs'); });
+    return moverPlata(() => ({ n:planRepartir(pl, p, d.prepall !== undefined ? null : d.prep) }), ({ n }) => { save(); render(); toast(n === 1 ? 'Movido' : n + ' transferencias registradas', 2600, 'movs'); });
   }
   if (d.pcls && IF) { IF.cls = d.pcls; document.querySelectorAll('[data-pcls]').forEach(b => b.setAttribute('aria-pressed', b === el)); return; }
   if (d.pkind && IF) { IF._g = d.pkind === 'g'; document.querySelectorAll('[data-pkind]').forEach(b => b.setAttribute('aria-pressed', b === el)); $('#i-cats').hidden = !IF._g; $('#i-fijo').hidden = !IF._g;
@@ -325,12 +325,12 @@ document.addEventListener('click', e => {
   if (d.pcat && IF) { IF._touched = true; IF.cats = IF.cats.includes(d.pcat) ? IF.cats.filter(x => x !== d.pcat) : [...IF.cats, d.pcat]; return itemCatsRefresh(); }
   if (d.pnewcat && IF) { IF._touched = true; IF.newCat = d.pnewcat === '1'; return itemCatsRefresh(); }
   if (el.id === 'i-del' && IF && PF) { if (!IF._arm) { IF._arm = true; el.textContent = 'Toca otra vez para eliminar'; el.className = 'btn danger block'; return; }
-    PF.items = PF.items.filter(i => i.id !== IF.id); save(); const pl = PF; IF = null; render(); toast('Rubro eliminado'); return planSheet(pl); }
+    PF.items = PF.items.filter(i => i.id !== IF.id); save(); const pl = PF; IF = null; render(); toast('Rubro eliminado', 0, 'plan'); return planSheet(pl); }
   if (el.id === 'p-del' && PF) { if (!PF._arm) { PF._arm = true; el.textContent = 'Toca otra vez para eliminar la versión'; el.className = 'btn danger block'; return; }
     S.plans = S.plans.filter(x => x.id !== PF.id);
     const first = S.plans.slice().sort((a, b) => a.start.localeCompare(b.start))[0];
     if (first && first.start > PF.start) first.start = PF.start; /* la siguiente cubre los meses que quedaban sin plan */
-    save(); render(); toast('Versión eliminada'); return first ? planSheet(first) : closeSheet(); }
+    save(); render(); toast('Versión eliminada', 0, 'plan'); return first ? planSheet(first) : closeSheet(); }
 });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'pitemf') return; e.preventDefault();
@@ -341,7 +341,7 @@ document.addEventListener('submit', e => {
   /* una categoría cuenta en un solo rubro: si venía de otro, sale de allá */
   for (const o of PF.items) if (o.id !== it.id) o.cats = (o.cats || []).filter(cid => !it.cats.includes(cid));
   const k = PF.items.findIndex(i => i.id === it.id); if (k >= 0) PF.items[k] = it; else PF.items.push(it);
-  const pl = PF, isNew = k < 0, back = IF.back; save(); IF = null; render(); toast(isNew ? 'Rubro agregado' : 'Rubro guardado');
+  const pl = PF, isNew = k < 0, back = IF.back; save(); IF = null; render(); toast(isNew ? 'Rubro agregado' : 'Rubro guardado', 0, 'plan');
   if (back && cat(back)) { PF = null; catForm(cat(back)); } else planSheet(pl);
 }, true);
 document.addEventListener('input', e => { const t = e.target; if (t.id === 'i-amt' || t.id === 'p-inc') { pesosCampo(t); }
@@ -493,5 +493,5 @@ document.addEventListener('click', e => {
       const cash = esEfectivo(f.acc);
       mov(cash ? SOB.pl.from : f.acc, acc, x, cash ? 'Sobrante en efectivo de ' + accShort(f.acc) + ', repuesto desde ' + accShort(SOB.pl.from) : 'Sobrante del periodo'); f.v -= x; v -= x; }
     if (SOB.exceso) mov(SOB.pl.surplus, excRule().ahorro, SOB.exceso, 'Excedentes por encima del techo');
-    }, () => { sortTx(S); save(); SOB = null; closeSheet(); render(); dpVolver(); toast(n === 1 ? 'Sobrante guardado' : 'Sobrante repartido en ' + n + ' bolsillos'); }); }
+    }, () => { sortTx(S); save(); SOB = null; closeSheet(); render(); dpVolver(); toast(n === 1 ? 'Sobrante guardado' : 'Sobrante repartido en ' + n + ' bolsillos', 0, 'movs'); }); }
 }, true);

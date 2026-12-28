@@ -255,7 +255,7 @@ function payBill(b, key){
     Object.assign(cy, { amount, paid:true, paidOn:t.date, txId:t.id, arrived:cy.arrived || null });
     save(); closeSheet(); render();
     const y = cy.arrived ? yieldOn(amount, Math.round((parseISO(t.date) - parseISO(cy.arrived)) / 864e5)) : 0;
-    toast(b.name + ' pagado' + (y >= 1 ? ' · rindió ≈ ' + money(y) : '') , 3000);
+    toast(b.name + ' pagado' + (y >= 1 ? ' · rindió ≈ ' + money(y) : '') , 3000, 'sale');
   });
 }
 function icsFor(b){
@@ -311,14 +311,14 @@ document.addEventListener('click', e => {
   if (el.id === 'b-pay') { const err = readBill(); if (err) { $('#b-err').textContent = err; return; } const key = BF._key; storeBill(); return payBill(S.bills.find(x => x.id === BF.id), key); }
   if (el.id === 'b-go') return billGo(S.bills.find(x => x.id === BF.id) || BF);
   if (el.id === 'b-ics') { const err = readBill(); if (!err) storeBill(); return saveIcs(BF); }
-  if (el.id === 'b-del') { if (!BF._arm) { BF._arm = true; el.textContent = 'Toca otra vez para eliminar'; el.className = 'btn danger block'; return; } S.bills = (S.bills || []).filter(b => b.id !== BF.id); save(); closeSheet(); render(); return toast('Recibo eliminado'); }
+  if (el.id === 'b-del') { if (!BF._arm) { BF._arm = true; el.textContent = 'Toca otra vez para eliminar'; el.className = 'btn danger block'; return; } S.bills = (S.bills || []).filter(b => b.id !== BF.id); save(); closeSheet(); render(); return toast('Recibo eliminado', 0, 'avisos'); }
 });
 document.addEventListener('change', e => { if (!BF) return; const id = e.target.id; if (id === 'b-type') billPick(); else if (id === 'b-due' || id === 'b-lead' || id === 'b-cat') billLive(); });
 document.addEventListener('input', e => { if (BF && e.target.id === 'b-name') billLive(); });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'billf') return; e.preventDefault();
   const err = readBill(); if (err) { $('#b-err').textContent = err; return; }
-  const isNew = !BF.id; storeBill(); closeSheet(); render(); toast(isNew ? 'Recibo creado' : 'Recibo guardado');
+  const isNew = !BF.id; storeBill(); closeSheet(); render(); toast(isNew ? 'Recibo creado' : 'Recibo guardado', 0, 'avisos');
 }, true);
 document.addEventListener('input', e => { const t = e.target; if (t.id === 'b-amt' || t.id === 'b-est') { pesosCampo(t); } });
 document.addEventListener('change', e => { if (e.target.id === 'b-rate') { const v = parseFloat(String(e.target.value).replace(',', '.')); S.settings.rate = v > 0 && v < 100 ? v : 0; save(); toast('Rendimiento guardado'); } });

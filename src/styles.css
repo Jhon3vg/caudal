@@ -71,7 +71,7 @@
 }
 
 /* el color de cada sección. Se hereda: basta ponerlo en la pantalla, la hoja o la tarjeta */
-[data-tono="marca"],.fab,.toast,.kbd-hint,#pin{--main:var(--green);--brand:var(--green)}
+[data-tono="marca"],.fab,.kbd-hint,#pin{--main:var(--green);--brand:var(--green)}
 [data-tono="general"]{--main:var(--ink);--brand:var(--ink)}
 [data-tono="entra"]{--main:var(--green);--brand:var(--green)}
 [data-tono="sale"]{--main:var(--coral);--brand:var(--coral)}
@@ -805,6 +805,12 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .set.deuda .t{flex:1}
 .set.deuda button.t{background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .set.deuda .pill{flex:none}
+.pdet{border-top:1px solid var(--line)}
+.label+.pdet{border-top:0}
+.pdet>summary{border-top:0;list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pdet>summary::-webkit-details-marker{display:none}
+.pdet-d{margin-bottom:12px;padding:4px 14px 10px;border-radius:var(--r-tile);background:var(--surface-2)}
+.pdet-d .pill{margin-top:8px;background:#3D3D3D}
 .setq{display:flex;align-items:center;gap:10px;height:46px;padding:0 8px 0 14px;border:1px solid var(--line-2);border-radius:var(--r-tile);background:var(--surface);color:var(--brand)}
 .setq:focus-within{border-color:var(--brand)}
 .setq input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--ink);-webkit-appearance:none;appearance:none}

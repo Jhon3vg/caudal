@@ -51,7 +51,7 @@ async function avEnable(){
     const j = sub.toJSON();
     const { error } = await sb.from('push_subs').upsert({ user_id:session.user.id, endpoint:j.endpoint, keys:j.keys });
     if (error) throw new Error('No pude guardar el permiso: ' + error.message);
-    AV.on = true; await avSchedule(true); toast('Avisos activados');
+    AV.on = true; await avSchedule(true); toast('Avisos activados', 0, 'avisos');
   } catch (e) { AV.msg = e.message || 'No se pudieron activar los avisos.'; }
   AV.busy = false; render();
 }
@@ -208,7 +208,7 @@ function avEditGuardar(){
     const { modo, k, nuevo, del, borrado, ...cfg } = E;
     avGuardar(c => { c.tipos[k] = cfg; });
   }
-  AVE = null; closeSheet(); toast('Aviso guardado');
+  AVE = null; closeSheet(); toast('Aviso guardado', 0, 'avisos');
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
@@ -225,7 +225,7 @@ document.addEventListener('click', e => {
     return openSheet('<div class="sheet-h"><b id="sheet-title">Nuevo recordatorio</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
       '<button class="btn accent block" type="button" data-avpedit="">Crear uno propio</button>' +
       '<div class="pgroup">O recupera uno de Caudal</div><div>' + rec.map(([k, t], i) => '<div class="set deuda"' + (i ? '' : ' style="border-top:0"') + '><div class="t"><b>' + t + '</b><span>' + avResumen(k) + '</span></div><button class="pill" data-avrest="' + k + '">Agregar</button></div>').join('') + '</div></div>', 'avisos'); }
-  if (d.avrest) { e.stopPropagation(); const k = d.avrest; closeSheet(); avGuardar(c => { c.tipos[k] = { ...((c.tipos || {})[k] || {}), borrado:false, on:true }; }); return toast('Recordatorio agregado'); }
+  if (d.avrest) { e.stopPropagation(); const k = d.avrest; closeSheet(); avGuardar(c => { c.tipos[k] = { ...((c.tipos || {})[k] || {}), borrado:false, on:true }; }); return toast('Recordatorio agregado', 0, 'avisos'); }
   if (d.avpedit !== undefined) { e.stopPropagation(); const R = avPropios().find(x => x.id === d.avpedit);
     AVE = R ? { modo:'propio', ...JSON.parse(JSON.stringify(R)) } : avNuevoPropio(); return avEditDraw(); }
   if (!AVE || !el.closest('.avedit')) return;
@@ -238,6 +238,6 @@ document.addEventListener('click', e => {
   if (d.avedel !== undefined) { if (!AVE.del) { AVE.del = true; return avEditDraw(); }
     const E = AVE; AVE = null; closeSheet();
     avGuardar(c => { if (E.modo === 'propio') c.propios = c.propios.filter(x => x.id !== E.id); else c.tipos[E.k] = { ...((c.tipos || {})[E.k] || {}), borrado:true }; });
-    return toast('Recordatorio eliminado'); }
+    return toast('Recordatorio eliminado', 0, 'avisos'); }
   if (d.avego !== undefined) return avEditGuardar();
 }, true);

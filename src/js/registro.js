@@ -280,9 +280,9 @@ function submitForm(){
   if (!esDeuda(accById(F.accountId))) S.lastAccount = F.accountId;
   sortTx(S); save();
   const wasEdit = !!F.id, ret = CQ_RET; closeSheet();
-  if (ret) { render(); setTimeout(ret, 300); return toast(wasEdit ? 'Cambios guardados' : 'Registrado'); }
+  if (ret) { render(); setTimeout(ret, 300); return toast(wasEdit ? 'Cambios guardados' : 'Registrado', 0, tonoTx(t)); }
   const p = period(ui.offset); if (!inP(t, p)) { for (let o = -24; o <= 1; o++) { if (inP(t, period(o))) { ui.offset = o; break; } } }
-  render(); { const bm = budgetMsg(t); toast(bm || (wasEdit ? 'Cambios guardados' : 'Registrado'), bm ? 3400 : 2000); }
+  render(); { const bm = budgetMsg(t); toast(bm || (wasEdit ? 'Cambios guardados' : 'Registrado'), bm ? 3400 : 2000, tonoTx(t)); }
   };
   const previo = F.id && S.transactions.find(x => x.id === F.id);
   /* un ajuste corrige el saldo a lo que dice el banco, y corregir un ingreso mal anotado nunca se bloquea */

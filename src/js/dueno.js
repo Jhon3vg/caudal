@@ -78,16 +78,17 @@ function conReglas(aplica, listo, o){
       });
       return '';
     }
-    listo(r); if (hecho.length) toast(hecho.join(' '), 5000); return '';
+    listo(r); if (hecho.length) toast(hecho.join(' '), 5000, tono); return '';
   };
   /* con lo elegido se guarda todo junto (el pago y de quién queda cada plata) y se dice cómo quedó: nada queda por confirmar */
-  const hecho = [];
+  const hecho = []; let tono = 'movs'; /* azul si su plata solo cambió de cuenta; rojo si la gastaste y se la debes */
   let permitidas = [];
   const seguir = (p, mio, cupos, moviendo) => {
     const quien = p.de.map(([k]) => nombreP(k)).join(' y '), debe = p.falta - mio;
     if (mio) hecho.push('Registrado. ' + money(mio) + ' de ' + quien + ' ' + (cupos.length > 1 ? 'quedaron en tus otras cuentas.' : 'quedaron en ' + accShort(cupos[0][0]) + '.'));
+    if (debe > 0 && !moviendo) tono = 'sale';
     if (debe > 0) hecho.push(moviendo ? money(debe) + ' de ' + quien + ' pasaron a la otra cuenta.' : (mio ? 'Los otros ' + money(debe) + ' quedaron en lo que le debes.' : 'Registrado. ' + money(debe) + ' quedaron en lo que le debes a ' + quien + '.'));
-    permitidas = permitidas.concat(p.acc); const e = intento(permitidas); if (e) toast(e, 6000);
+    permitidas = permitidas.concat(p.acc); const e = intento(permitidas); if (e) toast(e, 6000, 'avisos');
   };
   return intento([]);
 }
@@ -110,7 +111,7 @@ function compensar(f, p, hechos){
 }
 const acomodo = (de, a, persona, v, fecha, ts) => ({ id:uid(), type:'transferencia', amount:v, date:fecha || iso(new Date()), ts:ts || Date.now(), accountId:de, toAccountId:de, fund:a, de:persona, note:NOTA_ACOMODO, src:'dueno' });
 /* para los botones que registran de una vez: el error sale como aviso */
-function moverPlata(aplica, listo){ const e = conReglas(aplica, listo); if (e) toast(e, 6000); }
+function moverPlata(aplica, listo){ const e = conReglas(aplica, listo); if (e) toast(e, 6000, 'avisos'); }
 
 /* ----- la pregunta: encima de la hoja que esté abierta, sin perder lo escrito ----- */
 let DQ = null;
@@ -129,13 +130,13 @@ function duenoPreguntar(p, moviendo, acciones){
   /* si ninguna alcanza sola: entre varias, o lo que tengas y el resto queda como usado */
   if (!una.length && mias.length) { const l = []; let v = p.falta; for (const [id, x] of mias) { if (v <= 0) break; const q = Math.min(v, x); l.push([id, q]); v -= q; } ops.push(l); }
   const pone = ops.length ? ops[0].reduce((s, x) => s + x[1], 0) : 0, resto = p.falta - pone, sigue = moviendo ? 'se mueven con la transferencia' : 'quedas debiéndoselos'; acciones.ops = ops;
-  const d = document.createElement('div'); d.id = 'dueno'; d.className = 'dueno';
+  const d = document.createElement('div'); d.id = 'dueno'; d.className = 'dueno'; d.dataset.tono = 'personas';
   d.innerHTML = '<div class="dueno-card" role="alertdialog" aria-labelledby="dq-t"><b id="dq-t">Ahí hay plata de ' + esc(quien) + '</b>' +
     '<p class="insight">En ' + esc(accShort(p.acc)) + ' no alcanza tu plata: faltan <b>' + money(p.falta) + '</b> que saldrían de la plata de ' + esc(quien) + '. Elige y todo queda registrado de una vez.</p>' +
     '<span class="label">Usar mi plata</span>' + (ops.length ? '<p class="note" style="padding:0;margin:0">' + (pone < p.falta ? 'Solo tienes ' + money(pone) + ' tuyos en otras cuentas. Los otros ' + money(resto) + ' ' + sigue + '.' : 'La plata de ' + esc(quien) + ' queda completa, ahora en ' + (ops[0].length > 1 ? 'esas cuentas' : 'la cuenta que elijas') + '. No se mueve nada en el banco.') + '</p>' +
-      ops.map((l, i) => '<button type="button" class="btn accent block" data-dqc="' + i + '">' + (l.length > 1 ? 'Con ' + l.map(([id, v]) => esc(accShort(id)) + ' ' + money(v)).join(' y ') : 'Con ' + esc(accShort(l[0][0])) + ' · ' + (pone < p.falta ? money(pone) : 'tienes ' + money(mias.find(x => x[0] === l[0][0])[1]))) + '</button>').join('')
+      ops.map((l, i) => '<button type="button" class="btn accent block" data-tono="movs" data-dqc="' + i + '">' + (l.length > 1 ? 'Con ' + l.map(([id, v]) => esc(accShort(id)) + ' ' + money(v)).join(' y ') : 'Con ' + esc(accShort(l[0][0])) + ' · ' + (pone < p.falta ? money(pone) : 'tienes ' + money(mias.find(x => x[0] === l[0][0])[1]))) + '</button>').join('')
       : '<p class="note" style="padding:0;margin:0">No tienes plata tuya en otras cuentas.</p>') +
-    '<button type="button" class="btn ghost block" data-dqu>' + (moviendo ? 'Mover también la plata de ' + esc(quien) : 'Usar la plata de ' + esc(quien)) + '</button>' +
+    '<button type="button" class="btn accent block" data-tono="' + (moviendo ? 'movs' : 'sale') + '" data-dqu>' + (moviendo ? 'Mover también la plata de ' + esc(quien) : 'Usar la plata de ' + esc(quien)) + '</button>' +
     '<p class="note" style="padding:0;margin:-4px 0 0">' + (moviendo ? 'Sigue siendo suya, ahora en la cuenta de destino.' : 'Queda en Personas, en lo que le debes, para pagársela después.') + '</p>' +
     '<button type="button" class="pill" data-dqx>Cancelar</button></div>';
   document.body.appendChild(d);
@@ -198,7 +199,7 @@ function cambiarMia(de, a, v, aj, ts){
 function acomodarGuardar(){
   const err = m => { $('#ac-err').textContent = m; };
   const b = balances(), aj = plataAjena(), yo = AC.k === YO, p = yo ? null : ajenaPersonas().get(AC.k), nombre = yo ? 'tu plata' : 'la plata de ' + p.nombre;
-  const fin = (msg) => { sortTx(S); save(); AC = null; render(); toast(msg); acomodarSheet(yo ? { k:YO } : null); };
+  const fin = (msg) => { sortTx(S); save(); AC = null; render(); toast(msg, 0, 'movs'); acomodarSheet(yo ? { k:YO } : null); };
   if (!AC.a) return err('Elige dónde quieres que quede.');
   const dest = AC.a;
   if (AC.de === '_todas') {

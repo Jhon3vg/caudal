@@ -89,7 +89,7 @@
 }
 
 /* el color de cada sección. Se hereda: basta ponerlo en la pantalla, la hoja o la tarjeta */
-[data-tono="marca"],.fab,.toast,.kbd-hint,#pin{--main:var(--green);--brand:var(--green)}
+[data-tono="marca"],.fab,.kbd-hint,#pin{--main:var(--green);--brand:var(--green)}
 [data-tono="general"]{--main:var(--ink);--brand:var(--ink)}
 [data-tono="entra"]{--main:var(--green);--brand:var(--green)}
 [data-tono="sale"]{--main:var(--coral);--brand:var(--coral)}
@@ -823,6 +823,12 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .set.deuda .t{flex:1}
 .set.deuda button.t{background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .set.deuda .pill{flex:none}
+.pdet{border-top:1px solid var(--line)}
+.label+.pdet{border-top:0}
+.pdet>summary{border-top:0;list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pdet>summary::-webkit-details-marker{display:none}
+.pdet-d{margin-bottom:12px;padding:4px 14px 10px;border-radius:var(--r-tile);background:var(--surface-2)}
+.pdet-d .pill{margin-top:8px;background:#3D3D3D}
 .setq{display:flex;align-items:center;gap:10px;height:46px;padding:0 8px 0 14px;border:1px solid var(--line-2);border-radius:var(--r-tile);background:var(--surface);color:var(--brand)}
 .setq:focus-within{border-color:var(--brand)}
 .setq input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--ink);-webkit-appearance:none;appearance:none}
@@ -1129,7 +1135,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261228171747';
+const BUILD = '20261228174133';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1581,16 +1587,17 @@ function conReglas(aplica, listo, o){
       });
       return '';
     }
-    listo(r); if (hecho.length) toast(hecho.join(' '), 5000); return '';
+    listo(r); if (hecho.length) toast(hecho.join(' '), 5000, tono); return '';
   };
   /* con lo elegido se guarda todo junto (el pago y de quién queda cada plata) y se dice cómo quedó: nada queda por confirmar */
-  const hecho = [];
+  const hecho = []; let tono = 'movs'; /* azul si su plata solo cambió de cuenta; rojo si la gastaste y se la debes */
   let permitidas = [];
   const seguir = (p, mio, cupos, moviendo) => {
     const quien = p.de.map(([k]) => nombreP(k)).join(' y '), debe = p.falta - mio;
     if (mio) hecho.push('Registrado. ' + money(mio) + ' de ' + quien + ' ' + (cupos.length > 1 ? 'quedaron en tus otras cuentas.' : 'quedaron en ' + accShort(cupos[0][0]) + '.'));
+    if (debe > 0 && !moviendo) tono = 'sale';
     if (debe > 0) hecho.push(moviendo ? money(debe) + ' de ' + quien + ' pasaron a la otra cuenta.' : (mio ? 'Los otros ' + money(debe) + ' quedaron en lo que le debes.' : 'Registrado. ' + money(debe) + ' quedaron en lo que le debes a ' + quien + '.'));
-    permitidas = permitidas.concat(p.acc); const e = intento(permitidas); if (e) toast(e, 6000);
+    permitidas = permitidas.concat(p.acc); const e = intento(permitidas); if (e) toast(e, 6000, 'avisos');
   };
   return intento([]);
 }
@@ -1613,7 +1620,7 @@ function compensar(f, p, hechos){
 }
 const acomodo = (de, a, persona, v, fecha, ts) => ({ id:uid(), type:'transferencia', amount:v, date:fecha || iso(new Date()), ts:ts || Date.now(), accountId:de, toAccountId:de, fund:a, de:persona, note:NOTA_ACOMODO, src:'dueno' });
 /* para los botones que registran de una vez: el error sale como aviso */
-function moverPlata(aplica, listo){ const e = conReglas(aplica, listo); if (e) toast(e, 6000); }
+function moverPlata(aplica, listo){ const e = conReglas(aplica, listo); if (e) toast(e, 6000, 'avisos'); }
 
 /* ----- la pregunta: encima de la hoja que esté abierta, sin perder lo escrito ----- */
 let DQ = null;
@@ -1632,13 +1639,13 @@ function duenoPreguntar(p, moviendo, acciones){
   /* si ninguna alcanza sola: entre varias, o lo que tengas y el resto queda como usado */
   if (!una.length && mias.length) { const l = []; let v = p.falta; for (const [id, x] of mias) { if (v <= 0) break; const q = Math.min(v, x); l.push([id, q]); v -= q; } ops.push(l); }
   const pone = ops.length ? ops[0].reduce((s, x) => s + x[1], 0) : 0, resto = p.falta - pone, sigue = moviendo ? 'se mueven con la transferencia' : 'quedas debiéndoselos'; acciones.ops = ops;
-  const d = document.createElement('div'); d.id = 'dueno'; d.className = 'dueno';
+  const d = document.createElement('div'); d.id = 'dueno'; d.className = 'dueno'; d.dataset.tono = 'personas';
   d.innerHTML = '<div class="dueno-card" role="alertdialog" aria-labelledby="dq-t"><b id="dq-t">Ahí hay plata de ' + esc(quien) + '</b>' +
     '<p class="insight">En ' + esc(accShort(p.acc)) + ' no alcanza tu plata: faltan <b>' + money(p.falta) + '</b> que saldrían de la plata de ' + esc(quien) + '. Elige y todo queda registrado de una vez.</p>' +
     '<span class="label">Usar mi plata</span>' + (ops.length ? '<p class="note" style="padding:0;margin:0">' + (pone < p.falta ? 'Solo tienes ' + money(pone) + ' tuyos en otras cuentas. Los otros ' + money(resto) + ' ' + sigue + '.' : 'La plata de ' + esc(quien) + ' queda completa, ahora en ' + (ops[0].length > 1 ? 'esas cuentas' : 'la cuenta que elijas') + '. No se mueve nada en el banco.') + '</p>' +
-      ops.map((l, i) => '<button type="button" class="btn accent block" data-dqc="' + i + '">' + (l.length > 1 ? 'Con ' + l.map(([id, v]) => esc(accShort(id)) + ' ' + money(v)).join(' y ') : 'Con ' + esc(accShort(l[0][0])) + ' · ' + (pone < p.falta ? money(pone) : 'tienes ' + money(mias.find(x => x[0] === l[0][0])[1]))) + '</button>').join('')
+      ops.map((l, i) => '<button type="button" class="btn accent block" data-tono="movs" data-dqc="' + i + '">' + (l.length > 1 ? 'Con ' + l.map(([id, v]) => esc(accShort(id)) + ' ' + money(v)).join(' y ') : 'Con ' + esc(accShort(l[0][0])) + ' · ' + (pone < p.falta ? money(pone) : 'tienes ' + money(mias.find(x => x[0] === l[0][0])[1]))) + '</button>').join('')
       : '<p class="note" style="padding:0;margin:0">No tienes plata tuya en otras cuentas.</p>') +
-    '<button type="button" class="btn ghost block" data-dqu>' + (moviendo ? 'Mover también la plata de ' + esc(quien) : 'Usar la plata de ' + esc(quien)) + '</button>' +
+    '<button type="button" class="btn accent block" data-tono="' + (moviendo ? 'movs' : 'sale') + '" data-dqu>' + (moviendo ? 'Mover también la plata de ' + esc(quien) : 'Usar la plata de ' + esc(quien)) + '</button>' +
     '<p class="note" style="padding:0;margin:-4px 0 0">' + (moviendo ? 'Sigue siendo suya, ahora en la cuenta de destino.' : 'Queda en Personas, en lo que le debes, para pagársela después.') + '</p>' +
     '<button type="button" class="pill" data-dqx>Cancelar</button></div>';
   document.body.appendChild(d);
@@ -1701,7 +1708,7 @@ function cambiarMia(de, a, v, aj, ts){
 function acomodarGuardar(){
   const err = m => { $('#ac-err').textContent = m; };
   const b = balances(), aj = plataAjena(), yo = AC.k === YO, p = yo ? null : ajenaPersonas().get(AC.k), nombre = yo ? 'tu plata' : 'la plata de ' + p.nombre;
-  const fin = (msg) => { sortTx(S); save(); AC = null; render(); toast(msg); acomodarSheet(yo ? { k:YO } : null); };
+  const fin = (msg) => { sortTx(S); save(); AC = null; render(); toast(msg, 0, 'movs'); acomodarSheet(yo ? { k:YO } : null); };
   if (!AC.a) return err('Elige dónde quieres que quede.');
   const dest = AC.a;
   if (AC.de === '_todas') {
@@ -2842,9 +2849,10 @@ function reviewSave(){
     const last = hechos[hechos.length - 1];
     if (SM.origin === 'inbox') S.inbox = (S.inbox || []).filter(x => !SM.items.some(it => it.inboxId === x.id) && !SM.discarded?.includes(x.id));
     save();
+    const tonos = new Set(SM.items.map(x => x.type === 'persona' ? TONO_CLASE[PT_K[x.pt] || x.pt] || 'personas' : tonoTx({ type:x.type }))); /* varios de distinto color: general */
     const n = SM.items.length, back = SM.retAcc; SM = null; closeSheet(); render();
     if (back) setTimeout(() => accSheet(back), 300);
-    toast((last && budgetMsg(last)) || (n === 1 && msgs.length ? msgs[0] : n + (n === 1 ? ' movimiento guardado' : ' movimientos guardados')), 3200);
+    toast((last && budgetMsg(last)) || (n === 1 && msgs.length ? msgs[0] : n + (n === 1 ? ' movimiento guardado' : ' movimientos guardados')), 3200, tonos.size === 1 ? [...tonos][0] : 'general');
   };
   const e = conReglas(aplicar, listo, { libres:SM.items.filter(x => x.type === 'persona' && x.pt === 'devolver').map(x => normP(x.persona)) });
   if (e) drawReview(e);
@@ -3516,7 +3524,7 @@ function payBill(b, key){
     Object.assign(cy, { amount, paid:true, paidOn:t.date, txId:t.id, arrived:cy.arrived || null });
     save(); closeSheet(); render();
     const y = cy.arrived ? yieldOn(amount, Math.round((parseISO(t.date) - parseISO(cy.arrived)) / 864e5)) : 0;
-    toast(b.name + ' pagado' + (y >= 1 ? ' · rindió ≈ ' + money(y) : '') , 3000);
+    toast(b.name + ' pagado' + (y >= 1 ? ' · rindió ≈ ' + money(y) : '') , 3000, 'sale');
   });
 }
 function icsFor(b){
@@ -3572,14 +3580,14 @@ document.addEventListener('click', e => {
   if (el.id === 'b-pay') { const err = readBill(); if (err) { $('#b-err').textContent = err; return; } const key = BF._key; storeBill(); return payBill(S.bills.find(x => x.id === BF.id), key); }
   if (el.id === 'b-go') return billGo(S.bills.find(x => x.id === BF.id) || BF);
   if (el.id === 'b-ics') { const err = readBill(); if (!err) storeBill(); return saveIcs(BF); }
-  if (el.id === 'b-del') { if (!BF._arm) { BF._arm = true; el.textContent = 'Toca otra vez para eliminar'; el.className = 'btn danger block'; return; } S.bills = (S.bills || []).filter(b => b.id !== BF.id); save(); closeSheet(); render(); return toast('Recibo eliminado'); }
+  if (el.id === 'b-del') { if (!BF._arm) { BF._arm = true; el.textContent = 'Toca otra vez para eliminar'; el.className = 'btn danger block'; return; } S.bills = (S.bills || []).filter(b => b.id !== BF.id); save(); closeSheet(); render(); return toast('Recibo eliminado', 0, 'avisos'); }
 });
 document.addEventListener('change', e => { if (!BF) return; const id = e.target.id; if (id === 'b-type') billPick(); else if (id === 'b-due' || id === 'b-lead' || id === 'b-cat') billLive(); });
 document.addEventListener('input', e => { if (BF && e.target.id === 'b-name') billLive(); });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'billf') return; e.preventDefault();
   const err = readBill(); if (err) { $('#b-err').textContent = err; return; }
-  const isNew = !BF.id; storeBill(); closeSheet(); render(); toast(isNew ? 'Recibo creado' : 'Recibo guardado');
+  const isNew = !BF.id; storeBill(); closeSheet(); render(); toast(isNew ? 'Recibo creado' : 'Recibo guardado', 0, 'avisos');
 }, true);
 document.addEventListener('input', e => { const t = e.target; if (t.id === 'b-amt' || t.id === 'b-est') { pesosCampo(t); } });
 document.addEventListener('change', e => { if (e.target.id === 'b-rate') { const v = parseFloat(String(e.target.value).replace(',', '.')); S.settings.rate = v > 0 && v < 100 ? v : 0; save(); toast('Rendimiento guardado'); } });
@@ -3769,18 +3777,18 @@ document.addEventListener('click', e => {
   if (d.catunir) { const c = cat(d.catunir), dest = cat(($('#c-unir') || {}).value); if (!c) return;
     if (!dest) { $('#c-unir').focus(); return toast('Elige a qué categoría pasa todo'); }
     if (!el.classList.contains('danger')) { el.classList.add('danger'); el.classList.remove('ghost'); el.textContent = '¿Seguro? Pasa todo a ' + dest.name + ' y elimina ' + c.name; return; }
-    catUnir(c, dest); catRefrescar(dest.id); return toast('Listo: todo quedó en ' + dest.name); }
+    catUnir(c, dest); catRefrescar(dest.id); return toast('Listo: todo quedó en ' + dest.name, 0, 'analisis'); }
   if (d.ccls) { document.querySelectorAll('[data-ccls]').forEach(b => b.setAttribute('aria-pressed', b === el)); return; }
   /* abre el rubro del plan y, al guardarlo, vuelve a esta categoría */
   if (d.catplan) { const c = cat(d.catplan); PF = planFor(period(0)); if (c && PF) itemSheet(null, { name:c.name, cats:[c.id], back:c.id }); return; }
   if (d.catrubro) { PF = planFor(period(0)); const it = PF && PF.items.find(i => i.id === d.catrubro); if (it) { itemSheet(it); IF.back = d.catback; } return; }
   if (d.cattab) { ui.catTab = d.cattab; return render(); }
   if (d.cated) { const c = cat(d.cated); if (c) catForm(c); return; }
-  if (d.cathide) { const c = cat(d.cathide); if (!c) return; c.hidden = !c.hidden; catRefrescar(c.id); return toast(c.hidden ? 'Categoría oculta' : 'Categoría visible de nuevo'); }
+  if (d.cathide) { const c = cat(d.cathide); if (!c) return; c.hidden = !c.hidden; catRefrescar(c.id); return toast(c.hidden ? 'Categoría oculta' : 'Categoría visible de nuevo', 0, 'analisis'); }
   if (d.catdel) { const c = cat(d.catdel); if (!c || catUsos(c).length) return;
     if (!el.classList.contains('danger')) { el.classList.add('danger'); el.classList.remove('ghost'); el.textContent = '¿Seguro? Toca para eliminar'; return; }
     S.categories = S.categories.filter(x => x.id !== c.id); delete S.budgets[c.id];
-    catRefrescar(null); return toast('Categoría eliminada'); }
+    catRefrescar(null); return toast('Categoría eliminada', 0, 'analisis'); }
 });
 
 /* el presupuesto opcional solo aplica a una categoría principal de gasto */
@@ -3806,7 +3814,7 @@ document.addEventListener('submit', e => {
     const monto = tipo === 'gasto' && $('#c-amt') ? leerPesos($('#c-amt').value) : 0, pl = monto && planFor(period(0));
     if (pl) { const cls = ($('[data-ccls][aria-pressed="true"]') || {}).dataset.ccls || 'No esenciales';
       pl.items.push({ id:uid(), name, amount:monto, cls, cats:[nueva.id], acc:pl.from }); }
-    save(); closeSheet(); render(); return toast(pl ? 'Categoría creada y agregada a tu plan' : 'Categoría creada');
+    save(); closeSheet(); render(); return toast(pl ? 'Categoría creada y agregada a tu plan' : 'Categoría creada', 0, 'analisis');
   }
   const clave = catClave(c); if (clave && !clave.ok(name)) { err.textContent = clave.msg; return; }
   c.name = name; c.emoji = emoji || (parent ? parent.emoji : '•'); c.parentId = parentId; c.type = tipo;
@@ -4149,13 +4157,13 @@ document.addEventListener('click', e => {
   if (d.pver !== undefined) { const cur = planFor(period(0)) || planFor(period(ui.offset)); const p0 = period(0);
     if (cur && cur.start === p0.s) { toast('Ya tienes una versión desde el ' + fmtShort(p0.start) + ': edítala aquí', 3000); return planSheet(cur); }
     const pl = cur ? { ...JSON.parse(JSON.stringify(cur)), id:uid(), name:'Plan ' + MESL[p0.start.getMonth()] + ' ' + p0.start.getFullYear(), start:p0.s } : newPlan(false);
-    pl.items.forEach(i => i.id = uid()); (S.plans = S.plans || []).push(pl); save(); render(); toast('Versión creada desde el ' + fmtShort(p0.start)); return planSheet(pl); }
+    pl.items.forEach(i => i.id = uid()); (S.plans = S.plans || []).push(pl); save(); render(); toast('Versión creada desde el ' + fmtShort(p0.start), 0, 'plan'); return planSheet(pl); }
   if (d.pitem) { const pl = (PF && PF.items.some(i => i.id === d.pitem)) ? PF : planFor(period(ui.offset)); if (!pl) return; PF = pl; return itemSheet(pl.items.find(i => i.id === d.pitem)); }
   if (d.padd !== undefined) { if (!PF) PF = planFor(period(ui.offset)); return itemSheet(null); }
   if (d.prep || d.prepall !== undefined || d.pexc) {
     const p = period(ui.offset), pl = planFor(p); if (!pl || !pl.from) return toast('Elige la cuenta donde llega el sueldo');
-    if (d.pexc) return moverPlata(() => { planMove(pl, pl.surplus, +d.pexc, 'Sobrante del plan'); }, () => { save(); render(); toast('Sobrante movido a ' + accShort(pl.surplus)); });
-    return moverPlata(() => ({ n:planRepartir(pl, p, d.prepall !== undefined ? null : d.prep) }), ({ n }) => { save(); render(); toast(n === 1 ? 'Movido' : n + ' transferencias registradas', 2600); });
+    if (d.pexc) return moverPlata(() => { planMove(pl, pl.surplus, +d.pexc, 'Sobrante del plan'); }, () => { save(); render(); toast('Sobrante movido a ' + accShort(pl.surplus), 0, 'movs'); });
+    return moverPlata(() => ({ n:planRepartir(pl, p, d.prepall !== undefined ? null : d.prep) }), ({ n }) => { save(); render(); toast(n === 1 ? 'Movido' : n + ' transferencias registradas', 2600, 'movs'); });
   }
   if (d.pcls && IF) { IF.cls = d.pcls; document.querySelectorAll('[data-pcls]').forEach(b => b.setAttribute('aria-pressed', b === el)); return; }
   if (d.pkind && IF) { IF._g = d.pkind === 'g'; document.querySelectorAll('[data-pkind]').forEach(b => b.setAttribute('aria-pressed', b === el)); $('#i-cats').hidden = !IF._g; $('#i-fijo').hidden = !IF._g;
@@ -4166,12 +4174,12 @@ document.addEventListener('click', e => {
   if (d.pcat && IF) { IF._touched = true; IF.cats = IF.cats.includes(d.pcat) ? IF.cats.filter(x => x !== d.pcat) : [...IF.cats, d.pcat]; return itemCatsRefresh(); }
   if (d.pnewcat && IF) { IF._touched = true; IF.newCat = d.pnewcat === '1'; return itemCatsRefresh(); }
   if (el.id === 'i-del' && IF && PF) { if (!IF._arm) { IF._arm = true; el.textContent = 'Toca otra vez para eliminar'; el.className = 'btn danger block'; return; }
-    PF.items = PF.items.filter(i => i.id !== IF.id); save(); const pl = PF; IF = null; render(); toast('Rubro eliminado'); return planSheet(pl); }
+    PF.items = PF.items.filter(i => i.id !== IF.id); save(); const pl = PF; IF = null; render(); toast('Rubro eliminado', 0, 'plan'); return planSheet(pl); }
   if (el.id === 'p-del' && PF) { if (!PF._arm) { PF._arm = true; el.textContent = 'Toca otra vez para eliminar la versión'; el.className = 'btn danger block'; return; }
     S.plans = S.plans.filter(x => x.id !== PF.id);
     const first = S.plans.slice().sort((a, b) => a.start.localeCompare(b.start))[0];
     if (first && first.start > PF.start) first.start = PF.start; /* la siguiente cubre los meses que quedaban sin plan */
-    save(); render(); toast('Versión eliminada'); return first ? planSheet(first) : closeSheet(); }
+    save(); render(); toast('Versión eliminada', 0, 'plan'); return first ? planSheet(first) : closeSheet(); }
 });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'pitemf') return; e.preventDefault();
@@ -4182,7 +4190,7 @@ document.addEventListener('submit', e => {
   /* una categoría cuenta en un solo rubro: si venía de otro, sale de allá */
   for (const o of PF.items) if (o.id !== it.id) o.cats = (o.cats || []).filter(cid => !it.cats.includes(cid));
   const k = PF.items.findIndex(i => i.id === it.id); if (k >= 0) PF.items[k] = it; else PF.items.push(it);
-  const pl = PF, isNew = k < 0, back = IF.back; save(); IF = null; render(); toast(isNew ? 'Rubro agregado' : 'Rubro guardado');
+  const pl = PF, isNew = k < 0, back = IF.back; save(); IF = null; render(); toast(isNew ? 'Rubro agregado' : 'Rubro guardado', 0, 'plan');
   if (back && cat(back)) { PF = null; catForm(cat(back)); } else planSheet(pl);
 }, true);
 document.addEventListener('input', e => { const t = e.target; if (t.id === 'i-amt' || t.id === 'p-inc') { pesosCampo(t); }
@@ -4334,7 +4342,7 @@ document.addEventListener('click', e => {
       const cash = esEfectivo(f.acc);
       mov(cash ? SOB.pl.from : f.acc, acc, x, cash ? 'Sobrante en efectivo de ' + accShort(f.acc) + ', repuesto desde ' + accShort(SOB.pl.from) : 'Sobrante del periodo'); f.v -= x; v -= x; }
     if (SOB.exceso) mov(SOB.pl.surplus, excRule().ahorro, SOB.exceso, 'Excedentes por encima del techo');
-    }, () => { sortTx(S); save(); SOB = null; closeSheet(); render(); dpVolver(); toast(n === 1 ? 'Sobrante guardado' : 'Sobrante repartido en ' + n + ' bolsillos'); }); }
+    }, () => { sortTx(S); save(); SOB = null; closeSheet(); render(); dpVolver(); toast(n === 1 ? 'Sobrante guardado' : 'Sobrante repartido en ' + n + ' bolsillos', 0, 'movs'); }); }
 }, true);
 
 /* ---------- rubros del plan editables en la hoja del plan: mover plata entre rubros sin cambiar el total ----------
@@ -4426,7 +4434,7 @@ function ajGuardar(){
   const pl = AJ.pl, n = ajCambios().length;
   pl.items.forEach(i => i.amount = AJ.amt[i.id]);
   AJ = null; save(); render();
-  toast(n === 1 ? 'Rubro reacomodado' : n + ' rubros reacomodados', 2600);
+  toast(n === 1 ? 'Rubro reacomodado' : n + ' rubros reacomodados', 2600, 'plan');
   return pl;
 }
 
@@ -4804,7 +4812,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   const d = el.dataset;
   if (d.accsheet) { e.stopPropagation(); return accSheet(d.accsheet); }
-  if (d.accapart) { e.stopPropagation(); const a = accById(d.accapart); if (a) { a.apart = !a.apart; save(); render(); accSheet(a.id); toast(a.apart ? 'Ya no cuenta en tu disponible' : 'Cuenta en tu disponible'); } return; }
+  if (d.accapart) { e.stopPropagation(); const a = accById(d.accapart); if (a) { a.apart = !a.apart; save(); render(); accSheet(a.id); toast(a.apart ? 'Ya no cuenta en tu disponible' : 'Cuenta en tu disponible', 0, 'cuentas'); } return; }
   if (d.cqlater !== undefined) { e.stopPropagation(); try { localStorage.setItem('caudal.cqlater', iso(new Date())); } catch (_) {} return render(); }
   if (!CQ || !el.closest('.cq')) return;
   if (d.tx) { CQ_RET = ((id, real) => () => accSheet(id, real))(CQ.id, CQ.real); return; } // el manejador general abre el movimiento
@@ -4985,7 +4993,7 @@ function cierreApply(i){
   const it = pl.items.find(x => x.id === (a.itemNew || a.item.id) || x.name === a.item.name); if (!it) return toast('No encontré ese rubro en el plan');
   it.amount = a.nuevo; a.done = true;
   CIE.ajustes.forEach(x => { if (!x.itemNew) { const m = pl.items.find(y => y.name === x.item.name); if (m) x.itemNew = m.id; } });
-  cierreGuardar(); save(); render(); cierreDraw(); toast('Plan actualizado');
+  cierreGuardar(); save(); render(); cierreDraw(); toast('Plan actualizado', 0, 'plan');
 }
 
 /* ----- eventos ----- */
@@ -5413,7 +5421,7 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   const d = el.dataset;
-  if (d.movedone) { e.stopPropagation(); const t = S.transactions.find(x => x.id === d.movedone); if (t) moverPlata(() => { const x = S.transactions.find(y => y.id === d.movedone); delete x.pending; x.date = iso(new Date()); x.ts = Date.now(); }, () => { sortTx(S); save(); render(); toast('Traslado registrado'); }); return; }
+  if (d.movedone) { e.stopPropagation(); const t = S.transactions.find(x => x.id === d.movedone); if (t) moverPlata(() => { const x = S.transactions.find(y => y.id === d.movedone); delete x.pending; x.date = iso(new Date()); x.ts = Date.now(); }, () => { sortTx(S); save(); render(); toast('Traslado registrado', 0, 'movs'); }); return; }
   if (d.cardpay) { e.stopPropagation(); const a = accById(d.cardpay), pk = cardPocket(a), debt = Math.max(0, -(balances()[a.id] || 0));
     txForm(null); F.type = 'transferencia'; F.accountId = pk; F.toAccountId = a.id; F.amount = debt; F.note = 'Pago tarjeta'; return drawForm(); }
   if (d.foto !== undefined) { e.stopPropagation(); return fotoOpen(); }
@@ -5574,6 +5582,9 @@ const ajenaEn = f => { let s = 0; for (const p of ajenaPersonas().values()) for 
 /* lo que debes: ya está comprometido aunque la plata siga en tu cuenta */
 const debesTotal = b => { const P = deudaAcc('pagar'); return P ? Math.max(0, -(b[P.id] || 0)) : 0; };
 
+/* color de un movimiento, para su aviso: con personas, el mismo de Le debes (rojo), Te deben (verde) y Tienes de otras personas (rosado) */
+const TONO_CLASE = { debes:'sale', debo:'sale', presto:'sale', suya:'personas', guardo:'personas', apartar:'personas', teDebe:'entra', preste:'entra' };
+const tonoTx = t => !t ? 'general' : TONO_CLASE[movClase(t)] || ({ gasto:'sale', ingreso:'entra', transferencia:'movs' })[t.type] || 'general';
 /* qué tipo de saldo con la persona es cada deuda: debes (le debes), suya (su plata la tienes tú), teDebe (te debe) */
 const deudaClase = it => it.k === 'cobrar' ? 'teDebe' : it.guardo ? 'suya' : 'debes';
 /* todas las deudas con sus abonos (de la más antigua a la más reciente); las abiertas son las que tienen saldo.
@@ -5587,7 +5598,7 @@ function deudasTodas(){
   const P = deudaAcc('pagar'), C = deudaAcc('cobrar'), Z = deudaAcc('pausa'); if (!P && !C && !Z) { DCACHE = null; return []; }
   /* firma de todos los movimientos (fecha, tipo, cuentas, valor, persona…): si algo cambia, se recalcula */
   let firma = S.transactions.length + ':' + S.accounts.length;
-  { let h = 0; for (const x of S.transactions) { const s = x.id + x.date + x.type + x.amount + (x.accountId || '') + (x.toAccountId || '') + (x.auto || '') + (x.persona || '') + (x.de || '') + (x.pending ? 1 : 0) + (x.ts || 0) + (x.src || '') + (x.fund || '');
+  { let h = 0; for (const x of S.transactions) { const s = x.id + x.date + x.type + x.amount + (x.accountId || '') + (x.toAccountId || '') + (x.auto || '') + (x.persona || '') + (x.de || '') + (x.pending ? 1 : 0) + (x.ts || 0) + (x.src || '') + (x.fund || '') + (x.lig || '') + (x.src === 'repone' ? x.note : '');
       for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; } firma += ':' + h; }
   if (DCACHE && DCACHE.tx === S.transactions && DCACHE.firma === firma) return DCACHE.out;
   const abonos = {}, porPersona = [], sobra = [];
@@ -5667,23 +5678,26 @@ function ajenaPersonas(){
     if (id) v -= sacar(id, k, v);
     if (auto === '*tiene') { otras(); usado(); } else { usado(); otras(); } };
   /* su plata pasó de una cuenta a otra. Si es la segunda parte del mismo movimiento (lig), se junta en un solo paso */
-  const movio = (t, k, v, de, a) => { const l = m.get(k).movs, x = t.lig && de && l.find(z => z.id === t.lig && z.a === de && z.v > 0);
-    if (x) { const q = Math.min(x.v, v); x.v -= q; l.push({ id:t.id, d:t.date, ts:t.ts || 0, v:q, de:x.de, a }); v -= q; }
-    if (v > 0 && de !== a) l.push({ id:t.id, d:t.date, ts:t.ts || 0, v, de, a }); };
+  const movio = (t, k, v, de, a) => { const por = t.src === 'repone' || t.lig ? 'pago' : t.src === 'dueno' ? 'acomodo' : 'transf', l = m.get(k).movs, x = t.lig && de && l.find(z => z.id === t.lig && z.a === de && z.v > 0);
+    if (x) { const q = Math.min(x.v, v); x.v -= q; l.push({ id:t.id, d:t.date, ts:t.ts || 0, v:q, de:x.de, a, por }); v -= q; }
+    if (v > 0 && de !== a) l.push({ id:t.id, d:t.date, ts:t.ts || 0, v, de, a, por }); };
   const tx = S.transactions.slice().sort((a, b) => a.date.localeCompare(b.date) || (a.ts || 0) - (b.ts || 0));
-  /* un acomodo o reposición que quedó anotado antes que su pago el mismo día no encuentra qué mover: lo que le faltó
-     se completa al terminar ese día (28 dic: así quedaban reposiciones "pendientes" que la persona ya había resuelto) */
-  let espera = [], diaEn = '';
-  const acomodar = (t, a) => { const k = normP(t.de); if (!m.has(k) || !propia(t.fund)) return a; let q;
-    if (t.src === 'dueno') { const h0 = H(t.accountId).get(k) || 0; q = Math.min(a, h0); H(t.accountId).set(k, h0 - q); }
-    else { q = Math.min(a, m.get(k).usado); m.get(k).usado -= q; }
+  /* cada cambio de dueño solo vale para el pago que lo causó (lig). Los guardados antes no llevan lig: valen para lo que ya
+     existía al guardarlos, con un margen de 2 s, porque algunos quedaron con hora anterior a la de su pago; lo que en su momento
+     no encontró qué mover se completa al terminar el día. Sin este límite, el cambio suelto de un pago borrado se pegaba al
+     siguiente y anulaba "Usar la plata de" (error del 28 dic) */
+  let espera = [], diaEn = ''; const ids = new Set(S.transactions.map(t => t.id));
+  const suyo = (t, x) => t.lig ? x.id === t.lig : x.ts <= (t.ts || 0) + 2000;
+  const acomodar = (t, a, tarde) => { const k = normP(t.de); if (!m.has(k) || !propia(t.fund) || (t.lig && !ids.has(t.lig))) return 0; let q; const suma = l => l.reduce((s, x) => s + x.v, 0);
+    if (t.src === 'dueno') { const h0 = H(t.accountId).get(k) || 0; q = Math.min(a, h0, tarde ? suma(m.get(k).movs.filter(x => x.a === t.accountId && x.ts >= (t.ts || 0) && suyo(t, x))) : a); H(t.accountId).set(k, h0 - q); }
+    else { q = Math.min(a, m.get(k).usado, t.note === NOTA_ACOMODO ? suma(m.get(k).usos.filter(x => suyo(t, x))) : a); m.get(k).usado -= q; }
     if (q) { const h = H(t.fund), p = m.get(k); h.set(k, (h.get(k) || 0) + q);
       if (t.src === 'dueno') movio(t, k, q, t.accountId, t.fund);
       else if (t.note !== NOTA_ACOMODO) p.movs.push({ id:t.id, d:t.date, ts:t.ts || 0, v:q, a:t.fund, ap:true, nota:t.note }); /* la apartaste después para pagarle */
-      else { let r = q; for (let i = p.usos.length - 1; i >= 0 && r > 0; i--) { const u = p.usos[i], z = Math.min(r, u.v); if (!z) continue; u.v -= z; r -= z; movio(t, k, z, u.acc, t.fund); } /* pagaste con tu plata: ese gasto no fue con la suya, solo cambió de cuenta */
+      else { let r = q; for (let i = p.usos.length - 1; i >= 0 && r > 0; i--) { const u = p.usos[i], z = suyo(t, u) ? Math.min(r, u.v) : 0; if (!z) continue; u.v -= z; r -= z; movio(t, k, z, u.acc, t.fund); } /* pagaste con tu plata: ese gasto no fue con la suya, solo cambió de cuenta */
         if (r) movio(t, k, r, null, t.fund); } }
     desborde(t.fund, null, t); return a - q; };
-  const cerrarDia = () => { const l = espera; espera = []; for (const [t, a] of l) acomodar(t, a); };
+  const cerrarDia = () => { const l = espera; espera = []; for (const [t, a] of l) acomodar(t, a, true); };
   for (const t of tx) {
     if (t.date !== diaEn) { cerrarDia(); diaEn = t.date; }
     const a = t.amount;
@@ -5910,7 +5924,7 @@ document.addEventListener('click', e => {
     const e2 = conReglas(() => { S.transactions.push({ id:uid(), type:'transferencia', amount:v, date:iso(new Date()), ts:Date.now(), accountId:pagar ? cuenta : D.id, toAccountId:pagar ? D.id : cuenta,
         note:nota, src:'deuda', auto:it.t.id, ...(it.t.persona ? { persona:it.t.persona } : {}) }); },
       () => { sortTx(S); save(); DP = null; closeSheet(); render(); dpVolver();
-        toast(v === it.falta ? (it.guardo ? 'Plata devuelta' : pagar ? 'Deuda pagada' : 'Préstamo saldado') : 'Abono registrado · faltan ' + money(it.falta - v)); },
+        toast(v === it.falta ? (it.guardo ? 'Plata devuelta' : pagar ? 'Deuda pagada' : 'Préstamo saldado') : 'Abono registrado · faltan ' + money(it.falta - v), 0, TONO_CLASE[deudaClase(it)]); },
       { libres:it.guardo ? [normP(it.t.persona)] : [] });
     if (e2) err(e2); return; }
 }, true);
@@ -6096,7 +6110,7 @@ document.addEventListener('click', e => {
     const nota = notaPersonaLeer('dn-note');
     if (DN.persona && DN.amt && !nota) { $('#dn-err').textContent = 'Escribe el comentario.'; return; }
     const o = { ...DN, note:nota };
-    const e2 = conReglas(() => deudaNuevaAplicar(o), r => { sortTx(S); save(); DN = null; closeSheet(); render(); toast(r.msg); }, { libres:o.tipo === 'preste' && o.de ? [normP(o.de)] : [] });
+    const e2 = conReglas(() => deudaNuevaAplicar(o), r => { sortTx(S); save(); DN = null; closeSheet(); render(); toast(r.msg, 0, TONO_CLASE[o.tipo]); }, { libres:o.tipo === 'preste' && o.de ? [normP(o.de)] : [] });
     if (e2) $('#dn-err').textContent = e2; return;
   }
 }, true);
@@ -6218,6 +6232,18 @@ function personaAgregar(p){
       '<button type="button" data-pnueva="' + id + '"><i class="' + c + '" aria-hidden="true">' + (ic ? tipoIcono(ic, 18) : ICO_BILLETERA) + '</i>' + t + '</button>').join('') + '</div></div>';
 }
 
+/* detalle corto de un renglón del historial, al tocarlo */
+const detFecha = (d, ts) => { const x = ts && new Date(ts); return fmtShort(parseISO(d)) + (x && iso(x) === d ? ', ' + x.toLocaleTimeString('es-CO', { hour:'numeric', minute:'2-digit' }) : ''); };
+const detDatos = l => l.filter(x => x && x[1]).map(([n, v]) => dato(n, esc(v))).join('');
+/* su plata cambió de cuenta: qué pasó, sin nombrar el gasto (ese es tuyo y va en tu historial) */
+const detMovio = x => detDatos([['Fecha', detFecha(x.d, x.ts)], ['Estaba en', x.de && accById(x.de) ? accShort(x.de) : ''], ['Quedó en', x.a.map(id => accShort(id)).join(' y ')],
+  ['Por qué', { pago:'Pagaste algo con tu plata', acomodo:'La acomodaste', transf:'Pasaste plata entre cuentas' }[x.por]], ['Lo que tienes suyo', 'No cambió']]);
+/* la gastaste: en qué, de dónde salió y cuánto falta */
+function detUsada(it){
+  const t = it.t.id && S.transactions.find(x => x.id === it.t.id), u = ajenaPersonas().get(normP(it.t.persona) || '_'), acc = u && (u.deuda.find(x => x.id === it.t.id) || {}).acc;
+  return detDatos([['Fecha', detFecha(it.t.date, it.t.ts)], ['Categoría', t && t.type === 'gasto' ? catPath(t.categoryId) : ''], ['Salió de', acc ? accShort(acc) : ''], t && t.amount !== it.monto && ['Pago completo', money(t.amount)],
+    ['Te falta pagarle', it.falta ? money(it.falta) : 'Nada, ya quedó']]) + (t ? '<button type="button" class="pill" data-tx="' + esc(t.id) + '">Ver el movimiento</button>' : '');
+}
 /* ----- hoja de una persona: totales, acciones e historial ----- */
 let PS = null;
 function personaSheet(key){
@@ -6226,19 +6252,19 @@ function personaSheet(key){
   const accion = (k, txt) => p[k] ? '<button class="btn accent block" type="button" data-ppagar="' + k + '">' + txt + ' · ' + money(p[k]) + '</button>' : '';
   const ev = [];
   for (const it of p.items) {
-    if (it.usada) { ev.push({ d:it.t.date, ts:it.t.ts, id:it.t.id, tx:true, v:it.monto, sube:true, txt:it.t.note || 'Usaste su plata', nota:it.t.note ? 'Le quedaste debiendo · usaste su plata' : 'Le quedaste debiendo' }); continue; }
-    ev.push({ d:it.t.date, ts:it.t.ts || 0, id:it.t.id, v:it.monto, sube:true, kind:1, txt:it.k === 'cobrar' ? 'Le prestaste' + (it.t.de ? ' plata de ' + it.t.de : '') : it.guardo && it.t.lig ? 'Apartaste para pagarle' + (it.t.toAccountId ? ' en ' + accShort(it.t.toAccountId) : '') : it.guardo ? 'Te dejó su plata' + (it.t.toAccountId ? ' en ' + accShort(it.t.toAccountId) : '') : it.entro ? 'Te prestó en ' + accShort(it.t.toAccountId) : it.k === 'pausa' ? 'Le quedaste debiendo' : 'Pagó por ti', nota:it.t.note || '' });
-    for (const a of it.abonos) { if (a.lig) continue; /* el apartado ya sale como una sola línea (la de su plata) */ const ya = ev.find(e => e.tx && e.id === a.id); if (ya) { ya.v += a.amount; continue; } ev.push({ d:a.date, ts:a.ts || 0, id:a.id, tx:true, v:a.amount, sube:false, txt:a.note || (it.k === 'cobrar' ? 'Te pagó' : it.guardo && a.auto !== '*usado' ? 'Le devolviste' : 'Le pagaste'), nota:(it.k === 'cobrar' ? 'Te pagó · ' : it.guardo && a.auto !== '*usado' ? 'Le devolviste · ' : 'Le pagaste · ') + accShort(it.k === 'cobrar' ? a.toAccountId : a.accountId) }); }
+    if (it.usada) { ev.push({ d:it.t.date, ts:it.t.ts, id:it.t.id, tx:true, v:it.monto, sube:true, txt:it.t.note || 'Usaste su plata', nota:it.t.note ? 'Le quedaste debiendo · usaste su plata' : 'Le quedaste debiendo', c:'gas', det:detUsada(it) }); continue; }
+    ev.push({ d:it.t.date, ts:it.t.ts || 0, id:it.t.id, v:it.monto, sube:true, kind:1, c:{ teDebe:'pos', suya:'per', debes:'gas' }[deudaClase(it)], txt:it.k === 'cobrar' ? 'Le prestaste' + (it.t.de ? ' plata de ' + it.t.de : '') : it.guardo && it.t.lig ? 'Apartaste para pagarle' + (it.t.toAccountId ? ' en ' + accShort(it.t.toAccountId) : '') : it.guardo ? 'Te dejó su plata' + (it.t.toAccountId ? ' en ' + accShort(it.t.toAccountId) : '') : it.entro ? 'Te prestó en ' + accShort(it.t.toAccountId) : it.k === 'pausa' ? 'Le quedaste debiendo' : 'Pagó por ti', nota:it.t.note || '' });
+    for (const a of it.abonos) { if (a.lig) continue; /* el apartado ya sale como una sola línea (la de su plata) */ const ya = ev.find(e => e.tx && e.id === a.id); if (ya) { ya.v += a.amount; continue; } ev.push({ d:a.date, ts:a.ts || 0, id:a.id, tx:true, v:a.amount, sube:false, c:it.k === 'cobrar' ? 'pos' : it.guardo && a.auto !== '*usado' ? 'per' : 'gas', txt:a.note || (it.k === 'cobrar' ? 'Te pagó' : it.guardo && a.auto !== '*usado' ? 'Le devolviste' : 'Le pagaste'), nota:(it.k === 'cobrar' ? 'Te pagó · ' : it.guardo && a.auto !== '*usado' ? 'Le devolviste · ' : 'Le pagaste · ') + accShort(it.k === 'cobrar' ? a.toAccountId : a.accountId) }); }
   }
   /* préstamos hechos con su plata: siguen siendo suyos, pero los tiene otra persona */
   for (const it of deudasTodas()) if (it.k === 'cobrar' && it.t.de && normP(it.t.de) === p.key)
-    ev.push({ d:it.t.date, ts:it.t.ts || 0, id:it.t.id, v:it.monto, sube:true, txt:'Prestaste de su plata' + (it.t.persona ? ' a ' + it.t.persona : ''), nota:it.falta ? 'faltan ' + money(it.falta) : 'ya te pagaron' });
+    ev.push({ d:it.t.date, ts:it.t.ts || 0, id:it.t.id, v:it.monto, sube:true, c:'per', txt:'Prestaste de su plata' + (it.t.persona ? ' a ' + it.t.persona : ''), nota:it.falta ? 'faltan ' + money(it.falta) : 'ya te pagaron' });
   const AP = ajenaPersonas().get(p.key);
   /* cuando su plata cambió de cuenta: una sola línea, sin el gasto que lo causó (ese fue con tu plata y va en tu historial) */
   if (AP) { const l = AP.movs.filter(x => !x.ap).sort((x, y) => x.ts - y.ts), g = [];
-    for (const x of l) { const u = g[g.length - 1]; if (u && u.de === x.de && u.d === x.d && x.ts - u.ts <= 5) { u.v += x.v; u.ts = x.ts; if (!u.a.includes(x.a)) u.a.push(x.a); } else g.push({ ...x, a:[x.a] }); }
-    for (const x of g) ev.push({ d:x.d, ts:x.ts, v:x.v, mueve:true, txt:'Su plata pasó ' + (x.de && accById(x.de) ? 'de ' + accShort(x.de) + ' ' : '') + 'a ' + x.a.map(id => accShort(id)).join(' y '), nota:'Movimiento' });
-    for (const x of AP.movs) if (x.ap) ev.push({ d:x.d, ts:x.ts, v:x.v, mueve:true, txt:x.nota, nota:'Apartaste para pagarle en ' + accShort(x.a) }); }
+    for (const x of l) { const u = g[g.length - 1]; if (u && u.de === x.de && u.d === x.d && x.ts - u.ts <= 5) { u.v += x.v; u.ts = x.ts; if (!u.a.includes(x.a)) u.a.push(x.a); } else g.push({ ...x, a:[x.a], ts0:x.ts }); }
+    for (const x of g) ev.push({ d:x.d, ts:x.ts, v:x.v, c:'mov', det:detMovio(x), txt:'Su plata pasó ' + (x.de && accById(x.de) ? 'de ' + accShort(x.de) + ' ' : '') + 'a ' + x.a.map(id => accShort(id)).join(' y '), nota:'Movimiento' });
+    for (const x of AP.movs) if (x.ap) ev.push({ d:x.d, ts:x.ts, v:x.v, c:'per', det:detDatos([['Fecha', detFecha(x.d, x.ts)], ['Se quedó en', accShort(x.a)], ['Por qué', 'Apartaste tu plata para pagarle']]), txt:x.nota, nota:'Apartaste para pagarle en ' + accShort(x.a) }); }
   /* dónde está su plata: suma exactamente lo que tienes suyo */
   const fila = (txt, v, mover) => '<div class="set"><div class="t"><b>' + txt + '</b></div><span class="num">' + money(v) + '</span>' + (mover ? '<button type="button" class="pill" data-acomodar="' + esc(p.key + '|' + mover) + '">Mover</button>' : '') + '</div>';
   const donde = AP && p.suya > 0 ? Object.keys(AP.acc).map(id => fila(esc(accShort(id)), AP.acc[id], id)).join('') + (AP.fuera ? fila('Prestada a otra persona', AP.fuera) : '') : '';
@@ -6251,8 +6277,8 @@ function personaSheet(key){
     '</section>' + personaAgregar(p) + (donde ? '<div><span class="label">Dónde está su plata</span>' + donde + '</div>' : '') +
     accion('debes', 'Pagarle') + (p.debes ? '<button class="btn ghost block" type="button" data-ppagar="apartar">Apartar para pagarle · ' + money(p.debes) + '</button><p class="note" style="padding:0;margin:-6px 0 0">Usa tu plata de una cuenta, pero se queda ahí: pasa a ser suya y baja lo que le debes.</p>' : '') + accion('suya', 'Devolverle su plata') + accion('teDebe', 'Registrar que te pagó') +
     (p.key !== '_' ? '<button class="btn ghost block" type="button" data-buscar="persona:' + esc(p.key) + '">Ver todos sus movimientos</button>' : '') +
-    '<div><span class="label">Historial</span>' + ev.map(x => x.mueve || !x.id ? '<div class="set deuda"><span class="t"><b>' + esc(x.txt) + '</b><span>' + fmtShort(parseISO(x.d)) + ' · ' + esc(x.nota) + '</span></span><span class="num' + (x.mueve ? ' mov' : '') + '">' + money(x.v) + '</span></div>'
-      : '<button class="set deuda" type="button" ' + (x.tx ? 'data-tx' : 'data-dver') + '="' + esc(x.id) + '"><span class="t"><b>' + esc(x.txt) + '</b><span>' + fmtShort(parseISO(x.d)) + (x.nota ? ' · ' + esc(x.nota) : '') + '</span></span><span class="num' + (x.sube ? '' : ' pos') + '">' + (x.sube ? '' : '✓ ') + money(x.v) + '</span></button>').join('') + '</div></div>';
+    '<div><span class="label">Historial</span>' + ev.map(x => x.det ? '<details class="pdet"><summary class="set deuda"><span class="t"><b>' + esc(x.txt) + '</b><span>' + fmtShort(parseISO(x.d)) + ' · ' + esc(x.nota) + '</span></span><span class="num ' + x.c + '">' + money(x.v) + '</span></summary><div class="pdet-d">' + x.det + '</div></details>'
+      : '<button class="set deuda" type="button" ' + (x.tx ? 'data-tx' : 'data-dver') + '="' + esc(x.id) + '"><span class="t"><b>' + esc(x.txt) + '</b><span>' + fmtShort(parseISO(x.d)) + (x.nota ? ' · ' + esc(x.nota) : '') + '</span></span><span class="num ' + x.c + '">' + (x.sube ? '' : '✓ ') + money(x.v) + '</span></button>').join('') + '</div></div>';
   if ($('#sheet').hidden) openSheet(h, 'personas'); else hojaTono('personas').innerHTML = '<div class="grab"></div>' + h;
 }
 
@@ -6305,7 +6331,7 @@ function personaPagoAplicar(key, k, v, acc, fecha, nota){
 function personaPagoGuardar(){
   const nota = notaPersonaLeer('pp-note'); if (!nota) { $('#pp-err').textContent = 'Escribe el comentario.'; return; }
   const { key, k, acc } = PP, v = leerPesos($('#pp-amt').value);
-  const e = conReglas(() => personaPagoAplicar(key, k, v, acc, null, nota), r => { PP = null; sortTx(S); save(); render(); personaSheet(r.key); toast(r.msg); }, { libres:k === 'suya' ? [key] : [] });
+  const e = conReglas(() => personaPagoAplicar(key, k, v, acc, null, nota), r => { PP = null; sortTx(S); save(); render(); personaSheet(r.key); toast(r.msg, 0, TONO_CLASE[k]); }, { libres:k === 'suya' ? [key] : [] });
   if (e) $('#pp-err').textContent = e;
 }
 /* abre el pago de la persona de PS: k es debes, suya, teDebe o apartar */
@@ -7204,14 +7230,14 @@ document.addEventListener('click', e => {
   if (d.dpcq) { DPV = true; return accSheet(d.dpcq); }
   if (d.dppay) { const c = accById(d.dppay), debe = Math.max(0, -(balances()[c.id] || 0)); if (!debe) return diaPagoOpen();
     return moverPlata(() => { S.transactions.push({ id:uid(), type:'transferencia', amount:debe, date:iso(new Date()), ts:Date.now(), accountId:c.card.pocket, toAccountId:c.id, note:'Pago tarjeta', src:'diapago' }); },
-      () => { sortTx(S); save(); render(); toast('Pago registrado: hazlo igual en el banco'); diaPagoOpen(); }); }
+      () => { sortTx(S); save(); render(); toast('Pago registrado: hazlo igual en el banco', 0, 'movs'); diaPagoOpen(); }); }
   if (d.dpsal) { const sal = sueldosDe(p)[0]; if (sal) { return moverPlata(() => { S.transactions.push({ id:uid(), type:'transferencia', amount:+d.dpsal, date:iso(new Date()), ts:Date.now(), accountId:sal.accountId, toAccountId:pl.from, note:'Sueldo a ' + accShort(pl.from), src:'diapago' }); }, () => { sortTx(S); save(); render(); diaPagoOpen(); }); }
     return diaPagoOpen(); }
-  if (d.dpreparto !== undefined) return moverPlata(() => ({ n:planRepartir(pl, p) }), ({ n }) => { save(); render(); toast(n === 1 ? 'Movido' : n + ' transferencias registradas'); diaPagoOpen(); });
+  if (d.dpreparto !== undefined) return moverPlata(() => ({ n:planRepartir(pl, p) }), ({ n }) => { save(); render(); toast(n === 1 ? 'Movido' : n + ' transferencias registradas', 0, 'movs'); diaPagoOpen(); });
   if (d.dpextra) { const dif = sueldosDe(p).reduce((a, t) => a + t.amount, 0) - pl.income;
     if (dif > 0) return moverPlata(() => { S.transactions.push({ id:uid(), type:'transferencia', amount:dif, date:iso(new Date()), ts:Date.now(), accountId:pl.from, toAccountId:d.dpextra, note:'Extra del sueldo', src:'diapago' }); }, () => { sortTx(S); save(); render(); diaPagoOpen(); });
     return diaPagoOpen(); }
-  if (d.dpincome !== undefined) { pl.income = sueldosDe(p).reduce((a, t) => a + t.amount, 0); save(); render(); toast('Plan actualizado'); return diaPagoOpen(); }
+  if (d.dpincome !== undefined) { pl.income = sueldosDe(p).reduce((a, t) => a + t.amount, 0); save(); render(); toast('Plan actualizado', 0, 'plan'); return diaPagoOpen(); }
   if (d.dpok !== undefined) { dpMarcar(p, 'extra'); return diaPagoOpen(); }
 }, true);
 
@@ -7262,7 +7288,7 @@ function intDraw(){
 function intRegistrar(montos){
   const c = intCatCrear(); let n = 0;
   for (const [acc, v] of Object.entries(montos)) if (v > 0) { S.transactions.push({ id:uid(), type:'ingreso', amount:Math.round(v), date:iso(new Date()), ts:Date.now() + n, accountId:acc, categoryId:c.id, note:'Intereses del mes', src:'intereses' }); n++; }
-  if (n) { sortTx(S); save(); render(); toast(n === 1 ? 'Interés registrado' : n + ' intereses registrados'); }
+  if (n) { sortTx(S); save(); render(); toast(n === 1 ? 'Interés registrado' : n + ' intereses registrados', 0, 'entra'); }
   return n;
 }
 
@@ -7441,7 +7467,7 @@ async function avEnable(){
     const j = sub.toJSON();
     const { error } = await sb.from('push_subs').upsert({ user_id:session.user.id, endpoint:j.endpoint, keys:j.keys });
     if (error) throw new Error('No pude guardar el permiso: ' + error.message);
-    AV.on = true; await avSchedule(true); toast('Avisos activados');
+    AV.on = true; await avSchedule(true); toast('Avisos activados', 0, 'avisos');
   } catch (e) { AV.msg = e.message || 'No se pudieron activar los avisos.'; }
   AV.busy = false; render();
 }
@@ -7598,7 +7624,7 @@ function avEditGuardar(){
     const { modo, k, nuevo, del, borrado, ...cfg } = E;
     avGuardar(c => { c.tipos[k] = cfg; });
   }
-  AVE = null; closeSheet(); toast('Aviso guardado');
+  AVE = null; closeSheet(); toast('Aviso guardado', 0, 'avisos');
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
@@ -7615,7 +7641,7 @@ document.addEventListener('click', e => {
     return openSheet('<div class="sheet-h"><b id="sheet-title">Nuevo recordatorio</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
       '<button class="btn accent block" type="button" data-avpedit="">Crear uno propio</button>' +
       '<div class="pgroup">O recupera uno de Caudal</div><div>' + rec.map(([k, t], i) => '<div class="set deuda"' + (i ? '' : ' style="border-top:0"') + '><div class="t"><b>' + t + '</b><span>' + avResumen(k) + '</span></div><button class="pill" data-avrest="' + k + '">Agregar</button></div>').join('') + '</div></div>', 'avisos'); }
-  if (d.avrest) { e.stopPropagation(); const k = d.avrest; closeSheet(); avGuardar(c => { c.tipos[k] = { ...((c.tipos || {})[k] || {}), borrado:false, on:true }; }); return toast('Recordatorio agregado'); }
+  if (d.avrest) { e.stopPropagation(); const k = d.avrest; closeSheet(); avGuardar(c => { c.tipos[k] = { ...((c.tipos || {})[k] || {}), borrado:false, on:true }; }); return toast('Recordatorio agregado', 0, 'avisos'); }
   if (d.avpedit !== undefined) { e.stopPropagation(); const R = avPropios().find(x => x.id === d.avpedit);
     AVE = R ? { modo:'propio', ...JSON.parse(JSON.stringify(R)) } : avNuevoPropio(); return avEditDraw(); }
   if (!AVE || !el.closest('.avedit')) return;
@@ -7628,7 +7654,7 @@ document.addEventListener('click', e => {
   if (d.avedel !== undefined) { if (!AVE.del) { AVE.del = true; return avEditDraw(); }
     const E = AVE; AVE = null; closeSheet();
     avGuardar(c => { if (E.modo === 'propio') c.propios = c.propios.filter(x => x.id !== E.id); else c.tipos[E.k] = { ...((c.tipos || {})[E.k] || {}), borrado:true }; });
-    return toast('Recordatorio eliminado'); }
+    return toast('Recordatorio eliminado', 0, 'avisos'); }
   if (d.avego !== undefined) return avEditGuardar();
 }, true);
 
@@ -8498,9 +8524,9 @@ function submitForm(){
   if (!esDeuda(accById(F.accountId))) S.lastAccount = F.accountId;
   sortTx(S); save();
   const wasEdit = !!F.id, ret = CQ_RET; closeSheet();
-  if (ret) { render(); setTimeout(ret, 300); return toast(wasEdit ? 'Cambios guardados' : 'Registrado'); }
+  if (ret) { render(); setTimeout(ret, 300); return toast(wasEdit ? 'Cambios guardados' : 'Registrado', 0, tonoTx(t)); }
   const p = period(ui.offset); if (!inP(t, p)) { for (let o = -24; o <= 1; o++) { if (inP(t, period(o))) { ui.offset = o; break; } } }
-  render(); { const bm = budgetMsg(t); toast(bm || (wasEdit ? 'Cambios guardados' : 'Registrado'), bm ? 3400 : 2000); }
+  render(); { const bm = budgetMsg(t); toast(bm || (wasEdit ? 'Cambios guardados' : 'Registrado'), bm ? 3400 : 2000, tonoTx(t)); }
   };
   const previo = F.id && S.transactions.find(x => x.id === F.id);
   /* un ajuste corrige el saldo a lo que dice el banco, y corregir un ingreso mal anotado nunca se bloquea */
@@ -8755,8 +8781,8 @@ function accEditGuardar(){
   /* posiciones siempre enteras (la base las guarda así): la subcuenta queda justo después de su cuenta */
   if (a.parentAcc) cuentasOrden().forEach((x, k) => { x.order = k + 1; });
   const nuevo = !AE.id, madre = AE.madre; sortTx(S); save(); AE = null;
-  if (nuevo && madre) { accEditSheet(madre); render(); return toast('Subcuenta creada'); }
-  closeSheet(); render(); toast(nuevo ? 'Cuenta creada' : 'Cuenta actualizada');
+  if (nuevo && madre) { accEditSheet(madre); render(); return toast('Subcuenta creada', 0, 'cuentas'); }
+  closeSheet(); render(); toast(nuevo ? 'Cuenta creada' : 'Cuenta actualizada', 0, 'cuentas');
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
@@ -8769,7 +8795,7 @@ document.addEventListener('click', e => {
   if (d.aemadre !== undefined) { AE.madre = d.aemadre || null; return accEditDraw(); }
   if (d.aeapart !== undefined) { AE.apart = !AE.apart; return accEditDraw(); }
   if (d.aego !== undefined) return accEditGuardar();
-  if (d.aehide !== undefined) { const a = accById(AE.id); a.hidden = !a.hidden; save(); AE = null; closeSheet(); render(); return toast(a.hidden ? 'Cuenta oculta' : 'Cuenta visible de nuevo'); }
+  if (d.aehide !== undefined) { const a = accById(AE.id); a.hidden = !a.hidden; save(); AE = null; closeSheet(); render(); return toast(a.hidden ? 'Cuenta oculta' : 'Cuenta visible de nuevo', 0, 'cuentas'); }
   if (d.aemover) { AE.mover = d.aemover; AE.del = false; return accEditDraw(); }
   if (d.aedel !== undefined) { const uso = cuentaEnUso(AE.id), to = uso ? AE.mover : null;
     if (subsDe(AE.id).length || (uso && !cuentasDestino(AE.id).some(x => x.id === to))) return;
@@ -8777,7 +8803,7 @@ document.addEventListener('click', e => {
     const n = to ? cuentaPasar(AE.id, to) : 0;
     S.accounts = S.accounts.filter(x => x.id !== AE.id); if (S.lastAccount === AE.id) S.lastAccount = to || undefined;
     if (!S.lastAccount) delete S.lastAccount;
-    save(); AE = null; closeSheet(); render(); return toast(to ? 'Cuenta eliminada: ' + plural(n, 'movimiento pasó', 'movimientos pasaron') + ' a ' + accShort(to) : 'Cuenta eliminada'); }
+    save(); AE = null; closeSheet(); render(); return toast(to ? 'Cuenta eliminada: ' + plural(n, 'movimiento pasó', 'movimientos pasaron') + ' a ' + accShort(to) : 'Cuenta eliminada', 0, 'cuentas'); }
 }, true);
 document.addEventListener('input', e => { if (e.target.id === 'ae-bal') pesosCampo(e.target); });
 
@@ -9173,7 +9199,11 @@ setTimeout(lanzarAccion, 500);
 
 /* Eventos generales, navegación, privacidad y arranque de la app. */
 let toastT;
-function toast(m, ms){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 2000); }
+/* el aviso lleva el color de lo que pasó, con el mismo código de toda la app: sale (rojo) gastos y lo que quedas debiendo,
+   entra (verde) solo lo que entra, movs (azul) plata que cambia de cuenta, personas (rosado) plata de otros, y el de cada sección.
+   Sin tono es general (blanco); lo que no se pudo o falta va en naranja */
+const TOAST_ALERTA = /^(No |Elige|Escribe|Arma |Cuadra el|Hay cambios|Esa deuda|Esta deuda|Este (navegador|celular|recibo)|Ya (tienes|repartiste))/;
+function toast(m, ms, tono){ const t = $('#toast'); t.dataset.tono = TOAST_ALERTA.test(m) ? 'avisos' : tono || 'general'; t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 2000); }
 function scrollMovs(){ requestAnimationFrame(() => { const m = document.getElementById('movs'); if (m) window.scrollTo({ top:m.getBoundingClientRect().top + window.scrollY - 70, behavior:'smooth' }); }); }
 const EYE_ON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5C4.6 9.6 8 7.5 12 7.5s7.4 2.1 9.5 6"/><circle cx="12" cy="14" r="2.6"/></svg>';
 const EYE_OFF = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10.5c2.1 3.4 5.5 5.3 9.5 5.3s7.4-1.9 9.5-5.3"/><path d="M5.6 14l-1.5 2M12 15.9v2.4M18.4 14l1.5 2M8.6 15.4l-.8 2.3M15.4 15.4l.8 2.3"/></svg>';
@@ -9337,7 +9367,7 @@ document.addEventListener('change', e => {
   else if (F && t.dataset.xacc !== undefined) { F.parts[+t.dataset.xacc].acc = t.value; const xr = $('#f-xres'); if (xr) xr.innerHTML = splitCuentas(); }
   if (t.id === 'paylast') { S.settings.payLast = Number(t.value); save(); render(); toast('Periodo actualizado'); }
   if (t.id === 'sday') { S.settings.startDay = Number(t.value); save(); ui.offset = 0; render(); toast('Periodo actualizado'); }
-  if (t.dataset.bud !== undefined) { const v = leerPesos(t.value); if (v) S.budgets[t.dataset.bud] = v; else delete S.budgets[t.dataset.bud]; save(); toast('Presupuesto guardado'); }
+  if (t.dataset.bud !== undefined) { const v = leerPesos(t.value); if (v) S.budgets[t.dataset.bud] = v; else delete S.budgets[t.dataset.bud]; save(); toast('Presupuesto guardado', 0, 'plan'); }
 });
 document.addEventListener('submit', e => {
   e.preventDefault();
