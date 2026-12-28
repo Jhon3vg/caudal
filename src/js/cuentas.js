@@ -17,10 +17,10 @@ function tuyoYAjeno(b, aj, a, conSubs){
   const quien = [...new Set(ids.flatMap(id => (aj[id] || {}).quien || []))];
   return { tot, ajeno, tuyo:tot - ajeno, quien };
 }
-/* de dónde sale el total de plata de otros (el mismo de Personas): en tus cuentas, prestada y ya usada */
+/* de dónde sale el total de plata de otros (el mismo de Personas): en tus cuentas y prestada */
 function ajenaDesglose(AT, enVis){
-  if (!AT.suya || (!AT.fuera && !AT.usado && AT.cuentas === enVis)) return '';
-  const l = [money(enVis) + ' en tus cuentas', AT.cuentas > enVis ? money(AT.cuentas - enVis) + ' en cuentas ocultas' : '', AT.fuera ? money(AT.fuera) + ' prestados a otros' : '', AT.usado ? money(AT.usado) + ' que ya usaste y debes reponer' : ''].filter(Boolean);
+  if (!AT.suya || (!AT.fuera && AT.cuentas === enVis)) return '';
+  const l = [money(enVis) + ' en tus cuentas', AT.cuentas > enVis ? money(AT.cuentas - enVis) + ' en cuentas ocultas' : '', AT.fuera ? money(AT.fuera) + ' prestados a otros' : ''].filter(Boolean);
   return '<p class="note">De otras personas: ' + l.join(' · ') + '.</p>';
 }
 /* botón de cuenta para los selectores: nombre, saldo y, si hay plata de otros, cuánto es tuyo */
@@ -100,11 +100,10 @@ function cuentasVerSheet(k){
   if (k === 'disp') { const l = r.vis.filter(a => !a.apart).map(a => [a, tuyoYAjeno(b, aj, a, false).tuyo]).filter(x => x[1]), hay = l.filter(x => x[1] > 0);
     /* si algo se resta, la cuenta completa va primero: lo tuyo en tus cuentas menos cada cosa da exactamente el disponible de arriba */
     const resta = l.filter(x => x[1] < 0).map(([a, v]) => [esc(accShort(a.id)) + (isCard(a) ? ', lo que debes' : ', en negativo'), v]), por = {};
-    for (const p of ajenaPersonas().values()) if (p.usado) resta.push(['Gastaste plata de ' + (p.nombre ? esc(p.nombre) : 'otros'), -p.usado]);
     for (const it of deudasAbiertas()) if (it.k === 'pagar' && !it.guardo) { const n = (it.t.persona || '').trim(); por[n] = (por[n] || 0) + it.falta; }
     for (const n in por) resta.push(['Por pagar' + (n ? ' a ' + esc(n) : ''), -por[n]]);
     const suma = hay.reduce((s, x) => s + x[1], 0), otro = Math.round(r.disp - suma - resta.reduce((s, x) => s + x[1], 0)); if (otro) resta.push(['Pagos por revisar en Personas', otro]);
-    const debes = deudasAbiertas().reduce((s, it) => s + (it.k === 'pausa' ? it.falta : 0), 0), x = [];
+    const debes = deudasAbiertas().reduce((s, it) => s + (it.k === 'pausa' ? it.falta : 0), 0) + gastadoAjeno(), x = [];
     if (r.apartado) x.push(dato('Aparte, en ' + esc(r.aparts.map(a => accShort(a.id)).join(', ')), signo(r.apartado)));
     if (debes) x.push(dato('Si pagas lo que debes, te queda', signo(r.disp - debes)));
     return openSheet(cab('Disponible tuyo', r.disp, 'que', 'Lo que puedes usar') +

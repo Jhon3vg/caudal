@@ -21,8 +21,9 @@ function deudaCrear(k){
 }
 /* disponible: cuentas visibles que no están apartadas (Por cobrar y En pausa lo están; Por pagar resta con su saldo negativo).
    Por pagar resta toda la plata de otros, así que se suma de vuelta la que no está en esas cuentas: la prestada y la que está en
-   cuentas apartadas u ocultas (si no, se restaría dos veces). Siempre: disponible = lo tuyo en esas cuentas - lo que debes pagar o reponer */
-const dispTotal = b => S.accounts.filter(a => !a.hidden && !a.apart).reduce((s, a) => s + (b[a.id] || 0), 0) + prestadoAjeno() + ajenaEn(a => !a || a.hidden || a.apart);
+   cuentas apartadas u ocultas (si no, se restaría dos veces) y la que gastaste, que es una deuda como
+   las demás de Le debes: no resta hasta que la pagas. Siempre: disponible = lo tuyo en esas cuentas - lo que está en Por pagar */
+const dispTotal = b => S.accounts.filter(a => !a.hidden && !a.apart).reduce((s, a) => s + (b[a.id] || 0), 0) + prestadoAjeno() + gastadoAjeno() + ajenaEn(a => !a || a.hidden || a.apart);
 /* plata de otros que está en las cuentas que cumplen la condición */
 const ajenaEn = f => { let s = 0; for (const p of ajenaPersonas().values()) for (const id in p.acc) if (f(accById(id))) s += p.acc[id]; return s; };
 /* lo que debes: ya está comprometido aunque la plata siga en tu cuenta */
@@ -34,6 +35,9 @@ const deudaClase = it => it.k === 'cobrar' ? 'teDebe' : it.guardo ? 'suya' : 'de
    Un abono puede ser de una sola deuda (auto = id de la deuda) o un pago por persona (auto = '*debes', '*suya' o '*teDebe'
    y persona): un solo movimiento que se reparte entre sus deudas de ese tipo, de la más vieja a la más nueva. */
 let DCACHE = null;
+/* devolver tiene dos casos: '*tiene' le devuelve la plata suya que tienes y '*usado' le paga la suya que gastaste (está en Le debes).
+   Los dos bajan lo que te dejó; '*suya' es como se guardaba antes */
+const PAGO_CLASE = { tiene:'suya', usado:'suya' };
 function deudasTodas(){
   const P = deudaAcc('pagar'), C = deudaAcc('cobrar'), Z = deudaAcc('pausa'); if (!P && !C && !Z) { DCACHE = null; return []; }
   /* firma de todos los movimientos (fecha, tipo, cuentas, valor, persona…): si algo cambia, se recalcula */
@@ -56,7 +60,7 @@ function deudasTodas(){
   out.sort((a, b) => a.t.date.localeCompare(b.t.date) || (a.t.ts || 0) - (b.t.ts || 0));
   porPersona.sort((a, b) => a.date.localeCompare(b.date) || (a.ts || 0) - (b.ts || 0));
   for (const x of porPersona) {
-    const clase = x.auto.slice(1), quien = normP(x.persona); let resta = x.amount;
+    const clase = PAGO_CLASE[x.auto.slice(1)] || x.auto.slice(1), quien = normP(x.persona); let resta = x.amount;
     for (const it of out) {
       if (resta <= 0) break;
       if (!it.falta || deudaClase(it) !== clase || normP(it.t.persona) !== quien) continue;
@@ -80,7 +84,7 @@ const deudaItem = id => deudasTodas().find(x => x.t.id === id) || null;
 function movClase(t, por){
   if (!t || !t.persona) return null;
   if (t.lig) return 'apartar';
-  if (t.src === 'deuda') { if (t.auto && t.auto[0] === '*') return t.auto.slice(1); const it = t.auto && (por ? por.get(t.auto) : deudaItem(t.auto)); return it ? deudaClase(it) : null; }
+  if (t.src === 'deuda') { if (t.auto && t.auto[0] === '*') return t.auto === '*usado' ? 'debes' : PAGO_CLASE[t.auto.slice(1)] || t.auto.slice(1); const it = t.auto && (por ? por.get(t.auto) : deudaItem(t.auto)); return it ? deudaClase(it) : null; }
   const P = deudaAcc('pagar'), C = deudaAcc('cobrar'), Z = deudaAcc('pausa');
   if (t.type === 'ajuste' && Z && t.accountId === Z.id) return 'debo';
   if (t.type === 'transferencia' && Z && t.accountId === Z.id) return 'presto';
@@ -95,7 +99,8 @@ const deudasAbiertas = () => deudasTodas().filter(x => x.falta > 0);
              o sacas de una cuenta sale primero de tu plata, y solo cuando tu parte no alcanza toca la de otros: si es
              una transferencia a otra de tus cuentas, su plata se mueve con ella; si no, queda como usada.
      fuera:  lo que de su plata prestaste y aún no te pagan. Cuando te pagan, vuelve a ser suya en la cuenta donde llega.
-     usado:  lo que de su plata ya no está en tus cuentas porque lo gastaste o pagaste algo con ella: le debes reponerlo. */
+     usado:  lo que de su plata gastaste: en Personas es algo que Le debes, no plata suya que tengas (pedido de Yeferson, 28 dic).
+     deuda:  de qué movimientos viene lo usado y cuánto falta de cada uno.  movs: cuándo cambió de cuenta, para su historial. */
 function ajenaPersonas(){
   const items = deudasTodas(); if (DCACHE && DCACHE.aj) return DCACHE.aj;
   const m = new Map(), suyaDe = new Map();
@@ -104,16 +109,22 @@ function ajenaPersonas(){
   for (const it of items) { if (it.k === 'cobrar' && it.t.de) prestamo.set(it.t.id, it); for (const a of it.abonos) (deTx.get(a.id) || deTx.set(a.id, []).get(a.id)).push({ it, v:a.amount }); }
   const guarda = new Map(items.filter(it => it.guardo).map(it => [it.t.id, it]));
   if (!guarda.size) return m;
-  const per = n => { const k = normP(n) || '_'; if (!m.has(k)) m.set(k, { nombre:(n || '').trim(), suya:0, fuera:0, usado:0, acc:{}, usos:[] }); return m.get(k); };
+  const per = n => { const k = normP(n) || '_'; if (!m.has(k)) m.set(k, { nombre:(n || '').trim(), suya:0, fuera:0, usado:0, acc:{}, usos:[], movs:[], deuda:[] }); return m.get(k); };
   const propia = id => { const a = accById(id); return !!a && !esDeuda(a) && !isCard(a); };
   const bal = {}, held = {}; /* held[cuenta] = Map(clave → valor) */
   const H = id => held[id] || (held[id] = new Map()), totH = id => { let s = 0; for (const v of H(id).values()) s += v; return s; };
   const sacar = (id, k, v) => { const h = H(id), q = Math.min(v, h.get(k) || 0); if (q) h.set(k, (h.get(k) || 0) - q); return q; };
   /* quita v de la plata de una persona: primero en la cuenta dada, luego lo usado, luego en sus otras cuentas */
-  const quitarPersona = (k, v, id) => { const p = m.get(k); if (!p) return;
+  const quitarPersona = (k, v, id, auto) => { const p = m.get(k); if (!p) return;
+    const usado = () => { const u = Math.min(v, p.usado); p.usado -= u; v -= u; };
+    const otras = () => { for (const c of Object.keys(held).sort((a, b) => (held[b].get(k) || 0) - (held[a].get(k) || 0))) { if (v <= 0) break; v -= sacar(c, k, v); } };
+    if (auto === '*usado') usado();
     if (id) v -= sacar(id, k, v);
-    const u = Math.min(v, p.usado); p.usado -= u; v -= u;
-    for (const c of Object.keys(held).sort((a, b) => (held[b].get(k) || 0) - (held[a].get(k) || 0))) { if (v <= 0) break; v -= sacar(c, k, v); } };
+    if (auto === '*tiene') { otras(); usado(); } else { usado(); otras(); } };
+  /* su plata pasó de una cuenta a otra. Si es la segunda parte del mismo movimiento (lig), se junta en un solo paso */
+  const movio = (t, k, v, de, a) => { const l = m.get(k).movs, x = t.lig && de && l.find(z => z.id === t.lig && z.a === de && z.v > 0);
+    if (x) { const q = Math.min(x.v, v); x.v -= q; l.push({ id:t.id, d:t.date, ts:t.ts || 0, v:q, de:x.de, a }); v -= q; }
+    if (v > 0 && de !== a) l.push({ id:t.id, d:t.date, ts:t.ts || 0, v, de, a }); };
   const tx = S.transactions.slice().sort((a, b) => a.date.localeCompare(b.date) || (a.ts || 0) - (b.ts || 0));
   /* un acomodo o reposición que quedó anotado antes que su pago el mismo día no encuentra qué mover: lo que le faltó
      se completa al terminar ese día (28 dic: así quedaban reposiciones "pendientes" que la persona ya había resuelto) */
@@ -121,7 +132,12 @@ function ajenaPersonas(){
   const acomodar = (t, a) => { const k = normP(t.de); if (!m.has(k) || !propia(t.fund)) return a; let q;
     if (t.src === 'dueno') { const h0 = H(t.accountId).get(k) || 0; q = Math.min(a, h0); H(t.accountId).set(k, h0 - q); }
     else { q = Math.min(a, m.get(k).usado); m.get(k).usado -= q; }
-    if (q) { const h = H(t.fund); h.set(k, (h.get(k) || 0) + q); } desborde(t.fund, null, t); return a - q; };
+    if (q) { const h = H(t.fund), p = m.get(k); h.set(k, (h.get(k) || 0) + q);
+      if (t.src === 'dueno') movio(t, k, q, t.accountId, t.fund);
+      else if (t.note !== NOTA_ACOMODO) p.movs.push({ id:t.id, d:t.date, ts:t.ts || 0, v:q, a:t.fund, ap:true, nota:t.note }); /* la apartaste después para pagarle */
+      else { let r = q; for (let i = p.usos.length - 1; i >= 0 && r > 0; i--) { const u = p.usos[i], z = Math.min(r, u.v); if (!z) continue; u.v -= z; r -= z; movio(t, k, z, u.acc, t.fund); } /* pagaste con tu plata: ese gasto no fue con la suya, solo cambió de cuenta */
+        if (r) movio(t, k, r, null, t.fund); } }
+    desborde(t.fund, null, t); return a - q; };
   const cerrarDia = () => { const l = espera; espera = []; for (const [t, a] of l) acomodar(t, a); };
   for (const t of tx) {
     if (t.date !== diaEn) { cerrarDia(); diaEn = t.date; }
@@ -131,7 +147,7 @@ function ajenaPersonas(){
     if (t.src === 'dueno' || t.src === 'repone') { const falta = acomodar(t, a); if (falta > 0) espera.push([t, falta]); continue; }
     /* transferencia en la que dijiste de quién era la plata que pasabas (Acomodar › La paso en el banco) */
     if (t.type === 'transferencia' && t.de && t.src !== 'deuda' && propia(t.accountId) && propia(t.toAccountId)) { const k = normP(t.de), h0 = H(t.accountId).get(k) || 0, q = Math.min(a, h0); H(t.accountId).set(k, h0 - q);
-      bal[t.accountId] = (bal[t.accountId] || 0) - a; bal[t.toAccountId] = (bal[t.toAccountId] || 0) + a; if (q) { const h = H(t.toAccountId); h.set(k, (h.get(k) || 0) + q); }
+      bal[t.accountId] = (bal[t.accountId] || 0) - a; bal[t.toAccountId] = (bal[t.toAccountId] || 0) + a; if (q) { const h = H(t.toAccountId); h.set(k, (h.get(k) || 0) + q); if (m.has(k)) movio(t, k, q, t.accountId, t.toAccountId); }
       desborde(t.accountId, t.toAccountId, t); continue; }
     /* recibiste plata de alguien */
     if (guarda.has(t.id)) { const p = per(t.persona); bal[t.toAccountId] = (bal[t.toAccountId] || 0) + a; if (propia(t.toAccountId)) { const h = H(t.toAccountId), k = normP(p.nombre) || '_'; h.set(k, (h.get(k) || 0) + a); } continue; }
@@ -142,7 +158,7 @@ function ajenaPersonas(){
       if (propia(t.toAccountId)) bal[t.toAccountId] = (bal[t.toAccountId] || 0) + a;
       let resto = a;
       for (const { it, v } of partes) {
-        if (it.guardo) { resto -= v; quitarPersona(normP(it.t.persona) || '_', v, t.accountId); }
+        if (it.guardo) { resto -= v; quitarPersona(normP(it.t.persona) || '_', v, t.accountId, t.auto); }
         else if (prestamo.has(it.t.id) && propia(t.toAccountId)) { resto -= v; const k = normP(it.t.de); per(it.t.de); const h = H(t.toAccountId); h.set(k, (h.get(k) || 0) + v); }
       }
       if (propia(t.accountId)) desborde(t.accountId, null, t);
@@ -165,7 +181,7 @@ function ajenaPersonas(){
   function desborde(id, destino, por){
     const tot = totH(id), sobra = tot - Math.max(0, bal[id] || 0); if (sobra <= 0) return;
     for (const [k, v] of H(id)) { if (!v) continue; const q = Math.round(sobra * v / tot); H(id).set(k, v - q);
-      if (destino) { const h = H(destino); h.set(k, (h.get(k) || 0) + q); } else if (m.has(k)) { m.get(k).usado += q; if (q && por) m.get(k).usos.push({ id:por.id, v:q, d:por.date, ts:por.ts || 0, nota:por.note || '' }); } }
+      if (destino) { const h = H(destino); h.set(k, (h.get(k) || 0) + q); if (q && por && m.has(k)) movio(por, k, q, id, destino); } else if (m.has(k)) { m.get(k).usado += q; if (q && por) m.get(k).usos.push({ id:por.id, v:q, d:por.date, ts:por.ts || 0, nota:por.note || '', acc:id }); } }
   }
   /* cuadre final con lo que dice Personas: nunca se pierde ni se inventa plata de otros */
   for (const [k, p] of m) {
@@ -181,11 +197,16 @@ function ajenaPersonas(){
   /* en ninguna cuenta puede haber más plata de otros que saldo (pasa si entró a una cuenta en negativo): lo que no cabe queda por reponer */
   const b = balances(), en = {}; for (const p of m.values()) for (const id in p.acc) en[id] = (en[id] || 0) + p.acc[id];
   for (const id in en) { let x = en[id] - Math.max(0, b[id] || 0); for (const p of m.values()) { if (x <= 0) break; const q = Math.min(x, p.acc[id] || 0); if (!q) continue; p.acc[id] -= q; p.usado += q; x -= q; if (!p.acc[id]) delete p.acc[id]; } }
+  for (const [k, p] of m) { let r = p.usado; p.usos = p.usos.filter(u => u.v > 0); p.movs = p.movs.filter(x => x.v > 0);
+    for (let i = p.usos.length - 1; i >= 0; i--) { const u = p.usos[i], falta = Math.min(r, u.v); r -= falta; p.deuda.push({ ...u, falta }); }
+    if (r > 0) { const g = items.find(it => it.guardo && it.falta && (normP(it.t.persona) || '_') === k); p.deuda.push({ id:null, v:r, falta:r, d:g ? g.t.date : iso(new Date()), ts:g ? (g.t.ts || 0) + 1 : 0, nota:'' }); } }
   if (DCACHE) DCACHE.aj = m;
   return m;
 }
 /* lo prestado con plata de otros y aún sin cobrar: no es tuyo, así que no sale de tu disponible */
 const prestadoAjeno = () => { let s = 0; for (const x of ajenaPersonas().values()) s += x.fuera; return s; };
+/* su plata que gastaste: está en Le debes */
+const gastadoAjeno = () => { let s = 0; for (const x of ajenaPersonas().values()) s += x.usado; return s; };
 /* plata de otras personas que está dentro de cada cuenta: { id: { v, quien:[nombres] } } */
 function ajenaPorCuenta(){
   const m = {};
@@ -193,10 +214,10 @@ function ajenaPorCuenta(){
     const x = m[id] = m[id] || { v:0, quien:[] }; x.v += p.acc[id]; if (p.nombre && !x.quien.some(q => normP(q) === normP(p.nombre))) x.quien.push(p.nombre); }
   return m;
 }
-/* totales de la plata de otros: suya = cuentas + prestada + usada (lo mismo que suma Personas) */
+/* totales de la plata de otros que tienes: suya = cuentas + prestada (lo mismo que suma Personas). Lo usado va aparte: está en Le debes */
 function ajenaTotales(){
   const r = { suya:0, cuentas:0, fuera:0, usado:0 };
-  for (const p of ajenaPersonas().values()) { r.suya += p.suya; r.fuera += p.fuera; r.usado += p.usado; for (const id in p.acc) r.cuentas += p.acc[id]; }
+  for (const p of ajenaPersonas().values()) { r.suya += p.suya - p.usado; r.fuera += p.fuera; r.usado += p.usado; for (const id in p.acc) r.cuentas += p.acc[id]; }
   return r;
 }
 /* cuánto de la plata de una persona puedes prestar (lo suyo que está en tus cuentas), y en qué cuenta está más */
