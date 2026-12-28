@@ -47,10 +47,10 @@ function vPersonas(){
     '<p class="insight">No corresponden a ninguna deuda abierta (la deuda se borró o el pago fue mayor). Ábrelos y corrige el valor o la persona.</p><div>' +
     sob.map(({ x, v }) => '<button class="set deuda" type="button" data-tx="' + esc(x.id) + '"><span class="t"><b>' + esc(x.note || 'Pago') + '</b><span>' + fmtShort(parseISO(x.date)) + ' · sobran ' + money(v) + '</span></span><span class="num">' + money(x.amount) + '</span></button>').join('') + '</div></section>';
   h += '<section class="card"><div class="card-h"><h2>' + (ab.length ? 'Pendientes' : 'Personas') + '</h2>' + (ab.length ? '<span class="aside">' + deudasConteo() + '</span>' : '') + '</div>';
-  if (ab.length) h += '<div>' + ab.map(personaFila).join('') + '</div>';
+  if (ab.length) h += '<div class="prows">' + ab.map(personaFila).join('') + '</div>';
   else h += '<p class="insight">No tienes nada pendiente con nadie. Con <b>Nuevo</b> registras lo que le debes a alguien, la plata de otra persona que tienes en tu cuenta o lo que prestaste. Si vuelves a usar el mismo nombre, se suma a su total.</p>';
   h += '</section>';
-  if (paz.length) h += '<section class="card"><div class="card-h"><h2>A paz y salvo</h2><span class="aside">' + paz.length + '</span></div><div>' + paz.map(personaFila).join('') + '</div></section>';
+  if (paz.length) h += '<section class="card"><div class="card-h"><h2>A paz y salvo</h2><span class="aside">' + paz.length + '</span></div><div class="prows">' + paz.map(personaFila).join('') + '</div></section>';
   return h + '<p class="note">La plata de otros está en tus cuentas, pero no es tuya. Lo que te deben no suma hasta que te paguen. Cada persona aparece una sola vez: si le prestas o le debes otra vez, se suma a su total. Toca una persona para ver su historial, abonar o agregar algo nuevo.</p>';
 }
 /* detalle de Le debes, Tienes de otras personas o Te deben: quiénes son, desde cuándo y el botón para pagar, devolver o cobrar ahí mismo */

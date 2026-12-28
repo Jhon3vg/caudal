@@ -1,17 +1,13 @@
-/* ---------- Explorar: análisis detallado solo en computador ---------- */
+/* ---------- Tablas de Análisis en computador: mes a mes, saldo por cuenta y todos los movimientos (tablero.js las ubica) ---------- */
 /* las clases de estas tablas (xfila, xmovs) no se comparten con el formulario de dividir (xrow, xlist): si se repiten, la tabla se deforma */
 /* los últimos 12 periodos, desde el primero con movimientos: sin columnas vacías al comienzo */
 function xPeriodos(){
   const ps = []; for (let k = 11; k >= 0; k--) ps.push(period(ui.offset - k));
   const i = ps.findIndex(q => S.transactions.some(t => inP(t, q))); return i < 0 ? [] : ps.slice(i);
 }
+/* columnas que se quitan si la ventana es angosta, de la más vieja a la más nueva: la tabla siempre cabe sin deslizarse de lado */
+const xVieja = (i, N) => i < N - 9 ? ' xv1' : i < N - 7 ? ' xv2' : '';
 const xCuenta = (t, type) => t.type === type && (type !== 'ingreso' || !esDeOtros(t)); /* solo tu plata, como en Análisis */
-function vExplorar(p){
-  let out = '<div class="hello"><h1>Explorar</h1><p>Tus números mes a mes, con todo el detalle.</p></div>';
-  out += xMonthly() + xWorth() + xExplorer();
-  return out;
-}
-
 /* ----- 1. mes a mes por categoría ----- */
 let XM = null;
 function xMonthly(){
@@ -26,23 +22,23 @@ function xMonthly(){
   const prom = v => suma(v.filter((_, i) => cerrado[i])) / nc;
   const spark = v => { const mx = Math.max(1, ...v), w = 72, h = 20;
     return '<svg width="' + w + '" height="' + (h + 4) + '" viewBox="0 -2 ' + w + ' ' + (h + 4) + '" aria-hidden="true"><polyline points="' + v.map((x, i) => (i * w / (N - 1)).toFixed(1) + ',' + (h - x / mx * h).toFixed(1)).join(' ') + '" fill="none" stroke="' + (type === 'gasto' ? PAL.rosa : PAL.verde) + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
-  const cola = v => (conProm ? '<td class="num xavg">' + short(prom(v)) + '</td>' : '') + (conTend ? '<td>' + spark(v) + '</td>' : '');
+  const cola = v => (conProm ? '<td class="num xavg">' + short(prom(v)) + '</td>' : '') + (conTend ? '<td class="xtend">' + spark(v) + '</td>' : '');
   let h = '<section class="card xwide"><div class="card-h"><h2>Mes a mes por categoría</h2><div class="pills">' + [['gasto','Gastos'],['ingreso','Ingresos']].map(([k, l]) => '<button class="pill" data-xmtype="' + k + '" aria-pressed="' + (type === k) + '">' + l + '</button>').join('') + '</div></div>';
   const lista = Object.entries(rows).sort((a, b) => suma(b[1]) - suma(a[1]));
   if (!lista.length) return h + '<div class="empty">Aún no hay ' + (type === 'gasto' ? 'gastos' : 'ingresos') + ' en estos periodos.</div></section>';
   h += '<p class="insight">Más color, más plata en esa categoría. Toca un valor para ver sus movimientos.</p>' +
-    '<div class="xscroll"><table class="xt xmes ' + type + '"><thead><tr><th class="xl">Categoría</th>' + ps.map(q => '<th class="num">' + MES[q.end.getMonth()] + ' <span>' + String(q.end.getFullYear()).slice(2) + '</span></th>').join('') + (conProm ? '<th class="num">Promedio</th>' : '') + (conTend ? '<th>Tendencia</th>' : '') + '</tr></thead><tbody>';
+    '<div class="xscroll"><table class="xt xmes ' + type + (N > 8 ? ' muchos' : '') + '"><thead><tr><th class="xl">Categoría</th>' + ps.map((q, i) => '<th class="num' + xVieja(i, N) + '">' + MES[q.end.getMonth()] + ' <span>' + String(q.end.getFullYear()).slice(2) + '</span></th>').join('') + (conProm ? '<th class="num">Promedio</th>' : '') + (conTend ? '<th class="xtend">Tendencia</th>' : '') + '</tr></thead><tbody>';
   for (const [k, v] of lista) { const c = cat(k), mx = Math.max(...v);
     h += '<tr class="xfila"><td class="xl"><button class="xcat" data-buscar="catper:' + esc(k) + '"><span class="fico">' + esc(c && c.emoji ? c.emoji : '•') + '</span>' + esc(c ? c.name : 'Sin categoría') + '</button></td>' +
-      v.map((x, i) => x ? '<td class="num"><button class="xc num" data-xcell="' + esc(k) + '|' + i + '" style="--k:' + Math.round(10 + 45 * x / mx) + '%">' + short(x) + '</button></td>' : '<td class="num xcero">·</td>').join('') + cola(v) + '</tr>'; }
-  return h + '<tr class="xtot"><td class="xl">Total</td>' + tot.map(v => '<td class="num">' + (v ? short(v) : '·') + '</td>').join('') + cola(tot) + '</tr></tbody></table></div>' +
+      v.map((x, i) => x ? '<td class="num' + xVieja(i, N) + '"><button class="xc num" data-xcell="' + esc(k) + '|' + i + '" style="--k:' + Math.round(10 + 45 * x / mx) + '%">' + short(x) + '</button></td>' : '<td class="num xcero' + xVieja(i, N) + '">·</td>').join('') + cola(v) + '</tr>'; }
+  return h + '<tr class="xtot"><td class="xl">Total</td>' + tot.map((v, i) => '<td class="num' + xVieja(i, N) + '">' + (v ? short(v) : '·') + '</td>').join('') + cola(tot) + '</tr></tbody></table></div>' +
     (conProm && nc < N ? '<p class="note">El promedio no cuenta el periodo en curso.</p>' : '') + '</section>';
 }
 function xCellSheet(k, i){
   const q = XM.ps[+i], c = cat(k), list = S.transactions.filter(t => { if (!xCuenta(t, XM.type) || !inP(t, q)) return false; const pc = parentOf(cat(t.categoryId)); return (pc ? pc.id : '_') === k; }).sort((a, b) => b.amount - a.amount);
   openSheet('<div class="sheet-h"><b id="sheet-title">' + esc((c ? c.name : 'Sin categoría') + ' · ' + pLabel(q)) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     '<section class="card glow"><span class="label">Total</span><div class="tile-v num ' + (XM.type === 'gasto' ? 'gas' : 'pos') + '">' + money(list.reduce((a, t) => a + t.amount, 0)) + '</div><span class="tile-s">' + plural(list.length, 'movimiento', 'movimientos') + '</span></section>' +
-    '<div>' + list.map(txRow).join('') + '</div></div>', 'explorar');
+    '<div>' + list.map(txRow).join('') + '</div></div>', XM.type === 'gasto' ? 'sale' : 'entra');
 }
 
 /* ----- 2. explorador de movimientos ----- */
@@ -98,6 +94,18 @@ function xCsv(){
 }
 
 /* ----- 3. saldo de las cuentas, periodo a periodo ----- el mismo total de "En tus cuentas" (vCuentas): sin deudas y con lo que esté en negativo */
+let SALDO = null;
+function saldoSvg(W, H){
+  const { ps, series, totales } = SALDO, N = ps.length, alto = ps.map((_, k) => series.reduce((s, x) => s + x.v[k], 0));
+  const L = 48, R = 8, T = 22, B = 26, ph = H - T - B, mx = Math.max(1, ...alto) * 1.08, cw = (W - L - R) / N, bw = Math.min(72, cw * .56), Y = v => T + ph - v / mx * ph;
+  let g = ''; const step = niceStep(mx / 4);
+  for (let v = 0; v <= mx; v += step) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="' + PAL.velo(.07) + '"/><text x="' + (L - 10) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + (v ? short(v) : '0') + '</text>';
+  ps.forEach((q, k) => { let y = Y(0); const cx = L + cw * (k + .5);
+    series.forEach(s => { const v = s.v[k]; if (!v) return; const h = Y(0) - Y(v); y -= h;
+      g += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, h - 2).toFixed(1) + '" rx="' + Math.min(5, h / 3).toFixed(1) + '" fill="' + s.col + '"><title>' + esc(s.name) + ': ' + money(v) + '</title></rect>'; });
+    g += '<text x="' + cx.toFixed(1) + '" y="' + (Y(alto[k]) - 7).toFixed(1) + '" text-anchor="middle" style="font-weight:600;fill:var(--ink)">' + short(totales[k]) + '</text><text x="' + cx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + MES[q.end.getMonth()] + '</text>'; });
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Saldo de tus cuentas al cierre de cada periodo">' + g + '</svg>';
+}
 function xWorth(){
   const ps = xPeriodos(), N = ps.length, accs = cuentasOrden().filter(a => !a.hidden && !esDeuda(a)), today = iso(new Date());
   if (!N || !accs.length) return '';
@@ -107,23 +115,17 @@ function xWorth(){
   const orden = usadas.slice().sort((a, b) => de(N - 1, b.id) - de(N - 1, a.id)), top = orden.slice(0, 6), resto = orden.slice(6);
   const series = top.map((a, i) => ({ name:accShort(a.id), col:SERIE[i % SERIE.length], v:ps.map((_, k) => Math.max(0, de(k, a.id))) }));
   if (resto.length) series.push({ name:'Otras', col:PAL.gris, v:ps.map((_, k) => resto.reduce((s, a) => s + Math.max(0, de(k, a.id)), 0)) });
-  const alto = ps.map((_, k) => series.reduce((s, x) => s + x.v[k], 0));
-  const W = 1000, H = 250, L = 62, R = 16, T = 22, B = 26, ph = H - T - B, mx = Math.max(1, ...alto) * 1.08, cw = (W - L - R) / N, bw = Math.min(72, cw * .56), Y = v => T + ph - v / mx * ph;
-  let g = ''; const step = niceStep(mx / 4);
-  for (let v = 0; v <= mx; v += step) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="' + PAL.velo(.07) + '"/><text x="' + (L - 10) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + (v ? short(v) : '0') + '</text>';
-  ps.forEach((q, k) => { let y = Y(0); const cx = L + cw * (k + .5);
-    series.forEach(s => { const v = s.v[k]; if (!v) return; const h = Y(0) - Y(v); y -= h;
-      g += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, h - 2).toFixed(1) + '" rx="' + Math.min(5, h / 3).toFixed(1) + '" fill="' + s.col + '"><title>' + esc(s.name) + ': ' + money(v) + '</title></rect>'; });
-    g += '<text x="' + cx.toFixed(1) + '" y="' + (Y(alto[k]) - 7).toFixed(1) + '" text-anchor="middle" style="font-weight:600;fill:var(--ink)">' + short(totales[k]) + '</text><text x="' + cx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + MES[q.end.getMonth()] + '</text>'; });
-  const d = N > 1 ? hoy - totales[N - 2] : 0, off = Math.max(0, N - 6), cols = ps.slice(off), conCambio = cols.length > 1;
+  SALDO = { ps, series, totales };
+  const d = N > 1 ? hoy - totales[N - 2] : 0, off = Math.max(0, N - 4), cols = ps.slice(off), conCambio = cols.length > 1;
   const cambio = x => '<td class="num ' + (x > 0 ? 'pos' : x < 0 ? 'gas' : 'xcero') + '">' + (x ? money(x, true) : '·') + '</td>';
-  const fila = (n, f, cls) => '<tr class="' + cls + '"><td class="xl">' + n + '</td>' + cols.map((_, i) => { const x = f(off + i); return '<td class="num' + (x < 0 ? ' neg' : '') + '">' + signo(x) + '</td>'; }).join('') + (conCambio ? cambio(f(N - 1) - f(off)) : '') + '</tr>';
+  const xs = i => cols.length > 3 && i < 2 ? ' xs' + (i + 1) : '';
+  const fila = (n, f, cls) => '<tr class="' + cls + '"><td class="xl">' + n + '</td>' + cols.map((_, i) => { const x = f(off + i); return '<td class="num' + (x < 0 ? ' neg' : '') + xs(i) + '">' + signo(x) + '</td>'; }).join('') + (conCambio ? cambio(f(N - 1) - f(off)) : '') + '</tr>';
   return '<section class="card xwide"><div class="card-h"><h2>Saldo de tus cuentas</h2><b class="num xhoy">' + signo(hoy) + '</b></div>' +
     '<p class="insight">Al cierre de cada periodo.' + (d ? ' ' + (d > 0 ? 'Subió' : 'Bajó') + ' <b class="' + (d > 0 ? 'pos' : 'gas') + '">' + money(Math.abs(d)) + '</b> frente al anterior.' : '') + '</p>' +
-    '<div class="legend">' + series.map(s => '<span><i class="box" style="background:' + s.col + '"></i>' + esc(s.name) + '</span>').join('') + '</div>' +
-    '<div class="chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Saldo de tus cuentas al cierre de cada periodo">' + g + '</svg></div>' +
-    '<div class="xscroll"><table class="xt"><thead><tr><th class="xl">Cuenta</th>' + cols.map(q => '<th class="num">' + MES[q.end.getMonth()] + '</th>').join('') + (conCambio ? '<th class="num">Cambio</th>' : '') + '</tr></thead><tbody>' +
-    orden.map(a => fila(esc(accShort(a.id)), k => de(k, a.id), 'xfila')).join('') + fila('Total', k => totales[k], 'xtot') + '</tbody></table></div></section>';
+    '<div class="tb-par"><div class="tb-col"><div class="legend">' + series.map(s => '<span><i class="box" style="background:' + s.col + '"></i>' + esc(s.name) + '</span>').join('') + '</div>' +
+    '<div class="chart" data-gr="saldo">' + saldoSvg(GR.saldo.W, GR.saldo.H) + '</div></div>' +
+    '<div class="xscroll"><table class="xt"><thead><tr><th class="xl">Cuenta</th>' + cols.map((q, i) => '<th class="num' + xs(i) + '">' + MES[q.end.getMonth()] + '</th>').join('') + (conCambio ? '<th class="num">Desde ' + MES[cols[0].end.getMonth()] + '</th>' : '') + '</tr></thead><tbody>' +
+    orden.map(a => fila(esc(accShort(a.id)), k => de(k, a.id), 'xfila')).join('') + fila('Total', k => totales[k], 'xtot') + '</tbody></table></div></div></section>';
 }
 
 /* ----- eventos ----- */

@@ -175,7 +175,7 @@ function vPlan(p){
     const seg = k => out.slice(mk[k], mk[k + 1] != null ? mk[k + 1] : out.length);
     const hero = seg(0), rep = seg(1), mix = seg(2), rub = seg(3), side = seg(4);
     return out.slice(0, mk[0]) + '<div class="pdesk"><div class="pd-top' + (rep ? '' : ' one') + '">' + hero + rep + '</div>' +
-      '<div class="pd-main"><div class="pd-l">' + rub + '</div><div class="pd-r">' + mix + metas + side + '</div></div></div>';
+      rub + '<div class="pd-r">' + mix + side + '</div>' + metas + '</div>';
   }
   return out + metas;
 }

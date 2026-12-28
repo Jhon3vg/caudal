@@ -13,7 +13,7 @@ const lgLinea = (color, tipo, txt) => '<span><svg width="22" height="8" aria-hid
 function chartRitmo(p){
   const N = daysIn(p), ti = todayIdx(p), mode = ui.ritmo || 'acum', showPrev = !!ui.ritPrev;
   const head = '<div class="card-h"><h2>Ritmo del gasto</h2><div class="pills">' + [['acum','Acumulado'],['dia','Día a día']].map(([k, l]) => '<button class="pill" data-rit="' + k + '" aria-pressed="' + (mode === k) + '">' + l + '</button>').join('') + '</div></div>';
-  if (ti < 0) return '<section class="ritmo">' + head + '<div class="empty">Este periodo aún no empieza.</div></section>';
+  if (ti < 0) return '<section class="ritmo' + (isDesk() ? ' card' : '') + '">' + head + '<div class="empty">Este periodo aún no empieza.</div></section>';
   const TP = ritmoTope(p), B = TP.B, bud = TP.bud, dc = dailyExp(p, bud ? 'var' : false), pp = period(ui.offset - 1), dp = dailyExp(pp, bud ? 'var' : false);
   const isCur = iso(new Date()) <= p.e;
   const cumc = cum(dc), spent = cumc[ti], ideal = B * (ti + 1) / N;
@@ -23,7 +23,7 @@ function chartRitmo(p){
   const cifras = B > 0
     ? '<div class="stats3"><div><span>' + (isCur ? 'Llevas' : 'Gastaste') + '</span><b class="num gas">' + money(spent) + '</b></div>' + (isCur ? '<div><span>Ideal a hoy</span><b class="num">' + money(ideal) + '</b></div><div><span>Si sigues así</span><b class="num ' + (pasa ? 'gas' : '') + '">' + money(proj) + '</b></div>' : '<div><span>' + TP.nombre + '</span><b class="num">' + money(B) + '</b></div>') + '</div>'
     : '<p class="insight">Registra tus ingresos o arma tu Plan para comparar.</p>';
-  const W = 340, H = 210, L = 40, R = 12, T = 18, Bm = 24, pw = W - L - R, ph = H - T - Bm;
+  const desk = isDesk(), W = desk ? GR.ritmo.W : 340, H = desk ? GR.ritmo.H : 210, L = 40, R = 12, T = 18, Bm = 24, caja = '<section class="ritmo' + (desk ? ' card' : '') + '">', pw = W - L - R, ph = H - T - Bm;
   const X = i => L + (N <= 1 ? 0 : i * pw / (N - 1)), xb = i => L + (i + .5) * pw / N;
   let g = '<defs><linearGradient id="gLleva" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + PAL.rosa + '" stop-opacity=".22"/><stop offset="1" stop-color="' + PAL.rosa + '" stop-opacity="0"/></linearGradient><linearGradient id="gLinea" gradientUnits="userSpaceOnUse" x1="' + L + '" y1="0" x2="' + (W - R) + '" y2="0"><stop offset="0" stop-color="' + PAL.rojo + '"/><stop offset=".55" stop-color="' + PAL.rosa + '"/><stop offset="1" stop-color="' + PAL.naranja + '"/></linearGradient></defs>', maxY, Y;
   const ticks = N > 20 ? [0, 7, 14, 21, N - 1] : [0, Math.floor((N - 1) / 2), N - 1];
@@ -40,7 +40,7 @@ function chartRitmo(p){
     g += axis(X);
     if (B > 0) {
       g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(B).toFixed(1) + '" y2="' + Y(B).toFixed(1) + '" stroke="' + PAL.tinta + '" stroke-opacity=".55" stroke-width="1.4"/>' +
-        '<text x="' + (L + 4) + '" y="' + (Y(B) - 5).toFixed(1) + '" style="fill:' + PAL.tinta + ';font-size:10px">' + TP.nombre + ' ' + short(B) + '</text>';
+        '<text x="' + (desk ? W - R : L + 4) + '" y="' + (Y(B) - 5).toFixed(1) + '"' + (desk ? ' text-anchor="end"' : '') + ' style="fill:' + PAL.tinta + ';font-size:10px">' + TP.nombre + ' ' + short(B) + '</text>';
       g += '<path d="M' + X(0) + ',' + Y(0) + ' L' + X(N - 1) + ',' + Y(B).toFixed(1) + '" stroke="' + PAL.gris + '" stroke-opacity=".8" stroke-width="1.4" stroke-dasharray="3 4" fill="none"/>';
       legend.push(lgLinea(PAL.rosa, 'grueso', 'Lo que llevas'), lgLinea(PAL.gris, 'dash', 'Ritmo ideal'), lgLinea(PAL.velo(.55), '', TP.nombre));
       if (isCur && daysLeft > 0) legend.push(lgLinea(colProj, 'dot', 'Si sigues así'));
@@ -53,7 +53,7 @@ function chartRitmo(p){
     if (B > 0 && isCur && daysLeft > 0) {
       g += '<path d="M' + ex.toFixed(1) + ',' + ey.toFixed(1) + ' L' + X(N - 1).toFixed(1) + ',' + Y(proj).toFixed(1) + '" stroke="' + colProj + '" stroke-width="1.8" stroke-dasharray="1.5 3.5" stroke-linecap="round" fill="none"/>' +
         '<circle cx="' + X(N - 1).toFixed(1) + '" cy="' + Y(proj).toFixed(1) + '" r="3.2" fill="' + colProj + '"/>' +
-        '<text x="' + (X(N - 1) - 4).toFixed(1) + '" y="' + (ex > X(N - 1) - 130 && Math.abs(Y(proj) + (pasa ? -8 : 14) - (ey - 23)) < 20 ? Math.max(ey, Y(proj)) + 17 : Y(proj) + (pasa ? -8 : 14)).toFixed(1) + '" text-anchor="end" style="font-size:9.5px;fill:' + colProj + '">cierre ' + short(proj) + '</text>'; }
+        '<text x="' + (X(N - 1) - 4).toFixed(1) + '" y="' + (ex > X(N - 1) - 130 && Math.abs(Y(proj) + (pasa ? -8 : 14) - (ey - 23)) < 20 ? Math.max(ey, Y(proj)) + 17 : Y(proj) + (desk ? -10 : pasa ? -8 : 14)).toFixed(1) + '" text-anchor="end" style="font-size:9.5px;fill:' + colProj + '">cierre ' + short(proj) + '</text>'; }
     /* la marca de hoy: punto en la línea y globo con el valor */
     const txt = (isCur ? 'Hoy ' : '') + short(spent), tw = txt.length * 6.4 + 16, bx = Math.max(L + tw / 2, Math.min(W - R - tw / 2, ex)), by = Math.max(3, ey - 33);
     g += '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="4.5" fill="' + PAL.tinta + '" stroke="' + PAL.rosa + '" stroke-width="2.5"/>' +
@@ -79,8 +79,8 @@ function chartRitmo(p){
   CH.ritmo = { N, cur, prev, B, ref:mode === 'acum' ? B : B / N, mode, X:mode === 'acum' ? X : xb, Y, W, L, pw, p };
   const avg = cur.reduce((a, v) => a + v, 0) / (ti + 1);
   const foot = '<p class="note">' + (mode === 'dia' ? 'Promedio: <b>' + money(avg) + '</b> por día' + (B > 0 ? ' (te alcanza para ' + money(B / N) + '). ' : '. ') : bud ? 'Solo cuenta los gastos variables de tu Plan. ' : '') + 'Toca la gráfica para ver cada día.</p>';
-  return '<section class="ritmo">' + head + cifras + '<div class="legend">' + legend.join('') + '</div>' +
-    '<div class="chart" data-kind="ritmo"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ritmo del gasto del periodo">' + g + '</svg></div>' + foot +
+  return caja + head + cifras + '<div class="legend">' + legend.join('') + '</div>' +
+    '<div class="chart" data-kind="ritmo"' + (desk ? ' data-gr="ritmo"' : '') + '><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ritmo del gasto del periodo">' + g + '</svg></div>' + foot +
     '<button class="pill" data-ritprev aria-pressed="' + showPrev + '" style="align-self:flex-start">' + (showPrev ? 'Ocultar mes pasado' : 'Comparar con el mes pasado') + '</button></section>';
 }
 
@@ -95,7 +95,7 @@ function chartPresupuestos(p){
   const today = iso(new Date()), isCurrent = today >= p.s && today <= p.e, el = isCurrent ? (ti + 1) / N : 1;
   const list = buds.map(([id, b]) => ({ id, b, s:PR ? PR.r[id] : (m[id] && m[id].total) || 0 })).sort((a, c) => c.s / c.b - a.s / a.b);
   let out = '<section data-tono="plan" class="card"><div class="card-h"><h2>Presupuestos</h2><button class="pill" data-go="' + (pl ? 'plan' : 'ajustes') + '">Editar</button></div>';
-  out += '<div class="legend"><span><i class="box" style="background:var(--brand)"></i>Gastado</span><span><i style="width:2px;height:12px;border:0;background:var(--ink)"></i>Límite</span>' + (isCurrent ? '<span><span style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--muted)"></span>Dónde deberías ir hoy</span>' : '') + '</div><div>';
+  out += '<div class="legend"><span><i class="box" style="background:var(--brand)"></i>Gastado</span><span><i style="width:2px;height:12px;border:0;background:var(--ink)"></i>Límite</span>' + (isCurrent ? '<span><span style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--muted)"></span>Dónde deberías ir hoy</span>' : '') + '</div><div class="buds" style="--n:@n">';
   for (const { id, b, s } of list) {
     let c = cat(id); if (pl) { const it = pl.items.find(i => i.id === id), c0 = cat(it.cats[0]); c = { name:it.name, emoji:(c0 && c0.emoji) || '•' }; }
     const mx = Math.max(b, s) * 1.04, ideal = b * el;
@@ -108,7 +108,7 @@ function chartPresupuestos(p){
       '<div class="btrack"><div class="fill ' + cls + '" style="width:' + (s / mx * 100).toFixed(1) + '%"></div><div class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></div>' + (isCurrent ? '<div class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></div>' : '') + '</div>' +
       '<div class="meta num"><span>' + money(s) + ' de ' + money(b) + '</span>' + (isCurrent ? '<span>Hoy: ' + money(ideal) + '</span>' : '') + '</div></div>';
   }
-  return out + '</div></section>';
+  return out.replace('@n', list.length % 3 && list.length % 2 === 0 || list.length < 3 ? Math.min(2, list.length) : 3) + '</div></section>';
 }
 
 /* ----- calendario de calor ----- */
@@ -138,14 +138,13 @@ function chartCalendario(p){
     '<div class="scale"><span>Menos</span>' + [0, 30, 55, 80, 100].map(x => '<i style="background:' + (x ? 'color-mix(in srgb,var(--coral) ' + x + '%,var(--surface-2))' : PAL.velo(.04)) + '"></i>').join('') + '<span>Más</span></div></section>';
 }
 
-/* ----- entra y sale, seis periodos ----- */
-function chartPeriodos(){
-  const data = [];
-  for (let i = 5; i >= 0; i--) { const q = period(ui.offset - i), t = totalsTuyo(q); data.push({ q, inc:t.inc, exp:t.exp, net:t.inc - t.exp, l:MES[q.end.getMonth()], cur:i === 0 }); }
-  const isLive = iso(new Date()) <= data[5].q.e;
-  const W = 340, H = 214, L = 8, R = 8, T = 26, Bm = 40, pw = W - L - R, ph = H - T - Bm;
+/* ----- entra y sale, periodo a periodo: seis en el celular, doce en el tablero ----- */
+function periodosSvg(ps, W, H){
+  const data = ps.map((q, i) => { const t = totalsTuyo(q); return { q, inc:t.inc, exp:t.exp, net:t.inc - t.exp, l:MES[q.end.getMonth()], cur:i === ps.length - 1 }; });
+  const isLive = iso(new Date()) <= data[data.length - 1].q.e;
+  const L = 8, R = 8, T = 26, Bm = 40, pw = W - L - R, ph = H - T - Bm;
   const hi = Math.max(1, ...data.map(d => d.net)), lo = Math.min(0, ...data.map(d => d.net)), span = (hi - lo) * 1.15 || 1;
-  const Y = v => T + (hi * 1.08 - v) / span * ph, y0 = Y(0), cw = pw / data.length, bw = Math.min(34, cw * .56);
+  const Y = v => T + (hi * 1.08 - v) / span * ph, y0 = Y(0), cw = pw / data.length, bw = Math.min(W > 400 ? 56 : 34, cw * .56);
   let g = '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '" stroke="' + PAL.velo(.18) + '"/>';
   CH.cols = [];
   data.forEach((d, i) => {
@@ -158,19 +157,52 @@ function chartPeriodos(){
     g += '<rect data-i="' + i + '" x="' + (L + cw * i).toFixed(1) + '" y="0" width="' + cw.toFixed(1) + '" height="' + H + '" fill="transparent" style="cursor:pointer"/>';
     CH.cols.push({ title:pLabel(d.q) + (d.cur && isLive ? ' (en curso)' : ''), rows:[['var(--in)', 'Entró', money(d.inc)], [PAL.rosa, 'Salió', money(d.exp)], [col, pos ? 'Te quedó' : 'Faltó', money(Math.abs(d.net))]] });
   });
+  return { data, isLive, svg:'<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Lo que queda cada periodo: ingresos menos gastos">' + g + '</svg>' };
+}
+function chartPeriodos(){
+  const { data, isLive, svg } = periodosSvg([5, 4, 3, 2, 1, 0].map(i => period(ui.offset - i)), 340, 214);
   const closed = data.filter(d => !(d.cur && isLive) && d.inc > 0);
   const avgNet = closed.length ? closed.reduce((a, d) => a + d.net, 0) / closed.length : 0;
   const avgRate = closed.length ? Math.round(closed.reduce((a, d) => a + d.net / d.inc, 0) / closed.length * 100) : null;
   let ins = avgRate !== null ? (avgNet < 0 ? 'En promedio te faltan <b>' : 'En promedio te quedan <b>') + money(Math.abs(avgNet)) + '</b> al mes (' + avgRate + '%).' : '';
   return '<section class="card"><div class="card-h"><h2>Cuánto te queda cada mes</h2><span class="aside">últimos 6 periodos</span></div>' + (ins ? '<p class="insight">' + ins + '</p>' : '') +
-    '<div class="chart" data-kind="cols"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Lo que queda cada periodo: ingresos menos gastos">' + g + '</svg></div>' +
+    '<div class="chart" data-kind="cols">' + svg + '</div>' +
     '<div class="legend"><span><i class="box" style="background:' + PAL.turquesa + '"></i>Te sobró</span><span><i class="box" style="background:' + PAL.naranja + '"></i>Te faltó</span></div>' +
     '<p class="note">El % es la parte de lo que entró que te quedó.' + (isLive ? ' * En curso.' : '') + '</p></section>';
 }
 
+/* ----- patrimonio: lo tuyo en tus cuentas, menos lo que debes y más lo que te deben, al cierre de cada periodo -----
+   Se trae del Caudal original (28 dic). Sale de sumar todas las cuentas a la vista con las de deudas, así la plata de otras
+   personas nunca cuenta como tuya. Una cuenta oculta solo suma si guarda plata de otros, porque esa sí se resta en las deudas */
+const GR = { ritmo:{ W:700, H:300 }, patri:{ W:800, H:230 }, cols:{ W:800, H:230 }, saldo:{ W:600, H:280 } }; /* tamaños en computador (tablero.js) */
+const PATRI = { ps:[], v:[] };
+function patrimonioDatos(){
+  const ps = xPeriodos(), hoy = iso(new Date()), aj = ajenaPorCuenta(), accs = S.accounts.filter(a => !a.hidden || esDeuda(a) || (aj[a.id] || {}).v);
+  return { ps, v:ps.map(q => { const b = q.e < hoy ? balances(q.e) : balances(); return accs.reduce((s, a) => s + (b[a.id] || 0), 0); }) };
+}
+const signoCorto = v => (v < 0 ? '−' : '') + short(Math.abs(v));
+function patrimonioSvg(W, H){
+  const { ps, v } = PATRI, n = v.length, L = 44, R = 8, T = 16, B = 24, cw = (W - L - R) / n, hi = Math.max(1, ...v) * 1.08, lo = Math.min(0, ...v) * 1.08;
+  const Y = x => T + (hi - x) / (hi - lo) * (H - T - B), X = i => L + cw * (i + .5), pts = v.map((x, i) => X(i).toFixed(1) + ',' + Y(x).toFixed(1)).join(' '), y0 = Y(0).toFixed(1), step = niceStep((hi - lo) / 4);
+  CH.patri = ps.map((q, i) => ({ title:pLabel(q), rows:[[PAL.turquesa, 'Patrimonio', signo(v[i])]].concat(i ? [[PAL.gris, 'Cambio', money(v[i] - v[i - 1], true)]] : []) }));
+  let g = ''; for (let x = Math.ceil(lo / step) * step; x <= hi; x += step) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(x).toFixed(1) + '" y2="' + Y(x).toFixed(1) + '" stroke="' + PAL.velo(x ? .06 : .18) + '"/><text x="' + (L - 6) + '" y="' + (Y(x) + 3.5).toFixed(1) + '" text-anchor="end">' + (x ? signoCorto(x) : '0') + '</text>';
+  g += '<polygon points="' + X(0).toFixed(1) + ',' + y0 + ' ' + pts + ' ' + X(n - 1).toFixed(1) + ',' + y0 + '" fill="' + PAL.turquesa + '" fill-opacity=".12"/><polyline points="' + pts + '" fill="none" stroke="' + PAL.turquesa + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  v.forEach((x, i) => { const act = i === n - 1; g += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(x).toFixed(1) + '" r="' + (act ? 5 : 3) + '" fill="' + (act ? PAL.tinta : PAL.turquesa) + '"' + (act ? ' stroke="' + PAL.turquesa + '" stroke-width="2.5"' : '') + '/><text x="' + X(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" style="font-size:11px' + (act ? ';fill:var(--ink);font-weight:600' : '') + '">' + (cw < 30 && (n - 1 - i) % 2 ? '' : MES[ps[i].end.getMonth()]) + '</text>' +
+    '<rect data-i="' + i + '" x="' + (L + cw * i).toFixed(1) + '" y="0" width="' + cw.toFixed(1) + '" height="' + H + '" fill="transparent"/>'; });
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Tu patrimonio al cierre de cada periodo">' + g + '</svg>';
+}
+function patrimonioCard(){
+  const d = patrimonioDatos(), n = d.v.length, desk = isDesk(); if (n < 2) return '';
+  PATRI.ps = d.ps; PATRI.v = d.v; const v = d.v, c = tbCifra;
+  return '<section class="card"><div class="card-h"><h2>Tu patrimonio</h2><span class="aside">al cierre de cada periodo</span></div><div class="tb-g"><div class="tb-c">' +
+    c(ui.offset ? 'Al cierre' : 'Hoy', signo(v[n - 1]), 'ya restado lo que debes') + c('En ' + plural(n - 1, 'periodo', 'periodos'), money(v[n - 1] - v[0], true), 'desde ' + MESL[d.ps[0].end.getMonth()]) + c('Frente al anterior', money(v[n - 1] - v[n - 2], true), 'era ' + signo(v[n - 2])) +
+    '</div><div class="chart" data-kind="patri"' + (desk ? ' data-gr="patri"' : '') + '>' + (desk ? patrimonioSvg(GR.patri.W, GR.patri.H) : patrimonioSvg(340, 190)) + '</div></div></section>';
+}
+
+const hayGastos = () => S.transactions.some(t => t.type === 'gasto');
 function vAnalisis(p){
-  if (!S.transactions.some(t => t.type === 'gasto')) return '<div class="hello"><h1>Análisis</h1><p>En qué se va tu plata</p></div>' +
+  if (!hayGastos()) return '<div class="hello"><h1>Análisis</h1><p>En qué se va tu plata</p></div>' +
     '<section class="card vacio"><h2>Aquí vas a ver en qué se te va la plata</h2><p class="insight">Cuando registres tus gastos, esta pantalla te muestra cuánto gastas por categoría, si vas más rápido de lo que alcanza y cómo te va frente al mes pasado.</p>' +
     '<button class="btn accent block" data-paso="gasto">Registrar mi primer gasto</button></section>';
-  return '<div class="hello"><h1>Análisis</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>' + mesCirculo(p) + chartRitmo(p) + (planFor(p) ? '' : chartPresupuestos(p)) + chartCalendario(p) + chartPeriodos();
+  return '<div class="hello"><h1>Análisis</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>' + mesCirculo(p) + chartRitmo(p) + (planFor(p) ? '' : chartPresupuestos(p)) + chartCalendario(p) + chartPeriodos() + patrimonioCard();
 }

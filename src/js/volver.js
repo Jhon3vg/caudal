@@ -27,7 +27,7 @@ const conVuelta = (nombre, f, clave, estado) => { const abre = (...a) => { const
   const r = f(...a); if (!$('#sheet').hidden) hojaVuelve(k, x => abre(...(x || a)), estado); return r; }; return abre; };
 personaSheet = conVuelta('persona', personaSheet); personasVerSheet = conVuelta('personas', personasVerSheet); deudaVerSheet = conVuelta('deuda', deudaVerSheet);
 catSheet = conVuelta('cat', catSheet); daySheet = conVuelta('dia', daySheet); catsSheet = conVuelta('cats', catsSheet); mesSheet = conVuelta('mes', mesSheet); cuentasVerSheet = conVuelta('cuentas', cuentasVerSheet);
-accSheet = conVuelta('cuenta', accSheet, a => a[0], () => [CQ && CQ.id, CQ ? CQ.real : null]);
+ctaLado = conVuelta('lado', ctaLado); accSheet = conVuelta('cuenta', accSheet, a => a[0], () => [CQ && CQ.id, CQ ? CQ.real : null]);
 buscarSheet = conVuelta('buscar', buscarSheet, () => '', () => [{ ...BQ }]);
 window.addEventListener('click', e => {
   const el = HOJA && e.target.closest && e.target.closest(VUELVE); if (!el || !el.closest('#sheet')) return;

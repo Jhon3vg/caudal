@@ -6,16 +6,17 @@ function render(){
   $('#plabel').textContent = pLabel(p);
   { const mb = document.getElementById('menubtn'); if (mb) mb.toggleAttribute('data-on', ['plan', 'asistente', 'ajustes'].includes(ui.view)); }
   document.querySelectorAll('button[data-v]').forEach(b => b.dataset.v === ui.view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  $('#pnav').style.visibility = (ui.view === 'cuentas' || ui.view === 'personas' || ui.view === 'ajustes' || ui.view === 'asistente') ? 'hidden' : 'visible';
-  if (ui.view === 'explorar' && !isDesk()) ui.view = 'analisis';
-  const v = { inicio:vInicio, analisis:vAnalisis, plan:vPlan, asistente:vAsistente, explorar:vExplorar, cuentas:vCuentas, personas:vPersonas, ajustes:vAjustes }[ui.view];
+  $('#pnav').style.visibility = (ui.view === 'cuentas' || ui.view === 'personas' || ui.view === 'ajustes' || ui.view === 'asistente' || (isDesk() && ui.view === 'analisis' && tbVista() === 'movs')) ? 'hidden' : 'visible';
+  if (ui.view === 'explorar') ui.view = 'analisis'; /* se unió a Análisis (28 dic) */
+  const desk = isDesk() && TABLERO[ui.view], v = desk || { inicio:vInicio, analisis:vAnalisis, plan:vPlan, asistente:vAsistente, cuentas:vCuentas, personas:vPersonas, ajustes:vAjustes }[ui.view];
   tipHide();
   document.body.dataset.tono = TONO_VISTA[ui.view] || ui.view;
-  $('#main').innerHTML = '<div class="view v-' + ui.view + (ui.view === 'explorar' ? ' wide' : '') + ((ui.view === 'inicio' || ui.view === 'plan') && isDesk() ? ' dashv' : '') + '"' + (ui.view === 'ajustes' && ui.setSec && !isDesk() ? ' data-tono="' + setTono(ui.setSec) + '"' : '') + '>' + v(p) + '</div>';
+  $('#main').innerHTML = '<div class="view v-' + ui.view + (desk ? ' tb' : '') + ((ui.view === 'inicio' || ui.view === 'plan') && isDesk() ? ' dashv' : '') + '"' + (ui.view === 'ajustes' && ui.setSec && !isDesk() ? ' data-tono="' + setTono(ui.setSec) + '"' : '') + '>' + v(p) + '</div>';
   cloudIcon();
   { const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = syncState; } }
   if (ui.view === 'ajustes' && ui.setFocus) { const i = document.getElementById('setq'); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) {} } }
-  const pt = document.getElementById('ptitle'); if (pt) pt.textContent = { inicio:'Inicio', analisis:'Análisis', plan:'Plan', explorar:'Explorar', cuentas:'Cuentas', ajustes:'Ajustes' }[ui.view] || '';
+  const pt = document.getElementById('ptitle'); if (pt) pt.textContent = { inicio:'Inicio', analisis:'Análisis', plan:'Plan', personas:'Personas', asistente:'Asistente', cuentas:'Cuentas', ajustes:'Ajustes' }[ui.view] || '';
+  if (desk) grAjustar();
 }
 
 function txRow(t){
@@ -81,8 +82,8 @@ function vInicioDesk(p, x){
     '<div class="dhead">' + x.head + '</div>' +
     '<div class="kpis">' + mesTiles(p) + '</div>' +
     (x.demo || x.notices ? '<div class="dnotes">' + x.demo + x.notices + '</div>' : '') +
-    '<div class="dmain">' + movsDesk(p, x.txs) + '</div>' +
-    '<aside class="dside">' + x.bills + '</aside></div>';
+    (x.bills ? '<div class="dside">' + x.bills + '</div>' : '') +
+    '<div class="dmain">' + movsDesk(p, x.txs) + '</div></div>';
 }
 function txCells(t){
   const a = accById(t.accountId), nm = id => { const z = accById(id); return z ? accShort(z.id) : '?'; };

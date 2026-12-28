@@ -24,6 +24,7 @@ ORDEN = [
     'registro.js', 'importacion.js',
     'bienvenida.js',         # bienvenida de 3 pasos y primeros pasos en Inicio
     'cuentas-editar.js',     # crear y editar cuentas, tarjetas de crédito y su orden
+    'tablero.js',            # las pantallas en computador: filas de tarjetas y Análisis con sus tres vistas
     'copias.js',             # copias diarias en el celular para cuando no hay internet
     'notas.js',              # notas habituales: sugerencias y misma forma de escribirlas
     'buscar.js',             # buscar movimientos por persona, categoría, cuenta o nota
