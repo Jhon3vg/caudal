@@ -6,7 +6,8 @@
       marcador arriba. Empieza en el total, pasa por las categorías de mayor a menor y por lo que queda, y la vuelta completa
       termina en el total. Vibra al cambiar y frena suave. Al salir vuelve solo a su posición original.
    3. El segundo toque abre el detalle: en las categorías, su lista (catsSheet); en lo que queda o faltó, el suyo (mesSheet).
-   El primer toque siempre es solo para girar, en cualquier parte del anillo (28 dic). Tocar fuera o bajar por la pantalla lo desactiva. Solo lee. */
+   El primer toque siempre es solo para girar, en cualquier parte del anillo (28 dic). El centro solo muestra el valor: tocarlo no hace nada.
+   Un punto en la unión marca el inicio, donde se ve el total. Tocar fuera o bajar por la pantalla lo desactiva. Solo lee. */
 const ARO = { ingreso:{ r:89, g:11, de:77, a:104 }, gasto:{ r:65, g:20, de:50, a:77 } }; /* radio, grosor y zona de toque */
 const ARO_MAX = 6; /* categorías antes de juntar en Otras */
 let GIRO = null; /* el anillo activo */
@@ -41,7 +42,7 @@ function mesCirculo(p){
   const dat = (k, cls, n, v, x) => '<button type="button" class="c-' + cls + '" data-circ="' + k + '"><span>' + n + '</span><b class="num">' + v + '</b><small>' + x + '</small></button>', pc = v => m.inc ? pctDe(v, m.inc) + '%' : '–';
   return '<section class="card circ"><div class="card-h"><h2>Cómo va el periodo</h2><em class="est ' + e.k + '">' + e.t + '</em></div>' +
     '<div class="circ-g"><svg viewBox="-4 -4 208 208" role="img" aria-label="' + (m.inc ? 'Salió el ' + m.pct + '% de lo que entró' : 'Sin ingresos en el periodo') + '">' +
-    '<circle cx="100" cy="100" r="50" fill="transparent" data-aro="centro"/>' +
+    '<circle cx="100" cy="100" r="50" fill="transparent"/>' +
     anillo('ingreso', [{ v:m.inc, c:PAL.verde }, { v:sobra ? 0 : -m.queda, c:PAL.naranja, k:'queda' }]) + anillo('gasto', [{ v:m.exp, c:PAL.coral }, { v:sobra ? m.queda : 0, c:PAL.turquesa, k:'queda' }]) +
     '</svg><div class="circ-c" aria-live="polite">' + circCentro(m) + '</div></div>' +
     (m.inc || m.exp ? '<p class="circ-t">' + CIRC_T + '</p>' : '') +
@@ -83,16 +84,20 @@ function giroActivar(k){
   const capa = document.createElementNS(NS, 'g'); capa.setAttribute('class', 'aro-r');
     if (tr) capa.innerHTML = '<mask id="aro-m" maskUnits="userSpaceOnUse" x="-4" y="-4" width="208" height="208"></mask><g mask="url(#aro-m)">' +
     cats.map(x => '<path d="' + aroArco(r, x.i, Math.min(x.i + x.w, x.i + 359.95)) + '" fill="none" stroke="' + color + '" stroke-width="' + (g + 1) + '" data-tr="' + P.indexOf(x) + '"/>').join('') +
-    '<path class="aro-cortes" d="' + (cats.length > 1 ? cats.slice(tr.nodeName === 'circle' ? 0 : 1).filter(x => x.w > 2.5).map(x => corte(x.i)).join('') : '') + '" fill="none" stroke="' + PAL.superficie + '" stroke-width="1.5"/></g>';
+    '<path class="aro-cortes" d="' + (cats.length > 1 ? cats.slice(1).filter(x => x.w > 2.5).map(x => corte(x.i)).join('') : '') + '" fill="none" stroke="' + PAL.superficie + '" stroke-width="1.5"/></g>';
   if (tr) { const forma = tr.cloneNode(); forma.setAttribute('stroke', '#fff'); forma.removeAttribute('data-tramo'); capa.firstChild.appendChild(forma); tr.style.visibility = 'hidden'; }
   q.appendChild(capa);
   const re = q.querySelector('[data-resto]'); if (re) re.dataset.tr = P.length - 1;
+  /* el inicio: la separación de arriba se abre en un círculo pequeño con un punto. Gira con el anillo; ahí se engancha el total */
+  const ini = document.createElementNS(NS, 'g'), h = g * .13 + 1.9; ini.setAttribute('class', 'aro-ini');
+  ini.innerHTML = ((tr || re).nodeName === 'circle' ? '<path d="' + corte(0) + '" stroke="' + PAL.superficie + '" stroke-width="3.2"/>' : '') +
+    '<circle cx="100" cy="' + (100 - r) + '" r="' + h + '" fill="' + PAL.superficie + '"/><circle cx="100" cy="' + (100 - r) + '" r="' + (h * .52).toFixed(2) + '" fill="' + PAL.tinta + '"/>'; q.appendChild(ini);
   const marca = document.createElementNS(NS, 'path'); marca.setAttribute('class', 'aro-marca'); marca.setAttribute('d', 'M100 ' + y + 'l4 5.6h-8z');
   ['fill', 'stroke'].forEach(x => marca.setAttribute(x, PAL.tinta)); marca.setAttribute('stroke-width', '1.6'); marca.setAttribute('stroke-linejoin', 'round');
   const zona = sv.querySelector('[data-aro="' + k + '"]'); sv.insertBefore(marca, zona); marca.getBoundingClientRect(); sv.closest('.circ-g').dataset.activo = k;
   /* con el dedo en el anillo activo la pantalla no se mueve; touch-action no basta en un trazo transparente. Se quita al soltarlo */
   const quieto = e => { if (e.cancelable) e.preventDefault(); }; zona.addEventListener('touchmove', quieto, { passive:false });
-  GIRO = { k, P, u:0, sel:0, y:window.scrollY, q, sv, limpiar(){ capa.remove(); marca.remove(); if (tr) tr.removeAttribute('style'); q.removeAttribute('transform'); if (re) { re.removeAttribute('style'); re.removeAttribute('data-tr'); } }, libre:() => zona.removeEventListener('touchmove', quieto) };
+  GIRO = { k, P, u:0, sel:0, y:window.scrollY, q, sv, limpiar(){ capa.remove(); ini.remove(); marca.remove(); if (tr) tr.removeAttribute('style'); q.removeAttribute('transform'); if (re) { re.removeAttribute('style'); re.removeAttribute('data-tr'); } }, libre:() => zona.removeEventListener('touchmove', quieto) };
   $('.circ-t').textContent = 'Gíralo, o toca otra vez para ver el detalle'; giroCentro(); pinVibrar(18);
   GIRO.vaiven = true; giroAnimar(GIRO, 420, x => 8 * Math.sin(Math.PI * x), () => { if (GIRO) GIRO.vaiven = false; }); /* un vaivén corto: dice que se puede girar */
 }
@@ -155,10 +160,10 @@ function giroCaer(G, v, giro){
     const b = e.target.closest('[data-circ]'); if (b) { giroSoltar(); return b.dataset.circ === 'queda' ? mesSheet('queda') : catsSheet(b.dataset.circ); }
     const z = e.target.closest('.circ-g [data-aro]'); if (!z) return; if (giro) { giro = false; return; }
     const k = z.dataset.aro, G = GIRO;
-    /* segundo toque: en el anillo abre lo de la parte que tocaste (gire como esté); en el centro o bajo el marcador, lo que muestra */
-    if (G && (k === 'centro' || k === G.k)) { const u = G.P[G.P.length - 1], top = -ang(e, G.sv) - 90, v = ((giroDibujo(G.P, G.u) + top) % 360 + 360) % 360;
-      const r = u.resto && (k === 'centro' || (G.sel && Math.abs(((top + 540) % 360) - 180) < 12) ? G.sel === G.P.length - 1 || !u.i : v >= u.i); giroSoltar(); return r ? mesSheet('queda') : catsSheet(G.k); }
-    giroActivar(k === 'centro' ? 'gasto' : k);
+    /* segundo toque: abre lo de la parte que tocaste (gire como esté); bajo el marcador, lo que muestra el centro */
+    if (G && k === G.k) { const u = G.P[G.P.length - 1], top = -ang(e, G.sv) - 90, v = ((giroDibujo(G.P, G.u) + top) % 360 + 360) % 360;
+      const r = u.resto && (G.sel && Math.abs(((top + 540) % 360) - 180) < 12 ? G.sel === G.P.length - 1 || !u.i : v >= u.i); giroSoltar(); return r ? mesSheet('queda') : catsSheet(G.k); }
+    giroActivar(k);
   });
   window.addEventListener('scroll', () => { if (GIRO && !d && Math.abs(window.scrollY - GIRO.y) > 40) giroSoltar(); }, { passive:true });
 })();
