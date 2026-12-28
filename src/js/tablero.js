@@ -1,6 +1,6 @@
 /* ---------- Tablero: las pantallas en computador ----------
    Acomodo del Caudal original con el contenido, el orden y los colores del celular (pedido de Yeferson, 28 dic): título con sus
-   acciones, las cifras en carpetas (tbTile) y filas de tarjetas de igual alto (tbFila). Nada que el celular no tenga: ni gráficas ni cifras de más. Lo que no cabe en una tarjeta queda tras
+   acciones, las cifras en carpetas (tbTile) y filas de tarjetas de igual alto (tbFila). Sin repetir información ni recargar. Lo que no cabe en una tarjeta queda tras
    "Ver más" (tbAjustar): ninguna crece más que sus vecinas ni se desliza por dentro. Aquí solo se organiza: los cálculos y las
    gráficas son los del celular. Las usa render() cuando isDesk(). Una tarjeta nueva entra en una fila, nunca suelta. */
 const tbCab = (titulo, sub, acciones) => '<div class="hello con"><div><h1>' + titulo + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (acciones ? '<div class="tb-acc">' + acciones + '</div>' : '') + '</div>';
@@ -32,7 +32,7 @@ function tbPorPagar(){
   return !l.length ? u : '<section class="card" data-tono="avisos"><div class="card-h"><h2>Servicios</h2><button type="button" class="pill" data-billall>Ver todos</button></div>' + h + (u ? '<div class="tb-js">' + u + '</div>' : '') + '</section>';
 }
 
-/* ----- Análisis: Periodo lleva lo del celular en su orden; las tablas anchas van en las otras dos vistas ----- */
+/* ----- Análisis: Periodo lleva lo del celular en su orden y, al final, el mes a mes por categoría, que en el celular no cabe ----- */
 const TB_AN = { periodo:['Periodo', tbPeriodo], historia:['Últimos 12 meses', tbHistoria], movs:['Movimientos', () => tbFila([xExplorer()], 'libre')] };
 const tbVista = () => TB_AN[ui.anv] ? ui.anv : 'periodo';
 function tbAnalisis(p){
@@ -41,13 +41,11 @@ function tbAnalisis(p){
   return tbCab('Análisis', '', Object.entries(TB_AN).map(([k, x]) => '<button type="button" class="pill" data-anv="' + k + '" aria-pressed="' + (k === v) + '">' + x[0] + '</button>').join('')) + TB_AN[v][1](p);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-anv]'); if (!b) return; ui.anv = b.dataset.anv; go('analisis'); });
-function tbPeriodo(p){ return tbFila([mesCirculo(p), chartRitmo(p)], 'uno-dos libre') + (planFor(p) ? '' : tbFila([chartPresupuestos(p)], 'libre')) + tbFila([chartCalendario(p), tbCategorias(p)], 'dias'); }
-function tbHistoria(){ return tbFila([quedaCard()], 'libre') + tbFila([patrimonioCard()], 'libre') + tbFila([xMonthly()], 'libre') + tbFila([xWorth()], 'libre'); }
-/* las categorías a la vista: en el celular se llega a ellas con el segundo toque del círculo */
-function tbCategorias(p){
-  const n = catsDe(p, 'gasto').length;
-  return '<section class="card tb-cats" data-tono="sale"><div class="card-h"><h2>En qué se va</h2><span class="aside">' + plural(n, 'categoría', 'categorías') + '</span></div>' + catsLista(p, 'gasto') + '</section>';
+function tbPeriodo(p){
+  return tbFila([mesCirculo(p), chartRitmo(p)], 'uno-dos libre') + tbFila([mismoDiaCard(p), cuidarCard(p, 4)], 'tres-dos libre') + (planFor(p) ? '' : tbFila([chartPresupuestos(p)], 'libre')) +
+    tbFila([chartCalendario(p), diasCaros(p, 7)], 'dias') + tbFila([xMonthly()], 'libre');
 }
+function tbHistoria(){ return tbFila([quedaCard()], 'libre') + tbFila([patrimonioCard()], 'libre') + tbFila([xWorth()], 'libre'); }
 /* cuánto queda cada periodo: a la izquierda las cifras y a la derecha la gráfica, como el patrimonio */
 function quedaCard(){
   const ps = xPeriodos(), hoy = iso(new Date()), l = ps.filter(q => q.e < hoy).map(q => { const t = totalsTuyo(q); return { q, v:t.inc - t.exp, inc:t.inc }; }).filter(x => x.inc > 0);
