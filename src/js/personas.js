@@ -67,7 +67,7 @@ function personasVerSheet(k0){
   if (suyas) { const m = {}, AT = ajenaTotales(); for (const x of ajenaPersonas().values()) for (const id in x.acc) if (x.acc[id]) m[id] = (m[id] || 0) + x.acc[id];
     const vis = new Set(cuentasOrden().map(a => a.id)), ids = Object.keys(m), ocultas = ids.filter(id => !vis.has(id)).reduce((s, id) => s + m[id], 0);
     h += cuentasDonde(ids.filter(id => vis.has(id)).map(id => [accById(id), m[id]]), PAL.rosado) + (AT.fuera || AT.usado || ocultas ? '<div>' + (AT.fuera ? dato('Prestada a otra persona', money(AT.fuera)) : '') + (ocultas ? dato('En cuentas ocultas', money(ocultas)) : '') +
-      (AT.usado ? dato('La usaste: por reponer', money(AT.usado), 'warn') : '') + (solo ? dato('Es de ellos en total', money(total)) : '') + '</div>' : ''); }
+      (AT.usado ? dato('La gastaste: se la debes', money(AT.usado), 'warn') : '') + (solo ? dato('Es de ellos en total', money(total)) : '') + '</div>' : ''); }
   if (l.length) h += (suyas ? '<div class="field"><span class="label">De quién es</span>' : '') + '<div>' + l.map(p => { const its = p.items.filter(it => it.falta && DEU_KIND[k](it)), desde = its.map(it => it.t.date).sort()[0];
     return '<div class="pver"><button type="button" class="pver-t" data-persona="' + esc(p.key) + '"><span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t"><b>' + esc(p.nombre) + '</b><span>' + (its.length > 1 ? its.length + ' desde el ' : 'Desde el ') + (desde ? fmtShort(parseISO(desde)) : '') + '</span></span><b class="num">' + money(p[k]) + '</b></button>' +
       '<button type="button" class="pill solid" data-perspagar="' + k + '|' + esc(p.key) + '">' + V.btn + '</button></div>'; }).join('') + '</div>' + (suyas ? '</div>' : '');
@@ -107,8 +107,8 @@ function personaSheet(key){
   for (const t of S.transactions) if ((t.src === 'dueno' || t.src === 'repone') && normP(t.de) === p.key)
     ev.push({ d:t.date, ts:t.ts || 0, id:t.id, v:t.amount, acomodo:true, txt:t.src === 'repone' ? 'Repusiste su plata en ' + accShort(t.fund) : 'Su plata pasó de ' + accShort(t.accountId) + ' a ' + accShort(t.fund), nota:'Acomodo' });
   /* dónde está su plata: suma exactamente lo que tienes suyo */
-  const fila = (txt, v, mover) => '<div class="set"><div class="t"><b>' + txt + '</b></div><span class="num">' + money(v) + '</span>' + (mover ? '<button type="button" class="pill" data-acomodar="' + esc(p.key + '|' + mover) + '">Mover</button>' : '') + '</div>';
-  const donde = AP && p.suya ? Object.keys(AP.acc).map(id => fila(esc(accShort(id)), AP.acc[id], id)).join('') + (AP.fuera ? fila('Prestada a otra persona', AP.fuera) : '') + (AP.usado ? fila('La usaste: por reponer', AP.usado, '_usado') : '') : '';
+  const fila = (txt, v, mover) => '<div class="set"><div class="t"><b>' + txt + '</b></div><span class="num">' + money(v) + '</span>' + (mover ? '<button type="button" class="pill" data-acomodar="' + esc(p.key + '|' + mover) + '">' + (mover === '_usado' ? 'Reponer' : 'Mover') + '</button>' : '') + '</div>';
+  const donde = AP && p.suya ? Object.keys(AP.acc).map(id => fila(esc(accShort(id)), AP.acc[id], id)).join('') + (AP.fuera ? fila('Prestada a otra persona', AP.fuera) : '') + (AP.usado ? fila('La gastaste: se la debes', AP.usado, '_usado') : '') : '';
   /* el comentario es el título; qué fue queda debajo */
   for (const x of ev) if (x.kind && x.nota) { const c = x.nota; x.nota = x.txt; x.txt = c; }
   ev.sort((a, b) => b.d.localeCompare(a.d) || b.ts - a.ts);

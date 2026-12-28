@@ -8,7 +8,7 @@
    Acomodar no mueve plata en el banco: es un movimiento oculto src 'dueno' de una cuenta a ella misma (el saldo no cambia),
    con de = persona y fund = la cuenta donde queda su plata. 'repone' repone con tu plata lo que usaste de la suya.
    "Cambiar de dueño" al pagar se guarda así, con fecha de hoy y después del pago: el pago usa su plata y en el mismo momento
-   tu plata de la otra cuenta pasa a ser suya. Van sueltos (no se enlazan con el pago) y se corrigen solos: el cálculo nunca
+   tu plata de la otra cuenta pasa a ser suya. Nada queda por confirmar después. Van sueltos (no se enlazan con el pago) y se corrigen solos: el cálculo nunca
    repone más de lo usado ni mueve más de lo que hay suyo en la cuenta, así que si borras el pago dejan de tener efecto.
    Se deshacen desde la hoja de la persona. */
 const esPropia = a => !!a && !esDeuda(a) && !isCard(a);
@@ -52,7 +52,8 @@ function conReglas(aplica, listo, o){
   const intento = permitidas => {
     const antes = fotoEstado(), r = aplica();
     if (r && r.err) { volver(inicio); return r.err; }
-    extra.forEach(x => S.transactions.push({ ...x })); /* cambios de dueño ya elegidos */
+    /* cambios de dueño ya elegidos: siempre con hora posterior al movimiento que los causó, para que surtan efecto de una vez */
+    if (extra.length) { const ult = Math.max(Date.now(), ...cambiados(antes).map(t => t.ts || 0)); extra.forEach((x, i) => S.transactions.push({ ...x, ts:ult + 1 + i })); }
     const p = problema(antes, libres, permitidas);
     if (p && p.tipo === 'fondos') { volver(inicio); return sinFondosTxt(p); }
     if (p) {
@@ -60,28 +61,39 @@ function conReglas(aplica, listo, o){
       const comp = compensar(antes, p, hechos);
       volver(antes);
       duenoPreguntar(p, moviendo, {
-        cambiar:otra => { extra.push(...comp(otra)); const e = intento(permitidas.concat(p.acc)); if (e) toast(e, 6000); },
-        usar:() => { const e = intento(permitidas.concat(p.acc)); if (e) toast(e, 6000); },
+        cambiar:cupos => { extra.push(...comp(cupos)); seguir(p, cupos.reduce((s, c) => s + c[1], 0), cupos, moviendo); },
+        usar:() => seguir(p, 0, [], moviendo),
         cancelar:() => volver(inicio)
       });
       return '';
     }
-    listo(r); return '';
+    listo(r); if (hecho.length) toast(hecho.join(' '), 5000); return '';
+  };
+  /* con lo elegido se guarda todo junto (el pago y de quién queda cada plata) y se dice cómo quedó: nada queda por confirmar */
+  const hecho = [];
+  let permitidas = [];
+  const seguir = (p, mio, cupos, moviendo) => {
+    const quien = p.de.map(([k]) => nombreP(k)).join(' y '), debe = p.falta - mio;
+    if (mio) hecho.push('Registrado. ' + money(mio) + ' de ' + quien + ' ' + (cupos.length > 1 ? 'quedaron en tus otras cuentas.' : 'quedaron en ' + accShort(cupos[0][0]) + '.'));
+    if (debe > 0) hecho.push(moviendo ? money(debe) + ' de ' + quien + ' pasaron a la otra cuenta.' : (mio ? 'Le debes ' + money(debe) + '.' : 'Registrado. Usaste ' + money(debe) + ' de ' + quien + ' y se los debes.'));
+    permitidas = permitidas.concat(p.acc); const e = intento(permitidas); if (e) toast(e, 6000);
   };
   return intento([]);
 }
-/* lo que hace falta para que la plata usada de la otra persona quede repuesta con tu plata de otra cuenta (se calcula con el
-   movimiento ya aplicado): lo que gastaste de la suya se repone en esa cuenta y lo que se fue con una transferencia pasa allá */
+/* lo que hace falta para que la plata usada de la otra persona quede repuesta con tu plata de otras cuentas (se calcula con el
+   movimiento ya aplicado): lo que gastaste de la suya se repone y lo que se fue con una transferencia pasa allá.
+   cupos = [[cuenta, valor]]: cuánto pone cada una; si no alcanzan para todo, el resto queda como usado */
 function compensar(f, p, hechos){
   const aj = plataAjena(), us = {}; for (const [k, x] of ajenaPersonas()) us[k] = x.usado;
   const hoy = iso(new Date()), fecha = hechos.reduce((d, t) => t.date > d ? t.date : d, hoy);
-  return otra => { const l = [], ts = Date.now();
+  return cupos => { const l = [], c = cupos.map(x => x.slice());
+    const tomar = (v, fn) => { for (const x of c) { const q = Math.min(v, x[1]); if (q > 0) { fn(x[0], q); x[1] -= q; v -= q; } } };
     for (const [k, dec] of p.de) {
       const nombre = nombreP(k), usado = Math.min(dec, Math.max(0, (us[k] || 0) - (f.us[k] || 0))); let movido = dec - usado;
-      if (usado) l.push({ ...acomodo(otra, otra, nombre, usado, fecha, ts + l.length), src:'repone' });
+      tomar(usado, (id, q) => l.push({ ...acomodo(id, id, nombre, q, fecha), src:'repone' }));
       for (const id of Object.keys(aj)) { if (movido <= 0) break; if (id === p.acc) continue;
-        const q = Math.min(movido, ((aj[id] || {})[k] || 0) - ((f.aj[id] || {})[k] || 0)); if (q <= 0) continue;
-        if (id !== otra) l.push(acomodo(id, otra, nombre, q, fecha, ts + l.length)); movido -= q; }
+        const v = Math.min(movido, ((aj[id] || {})[k] || 0) - ((f.aj[id] || {})[k] || 0)); if (v <= 0) continue; movido -= v;
+        tomar(v, (otra, q) => { if (id !== otra) l.push(acomodo(id, otra, nombre, q, fecha)); }); }
     }
     return l; };
 }
@@ -101,22 +113,26 @@ window.addEventListener('popstate', e => {
 function duenoPreguntar(p, moviendo, acciones){
   duenoCerrar(); DQ = acciones;
   const b = balances(), aj = plataAjena(), quien = p.de.map(([k]) => nombreP(k)).join(' y ');
-  const otras = S.accounts.filter(a => !a.hidden && esPropia(a) && a.id !== p.acc && miaEn(a.id, b, aj) >= p.falta).sort((x, y) => miaEn(y.id, b, aj) - miaEn(x.id, b, aj));
+  const mias = S.accounts.filter(a => !a.hidden && esPropia(a) && a.id !== p.acc).map(a => [a.id, miaEn(a.id, b, aj)]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]);
+  const una = mias.filter(x => x[1] >= p.falta), ops = una.map(x => [[x[0], p.falta]]);
+  /* si ninguna alcanza sola: entre varias, o lo que tengas y el resto queda como usado */
+  if (!una.length && mias.length) { const l = []; let v = p.falta; for (const [id, x] of mias) { if (v <= 0) break; const q = Math.min(v, x); l.push([id, q]); v -= q; } ops.push(l); }
+  const pone = ops.length ? ops[0].reduce((s, x) => s + x[1], 0) : 0, resto = p.falta - pone, sigue = moviendo ? 'se mueven con la transferencia' : 'quedas debiéndoselos'; acciones.ops = ops;
   const d = document.createElement('div'); d.id = 'dueno'; d.className = 'dueno';
   d.innerHTML = '<div class="dueno-card" role="alertdialog" aria-labelledby="dq-t"><b id="dq-t">Ahí hay plata de ' + esc(quien) + '</b>' +
-    '<p class="insight">En ' + esc(accShort(p.acc)) + ' no alcanza tu plata: faltan <b>' + money(p.falta) + '</b> que saldrían de la plata de ' + esc(quien) + '.</p>' +
-    '<span class="label">Usar mi plata</span>' + (otras.length ? '<p class="note" style="padding:0;margin:0">Esa parte pasa a ser tuya y la misma cantidad de tu plata en la cuenta que elijas pasa a ser de ' + esc(quien) + '. No se mueve nada en el banco.</p>' +
-      otras.map(a => '<button type="button" class="btn accent block" data-dqc="' + esc(a.id) + '">Cambiar con ' + esc(accShort(a.id)) + ' · tienes ' + money(miaEn(a.id, b, aj)) + '</button>').join('')
-      : '<p class="note" style="padding:0;margin:0">Ninguna otra cuenta tiene ' + money(p.falta) + ' tuyos para cambiar.</p>') +
+    '<p class="insight">En ' + esc(accShort(p.acc)) + ' no alcanza tu plata: faltan <b>' + money(p.falta) + '</b> que saldrían de la plata de ' + esc(quien) + '. Elige y todo queda registrado de una vez.</p>' +
+    '<span class="label">Usar mi plata</span>' + (ops.length ? '<p class="note" style="padding:0;margin:0">' + (pone < p.falta ? 'Solo tienes ' + money(pone) + ' tuyos en otras cuentas. Los otros ' + money(resto) + ' ' + sigue + '.' : 'La plata de ' + esc(quien) + ' queda completa, ahora en ' + (ops[0].length > 1 ? 'esas cuentas' : 'la cuenta que elijas') + '. No se mueve nada en el banco.') + '</p>' +
+      ops.map((l, i) => '<button type="button" class="btn accent block" data-dqc="' + i + '">' + (l.length > 1 ? 'Con ' + l.map(([id, v]) => esc(accShort(id)) + ' ' + money(v)).join(' y ') : 'Con ' + esc(accShort(l[0][0])) + ' · ' + (pone < p.falta ? money(pone) : 'tienes ' + money(mias.find(x => x[0] === l[0][0])[1]))) + '</button>').join('')
+      : '<p class="note" style="padding:0;margin:0">No tienes plata tuya en otras cuentas.</p>') +
     '<button type="button" class="btn ghost block" data-dqu>' + (moviendo ? 'Mover también la plata de ' + esc(quien) : 'Usar la plata de ' + esc(quien)) + '</button>' +
-    '<p class="note" style="padding:0;margin:-4px 0 0">' + (moviendo ? 'Sigue siendo suya, ahora en la cuenta de destino.' : 'Queda registrado en Personas que la usaste y se la debes.') + '</p>' +
+    '<p class="note" style="padding:0;margin:-4px 0 0">' + (moviendo ? 'Sigue siendo suya, ahora en la cuenta de destino.' : 'Queda anotado en Personas que la gastaste y se la debes.') + '</p>' +
     '<button type="button" class="pill" data-dqx>Cancelar</button></div>';
   document.body.appendChild(d);
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('#dueno button'); if (!el || !DQ) return; e.stopPropagation();
   const q = DQ, d = el.dataset; duenoCerrar();
-  if (d.dqc) return q.cambiar(d.dqc);
+  if (d.dqc) return q.cambiar(q.ops[+d.dqc]);
   if (d.dqu !== undefined) return q.usar();
   q.cancelar();
 }, true);
@@ -152,7 +168,7 @@ function acomodarDraw(){
     '<section class="card acom-t">' + tabla + '</section>' +
     '<div class="field"><span class="label">¿La plata de quién?</span><div class="chips">' + quienes.map(([k, x]) => chip('data-ack', k, esc(x.nombre), k === AC.k)).join('') + '</div></div>';
   if (!fuentes.length) h += '<p class="insight">' + (yo ? 'No tienes plata tuya en tus cuentas.' : 'No hay plata suya en tus cuentas.') + '</p></div>';
-  else h += '<div class="field"><span class="label">Está en</span><div class="chips">' + fuentes.map(([id, x]) => chip('data-acde', id, (id === '_usado' ? 'La usé, por reponer' : id === '_todas' ? 'Toda junta' : esc(accShort(id))) + ' · ' + money(x), id === AC.de)).join('') + '</div></div>' +
+  else h += '<div class="field"><span class="label">Está en</span><div class="chips">' + fuentes.map(([id, x]) => chip('data-acde', id, (id === '_usado' ? 'La gasté' : id === '_todas' ? 'Toda junta' : esc(accShort(id))) + ' · ' + money(x), id === AC.de)).join('') + '</div></div>' +
     '<div class="field"><span class="label">Que quede en</span><div class="chips">' + cuentas.filter(a => a.id !== AC.de).map(a => chip('data-aca', a.id, esc(accShort(a.id)) + enDestino(a.id), a.id === AC.a)).join('') + '</div></div>' +
     (todas ? '<p class="note">Junta en la cuenta que elijas toda la plata ' + esc(quien) + '. ' + (yo ? 'La plata de otros de esa cuenta pasa a las otras.' : 'Tu plata de esa cuenta pasa a las otras.') + '</p>' :
       '<div class="field"><label class="label" for="ac-amt">Valor</label><div class="amount ac-amt"><span>$</span><input id="ac-amt" inputmode="numeric" class="num" value="' + nf.format(v) + '"></div></div>') +
