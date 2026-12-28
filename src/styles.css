@@ -899,6 +899,9 @@ html.pinon,html.pinon body{overflow:hidden}
 /* de quién es la plata (dueno.js): la pregunta encima de la hoja y las etiquetas de dueño por cuenta */
 .dueno{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:rgba(0,0,0,.78)}
 .dueno-card{width:100%;max-width:440px;max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:14px;background:#141414;border:1px solid var(--brand)}
+.dq{flex-direction:column;gap:1px;height:auto;padding-block:11px}
+.dq b{font-weight:600}
+.dq small{font-size:12px;font-weight:500;opacity:.75}
 .dueno-card>b{font-family:var(--font-d);font-size:18px;font-weight:600}
 .acom-t{padding:4px 14px;gap:0}
 .quien{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}

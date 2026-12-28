@@ -1,7 +1,7 @@
 /* Hoja de registro: nuevo o editar gasto, ingreso, transferencia o ajuste; gasto dividido. */
 let F = null, LOCKY = 0, SHEET_T = null; /* SHEET_T: espera para esconder la hoja al cerrarla */
 /* pone el color de la sección en la hoja (data-tono) y devuelve la hoja, para repintarla sin cerrarla */
-function hojaTono(t){ const sh = $('#sheet'); sh.dataset.tono = t || 'marca'; return sh; }
+function hojaTono(t){ const sh = $('#sheet'); sh.dataset.tono = t || 'marca'; HOJA = null; HOJA_N++; return sh; }
 /* cada llamada dice de qué sección es la hoja; sin decirlo, usa el color de la pantalla donde está */
 function openSheet(html, tono){
   /* si una hoja se cerró hace un instante, su espera ya no debe esconder la que se abre ahora (dejaba la pantalla bloqueada) */
@@ -15,6 +15,7 @@ function openSheet(html, tono){
   requestAnimationFrame(() => { sh.classList.add('on'); sc.classList.add('on'); });
 }
 function closeSheet(){
+  const sigue = CQ_RET || DPV; /* el que la cerró abre otra por su cuenta */
   sheetClosed(); duenoCerrar(); AC = null;
   /* la hoja real se cierra de una vez (así lo que se abra enseguida nunca la encuentra a medio cerrar);
      lo que se ve bajar es una copia sin ids ni toques que se borra sola */
@@ -29,6 +30,7 @@ function closeSheet(){
   SHEET_T = setTimeout(() => { SHEET_T = null; if (sh.hidden) sc.hidden = true; }, 260);
   if (document.body.classList.contains('lock')) { document.body.classList.remove('lock'); document.body.style.top = ''; window.scrollTo(0, LOCKY); }
   F = null; SM = null; BF = null; if (typeof MF !== 'undefined') MF = null; RF = null; PF = null; IF = null; CQ = null; CQ_RET = null; if (REC) { try { REC.stop(); } catch (_) {} REC = null; }
+  if (!sigue) hojaVolver(); else HOJA = null;
 }
 document.addEventListener('toggle', e => { if (F && e.target.classList && e.target.classList.contains('masop')) F.masOpen = e.target.open; }, true);
 function lastAccount(){ return S.lastAccount && accById(S.lastAccount) ? S.lastAccount : (S.accounts.find(a => !a.hidden) || {}).id; }

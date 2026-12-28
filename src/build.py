@@ -28,7 +28,7 @@ ORDEN = [
     'notas.js',              # notas habituales: sugerencias y misma forma de escribirlas
     'buscar.js',             # buscar movimientos por persona, categoría, cuenta o nota
     'android.js',            # botón atrás, instalar y accesos rápidos en Android
-    'eventos.js',            # eventos generales y arranque: siempre al final
+    'volver.js', 'eventos.js',            # eventos generales y arranque: siempre al final
 ]
 
 build = time.strftime('%Y%m%d%H%M%S')  # versión publicada: la app se recarga sola si version.json cambia
