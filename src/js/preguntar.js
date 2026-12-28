@@ -55,6 +55,8 @@ function askContext(compact){
   L.push('\n## Saldos de cuentas hoy');
   S.accounts.filter(a => !a.hidden).forEach(a => L.push('- ' + a.name + ' (' + a.group + (a.apart ? ', apartada para otro fin: no es dinero disponible' : '') + (a.card ? ', tarjeta de crédito: saldo negativo es deuda' : '') + (a.debt === 'pagar' ? ', deudas: lo que debe a otras personas' : a.debt === 'cobrar' ? ', deudas: lo que prestó y le deben' : a.debt === 'pausa' ? ', deudas en pausa: lo que debe pero no tiene en sus cuentas (no resta del disponible)' : '') + '): ' + COP(bal[a.id] || 0)));
 
+  { const r = cuentasReparto(); L.push('- En la pantalla Cuentas: total ' + COP(r.total) + ', disponible suyo ' + COP(r.disp) + ', de otras personas ' + COP(r.otros) + (r.apartado ? ', apartado ' + COP(r.apartado) : '') + (r.debe ? ', por pagar o reponer ' + COP(r.debe) : '')); }
+
   /* 5. recibos */
   const bs = (S.bills || []).filter(b => b.active !== false);
   if (bs.length) { L.push('\n## Recibos'); bs.forEach(b => { const c = billCycle(b); L.push('- ' + b.name + ': vence el día ' + b.dueDay + ', ' + (c.cy.paid ? 'pagado este mes' : 'pendiente') + ', valor ' + COP(c.amount)); }); }
