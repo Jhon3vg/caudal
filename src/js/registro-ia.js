@@ -152,15 +152,8 @@ let SM = null, REC = null;
 const MIC = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const SPARK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>';
 const EJEMPLO_BANCO = 'Bancolombia: Compraste $45.900 en EXITO CALLE 80 con tu T.Deb *1234, el 11/10/2026 a las 13:20.';
-/* qué se puede decir: una línea por tipo, con un ejemplo. Si ya tiene un concepto que repite con alguien, el ejemplo es el suyo */
-function smartGuia(){
-  const m = new Map(); for (const t of S.transactions) if (t.note && personaClase(t) === 'guardo') { const k = notaCanon(t.note); if (k.length <= 18) m.set(k, (m.get(k) || 0) + 1); }
-  const top = [...m].sort((a, b) => b[1] - a[1])[0], hab = top && top[1] > 1 ? personaHabitual(top[0] + ' 50 mil') : null;
-  const ct = S.accounts.filter(a => !a.hidden && !esDeuda(a) && !isCard(a) && !a.parentAcc).map(a => a.name).sort((a, b) => a.length - b.length);
-  const l = [['Gasto', 'Gasto almuerzo 25 mil'], ['Ingreso', 'Ingreso venta 80 mil'], ['Transferencia', ct.length > 1 ? 'Transferencia 50 mil de ' + ct[0] + ' a ' + ct[1] : 'Retiré 50 mil'], ['Con personas', 'Laura me dejó 50 mil de la rifa'], ['Varios a la vez', 'Taxi 12 mil y mercado 80 mil']];
-  if (hab) l.splice(4, 0, ['Lo que repites', top[0] + ' 50 mil', 'queda con ' + hab.persona]);
-  return '<div class="field"><span class="label">Qué puedes decir</span><div class="guia">' + l.map(([t, x, q]) => '<div><b>' + t + '</b><span>“' + esc(x) + '”' + (q ? ', ' + esc(q) : '') + '</span></div>').join('') + '</div></div>';
-}
+/* qué se puede pedir, a grandes rasgos y sin ejemplos (pedido de Yeferson, 27 dic) */
+const smartGuia = () => '<div class="field"><span class="label">Qué puedes registrar</span><p class="note" style="padding:0;margin:0">Gastos, ingresos, transferencias entre tus cuentas y movimientos con personas. Di el valor y, si quieres, el comentario, la cuenta y la fecha. Siempre revisas antes de guardar.</p></div>';
 
 function smartOpen(mode){
   SM = { text:SM && !SM.items ? SM.text : '', files:[], items:null, busy:false, origin:'smart' };
@@ -178,7 +171,7 @@ function drawSmart(msg){
     (thumbs ? '<div class="thumbs">' + thumbs + '</div>' : '') +
     '<div class="err" id="sm-err" style="margin-top:0">' + esc(msg || '') + '</div>' +
     '<button class="btn block" id="sm-go"' + (SM.busy ? ' disabled' : '') + '>' + (SM.busy ? 'Leyendo…' : 'Analizar') + '</button>' +
-    smartGuia() + '<p class="note" style="padding:0">También puedes pegar la notificación del banco. Siempre revisas antes de guardar.</p></div>';
+    smartGuia() + '</div>';
   if ($('#sheet').hidden) openSheet(h, 'asistente'); else { hojaTono('asistente').innerHTML = '<div class="grab"></div>' + h; $('#sheet').classList.remove('t-gasto', 't-ingreso', 't-transferencia', 't-ajuste'); }
 }
 function startVoice(){
@@ -220,7 +213,7 @@ async function smartGo(force){
     catch (e) { SM.busy = false; if (!items.length) return SM.items ? drawReview(aiErr(e)) : drawSmart(aiErr(e)); }
     SM.busy = false;
   } else if (need && SM.files.length) return drawSmart('Leer fotos necesita la IA, que no está disponible en esta vista.');
-  if (!items.length) return SM.items ? drawReview('No encontré movimientos nuevos.') : drawSmart('No encontré montos. Prueba algo como "almuerzo 25 mil".');
+  if (!items.length) return SM.items ? drawReview('No encontré movimientos nuevos.') : drawSmart('No encontré el valor. Dilo otra vez con el monto.');
   SM.items = items; SM.engine = engine; drawReview();
 }
 function catOptions(type, sel){
