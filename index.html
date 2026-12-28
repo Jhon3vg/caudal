@@ -404,11 +404,6 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .pver-t>.num{flex:none;font-size:14px;font-weight:600;white-space:nowrap}
 .pver .pill{flex:none}
 .prow svg{flex:none;color:var(--faint)}
-.guia{margin-top:6px}
-.guia>div{display:flex;flex-direction:column;gap:1px;padding:10px 0;border-top:1px solid var(--line)}
-.guia>div:first-child{border-top:0}
-.guia b{font-size:13px;font-weight:500}
-.guia span{font-size:12.5px;color:var(--muted)}
 .pagrega{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .pagrega button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;padding:12px 4px 11px;border-radius:var(--r-tile);background:var(--surface-2);font-size:clamp(11.5px,3.3vw,13px);font-weight:500;text-align:center;white-space:nowrap}
 .pagrega button:active{background:var(--surface-3)}
@@ -540,7 +535,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .two>*{min-width:0}
 .inp{width:100%;height:46px;padding-inline:14px;border:1px solid transparent;border-radius:var(--r-field);background:var(--surface-2);outline:none;transition:border-color .2s}
 .inp:focus{border-color:var(--brand)}
-select.inp option,.rv-type option,.set select option{background:var(--surface)}
+select.inp option,.set select option{background:var(--surface)}
 input[type="date"],input[type="time"]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;text-align:left;line-height:44px}
 input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0}
 input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
@@ -682,7 +677,6 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .rv{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface-2)}
 .rv.bad{border-color:var(--neg)}
 .rv-top{display:flex;align-items:center;gap:8px}
-.rv-type{height:38px;padding-inline:10px;border:1px solid var(--line-2);border-radius:var(--r-ctl);background:transparent;color:var(--ink)}
 .rv-amt{flex:1;min-width:0;display:flex;align-items:baseline;gap:4px}
 .rv-amt span{font-family:var(--font-d);font-weight:600;color:var(--muted)}
 .rv-amt input{width:100%;min-width:0;border:0;outline:none;background:none;font-family:var(--font-d);font-size:22px;font-weight:600;color:var(--ink)}
@@ -1123,7 +1117,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261228012004';
+const BUILD = '20261228024508';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2528,13 +2522,13 @@ function guess(text, type, L){
   let best = null, bv = 0; for (const c in sc) { const cc = cat(c); if (!cc || cc.hidden || (type && cc.type !== type)) continue; if (sc[c] > bv) { bv = sc[c]; best = c; } }
   return { cat:best, acc:null };
 }
-const AMT = /(\$\s*)?(\d{1,3}(?:[.\s]\d{3})+|\d+(?:[.,]\d+)?)\s*(millones|millon|mill|mil|lucas|luca|k\b|m\b)?/gi;
+const AMT = /(\$\s*)?(\d{1,3}(?:[.,\s]\d{3})+(?!\d)|\d+(?:[.,]\d+)?)\s*(millones|mill[oó]n|mill|mil|lucas|luca|palos?\b|k\b|m\b)?/gi;
 function amountsIn(s){
   const out = []; let m; AMT.lastIndex = 0;
   while ((m = AMT.exec(s))) {
     const raw = m[2], unit = (m[3] || '').toLowerCase(); let v;
-    if (/^\d{1,3}([.\s]\d{3})+$/.test(raw)) v = +raw.replace(/[.\s]/g, ''); else v = parseFloat(raw.replace(',', '.'));
-    if (/^mill|^m$/.test(unit)) v *= 1e6; else if (unit === 'mil' || unit === 'k' || unit.startsWith('luca')) v *= 1e3;
+    if (/^\d{1,3}([.,\s]\d{3})+$/.test(raw)) v = +raw.replace(/[.,\s]/g, ''); else v = parseFloat(raw.replace(',', '.'));
+    if (/^mill|^m$|^palo/.test(unit)) v *= 1e6; else if (unit === 'mil' || unit === 'k' || unit.startsWith('luca')) v *= 1e3;
     out.push({ v:Math.round(v), unit, i:m.index, len:m[0].length, money:!!m[1] });
   }
   return out;
@@ -2556,7 +2550,7 @@ function accountIn(text){
   for (const t of S.transactions) use[t.accountId] = (use[t.accountId] || 0) + 1;
   if (/\b(efectivo|cash|billete)\b/.test(n)) { const a = S.accounts.filter(a => !a.hidden && /efectivo/i.test(a.group)).sort((x, y) => (use[y.id] || 0) - (use[x.id] || 0))[0]; if (a) return a.id; }
   let best = null, bv = 0;
-  for (const a of S.accounts) { if (a.hidden) continue;
+  for (const a of S.accounts) { if (a.hidden || esDeuda(a)) continue; /* "por" no es la cuenta Por pagar */
     const words = norm(a.name).split(' ').filter(w => w.length >= 3 && !['bank','banco','cuenta'].includes(w));
     const hit = words.filter(w => n.includes(' ' + w + ' ')).length; if (!hit) continue;
     const sc = hit * 1000 + (use[a.id] || 0); if (sc > bv) { bv = sc; best = a.id; } }
@@ -2586,27 +2580,6 @@ function bankParse(raw){
   return { type, amount:pick.v, date:dateIn(s), note:merchant ? merchant.replace(/\b\w/g, c => c.toUpperCase()).replace(/\B\w+/g, w => w.toLowerCase()) : (income ? 'Ingreso bancario' : 'Movimiento bancario'),
     categoryId:g.cat, accountId:(last4 && S.cardMap && S.cardMap[last4]) || bankAcc || g.acc || lastAccount(), last4, src:'banco' };
 }
-function localParse(text){
-  const bank = bankParse(text); if (bank) return [bank];
-  const L = learn(), date = dateIn(text);
-  const raw = String(text).replace(/\n+/g, ' , ');
-  let parts = raw.split(/\s*(?:,|;|\+|\sy\s|\se\s|\sademas\s|\sademás\s)\s*/i).map(x => x.trim()).filter(Boolean);
-  const merged = [];
-  for (const p of parts) { if (amountsIn(p.replace(/\b\d{1,2}[\/-]\d{1,2}\b/g, ' ')).length || !merged.length) merged.push(p); else merged[merged.length - 1] += ' ' + p; }
-  const items = [];
-  for (const p of merged) {
-    const clean = p.replace(/\b\d{1,2}[\/-]\d{1,2}([\/-]\d{2,4})?\b/g, ' ');
-    const am = amountsIn(clean); if (!am.length) continue;
-    const a = am[am.length - 1]; let v = a.v; if (!a.unit && !a.money && v > 0 && v < 1000) v *= 1000;
-    let note = (clean.slice(0, a.i) + ' ' + clean.slice(a.i + a.len)).replace(/\$/g, ' ');
-    const accId = accountIn(note);
-    note = note.split(/\s+/).filter(w => { const k = norm(w); return k && !STOP.has(k) && !['ayer','anteayer','antier','efectivo','tarjeta','nequi','lulo','wallet','box','bank','con','en'].includes(k) && !/^(el|lunes|martes|miercoles|jueves|viernes|sabado|domingo)$/.test(k); }).join(' ').trim();
-    const type = INCOME.test(norm(p)) ? 'ingreso' : 'gasto';
-    const g = guess(note, type, L);
-    items.push({ type, amount:v, date, note:note ? note[0].toUpperCase() + note.slice(1) : '', categoryId:g.cat, accountId:accId || g.acc || lastAccount(), src:'texto' });
-  }
-  return items;
-}
 function catList(){
   return S.categories.filter(c => !c.hidden).map(c => { const p = c.parentId ? cat(c.parentId) : null; return c.id + ' | ' + c.type + ' | ' + (p ? p.name + ' > ' : '') + c.name; }).join('\n');
 }
@@ -2621,7 +2594,7 @@ function clean1(x, L, conPersonas){
   const amount = Math.round(Math.abs(+(x && x.amount) || 0)); if (!amount) return null;
   let c = type === 'transferencia' ? null : cat(x.categoryId);
   if (type !== 'transferencia' && (!c || c.type !== type)) c = cat(guess(x.note || '', type, L).cat);
-  return { type, amount, date:/^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : iso(new Date()), note:String(x.note || '').slice(0, 80),
+  return { type, amount, date:/^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : iso(new Date()), note:conPersonas ? notaDeSiempre(x.note || '', type) || mayus(String(x.note || '').slice(0, 80)) : String(x.note || '').slice(0, 80),
     categoryId:c ? c.id : null, accountId:accById(x.accountId) ? x.accountId : lastAccount(), toAccountId:accById(x.toAccountId) ? x.toAccountId : null, src:'ia', pending:type !== 'transferencia' && !!x.pending,
     ...ajenaIA(x, type, amount) };
 }
@@ -2641,11 +2614,11 @@ async function aiParse(text, files, conPersonas){
     'Convierte lo que el usuario escribió, dictó, pegó o fotografió en movimientos.\n' +
     'Hoy es ' + DIAL[now.getDay()] + ' ' + iso(now) + '.\n\nReglas:\n' +
     '- amount en pesos enteros. "25 mil" = 25000, "1,5 millones" = 1500000, "25k" = 25000. Un número pequeño sin unidad junto a otros en miles se lee en miles ("taxi 12" = 12000).\n' +
-    '- type: gasto, ingreso o transferencia (entre cuentas propias de la lista).\n' +
+    '- type: gasto, ingreso o transferencia (entre cuentas propias de la lista). Si el usuario dice "gasto", "ingreso" o "transferencia", ese es el type; si no dice nada, es gasto.\n' +
     '- date en formato YYYY-MM-DD; resuelve "ayer", "el lunes", etc. respecto a hoy.\n' +
     '- categoryId: SOLO un id de la lista de categorías, el más específico que aplique (subcategoría si la hay). null si es transferencia.\n' +
     '- accountId: id de la lista si se menciona o se infiere (efectivo, banco, tarjeta); si no, null. En transferencias usa accountId de origen y toAccountId de destino.\n' +
-    '- note: descripción corta en español (comercio o concepto), sin el monto.\n' +
+    '- note: descripción corta en español (comercio o concepto), sin el monto. Si coincide con una de sus notas de siempre, usa esa misma, escrita igual. Mayúscula al comienzo y en los nombres de personas.\n' +
     '- Foto de recibo o factura: un solo movimiento por recibo con el TOTAL pagado, note = nombre del comercio, date = fecha del recibo si aparece.\n' +
     '- Notificación bancaria: monto del movimiento (nunca el saldo disponible), comercio y fecha.\n' +
     (conPersonas ? personaPrompt() : '') +
@@ -2667,14 +2640,8 @@ let SM = null, REC = null;
 const MIC = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const SPARK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>';
 const EJEMPLO_BANCO = 'Bancolombia: Compraste $45.900 en EXITO CALLE 80 con tu T.Deb *1234, el 11/10/2026 a las 13:20.';
-/* qué se puede decir: una línea por tipo, con un ejemplo. Si ya tiene un concepto que repite con alguien, el ejemplo es el suyo */
-function smartGuia(){
-  const m = new Map(); for (const t of S.transactions) if (t.note && personaClase(t) === 'guardo') { const k = notaCanon(t.note); if (k.length <= 18) m.set(k, (m.get(k) || 0) + 1); }
-  const top = [...m].sort((a, b) => b[1] - a[1])[0], hab = top && top[1] > 1 ? personaHabitual(top[0] + ' 50 mil') : null;
-  const l = [['Gastos e ingresos', 'Almuerzo 25 mil en efectivo'], ['Con personas', 'Laura me dejó 50 mil de la rifa'], ['Varios a la vez', 'Taxi 12 mil y mercado 80 mil']];
-  if (hab) l.splice(2, 0, ['Lo que repites', top[0] + ' 50 mil', 'queda con ' + hab.persona]);
-  return '<div class="field"><span class="label">Qué puedes decir</span><div class="guia">' + l.map(([t, x, q]) => '<div><b>' + t + '</b><span>“' + esc(x) + '”' + (q ? ', ' + esc(q) : '') + '</span></div>').join('') + '</div></div>';
-}
+/* qué se puede pedir, a grandes rasgos y sin ejemplos (pedido de Yeferson, 27 dic) */
+const smartGuia = () => '<div class="field"><span class="label">Qué puedes registrar</span><p class="note" style="padding:0;margin:0">Gastos, ingresos, transferencias entre tus cuentas y movimientos con personas. Di el valor y, si quieres, el comentario, la cuenta y la fecha. Siempre revisas antes de guardar.</p></div>';
 
 function smartOpen(mode){
   SM = { text:SM && !SM.items ? SM.text : '', files:[], items:null, busy:false, origin:'smart' };
@@ -2692,7 +2659,7 @@ function drawSmart(msg){
     (thumbs ? '<div class="thumbs">' + thumbs + '</div>' : '') +
     '<div class="err" id="sm-err" style="margin-top:0">' + esc(msg || '') + '</div>' +
     '<button class="btn block" id="sm-go"' + (SM.busy ? ' disabled' : '') + '>' + (SM.busy ? 'Leyendo…' : 'Analizar') + '</button>' +
-    smartGuia() + '<p class="note" style="padding:0">También puedes pegar la notificación del banco. Siempre revisas antes de guardar.</p></div>';
+    smartGuia() + '</div>';
   if ($('#sheet').hidden) openSheet(h, 'asistente'); else { hojaTono('asistente').innerHTML = '<div class="grab"></div>' + h; $('#sheet').classList.remove('t-gasto', 't-ingreso', 't-transferencia', 't-ajuste'); }
 }
 function startVoice(){
@@ -2702,9 +2669,12 @@ function startVoice(){
   if (REC) { try { REC.stop(); } catch (_) {} return; }
   if (!SR || !ta) return fallback();
   try {
-    const r = new SR(); r.lang = 'es-CO'; r.interimResults = true; r.continuous = false;
+    const r = new SR(); r.lang = 'es-CO'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 4;
     const base = ta.value ? ta.value.trim() + ', ' : ''; let heard = '';
-    r.onresult = e => { heard = Array.from(e.results).map(x => x[0].transcript).join(' '); const t = $('#sm-text'); if (t) t.value = base + heard; SM.text = base + heard; };
+    r.onresult = e => { const l = Array.from(e.results); heard = l.map(x => x[0].transcript).join(' ');
+      /* si lo primero que entendió el celular no trae valor, sirve otra de sus opciones que sí */
+      if (l.length === 1 && l[0].isFinal && !montoEn(numerosDichos(heard))) { const o = Array.from(l[0]).find(x => montoEn(numerosDichos(x.transcript))); if (o) heard = o.transcript; }
+      const t = $('#sm-text'); if (t) t.value = base + heard; SM.text = base + heard; };
     r.onerror = e => { REC = null; if (e.error === 'no-speech') drawSmart('No te escuché. Intenta de nuevo.'); else fallback(); };
     r.onend = () => { const had = REC; REC = null; if (had && heard) { SM.text = base + heard; smartGo(); } else if (SM && !SM.items) drawSmart(); };
     REC = r; r.start(); drawSmart();
@@ -2712,7 +2682,7 @@ function startVoice(){
 }
 /* si la IA lo dejó como gasto o ingreso, pero su concepto es uno que ya usas con una persona, se registra como antes */
 function habitualIA(it, dicho){
-  if (!it || GASTO_DICHO.test(sinTilde(dicho || '').toLowerCase()) || (it.type !== 'gasto' && it.type !== 'ingreso') || !it.note || it.ajena) return it;
+  if (!it || tipoDicho(dicho || '') || GASTO_DICHO.test(sinTilde(dicho || '').toLowerCase()) || (it.type !== 'gasto' && it.type !== 'ingreso') || !it.note || it.ajena) return it;
   let h = null; try { h = personaHabitual(it.note + ' ' + it.amount); } catch (_) {}
   return h ? { ...h, amount:it.amount, date:it.date || h.date, accountId:h.pt === 'debo' ? null : it.accountId && accById(it.accountId) && !isCard(accById(it.accountId)) ? it.accountId : h.accountId, src:'ia' } : it;
 }
@@ -2727,11 +2697,11 @@ async function smartGo(force){
   const need = force || SM.files.length || !items.length || items.some(i => i.type !== 'transferencia' && i.type !== 'persona' && !i.categoryId);
   if (need && aiOn()) {
     SM.busy = true; if (!SM.items) drawSmart(); else drawReview();
-    try { const r = await aiParse(resto, SM.files, true); if (r.length) { items = fijos.concat(r.map(x => habitualIA(x, resto))); engine = 'ia'; } }
+    try { const r = await aiParse(resto, SM.files, true); if (r.length) { items = fijos.concat(juntarIA(items.filter(i => !fijos.includes(i)), r, resto).map(x => habitualIA(x, resto))); engine = 'ia'; } }
     catch (e) { SM.busy = false; if (!items.length) return SM.items ? drawReview(aiErr(e)) : drawSmart(aiErr(e)); }
     SM.busy = false;
   } else if (need && SM.files.length) return drawSmart('Leer fotos necesita la IA, que no está disponible en esta vista.');
-  if (!items.length) return SM.items ? drawReview('No encontré movimientos nuevos.') : drawSmart('No encontré montos. Prueba algo como "almuerzo 25 mil".');
+  if (!items.length) return SM.items ? drawReview('No encontré movimientos nuevos.') : drawSmart('No encontré el valor. Dilo otra vez con el monto.');
   SM.items = items; SM.engine = engine; drawReview();
 }
 function catOptions(type, sel){
@@ -2754,12 +2724,11 @@ function drawReview(msg){
     '<p class="insight" style="margin-top:-6px">' + n + (n === 1 ? ' movimiento' : ' movimientos') + ' · ' + src + '. Corrige lo que haga falta.</p>';
   SM.items.forEach((it, i) => {
     if (it.type === 'persona') { h += rvPersona(it, i); return; }
-    const tsel = ['ingreso','gasto','transferencia'].map(k => '<option value="' + k + '"' + (it.type === k ? ' selected' : '') + '>' + { gasto:'Gasto', ingreso:'Ingreso', transferencia:'Transferencia' }[k] + '</option>').join('');
-    h += '<div class="rv' + (it.err ? ' bad' : '') + '"><div class="rv-top"><select class="rv-type" data-rv="' + i + '" data-f="type" aria-label="Tipo">' + tsel + '</select>' +
+    h += '<div class="rv' + (it.err ? ' bad' : '') + '"><select class="inp" data-rv="' + i + '" data-f="type" aria-label="Tipo">' + rvTipos(it) + '</select><div class="rv-top">' +
       '<div class="rv-amt"><span>$</span><input inputmode="numeric" class="num" data-rv="' + i + '" data-f="amount" value="' + (it.amount ? nf.format(it.amount) : '') + '" aria-label="Valor"></div>' +
       '<button class="x" data-rvdel="' + i + '" aria-label="Descartar">✕</button></div>' +
       (it.type !== 'transferencia' ? '<button type="button" class="pill pendt" data-rvpend="' + i + '" aria-pressed="' + !!it.pending + '">' + (it.pending ? '◐ Por confirmar' : '◐ Marcar por confirmar') + '</button>' : '') +
-      '<input class="inp" data-rv="' + i + '" data-f="note" value="' + esc(it.note) + '" placeholder="Concepto" aria-label="Concepto">' +
+      '<input class="inp" data-rv="' + i + '" data-f="note" value="' + esc(it.note) + '" placeholder="Escribe tu comentario" aria-label="Comentario" autocapitalize="sentences">' + rvSugerencias(it, i) +
       (it.type === 'transferencia'
         ? '<div class="two"><select class="inp" data-rv="' + i + '" data-f="accountId" aria-label="Desde">' + accOptions(it.accountId) + '</select><select class="inp" data-rv="' + i + '" data-f="toAccountId" aria-label="Hacia">' + accOptions(it.toAccountId, 'Hacia…') + '</select></div>'
         : (() => { const c = cat(it.categoryId); return gridPicker(it.type, c ? (c.parentId || c.id) : null, c && c.parentId ? c.id : null, !!it._open || !it.categoryId, it._expand, 'rv' + i); })() + rvAccFields(it, i)) +
@@ -2776,7 +2745,7 @@ function drawReview(msg){
 }
 /* cuenta y "se paga con" en la revisión: los mismos botones del registro manual */
 function rvAccFields(it, i){
-  const accs = S.accounts.filter(a => !a.hidden || a.id === it.accountId);
+  const accs = S.accounts.filter(a => (!a.hidden && !esDeuda(a)) || a.id === it.accountId);
   let h = '<div class="field"><span class="label">Cuenta</span><div class="cgrid">' + accs.map(a => '<button type="button" class="ctile sm" data-rvacc="' + i + '" data-id="' + esc(a.id) + '" aria-pressed="' + (it.accountId === a.id) + '"><span class="nm">' + esc(accShort(a.id)) + '</span></button>').join('') + '</div></div>';
   const card = it.type === 'gasto' && cardOf(it.accountId); if (!card) return h;
   const pk = cardPocket(card); if (!it.fund) it.fund = pk;
@@ -3237,9 +3206,8 @@ document.addEventListener('change', e => {
   if (t.dataset && t.dataset.rv !== undefined && SM && SM.items) {
     const it = SM.items[+t.dataset.rv], f = t.dataset.f; if (!it) return;
     if (f === 'amount') it.amount = leerPesos(t.value);
-    else if (f === 'pt') { it.pt = t.value; drawReview(); }
     else if (f === 'persona') it.persona = t.value.trim();
-    else if (f === 'type') { it.type = t.value; it.categoryId = it.type === 'transferencia' ? null : cat(guess(it.note, it.type, learn()).cat) ? guess(it.note, it.type, learn()).cat : null; drawReview(); }
+    else if (f === 'type') { rvCambiar(it, t.value); drawReview(); }
     else it[f] = t.value || null;
   }
 });
@@ -6022,7 +5990,7 @@ function deudaNuevaDraw(){
     (DN.rep.length ? '<div class="field"><span class="label">Rápidos</span><div class="pills">' + DN.rep.map((q, i) => '<button type="button" class="pill" data-dnrep="' + i + '">' + esc(q.persona) + ' · ' + DN_CORTO[q.tipo] + '</button>').join('') + '</div></div>' : '') +
     '<div class="field"><span class="label">¿Qué pasó?</span>' + chips(DN_TIPOS) + (debe ? '' : pie) + '</div>' +
     (debe ? '<div class="field"><span class="label">¿Esa plata entró a tus cuentas?</span>' + chips(DN_ENTRO) + pie + '</div>' : '') +
-    '<div class="field"><label class="label" for="dn-persona">¿Con quién?</label><input class="inp" id="dn-persona" value="' + esc(DN.persona) + '" placeholder="Nombre de la persona" autocomplete="off"><span class="tile-s" id="dn-sum">' + dnSuma() + '</span>' +
+    '<div class="field"><label class="label" for="dn-persona">¿Con quién?</label><input class="inp" id="dn-persona" value="' + esc(DN.persona) + '" placeholder="Nombre de la persona" autocomplete="off" autocapitalize="words"><span class="tile-s" id="dn-sum">' + dnSuma() + '</span>' +
       (gente.length ? '<div class="chips" style="margin-top:8px">' + gente.map(g => '<button type="button" class="chip" data-dnper="' + esc(g) + '" aria-pressed="' + (DN.persona.toLowerCase() === g.toLowerCase()) + '">' + esc(g) + '</button>').join('') + '</div>' : '') + '</div>' +
     '<div class="field"><label class="label" for="dn-amt">Valor</label><div class="amount" style="padding:10px 16px"><span>$</span><input id="dn-amt" inputmode="numeric" class="num" value="' + (DN.amt ? nf.format(DN.amt) : '') + '" placeholder="0" style="font-size:28px"></div></div>' +
     dnDeField() +
@@ -6483,8 +6451,9 @@ function cuentaDeGuardo(persona){
   return a && !a.hidden ? a.id : null;
 }
 function personaDeParte(p){
-  const sp = p.replace(/\b\d{1,2}[\/-]\d{1,2}\b/g, ' '), am = amountsIn(sp); if (!am.length) return null;
-  const plain = sinTilde(p).toLowerCase(), a = am[am.length - 1]; let v = a.v; if (!a.unit && !a.money && v > 0 && v < 1000) v *= 1000;
+  const a = montoEn(p); if (!a) return null; const v = a.v, sp = p, plain = plano(p);
+  /* si dijo gasto, ingreso o transferencia, o es entre sus cuentas, no es de una persona */
+  const dijo = tipoDicho(p); if (dijo === 'gasto' || dijo === 'ingreso' || transferenciaDe(p)) return null;
   const trasA = desde => { const m = /\ba\s+(?!\d)/.exec(plain.slice(desde)); return m ? nombreTras(p, desde + m.index + m[0].length) : ''; };
   const alrededor = m => nombreAntes(p, m.index) || nombreTras(p, m.index + m[0].length) || nombreTras(sp, a.i + a.len);
   let tipo = null, nombre = '', m;
@@ -6494,7 +6463,10 @@ function personaDeParte(p){
   else if ((m = /\b(?:aparte|separe|reserve)\b/.exec(plain)) && /\bpara\b/.test(plain)) { tipo = 'apartar'; const q = /\bpara\s+(?:pagarle\s+a\s+|pagar\s+a\s+|pagarle\s+)?/.exec(plain); nombre = nombreTras(p, q.index + q[0].length); }
   else if ((m = /\bme\s+(?:dejo|dio|entrego|dejaron)\b/.exec(plain))) { tipo = 'guardo'; nombre = alrededor(m); }
   else if ((m = /\btengo\b[^.]*?\bde\s+(?!\d)/.exec(plain))) { tipo = 'guardo'; nombre = nombreTras(p, m.index + m[0].length); }
-  else if ((m = /\ble\s+(devolvi|pague|abone|transferi|consigne|envie)\b/.exec(plain))) { tipo = m[1] === 'devolvi' ? 'devolver' : 'pago'; nombre = trasA(m.index + m[0].length); }
+  else if ((m = /\b(le\s+)?(devolvi|pague|abone|transferi|consigne|envie|pase|mande|di|transferencia)\b/.exec(plain)) && (m[1] || personaBuscar(trasA(m.index + m[0].length)))) {
+    nombre = trasA(m.index + m[0].length); const q = personaBuscar(nombre) || {}; /* mandarle plata: paga lo que debe o, si no debe, devuelve la suya */
+    tipo = m[2] === 'devolvi' || (!/pague|abone/.test(m[2]) && !(q.debes > 0) && q.suya > 0) ? 'devolver' : 'pago'; }
+  else if ((m = /\btransferencia\s+de\s+(?!\d)/.exec(plain)) && personaBuscar(nombreTras(p, m.index + m[0].length))) { tipo = 'llego'; nombre = nombreTras(p, m.index + m[0].length); }
   else if ((m = /\bme\s+(?:pago|pagaron|abono|devolvio)\b/.exec(plain))) { tipo = 'cobrar'; nombre = alrededor(m); }
   else if ((m = /\bme\s+(?:consigno|transfirio|paso|mando|envio|giro)\b/.exec(plain))) { tipo = 'llego'; nombre = alrededor(m); }
   if (tipo && (!nombre || esConcepto(nombre))) nombre = personaDicha(p);
@@ -6507,9 +6479,9 @@ function personaDeParte(p){
   if (tipo === 'pago' || tipo === 'apartar') { if (!pl || !(pl.debes > 0)) return null; }
   else if (tipo === 'devolver') { if (!pl || !(pl.suya > 0)) return null; }
   else if (tipo === 'cobrar') { if (!pl || !(pl.teDebe > 0)) return null; }
-  const persona = pl ? pl.nombre : personaCanon(nombre), dicha = accountIn(p);
+  const persona = pl ? pl.nombre : personaCanon(nombre), dicha = cuentaDicha(p);
   const acc = dicha || (tipo === 'devolver' && ajenaLibre(persona).acc) || (tipo === 'apartar' && cuentaConPlataPropia()) || (tipo === 'guardo' && cuentaDeGuardo(persona)) || lastAccount();
-  return { type:'persona', pt:tipo, persona, amount:v, date:dateIn(p), note:conceptoDicho(p, persona, dicha), accountId:acc, src:'texto' };
+  return { type:'persona', pt:tipo, persona, amount:v, date:fechaDicha(p) || dateIn(p), note:mayus(conceptoDicho(p, persona, dicha)), accountId:acc, src:'texto' };
 }
 /* qué fue un movimiento de persona ya guardado: debo, presto, guardo o preste (null si es otra cosa) */
 function personaClase(t){
@@ -6526,9 +6498,9 @@ function personaClase(t){
    se registra igual: misma persona, mismo tipo, mismo concepto y la misma cuenta, salvo que digas otra. */
 function personaHabitual(p){
   if (GASTO_DICHO.test(sinTilde(p).toLowerCase())) return null;
-  const sp = p.replace(/\b\d{1,2}[\/-]\d{1,2}\b/g, ' '), am = amountsIn(sp); if (!am.length) return null;
-  const a = am[am.length - 1]; let v = a.v; if (!a.unit && !a.money && v > 0 && v < 1000) v *= 1000;
+  const a = montoEn(p), dijo = tipoDicho(p); if (!a || dijo === 'gasto' || dijo === 'ingreso') return null; const v = a.v;
   const dicho = new Set(palabras(p)), quien = personaDicha(p); if (!dicho.size) return null;
+  if (quien && !PERSONA_V.test(plano(p)) && new RegExp('\\bcon\\s+(?:mi\\s+)?' + plano(quien).replace(/[^a-z ]/g, '')).test(plano(p))) return null; /* "almuerzo con Laura" es un gasto */
   let mejor = null;
   for (const t of S.transactions) { const k = personaClase(t); if (!k || !t.note) continue;
     const w = palabras(t.note); if (!w.length || !w.every(x => dicho.has(x))) continue;
@@ -6536,47 +6508,63 @@ function personaHabitual(p){
   if (!mejor) return null;
   const { t, k } = mejor, c = notaClave(t.note);
   /* sin nombrar a nadie, un concepto que usa más en sus gastos o ingresos es de eso, no de una persona */
-  if (!quien) { let otros = 0, suyos = 0; for (const x of S.transactions) if (x.note && notaClave(x.note) === c) { if (personaClase(x)) suyos++; else if (x.type === 'gasto' || x.type === 'ingreso') otros++; } if (otros > suyos) return null; }
+  if (!quien) { let otros = 0, suyos = 0; for (const x of S.transactions) if (x.note && notaClave(x.note) === c) { if (personaClase(x)) suyos++; else if (x.type === 'gasto' || x.type === 'ingreso') otros++; } if (suyos < 2 || otros >= suyos) return null;
+    /* y tiene que ser solo eso: "tienda leche y pan" es una compra */
+    const w = new Set(palabras(t.note)); if (!PERSONA_V.test(plano(p)) && palabras(conceptoLimpio(p, '')).some(x => !w.has(x))) return null; }
   /* mismo concepto con otra persona conocida ("tienda Laura"): vale para quien nombró */
   const persona = quien || t.persona, prev = normP(persona) === normP(t.persona) ? accById(k === 'guardo' || k === 'presto' ? t.toAccountId : t.accountId) : accById(k === 'guardo' ? cuentaDeGuardo(persona) : null);
-  const acc = k === 'debo' ? null : accountIn(p) || (prev && !prev.hidden ? prev.id : lastAccount());
-  return { type:'persona', pt:k, persona, amount:v, date:dateIn(p), note:t.note, accountId:acc, src:'texto' };
+  const acc = k === 'debo' ? null : cuentaDicha(p) || (prev && !prev.hidden ? prev.id : lastAccount());
+  return { type:'persona', pt:k, persona, amount:v, date:fechaDicha(p) || dateIn(p), note:t.note, accountId:acc, src:'texto' };
 }
 /* valores dichos en palabras: "treinta y cinco mil" → 35000, "un millón y medio" → 1500000. Solo si llevan mil o millón */
 const NUM_DICHO = (() => { const o = {}; 'un uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte veintiuno veintidos veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve'.split(' ').forEach((w, i) => { o[w] = i || 1; });
   o.una = 1; o.veintiun = 21; 'treinta cuarenta cincuenta sesenta setenta ochenta noventa'.split(' ').forEach((w, i) => { o[w] = 30 + i * 10; });
   o.cien = o.ciento = 100; 'doscientos trescientos cuatrocientos quinientos seiscientos setecientos ochocientos novecientos'.split(' ').forEach((w, i) => { o[w] = 200 + i * 100; }); return o; })();
 function numerosDichos(text){
-  const t = String(text).split(/(\s+)/), k = i => sinTilde(t[i] || '').toLowerCase().replace(/[.,;]$/, ''), es = w => Object.prototype.hasOwnProperty.call(NUM_DICHO, w), escala = w => w === 'mil' || w === 'millon' || w === 'millones';
+  const t = String(text).split(/(\s+)/), k = i => sinTilde(t[i] || '').toLowerCase().replace(/[.,;]$/, ''), es = w => Object.prototype.hasOwnProperty.call(NUM_DICHO, w), MIL = new Set(['mil','lucas','luca','barras']), MILLON = new Set(['millon','millones','palo','palos']);
   let out = '';
   for (let i = 0; i < t.length; i++) { const w = k(i);
     if (!(es(w) || w === 'mil') || /\d$/.test(k(i - 2))) { out += t[i]; continue; }
     let j = i, tot = 0, cur = 0, hay = false, fin = i;
     for (; j < t.length; j += 2) { const x = k(j);
       if (es(x)) cur += NUM_DICHO[x];
-      else if (x === 'mil') { tot += (cur || 1) * 1e3; cur = 0; hay = true; }
-      else if (x === 'millon' || x === 'millones') { tot = (tot + cur || 1) * 1e6; cur = 0; hay = true; if (k(j + 2) === 'y' && k(j + 4) === 'medio') { tot += 5e5; j += 4; } }
+      else if (MIL.has(x) && (x === 'mil' || cur)) { tot += (cur || 1) * 1e3; cur = 0; hay = true; }
+      else if (MILLON.has(x) && (tot || cur)) { tot = (tot + cur || 1) * 1e6; cur = 0; hay = true; if (k(j + 2) === 'y' && k(j + 4) === 'medio') { tot += 5e5; j += 4; } }
       else if (x === 'y' && cur % 100 >= 30 && cur % 10 === 0 && es(k(j + 2)) && NUM_DICHO[k(j + 2)] < 10) continue;
       else break;
       fin = j; if (/[.,;]$/.test(t[j])) break; }
     if (!hay) { out += t[i]; continue; }
     out += (tot + cur) + ((t[fin].match(/[.,;]$/) || [''])[0]); i = fin; }
+  /* "1 millón 200 mil", "2 millones y medio", "medio millón", "25 mil 500" */
+  const H = Object.keys(NUM_DICHO).filter(w => NUM_DICHO[w] >= 100).join('|');
+  out = out.replace(/\bmedio mill[oó]n\b/gi, '500000')
+    .replace(new RegExp('\\b(\\d{1,3}) mil (' + H + ')\\b(?! mil)', 'gi'), (_, a, b) => +a * 1e3 + NUM_DICHO[b.toLowerCase()])
+    .replace(/\b(\d{1,3}) mil (\d{3})\b(?!\s*mil|[.,]\d)/gi, (_, a, b) => +a * 1e3 + +b)
+    .replace(/\b(\d+) mill[oó]n(?:es)? y medio\b/gi, (_, a) => +a * 1e6 + 5e5)
+    .replace(/\b(\d+) mill[oó]n(?:es)?(?: y)? (\d{1,3}) mil\b/gi, (_, a, b) => +a * 1e6 + +b * 1e3)
+    .replace(/\b(\d+) mill[oó]n(?:es)?(?: y)? (\d{5,6}|\d{2,3}\.\d{3})\b/gi, (_, a, b) => +a * 1e6 + +b.replace('.', ''));
+  /* sin ninguna cifra ("taxi doce"): el último número dicho */
+  if (!/\d/.test(out)) { let u = null; const re = /[\p{L}]+/gu; let m; const l = []; while ((m = re.exec(out))) l.push(m);
+    l.forEach((m, i) => { const w = sinTilde(m[0]).toLowerCase(); if (!es(w) || NUM_DICHO[w] < 5) return; let v = NUM_DICHO[w], f = m.index + m[0].length;
+      const y = l[i + 1], z = l[i + 2], q = z && sinTilde(z[0]).toLowerCase(); if (v >= 30 && v < 100 && y && y[0].toLowerCase() === 'y' && es(q) && NUM_DICHO[q] < 10) { v += NUM_DICHO[q]; f = z.index + z[0].length; }
+      u = { v, i:m.index, f }; });
+    if (u && !/^\s*(?:d[ií]as?|de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre))/i.test(out.slice(u.f))) out = out.slice(0, u.i) + (/^\s*pesos/i.test(out.slice(u.f)) ? '$' : '') + u.v + out.slice(u.f); }
   return out;
 }
 /* separa lo que es de personas de lo demás: { items, resto } (resto = texto que sigue siendo gastos o ingresos normales) */
 function personaParse(text){
-  const parts = String(text).replace(/\n+/g, ' , ').split(/\s*(?:(?<!\d),|,(?!\d)|;|\+|\sy\s|\se\s)\s*/i).map(x => x.trim()).filter(Boolean), merged = [];
-  const conValor = p => amountsIn(p.replace(/\b\d{1,2}[\/-]\d{1,2}\b/g, ' ')).length > 0;
-  for (const p of parts) { if (!merged.length || (conValor(p) && conValor(merged[merged.length - 1]))) merged.push(p); else merged[merged.length - 1] += ' ' + p; }
-  const items = [], resto = [];
-  for (const p of merged) { let it = null; try { it = personaDeParte(p); } catch (_) {} if (it) items.push(it); else resto.push(p); }
+  const items = [], resto = []; let hereda = '';
+  /* "gastos: almuerzo 20 mil, taxi 10 mil": el tipo dicho al comienzo vale para lo que sigue, salvo que diga otra cosa */
+  for (const p of partesDe(text)) { const dijo = tipoDicho(p); let it = null;
+    if (dijo) hereda = dijo; else if (hereda && hereda !== 'transferencia' && !PERSONA_V.test(plano(p))) { resto.push(hereda + ' ' + p); continue; }
+    try { it = personaDeParte(p); } catch (_) {} if (it) items.push(it); else resto.push(p); }
   return { items, resto:resto.join(' , ') };
 }
 /* lo que lee la IA: nombre, tipo y cuenta; se valida igual que lo local */
 function personaIA(x){
   if (!x || x.type !== 'persona' || !PT[x.pt]) return null;
   const amount = Math.round(Math.abs(+x.amount || 0)), nombre = String(x.persona || '').trim(); if (!amount || !nombre) return null;
-  const a = accById(x.accountId), pl = personaBuscar(nombre); const quien = pl ? pl.nombre : personaCanon(nombre), n = notaCanon(String(x.note || '')).slice(0, 60);
+  const a = accById(x.accountId), pl = personaBuscar(nombre); const quien = pl ? pl.nombre : personaCanon(nombre.split(/\s+/).map(w => w[0].toUpperCase() + w.slice(1)).join(' ')), n = mayus(String(x.note || '')).slice(0, 60);
   return { type:'persona', pt:x.pt, persona:quien, amount, date:/^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : iso(new Date()), note:n && (notaUsual(n, quien) || n), accountId:a && !isCard(a) && !esDeuda(a) ? a.id : lastAccount(), src:'ia' };
 }
 /* qué le cuenta la IA de las personas que ya existen, para que sepa si es un pago o un gasto normal */
@@ -6595,22 +6583,261 @@ function personaVozAplicar(it){
 function rvPersona(it, i){
   /* el comentario lo escribe la persona; Caudal solo sugiere el de su tipo con un toque (nunca lo pone ni lo cambia solo) */
   const sug = (it.persona || '').trim() && !(it.note || '').trim() ? notasPersonaHab(PT_K[it.pt] || it.pt, it.persona.trim(), null, '') : [];
-  const op = Object.keys(PT).map(k => '<option value="' + k + '"' + (it.pt === k ? ' selected' : '') + '>' + PT[k] + '</option>').join('');
   const cuenta = it.pt !== 'debo', lbl = { guardo:'¿En qué cuenta está?', presto:'¿A qué cuenta entró?', cobrar:'¿A qué cuenta llegó?', apartar:'Se queda en', devolver:'¿De qué cuenta sale?' }[it.pt] || '¿De qué cuenta sale?';
   const gente = personasLista().filter(p => p.key !== '_').map(p => '<option value="' + esc(p.nombre) + '"></option>').join('');
-  return '<div class="rv' + (it.err ? ' bad' : '') + '"><select class="inp" data-rv="' + i + '" data-f="pt" aria-label="Qué pasó">' + op + '</select><div class="rv-top">' +
+  return '<div class="rv' + (it.err ? ' bad' : '') + '"><select class="inp" data-rv="' + i + '" data-f="type" aria-label="Qué pasó">' + rvTipos(it) + '</select><div class="rv-top">' +
     '<div class="rv-amt"><span>$</span><input inputmode="numeric" class="num" data-rv="' + i + '" data-f="amount" value="' + (it.amount ? nf.format(it.amount) : '') + '" aria-label="Valor"></div>' +
     '<button class="x" data-rvdel="' + i + '" aria-label="Descartar">✕</button></div>' +
-    '<input class="inp" data-rv="' + i + '" data-f="persona" value="' + esc(it.persona || '') + '" placeholder="¿Con quién?" list="rv-gente" autocomplete="off" aria-label="Persona"><datalist id="rv-gente">' + gente + '</datalist>' +
+    '<input class="inp" data-rv="' + i + '" data-f="persona" value="' + esc(it.persona || '') + '" placeholder="¿Con quién?" list="rv-gente" autocomplete="off" autocapitalize="words" aria-label="Persona"><datalist id="rv-gente">' + gente + '</datalist>' +
     (cuenta ? '<div class="field"><span class="label">' + lbl + '</span><div class="cgrid">' + S.accounts.filter(a => !a.hidden && !esDeuda(a) && !isCard(a)).map(a => '<button type="button" class="ctile sm" data-rvacc="' + i + '" data-id="' + esc(a.id) + '" aria-pressed="' + (it.accountId === a.id) + '"><span class="nm">' + esc(accShort(a.id)) + '</span></button>').join('') + '</div></div>' : '') +
-    '<input class="inp" data-rv="' + i + '" data-f="note" value="' + esc(it.note || '') + '" placeholder="Escribe tu comentario" aria-label="Comentario">' +
+    '<input class="inp" data-rv="' + i + '" data-f="note" value="' + esc(it.note || '') + '" placeholder="Escribe tu comentario" aria-label="Comentario" autocapitalize="sentences">' +
     (sug.length ? '<div class="chips">' + sug.map(x => '<button type="button" class="chip" data-rvnota="' + i + '" data-rvtxt="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</div>' : '') +
     '<input class="inp" type="date" data-rv="' + i + '" data-f="date" value="' + it.date + '" aria-label="Fecha">' +
     (it.err ? '<span class="err" style="margin:0">' + esc(it.err) + '</span>' : '') + '</div>';
 }
 /* sugerencia de comentario en la revisión: solo se pone si la persona la toca */
 document.addEventListener('click', e => { const b = e.target.closest('[data-rvnota]'); if (!b || !SM || !SM.items) return;
-  const it = SM.items[+b.dataset.rvnota]; if (!it) return; it.note = b.dataset.rvtxt; drawReview(); });
+  const it = SM.items[+b.dataset.rvnota]; if (!it) return; it.note = b.dataset.rvtxt; if (it.type === 'gasto' || it.type === 'ingreso') it.categoryId = guess(it.note, it.type, learn()).cat || it.categoryId; drawReview(); });
+
+/* Entender una frase dicha o escrita: gastos, ingresos y transferencias entre tus cuentas, sin internet.
+   (Lo de personas está en voz-personas.js.) Orden por cada parte de la frase:
+   1. Si dices el tipo ("gasto…", "ingreso…", "transferencia…"), ese manda: nunca se convierte en algo de una persona.
+   2. Transferencia: dos cuentas tuyas, o un verbo de mover plata (pasé, retiré, consigné, ahorré…) con una cuenta tuya.
+   3. Persona (personaDeParte).  4. Lo demás: ingreso si lo dice el verbo o tu historial; si no, gasto.
+   El comentario es el que ya usas para eso (notaDeSiempre) o, si es nuevo, lo que dijiste con mayúscula inicial y en los nombres. */
+const MESES_V = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const FECHA_V = new RegExp('\\b\\d{1,2}[\\/-]\\d{1,2}(?:[\\/-]\\d{2,4})?\\b|\\b(?:el\\s+)?(\\d{1,2}|[a-z]+)\\s+de\\s+(' + MESES_V.join('|') + ')\\b|\\bhace\\s+(\\d{1,2}|[a-z]+)\\s+dias?\\b|\\ba\\s+las\\s+\\d{1,2}(?::\\d{2})?\\b', 'g');
+const plano = s => sinTilde(String(s)).toLowerCase();
+const numDe = w => /^\d+$/.test(w) ? +w : Object.prototype.hasOwnProperty.call(NUM_DICHO, w) ? NUM_DICHO[w] : 0;
+/* tapa un trozo sin mover las posiciones; # corta la frase (ver conceptoLimpio) */
+const tapar = (s, i, len) => s.slice(0, i) + '#'.padEnd(len) + s.slice(i + len);
+function sinFechas(p){
+  let r = p; const n = plano(p); let m; FECHA_V.lastIndex = 0;
+  while ((m = FECHA_V.exec(n))) { if ((m[1] && !numDe(m[1])) || (m[3] && !numDe(m[3]))) continue; r = tapar(r, m.index, m[0].length); }
+  return r;
+}
+/* "15 de diciembre", "hace tres días", "anoche"; null si no dice ninguna de esas */
+function fechaDicha(text){
+  const n = plano(text), d = new Date(); d.setHours(12, 0, 0, 0); let m;
+  if ((m = /\bhace\s+(\d{1,2}|[a-z]+)\s+dias?\b/.exec(n)) && numDe(m[1])) { d.setDate(d.getDate() - numDe(m[1])); return iso(d); }
+  if ((m = new RegExp('\\b(\\d{1,2}|[a-z]+)\\s+de\\s+(' + MESES_V.join('|') + ')\\b').exec(n)) && numDe(m[1]) && numDe(m[1]) < 32) { const x = new Date(d.getFullYear(), MESES_V.indexOf(m[2]), numDe(m[1]), 12); if (x > d) x.setFullYear(x.getFullYear() - 1); return iso(x); }
+  if (/\banoche\b/.test(n)) { d.setDate(d.getDate() - 1); return iso(d); }
+  return null;
+}
+const DICE_FECHA = /\b(hoy|ayer|anteayer|antier|anoche|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/;
+const diceFecha = p => DICE_FECHA.test(plano(p)) || sinFechas(p) !== p;
+/* el valor de una parte: el que lleva mil, millón o $; si no, el último. Nunca el número de una fecha ni el de "D1" */
+function montoEn(p){
+  const s = sinFechas(p).replace(/(?<![\p{L}\d])\p{L}+\d+\b/gu, x => /^cop/i.test(x) ? x : ' '.repeat(x.length));
+  const l = amountsIn(s).filter(a => a.v > 0); if (!l.length) return null;
+  const con = l.filter(a => a.unit || a.money), gr = l.filter(a => a.v >= 1000), a = (con.length ? con : gr.length ? gr : l).slice(-1)[0];
+  return { v:!a.unit && !a.money && a.v < 1000 ? a.v * 1000 : a.v, i:a.i, len:a.len };
+}
+/* separa la frase en movimientos: cada parte termina con su valor; lo que no trae valor se queda con su vecino */
+function partesDe(text){
+  const t = String(text).normalize('NFC').replace(/\n+/g, ' , ').split(/(\s*(?:(?<!\d),|,(?!\d)|;|\+|\.\s|\s(?:y|e|además|ademas|luego|también|tambien)\s)\s*)/i), out = [];
+  for (let k = 0; k < t.length; k += 2) { const x = t[k].trim(); if (!x) continue;
+    const u = k && /^\s*[ye]\s*$/i.test(t[k - 1]) ? ' ' + t[k - 1].trim() + ' ' : ' ';
+    if (!out.length || (montoEn(x) && montoEn(out[out.length - 1]))) out.push(x); else out[out.length - 1] += u + x; }
+  return out;
+}
+
+/* ----- qué tipo dijo ----- */
+const VF_INICIO = /^(?:(?:registra(?:r|me|re)?|registre|anota(?:r|me)?|agrega(?:r|me)?|apunta(?:r|me)?|pon(?:er|me)?|guarda(?:r|me)?|crea(?:r|me)?|haz(?:me)?|hacer|quiero|necesito|por favor|nuev[oa]|un|una|otr[oa]|hoy|ayer|anoche|anteayer|antier|tuve|hice|fue|como|el|la)\s+)*/;
+/* con quién: verbos que hablan de plata con otra persona */
+const PERSONA_V = /\b(debo|debiendo(?:le)?|adeudo|preste|aparte|separe|reserve|les? (?:devolvi|pague|abone|transferi|consigne|envie|pase|mande|di)|devolvi|me (?:dejo|dejaron|dio|entrego|presto|prestaron|pago|pagaron|abono|devolvio|consigno|transfirio|paso|mando|envio|giro))\b/;
+/* el tipo dicho con todas las letras: 'gasto' | 'ingreso' | 'transferencia' | null */
+function tipoDicho(p){
+  const n = plano(p).trim(), r = n.replace(VF_INICIO, ''), m = /^(gastos?|egresos?|ingresos?|transferencias?|traslados?)\b/.exec(r);
+  const de = w => /^(gasto|egreso)/.test(w) ? 'gasto' : /^ingreso/.test(w) ? 'ingreso' : 'transferencia';
+  if (m) return de(m[1]);
+  if (/\b(gaste|gastamos|compre|compramos|me costo|costo|costaron)\b/.test(n)) return 'gasto';
+  const x = /\b(gasto|egreso|ingreso|transferencia)\b/.exec(n); return x && !PERSONA_V.test(n) ? de(x[1]) : null;
+}
+const ENTRA_V = /\b(recibi|cobre|gane|vendi|me (?:pagaron|pago|consignaron|consigno|transfirieron|transfirio|enviaron|envio|mandaron|mando|giraron|giro|pasaron|paso|dieron|dio|regalaron|regalo|devolvieron|devolvio|reembolsaron|ingresaron|llego|llegaron|entro|entraron|abonaron|abono)|ingresaron|ingrese|salario|sueldo|nomina|quincena|reembolso)\b|(?<!\b(?:mi|una|su|la) )\bprima\b/;
+
+/* ----- cuentas nombradas, aunque el dictado las escriba distinto ("neki", "wala", "davi plata") ----- */
+const fon = w => plano(w).replace(/[^a-z0-9]/g, '').replace(/^(?:hu|gu|w)(?=[aeio])/, 'u').replace(/h/g, '').replace(/qu(?=[ei])|c(?=[aou]|$|[^eihaou])|q/g, 'k').replace(/c(?=[ei])|z/g, 's').replace(/v/g, 'b').replace(/ll/g, 'y').replace(/(.)\1+/g, '$1');
+const CTA_COMUN = new Set(['bank','banco','cuenta','tarjeta','bolsillo','principal','nomina','ahorro','ahorros','credito','debito','de','del','la','el','mi','para','por']);
+const CTA_BANCO = new Set(['nequi','uala','lulo','bancolombia','daviplata','davivienda','bbva','nu','nubank','rappipay','rappicuenta','dale','movii','falabella','popular','colpatria','scotiabank','itau','occidente','bogota','efectivo','caja'].map(fon));
+/* cuentas de la frase, en orden: { id, i, len, rol:'de'|'a'|'en'|'' } */
+function cuentasEn(p){
+  const n = plano(p), tk = [...n.matchAll(/[a-z0-9]+/g)].map(m => ({ w:m[0], f:fon(m[0]), i:m.index, fin:m.index + m[0].length })), uso = {};
+  for (const t of S.transactions) uso[t.accountId] = (uso[t.accountId] || 0) + 1;
+  const igual = (a, b) => a === b || (b.length >= 5 && a.length >= 5 && a[0] === b[0] && distancia(a, b) <= 1), formas = [];
+  for (const a of S.accounts) { if (a.hidden || esDeuda(a)) continue;
+    const w = norm(a.name).split(' ').filter(Boolean).map(x => ({ x, f:fon(x) })), pa = a.parentAcc && accById(a.parentAcc), pw = pa ? norm(pa.name).split(' ').filter(Boolean).map(x => ({ x, f:fon(x) })) : [];
+    const banco = w.some(x => CTA_BANCO.has(x.f)); if (!w.length) continue;
+    formas.push({ a, l:w, banco, p:3 }); if (pw.length) formas.push({ a, l:pw.concat(w), banco:true, p:4 });
+    if (w.length > 1) for (const x of w) if (x.x.length >= 3 && !CTA_COMUN.has(x.x)) formas.push({ a, l:[x], banco:CTA_BANCO.has(x.f), p:1 });
+    if (/efectivo/i.test((a.group || '') + ' ' + a.name)) for (const x of ['efectivo', 'cash', 'billete', 'billetes']) formas.push({ a, l:[{ x, f:fon(x) }], banco:true, p:2 }); }
+  const out = [];
+  for (let i = 0; i < tk.length;) { let best = null;
+    for (const f of formas) { let k = 0; while (k < f.l.length && tk[i + k] && igual(tk[i + k].f, f.l[k].f)) k++;
+      let n2 = k === f.l.length ? k : 0; if (!n2 && f.l.length === 1 && tk[i + 1] && f.l[0].f.length >= 5 && fon(tk[i].w + tk[i + 1].w) === f.l[0].f) n2 = 2;
+      if (!n2) continue; const sc = n2 * 1e7 + f.p * 1e6 + Math.min(9e5, uso[f.a.id] || 0); if (!best || sc > best.sc) best = { f, k:n2, sc }; }
+    if (!best) { i++; continue; }
+    const m = /\b(desde|del?|con|al?|hacia|para|en|por)\s+(?:(?:la|el|mi|cuenta|de|bolsillo|banco|tarjeta)\s+)*$/.exec(n.slice(0, tk[i].i)), pr = m ? m[1] : '';
+    const rol = /^(desde|del?|con|por)$/.test(pr) ? 'de' : /^(al?|hacia|para)$/.test(pr) ? 'a' : pr ? 'en' : '', fin = tk[i + best.k - 1].fin;
+    /* un bolsillo o cuenta con nombre común ("Moto") solo es cuenta si dices desde, en, con o a */
+    if (best.f.banco || (pr && !/^(de|para|por)$/.test(pr)) || MUEVE_V.test(n)) out.push({ id:best.f.a.id, i:tk[i].i, len:fin - tk[i].i, rol });
+    i += best.k; }
+  return out;
+}
+const cuentaDicha = p => { const l = cuentasEn(p); return l.length ? l[0].id : null; };
+
+/* ----- transferencias entre tus cuentas ----- */
+const MUEVE_V = /\b(transferencias?|traslados?|transferi|transferir|traslade|movi|mover|pase|pasar|mande|envie|retire|retiros?|saque|consigne|deposite|meti|ahorre|guarde)\b/;
+const ctaEfectivo = () => S.accounts.find(a => !a.hidden && !esDeuda(a) && /efectivo/i.test((a.group || '') + ' ' + a.name)) || null;
+/* lo último que hiciste entre cuentas propias, para completar la que no digas */
+const pasosTuyos = f => S.transactions.filter(t => t.type === 'transferencia' && !t.persona && !t.src?.match(/deuda|dueno|repone|ajena/) && !hiddenTx(t) && [t.accountId, t.toAccountId].every(id => { const a = accById(id); return a && !a.hidden && !esDeuda(a); }) && f(t)).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+function transferenciaDe(p){
+  const tipo = tipoDicho(p); if (tipo && tipo !== 'transferencia') return null;
+  const n = plano(p), am = montoEn(p); if (!am) return null;
+  const l = cuentasEn(p), saca = /\b(retire|retiros?)\b/.test(n) || (/\bsaque\b/.test(n) && (l.length || /\bcajero\b/.test(n))), mete = /\b(consigne|deposite|meti)\b/.test(n), ahorra = /\bahorre\b/.test(n), ef = ctaEfectivo();
+  if (PERSONA_V.test(n) || (personaDicha(p) && l.length < 2)) return null;
+  let de = l.find(x => x.rol === 'de'), a = l.find(x => x !== de && (x.rol === 'a' || x.rol === 'en')); const sueltas = l.filter(x => x !== de && x !== a);
+  if (saca && a && !de && !(ef && a.id === ef.id)) { de = a; a = null; } /* "retiré 50 mil en Nequi": salió de ahí */
+  if (!de && sueltas.length && (saca || sueltas.length > 1 || a)) de = sueltas.shift(); if (!a && sueltas.length) a = sueltas.shift();
+  let di = de && de.id, ai = a && a.id; const mueve = tipo === 'transferencia' || saca || ahorra || (MUEVE_V.test(n) && !!a);
+  if (!mueve && !(de && a && de.rol === 'de' && a.rol === 'a')) { const h = pasoHabitual(p); if (!h) return null; di = h.accountId; ai = h.toAccountId; }
+  if (saca && !ai && ef) ai = ef.id;
+  if (ahorra && !ai) { const x = S.accounts.find(x => !x.hidden && !esDeuda(x) && /ahorro/i.test(x.name + ' ' + (x.group || ''))); if (!x) return null; ai = x.id; }
+  if (mete && !di && ef && ef.id !== ai) di = ef.id;
+  /* "transferencia a Juan": no es entre tus cuentas, es plata que salió */
+  if (tipo === 'transferencia' && !ai && nombrePropio(p)) return null;
+  if (!di && ai) { const h = pasosTuyos(t => t.toAccountId === ai)[0], u = lastAccount(); di = h ? h.accountId : u !== ai ? u : (S.accounts.find(x => !x.hidden && !esDeuda(x) && !isCard(x) && x.id !== ai) || {}).id || null; }
+  if (di && !ai) { const h = pasosTuyos(t => t.accountId === di)[0]; ai = h ? h.toAccountId : null; }
+  if (!di) di = lastAccount(); if (di === ai) ai = null;
+  let nota = conceptoLimpio(p, 'transferencia');
+  if (!nota) { const h = ai && pasosTuyos(t => t.accountId === di && t.toAccountId === ai && (t.note || '').trim() && !NOTAS_APP.has(notaClave(t.note)))[0]; nota = h ? notaCanon(h.note) : saca ? 'Retiro' : ahorra ? 'Ahorro' : ai ? 'Transferencia a ' + accShort(ai) : ''; }
+  return { type:'transferencia', amount:am.v, date:fechaDicha(p) || dateIn(p), note:nota, categoryId:null, accountId:di, toAccountId:ai, src:'texto', _t:1, _n:1, _a:1 };
+}
+/* "ahorro 80 mil": si ese comentario solo lo usas al pasar plata entre tus cuentas, es eso otra vez */
+function pasoHabitual(p){
+  if (tipoDicho(p)) return null; const c = notaClave(conceptoLimpio(p, '')); if (!c) return null;
+  if (S.transactions.some(t => (t.type === 'gasto' || t.type === 'ingreso') && notaClave(t.note) === c)) return null;
+  const l = pasosTuyos(t => notaClave(t.note) === c); return l.length > 1 ? l[0] : null;
+}
+
+/* ----- el comentario ----- */
+const VF_RUIDO = new Set(('gasto gastos egreso egresos gaste gastamos ingreso ingresos transferencia transferencias traslado transferi transferir traslade movi mover pase pasar mande envie retire retiro saque consigne deposite meti ahorre tengo ingresaron ingrese registra registrar registrame registre anota anotar anotame agrega agregar apunta apuntar pon poner ponme crea crear haz hacer quiero necesito favor nuevo nueva hice tuve compre compramos pague pagamos costo costaron valio valor total fue fueron eran son recibi cobre gane vendi pagaron pago consignaron consigno transfirieron transfirio enviaron envio mandaron mando giraron giro pasaron paso dieron dio regalaron devolvieron devolvio reembolsaron llego llegaron entro entraron abonaron hoy ayer anoche anteayer antier lunes martes miercoles jueves viernes sabado domingo pesos peso plata dinero mil millon millones luca lucas palo palos cuenta tarjeta credito debito efectivo cajero bolsillo me le se desde hacia como aproximadamente otro otra').split(' '));
+const VF_NOMBRES = new Set(('mama papa mami papi mamita papito abuela abuelo abuelita abuelito hermana hermano tia tio prima primo sobrina sobrino suegra suegro cunada cunado madrina padrino novia novio esposa esposo hija hijo ' +
+  'laura maria juan jose pedro carlos luis andres camilo camila daniel daniela david diana diego sofia santiago sebastian valentina valeria mariana natalia paula andrea angela ana jorge miguel felipe alejandro alejandra carolina catalina sandra patricia martha marta gloria luz claudia monica adriana liliana marcela lina juliana julian nicolas mateo samuel tomas martin gabriel gabriela isabella isabel lucia manuela sara oscar fernando fernanda ricardo javier jaime hernan hector william wilson edwin fabian fredy jhon john yeferson jefferson cristian kevin brayan steven esteban ivan mauricio german gustavo rafael raul ramiro rodrigo ruben sergio victor yolanda blanca rosa carmen teresa cecilia beatriz viviana leidy yuliana tatiana ximena karen katherine').split(' '));
+/* "a Juan", "de Marta": un nombre de persona detrás de a, de o para ('' si no hay) */
+function nombrePropio(p){ const n = plano(p); for (const m of n.matchAll(/\b(?:a|de|para)\s+(?:mi\s+)?([a-z]+)/g)) if (VF_NOMBRES.has(m[1])) return cap(p.substr(m.index + m[0].length - m[1].length, m[1].length)); return ''; }
+/* mayúscula al comienzo y en los nombres de personas; lo demás queda como lo dijiste */
+function mayus(s){
+  s = notaCanon(s); if (!s) return ''; const gente = new Map();
+  for (const x of personasLista()) if (x.key !== '_') for (const w of x.nombre.split(/\s+/)) if (w.length > 2) gente.set(plano(w), w);
+  const r = s.replace(/[\p{L}]+/gu, w => { const k = plano(w); return gente.has(k) && !PV_UNE.has(k) ? gente.get(k) : VF_NOMBRES.has(k) && w === w.toLowerCase() ? cap(w) : w; });
+  return r[0].toUpperCase() + r.slice(1);
+}
+const vfPal = s => notaClave(s).split(' ').filter(w => w && !PV_UNE.has(w));
+const vfIgual = (a, b) => a === b || fon(a) === fon(b) || a + 's' === b || b + 's' === a || (Math.min(a.length, b.length) >= 5 && a[0] === b[0] && distancia(a, b) <= 1);
+/* el comentario tuyo que corresponde a lo dicho, tal como lo escribes ('' si no hay uno claro):
+   el mismo con otra escritura o, si dijiste solo una parte ("internet"), el único que usas con esa palabra ("Internet casa") */
+function notaDeSiempre(dicho, tipo){
+  const k = notaClave(dicho), w = vfPal(dicho); if (!w.length) return '';
+  const l = notasTuyas(t => t.type === tipo && !t.persona), ex = l.find(x => notaClave(x.txt) === k); if (ex) return ex.txt;
+  const casa = l.map(x => ({ x, p:vfPal(x.txt) })).filter(y => { const q = y.p.slice(); return w.every(a => { const i = q.findIndex(b => vfIgual(a, b)); if (i < 0) return false; q.splice(i, 1); return true; }); });
+  const orden = (a, b) => b.x.n - a.x.n || b.x.ult.localeCompare(a.x.ult), mismas = casa.filter(y => y.p.length === w.length).sort(orden);
+  if (mismas.length) return mismas[0].x.txt;
+  /* solo el nombre de alguien ("mamá") no dice qué fue */
+  const gente = new Set(personasLista().flatMap(x => vfPal(x.nombre))); if (w.every(x => gente.has(x) || VF_NOMBRES.has(x))) return '';
+  casa.sort(orden); return casa.length && casa[0].x.n > 1 && (casa.length === 1 || casa[0].x.n >= 3 * casa[1].x.n) ? casa[0].x.txt : '';
+}
+/* lo que queda de la frase al quitar valor, fecha, cuentas y las palabras que solo dicen qué hacer */
+function conceptoLimpio(p, tipo){
+  let s = sinFechas(p); const am = montoEn(p); if (am) s = tapar(s, am.i, am.len);
+  for (const c of cuentasEn(p)) s = tapar(s, c.i, c.len);
+  const r = []; let une = [];
+  for (const x of s.match(/[\p{L}\p{N}]+|#/gu) || []) { const w = plano(x);
+    if (x === '#') { une = []; continue; }
+    if (PV_UNE.has(w)) { if (r.length) une.push(x.toLowerCase()); continue; }
+    if (VF_RUIDO.has(w) || /^\d+$/.test(w) || (w.length < 2) || (w.length < 3 && x === x.toLowerCase() && !/\d/.test(w))) { une = []; continue; }
+    r.push(...une, x); une = []; }
+  const n = r.join(' ').slice(0, 80); return n ? notaDeSiempre(n, tipo || 'gasto') || mayus(n) : '';
+}
+
+/* ----- categoría por tema, cuando todavía no hay historial ----- */
+const TEMAS = [
+  ['gasto', /\b(taxi|uber|didi|indrive|indriver|cabify|bus|buses|buseta|transmilenio|sitp|metro|pasajes?|peajes?|parqueadero|gasolina|tanquear|tanqueada|transporte)\b/, [/transport/, /taxi|uber|gasolina|carro|moto|vehic/]],
+  ['gasto', /\b(mercado|supermercado|fruver|frutas?|verduras?|carne|leche|huevos|pan|panaderia|arroz|aseo|exito|d1|ara|olimpica|jumbo|tienda)\b/, [/mercado/, /aliment|comida|hogar|casa/]],
+  ['gasto', /\b(almuerzos?|desayunos?|cena|comida|restaurante|hamburguesas?|pizza|empanadas?|cafe|tinto|helados?|cervezas?|snacks?|domicilio|rappi|pollo|onces|gaseosas?)\b/, [/comida|aliment|restaur|antojo/, /salid|ocio/, /mercado/]],
+  ['gasto', /\b(luz|agua|gas|internet|recibos?|celular|telefono|energia|acueducto|codensa|enel|recarga|servicios?)\b/, [/servicio|recibo/]],
+  ['gasto', /\b(arriendo|alquiler|administracion)\b/, [/arriendo|vivienda|alquiler/, /hogar|casa/]],
+  ['gasto', /\b(drogueria|farmacia|medicinas?|medicamentos?|medico|odontologo|eps|examen(?:es)? medicos?)\b/, [/salud|medic|farmac/]],
+  ['gasto', /\b(cursos?|universidad|colegio|libros?|matricula|semestre|cuadernos?|utiles)\b/, [/educa|estudi/]],
+  ['gasto', /\b(netflix|spotify|disney|youtube|suscripcion)\b/, [/suscrip/, /ocio|entreten|diver/]],
+  ['gasto', /\b(cine|fiesta|conciertos?|rumba|paseo|juegos?)\b/, [/ocio|entreten|diver|salid/]],
+  ['gasto', /\b(ropa|zapatos|camisas?|camisetas?|pantalon(?:es)?|tenis|chaqueta)\b/, [/ropa|vestuario|personal/, /compras/]],
+  ['ingreso', /\b(salario|sueldo|nomina|quincena|prima)\b/, [/salario|sueldo|nomina/]]
+];
+function catDeTema(txt, tipo){
+  const n = norm(txt), l = S.categories.filter(c => c.type === tipo && !c.hidden && !c.parentId);
+  for (const [ty, w, cs] of TEMAS) if (ty === tipo && w.test(n)) for (const q of cs) { const c = l.find(c => q.test(norm(c.name))); if (c) return c.id; }
+  return tipo === 'ingreso' && l.length === 1 ? l[0].id : null;
+}
+
+/* un aviso del banco pegado, no una frase tuya que nombra un banco o trae $ */
+function esBanco(text){
+  const n = norm(text); if (/\b(compraste|pagaste|transferiste|recibiste|retiraste|realizaste|compra por|transaccion|t deb|t cred)\b/.test(n) || /\*\s?\d{3,4}/.test(text)) return true;
+  return !/\b(gasto|gaste|compre|pague|ingreso|recibi|transferencia de|transferi|pase|retire|saque|me|mi)\b/.test(n) && (/:/.test(text) || /\b(saldo|disponible|producto|exitos[ao]|informa)\b/.test(n));
+}
+/* gastos, ingresos y transferencias de un texto. _t: dijo el tipo · _n: el comentario ya es tuyo · _a: dijo la cuenta */
+function localParse(text){
+  if (esBanco(text)) { const bank = bankParse(text); if (bank) return [bank]; }
+  const L = learn(), items = []; let fecha = null, hereda = null;
+  const partes = partesDe(numerosDichos(text));
+  for (const p of partes) {
+    const am = montoEn(p); if (!am) continue;
+    if (diceFecha(p)) fecha = fechaDicha(p) || dateIn(p); const date = fecha || iso(new Date());
+    const dicho = tipoDicho(p), tr = !(hereda && hereda !== 'transferencia' && !dicho) && transferenciaDe(p); hereda = dicho || hereda;
+    if (tr) { items.push({ ...tr, date }); continue; }
+    const pers = nombrePropio(p), manda = pers && /\b(transferencia|transferi|envie|mande|consigne|pase|gire)\b/.test(plano(p));
+    let type = dicho === 'transferencia' ? (manda ? 'gasto' : 'transferencia') : dicho || (hereda !== 'transferencia' && hereda) || (ENTRA_V.test(plano(p)) ? 'ingreso' : null);
+    if (type === 'transferencia') { items.push({ type, amount:am.v, date, note:conceptoLimpio(p, type), categoryId:null, accountId:lastAccount(), toAccountId:null, src:'texto', _t:1 }); continue; }
+    if (!type) { const k = notaClave(conceptoLimpio(p, 'ingreso')), usa = ty => S.transactions.some(t => t.type === ty && !t.persona && notaClave(t.note) === k); type = k && usa('ingreso') && !usa('gasto') ? 'ingreso' : 'gasto'; }
+    let note = conceptoLimpio(p, type); if (manda && type === 'gasto' && vfPal(note).length <= 1) note = 'Transferencia a ' + pers;
+    if (!note && /\bregal/.test(plano(p))) note = 'Regalo';
+    const g = guess(note, type, L), acc = cuentaDicha(p), suya = !!note && !!L.notes[norm(note)];
+    items.push({ type, amount:am.v, date, note, categoryId:g.cat || catDeTema(note || p, type), accountId:acc || g.acc || lastAccount(), src:'texto', ...(dicho || hereda ? { _t:1 } : {}), ...(suya ? { _n:1 } : {}), ...(acc ? { _a:1 } : {}) });
+  }
+  return items;
+}
+/* lo que leyó la IA junto con lo entendido aquí: el tipo, el comentario y la cuenta que dijiste no se pierden, y algo
+   solo es de una persona si la frase lo dice */
+function juntarIA(loc, ia, dicho){
+  const pers = PERSONA_V.test(plano(dicho)), L = learn();
+  const normal = x => { const type = tipoDicho(dicho) === 'ingreso' || ENTRA_V.test(plano(dicho)) ? 'ingreso' : 'gasto', note = x.note || ''; const c = guess(note, type, L).cat || catDeTema(note || dicho, type); return { type, amount:x.amount, date:x.date, note, categoryId:c, accountId:x.accountId, src:'ia' }; };
+  if (loc.length !== ia.length) return ia.map(x => x.type === 'persona' && !pers ? normal(x) : x);
+  return ia.map((x, i) => { const l = loc[i];
+    if (l.type === 'transferencia') return { ...l, toAccountId:l.toAccountId || (x.toAccountId !== l.accountId && x.toAccountId) || null };
+    if (x.type === 'persona' && !l._t && pers) return x;
+    if (x.type === 'transferencia' && !l._t && x.toAccountId && x.toAccountId !== x.accountId) return x;
+    const y = x.type === 'persona' || x.type === 'transferencia' ? normal(x) : x, type = l._t ? l.type : y.type;
+    return { ...y, type, date:l.date, note:l.note || y.note, categoryId:(type === l.type && l.categoryId) || (type === y.type && y.categoryId) || catDeTema(l.note || y.note, type), accountId:l.accountId || y.accountId }; });
+}
+
+/* ----- en la revisión ----- */
+/* un solo selector con todo: lo que se leyó como persona se puede pasar a gasto, ingreso o transferencia, y al revés */
+function rvTipos(it){
+  const v = it.type === 'persona' ? it.pt : it.type, o = (k, n) => '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + n + '</option>';
+  return ['ingreso','gasto','transferencia'].map(k => o(k, TIPOS[k].nombre)).join('') + (it.inboxId ? '' : '<optgroup label="Con una persona">' + Object.keys(PT).map(k => o(k, PT[k])).join('') + '</optgroup>');
+}
+function rvCambiar(it, v){
+  const a = accById(it.accountId);
+  if (PT[v]) { if (it.type !== 'persona' && !it.persona) it.persona = personaDicha(it.note || ''); it.type = 'persona'; it.pt = v; if (v !== 'debo' && (!a || isCard(a) || esDeuda(a))) it.accountId = lastAccount(); return; }
+  it.type = v; delete it.pt; if (!a || esDeuda(a)) it.accountId = lastAccount();
+  it.categoryId = v === 'transferencia' ? null : guess(it.note || '', v, learn()).cat || catDeTema(it.note || '', v);
+  if (v === 'transferencia' && !it.toAccountId) { const h = pasosTuyos(t => t.accountId === it.accountId)[0]; it.toAccountId = h ? h.toAccountId : null; }
+}
+/* comentarios tuyos parecidos, para cambiarlo con un toque; si ya es uno tuyo no sale nada */
+function rvSugerencias(it, i){
+  const l = notasTuyas(t => t.type === it.type && !t.persona), k = notaClave(it.note || ''); if (k && l.some(x => notaClave(x.txt) === k)) return '';
+  const s = mejores(l, it.note || ''); return s.length ? '<div class="chips">' + s.map(x => '<button type="button" class="chip" data-rvnota="' + i + '" data-rvtxt="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</div>' : '';
+}
 
 /* ---------- Día de pago: el cierre del mes en cuatro pasos ----------
    El mes cierra cuando llega el sueldo. Ese día hay que quedar al día, cuadrar y repartir:
@@ -7850,7 +8077,7 @@ function drawForm(){
     h += '<div class="field"><span class="label">Cuenta</span>' + accChips('accountId') + '</div><div class="seg" role="group" aria-label="Sentido del ajuste"><button type="button" data-sign="1" aria-pressed="' + (F.amount >= 0) + '">Sumar al saldo</button><button type="button" data-sign="-1" aria-pressed="' + (F.amount < 0) + '">Restar al saldo</button></div>';
   }
   /* la nota va a lo ancho y crece con el texto, para leerla completa al abrir el movimiento */
-  h += '<div class="field"><label class="label" for="f-note">Comentario</label><textarea class="inp fnote" id="f-note" rows="1" autocomplete="off" placeholder="Ej.: Mercado, Tienda mamá">' + esc(F.note) + '</textarea>' + notasChips() + '</div>' +
+  h += '<div class="field"><label class="label" for="f-note">Comentario</label><textarea class="inp fnote" id="f-note" rows="1" autocomplete="off" autocapitalize="sentences" placeholder="Ej.: Mercado, Tienda mamá">' + esc(F.note) + '</textarea>' + notasChips() + '</div>' +
     '<div class="field"><label class="label" for="f-date">Fecha</label><input class="inp" type="date" id="f-date" value="' + F.date + '"></div>';
   if (F.type === 'gasto' || F.type === 'ingreso') { masOn = masOn || !!F.pending; mas += '<button type="button" class="pill pendt" id="f-pend" aria-pressed="' + !!F.pending + '">' + (F.pending ? '◐ Valor aproximado: por confirmar' : '◐ ¿No recuerdas el valor exacto? Márcalo por confirmar') + '</button>'; }
   if (mas) h += '<details class="howto masop"' + (masOn || F.masOpen ? ' open' : '') + '><summary>Más opciones</summary><div class="masop-in">' + mas + '</div></details>';
@@ -8510,7 +8737,7 @@ const chipsPersona = (id, l, val) => l.map(x => '<button type="button" class="ch
 function notaPersonaCampo(id, k, n, v, de){
   n = (n || '').trim();
   const val = v || '', l = n ? notasPersonaHab(k, n, de, val) : [];
-  return '<div class="field"><label class="label" for="' + id + '">Comentario</label><input class="inp" id="' + id + '" value="' + esc(val) + '" placeholder="Escribe tu comentario" autocomplete="off" data-npk="' + esc(k) + '" data-npn="' + esc(n) + '" data-npde="' + esc(de || '') + '">' +
+  return '<div class="field"><label class="label" for="' + id + '">Comentario</label><input class="inp" id="' + id + '" value="' + esc(val) + '" placeholder="Escribe tu comentario" autocomplete="off" autocapitalize="sentences" data-npk="' + esc(k) + '" data-npn="' + esc(n) + '" data-npde="' + esc(de || '') + '">' +
     '<div class="chips" id="' + id + '-sug" style="margin:8px 0 4px">' + chipsPersona(id, l, val) + '</div></div>';
 }
 document.addEventListener('input', e => { const i = e.target; if (!i.dataset || i.dataset.npk === undefined || !i.dataset.npn) return;

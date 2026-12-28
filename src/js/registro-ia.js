@@ -34,13 +34,13 @@ function guess(text, type, L){
   let best = null, bv = 0; for (const c in sc) { const cc = cat(c); if (!cc || cc.hidden || (type && cc.type !== type)) continue; if (sc[c] > bv) { bv = sc[c]; best = c; } }
   return { cat:best, acc:null };
 }
-const AMT = /(\$\s*)?(\d{1,3}(?:[.\s]\d{3})+|\d+(?:[.,]\d+)?)\s*(millones|millon|mill|mil|lucas|luca|k\b|m\b)?/gi;
+const AMT = /(\$\s*)?(\d{1,3}(?:[.,\s]\d{3})+(?!\d)|\d+(?:[.,]\d+)?)\s*(millones|mill[oó]n|mill|mil|lucas|luca|palos?\b|k\b|m\b)?/gi;
 function amountsIn(s){
   const out = []; let m; AMT.lastIndex = 0;
   while ((m = AMT.exec(s))) {
     const raw = m[2], unit = (m[3] || '').toLowerCase(); let v;
-    if (/^\d{1,3}([.\s]\d{3})+$/.test(raw)) v = +raw.replace(/[.\s]/g, ''); else v = parseFloat(raw.replace(',', '.'));
-    if (/^mill|^m$/.test(unit)) v *= 1e6; else if (unit === 'mil' || unit === 'k' || unit.startsWith('luca')) v *= 1e3;
+    if (/^\d{1,3}([.,\s]\d{3})+$/.test(raw)) v = +raw.replace(/[.,\s]/g, ''); else v = parseFloat(raw.replace(',', '.'));
+    if (/^mill|^m$|^palo/.test(unit)) v *= 1e6; else if (unit === 'mil' || unit === 'k' || unit.startsWith('luca')) v *= 1e3;
     out.push({ v:Math.round(v), unit, i:m.index, len:m[0].length, money:!!m[1] });
   }
   return out;
@@ -62,7 +62,7 @@ function accountIn(text){
   for (const t of S.transactions) use[t.accountId] = (use[t.accountId] || 0) + 1;
   if (/\b(efectivo|cash|billete)\b/.test(n)) { const a = S.accounts.filter(a => !a.hidden && /efectivo/i.test(a.group)).sort((x, y) => (use[y.id] || 0) - (use[x.id] || 0))[0]; if (a) return a.id; }
   let best = null, bv = 0;
-  for (const a of S.accounts) { if (a.hidden) continue;
+  for (const a of S.accounts) { if (a.hidden || esDeuda(a)) continue; /* "por" no es la cuenta Por pagar */
     const words = norm(a.name).split(' ').filter(w => w.length >= 3 && !['bank','banco','cuenta'].includes(w));
     const hit = words.filter(w => n.includes(' ' + w + ' ')).length; if (!hit) continue;
     const sc = hit * 1000 + (use[a.id] || 0); if (sc > bv) { bv = sc; best = a.id; } }
@@ -92,27 +92,6 @@ function bankParse(raw){
   return { type, amount:pick.v, date:dateIn(s), note:merchant ? merchant.replace(/\b\w/g, c => c.toUpperCase()).replace(/\B\w+/g, w => w.toLowerCase()) : (income ? 'Ingreso bancario' : 'Movimiento bancario'),
     categoryId:g.cat, accountId:(last4 && S.cardMap && S.cardMap[last4]) || bankAcc || g.acc || lastAccount(), last4, src:'banco' };
 }
-function localParse(text){
-  const bank = bankParse(text); if (bank) return [bank];
-  const L = learn(), date = dateIn(text);
-  const raw = String(text).replace(/\n+/g, ' , ');
-  let parts = raw.split(/\s*(?:,|;|\+|\sy\s|\se\s|\sademas\s|\sademás\s)\s*/i).map(x => x.trim()).filter(Boolean);
-  const merged = [];
-  for (const p of parts) { if (amountsIn(p.replace(/\b\d{1,2}[\/-]\d{1,2}\b/g, ' ')).length || !merged.length) merged.push(p); else merged[merged.length - 1] += ' ' + p; }
-  const items = [];
-  for (const p of merged) {
-    const clean = p.replace(/\b\d{1,2}[\/-]\d{1,2}([\/-]\d{2,4})?\b/g, ' ');
-    const am = amountsIn(clean); if (!am.length) continue;
-    const a = am[am.length - 1]; let v = a.v; if (!a.unit && !a.money && v > 0 && v < 1000) v *= 1000;
-    let note = (clean.slice(0, a.i) + ' ' + clean.slice(a.i + a.len)).replace(/\$/g, ' ');
-    const accId = accountIn(note);
-    note = note.split(/\s+/).filter(w => { const k = norm(w); return k && !STOP.has(k) && !['ayer','anteayer','antier','efectivo','tarjeta','nequi','lulo','wallet','box','bank','con','en'].includes(k) && !/^(el|lunes|martes|miercoles|jueves|viernes|sabado|domingo)$/.test(k); }).join(' ').trim();
-    const type = INCOME.test(norm(p)) ? 'ingreso' : 'gasto';
-    const g = guess(note, type, L);
-    items.push({ type, amount:v, date, note:note ? note[0].toUpperCase() + note.slice(1) : '', categoryId:g.cat, accountId:accId || g.acc || lastAccount(), src:'texto' });
-  }
-  return items;
-}
 function catList(){
   return S.categories.filter(c => !c.hidden).map(c => { const p = c.parentId ? cat(c.parentId) : null; return c.id + ' | ' + c.type + ' | ' + (p ? p.name + ' > ' : '') + c.name; }).join('\n');
 }
@@ -127,7 +106,7 @@ function clean1(x, L, conPersonas){
   const amount = Math.round(Math.abs(+(x && x.amount) || 0)); if (!amount) return null;
   let c = type === 'transferencia' ? null : cat(x.categoryId);
   if (type !== 'transferencia' && (!c || c.type !== type)) c = cat(guess(x.note || '', type, L).cat);
-  return { type, amount, date:/^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : iso(new Date()), note:String(x.note || '').slice(0, 80),
+  return { type, amount, date:/^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : iso(new Date()), note:conPersonas ? notaDeSiempre(x.note || '', type) || mayus(String(x.note || '').slice(0, 80)) : String(x.note || '').slice(0, 80),
     categoryId:c ? c.id : null, accountId:accById(x.accountId) ? x.accountId : lastAccount(), toAccountId:accById(x.toAccountId) ? x.toAccountId : null, src:'ia', pending:type !== 'transferencia' && !!x.pending,
     ...ajenaIA(x, type, amount) };
 }
@@ -147,11 +126,11 @@ async function aiParse(text, files, conPersonas){
     'Convierte lo que el usuario escribió, dictó, pegó o fotografió en movimientos.\n' +
     'Hoy es ' + DIAL[now.getDay()] + ' ' + iso(now) + '.\n\nReglas:\n' +
     '- amount en pesos enteros. "25 mil" = 25000, "1,5 millones" = 1500000, "25k" = 25000. Un número pequeño sin unidad junto a otros en miles se lee en miles ("taxi 12" = 12000).\n' +
-    '- type: gasto, ingreso o transferencia (entre cuentas propias de la lista).\n' +
+    '- type: gasto, ingreso o transferencia (entre cuentas propias de la lista). Si el usuario dice "gasto", "ingreso" o "transferencia", ese es el type; si no dice nada, es gasto.\n' +
     '- date en formato YYYY-MM-DD; resuelve "ayer", "el lunes", etc. respecto a hoy.\n' +
     '- categoryId: SOLO un id de la lista de categorías, el más específico que aplique (subcategoría si la hay). null si es transferencia.\n' +
     '- accountId: id de la lista si se menciona o se infiere (efectivo, banco, tarjeta); si no, null. En transferencias usa accountId de origen y toAccountId de destino.\n' +
-    '- note: descripción corta en español (comercio o concepto), sin el monto.\n' +
+    '- note: descripción corta en español (comercio o concepto), sin el monto. Si coincide con una de sus notas de siempre, usa esa misma, escrita igual. Mayúscula al comienzo y en los nombres de personas.\n' +
     '- Foto de recibo o factura: un solo movimiento por recibo con el TOTAL pagado, note = nombre del comercio, date = fecha del recibo si aparece.\n' +
     '- Notificación bancaria: monto del movimiento (nunca el saldo disponible), comercio y fecha.\n' +
     (conPersonas ? personaPrompt() : '') +
@@ -173,14 +152,8 @@ let SM = null, REC = null;
 const MIC = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const SPARK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>';
 const EJEMPLO_BANCO = 'Bancolombia: Compraste $45.900 en EXITO CALLE 80 con tu T.Deb *1234, el 11/10/2026 a las 13:20.';
-/* qué se puede decir: una línea por tipo, con un ejemplo. Si ya tiene un concepto que repite con alguien, el ejemplo es el suyo */
-function smartGuia(){
-  const m = new Map(); for (const t of S.transactions) if (t.note && personaClase(t) === 'guardo') { const k = notaCanon(t.note); if (k.length <= 18) m.set(k, (m.get(k) || 0) + 1); }
-  const top = [...m].sort((a, b) => b[1] - a[1])[0], hab = top && top[1] > 1 ? personaHabitual(top[0] + ' 50 mil') : null;
-  const l = [['Gastos e ingresos', 'Almuerzo 25 mil en efectivo'], ['Con personas', 'Laura me dejó 50 mil de la rifa'], ['Varios a la vez', 'Taxi 12 mil y mercado 80 mil']];
-  if (hab) l.splice(2, 0, ['Lo que repites', top[0] + ' 50 mil', 'queda con ' + hab.persona]);
-  return '<div class="field"><span class="label">Qué puedes decir</span><div class="guia">' + l.map(([t, x, q]) => '<div><b>' + t + '</b><span>“' + esc(x) + '”' + (q ? ', ' + esc(q) : '') + '</span></div>').join('') + '</div></div>';
-}
+/* qué se puede pedir, a grandes rasgos y sin ejemplos (pedido de Yeferson, 27 dic) */
+const smartGuia = () => '<div class="field"><span class="label">Qué puedes registrar</span><p class="note" style="padding:0;margin:0">Gastos, ingresos, transferencias entre tus cuentas y movimientos con personas. Di el valor y, si quieres, el comentario, la cuenta y la fecha. Siempre revisas antes de guardar.</p></div>';
 
 function smartOpen(mode){
   SM = { text:SM && !SM.items ? SM.text : '', files:[], items:null, busy:false, origin:'smart' };
@@ -198,7 +171,7 @@ function drawSmart(msg){
     (thumbs ? '<div class="thumbs">' + thumbs + '</div>' : '') +
     '<div class="err" id="sm-err" style="margin-top:0">' + esc(msg || '') + '</div>' +
     '<button class="btn block" id="sm-go"' + (SM.busy ? ' disabled' : '') + '>' + (SM.busy ? 'Leyendo…' : 'Analizar') + '</button>' +
-    smartGuia() + '<p class="note" style="padding:0">También puedes pegar la notificación del banco. Siempre revisas antes de guardar.</p></div>';
+    smartGuia() + '</div>';
   if ($('#sheet').hidden) openSheet(h, 'asistente'); else { hojaTono('asistente').innerHTML = '<div class="grab"></div>' + h; $('#sheet').classList.remove('t-gasto', 't-ingreso', 't-transferencia', 't-ajuste'); }
 }
 function startVoice(){
@@ -208,9 +181,12 @@ function startVoice(){
   if (REC) { try { REC.stop(); } catch (_) {} return; }
   if (!SR || !ta) return fallback();
   try {
-    const r = new SR(); r.lang = 'es-CO'; r.interimResults = true; r.continuous = false;
+    const r = new SR(); r.lang = 'es-CO'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 4;
     const base = ta.value ? ta.value.trim() + ', ' : ''; let heard = '';
-    r.onresult = e => { heard = Array.from(e.results).map(x => x[0].transcript).join(' '); const t = $('#sm-text'); if (t) t.value = base + heard; SM.text = base + heard; };
+    r.onresult = e => { const l = Array.from(e.results); heard = l.map(x => x[0].transcript).join(' ');
+      /* si lo primero que entendió el celular no trae valor, sirve otra de sus opciones que sí */
+      if (l.length === 1 && l[0].isFinal && !montoEn(numerosDichos(heard))) { const o = Array.from(l[0]).find(x => montoEn(numerosDichos(x.transcript))); if (o) heard = o.transcript; }
+      const t = $('#sm-text'); if (t) t.value = base + heard; SM.text = base + heard; };
     r.onerror = e => { REC = null; if (e.error === 'no-speech') drawSmart('No te escuché. Intenta de nuevo.'); else fallback(); };
     r.onend = () => { const had = REC; REC = null; if (had && heard) { SM.text = base + heard; smartGo(); } else if (SM && !SM.items) drawSmart(); };
     REC = r; r.start(); drawSmart();
@@ -218,7 +194,7 @@ function startVoice(){
 }
 /* si la IA lo dejó como gasto o ingreso, pero su concepto es uno que ya usas con una persona, se registra como antes */
 function habitualIA(it, dicho){
-  if (!it || GASTO_DICHO.test(sinTilde(dicho || '').toLowerCase()) || (it.type !== 'gasto' && it.type !== 'ingreso') || !it.note || it.ajena) return it;
+  if (!it || tipoDicho(dicho || '') || GASTO_DICHO.test(sinTilde(dicho || '').toLowerCase()) || (it.type !== 'gasto' && it.type !== 'ingreso') || !it.note || it.ajena) return it;
   let h = null; try { h = personaHabitual(it.note + ' ' + it.amount); } catch (_) {}
   return h ? { ...h, amount:it.amount, date:it.date || h.date, accountId:h.pt === 'debo' ? null : it.accountId && accById(it.accountId) && !isCard(accById(it.accountId)) ? it.accountId : h.accountId, src:'ia' } : it;
 }
@@ -233,11 +209,11 @@ async function smartGo(force){
   const need = force || SM.files.length || !items.length || items.some(i => i.type !== 'transferencia' && i.type !== 'persona' && !i.categoryId);
   if (need && aiOn()) {
     SM.busy = true; if (!SM.items) drawSmart(); else drawReview();
-    try { const r = await aiParse(resto, SM.files, true); if (r.length) { items = fijos.concat(r.map(x => habitualIA(x, resto))); engine = 'ia'; } }
+    try { const r = await aiParse(resto, SM.files, true); if (r.length) { items = fijos.concat(juntarIA(items.filter(i => !fijos.includes(i)), r, resto).map(x => habitualIA(x, resto))); engine = 'ia'; } }
     catch (e) { SM.busy = false; if (!items.length) return SM.items ? drawReview(aiErr(e)) : drawSmart(aiErr(e)); }
     SM.busy = false;
   } else if (need && SM.files.length) return drawSmart('Leer fotos necesita la IA, que no está disponible en esta vista.');
-  if (!items.length) return SM.items ? drawReview('No encontré movimientos nuevos.') : drawSmart('No encontré montos. Prueba algo como "almuerzo 25 mil".');
+  if (!items.length) return SM.items ? drawReview('No encontré movimientos nuevos.') : drawSmart('No encontré el valor. Dilo otra vez con el monto.');
   SM.items = items; SM.engine = engine; drawReview();
 }
 function catOptions(type, sel){
@@ -260,12 +236,11 @@ function drawReview(msg){
     '<p class="insight" style="margin-top:-6px">' + n + (n === 1 ? ' movimiento' : ' movimientos') + ' · ' + src + '. Corrige lo que haga falta.</p>';
   SM.items.forEach((it, i) => {
     if (it.type === 'persona') { h += rvPersona(it, i); return; }
-    const tsel = ['ingreso','gasto','transferencia'].map(k => '<option value="' + k + '"' + (it.type === k ? ' selected' : '') + '>' + { gasto:'Gasto', ingreso:'Ingreso', transferencia:'Transferencia' }[k] + '</option>').join('');
-    h += '<div class="rv' + (it.err ? ' bad' : '') + '"><div class="rv-top"><select class="rv-type" data-rv="' + i + '" data-f="type" aria-label="Tipo">' + tsel + '</select>' +
+    h += '<div class="rv' + (it.err ? ' bad' : '') + '"><select class="inp" data-rv="' + i + '" data-f="type" aria-label="Tipo">' + rvTipos(it) + '</select><div class="rv-top">' +
       '<div class="rv-amt"><span>$</span><input inputmode="numeric" class="num" data-rv="' + i + '" data-f="amount" value="' + (it.amount ? nf.format(it.amount) : '') + '" aria-label="Valor"></div>' +
       '<button class="x" data-rvdel="' + i + '" aria-label="Descartar">✕</button></div>' +
       (it.type !== 'transferencia' ? '<button type="button" class="pill pendt" data-rvpend="' + i + '" aria-pressed="' + !!it.pending + '">' + (it.pending ? '◐ Por confirmar' : '◐ Marcar por confirmar') + '</button>' : '') +
-      '<input class="inp" data-rv="' + i + '" data-f="note" value="' + esc(it.note) + '" placeholder="Concepto" aria-label="Concepto">' +
+      '<input class="inp" data-rv="' + i + '" data-f="note" value="' + esc(it.note) + '" placeholder="Escribe tu comentario" aria-label="Comentario" autocapitalize="sentences">' + rvSugerencias(it, i) +
       (it.type === 'transferencia'
         ? '<div class="two"><select class="inp" data-rv="' + i + '" data-f="accountId" aria-label="Desde">' + accOptions(it.accountId) + '</select><select class="inp" data-rv="' + i + '" data-f="toAccountId" aria-label="Hacia">' + accOptions(it.toAccountId, 'Hacia…') + '</select></div>'
         : (() => { const c = cat(it.categoryId); return gridPicker(it.type, c ? (c.parentId || c.id) : null, c && c.parentId ? c.id : null, !!it._open || !it.categoryId, it._expand, 'rv' + i); })() + rvAccFields(it, i)) +
@@ -282,7 +257,7 @@ function drawReview(msg){
 }
 /* cuenta y "se paga con" en la revisión: los mismos botones del registro manual */
 function rvAccFields(it, i){
-  const accs = S.accounts.filter(a => !a.hidden || a.id === it.accountId);
+  const accs = S.accounts.filter(a => (!a.hidden && !esDeuda(a)) || a.id === it.accountId);
   let h = '<div class="field"><span class="label">Cuenta</span><div class="cgrid">' + accs.map(a => '<button type="button" class="ctile sm" data-rvacc="' + i + '" data-id="' + esc(a.id) + '" aria-pressed="' + (it.accountId === a.id) + '"><span class="nm">' + esc(accShort(a.id)) + '</span></button>').join('') + '</div></div>';
   const card = it.type === 'gasto' && cardOf(it.accountId); if (!card) return h;
   const pk = cardPocket(card); if (!it.fund) it.fund = pk;
