@@ -84,19 +84,6 @@ function chartRitmo(p){
     '<button class="pill" data-ritprev aria-pressed="' + showPrev + '" style="align-self:flex-start">' + (showPrev ? 'Ocultar mes pasado' : 'Comparar con el mes pasado') + '</button></section>';
 }
 
-/* ----- en qué se va: una sola lista con la barra de cada categoría; cada fila es una categoría y al tocarla se ve el gasto por nota (detalles.js) ----- */
-function chartCategorias(p){
-  const m = spentByParent(p, 'gasto'), pm = spentByParent(period(ui.offset - 1), 'gasto');
-  const rows = Object.entries(m).sort((a, b) => b[1].total - a[1].total);
-  const total = rows.reduce((a, r) => a + r[1].total, 0);
-  const titulo = '<div class="card-h"><h2>En qué se va</h2><b class="num">' + money(total) + '</b></div>';
-  if (!rows.length) return '<section class="card">' + titulo + '<div class="empty">Sin gastos en este periodo.</div></section>';
-  const filas = rows.map(([id, x]) => { const pv = pm[id] ? pm[id].total : 0;
-    let dl = 'nuevo'; if (pv) { const d = Math.round((x.total - pv) / pv * 100); dl = Math.abs(d) < 5 ? 'igual que antes' : Math.abs(d) + '% ' + (d > 0 ? 'más' : 'menos') + ' que antes'; }
-    return catFila(id, x.total, total, dl, 'gasto'); }).join('');
-  return '<section class="card cats">' + titulo + '<div data-kind="tree">' + filas + '</div></section>';
-}
-
 /* ----- presupuestos con ritmo ----- */
 function chartPresupuestos(p){
   const pl = planFor(p);
@@ -185,5 +172,5 @@ function vAnalisis(p){
   if (!S.transactions.some(t => t.type === 'gasto')) return '<div class="hello"><h1>Análisis</h1><p>En qué se va tu plata</p></div>' +
     '<section class="card vacio"><h2>Aquí vas a ver en qué se te va la plata</h2><p class="insight">Cuando registres tus gastos, esta pantalla te muestra cuánto gastas por categoría, si vas más rápido de lo que alcanza y cómo te va frente al mes pasado.</p>' +
     '<button class="btn accent block" data-paso="gasto">Registrar mi primer gasto</button></section>';
-  return '<div class="hello"><h1>Análisis</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>' + mesCirculo(p) + chartRitmo(p) + chartCategorias(p) + (planFor(p) ? '' : chartPresupuestos(p)) + chartCalendario(p) + chartPeriodos();
+  return '<div class="hello"><h1>Análisis</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>' + mesCirculo(p) + chartRitmo(p) + (planFor(p) ? '' : chartPresupuestos(p)) + chartCalendario(p) + chartPeriodos();
 }
