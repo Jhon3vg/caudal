@@ -55,7 +55,7 @@ document.addEventListener('input', e => { if (e.target.id === 'f-note') notaAlto
 document.addEventListener('keydown', e => { if (e.target.id === 'f-note' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }); /* Enter termina la nota */
 function drawForm(){
   splitIgual();
-  const types = ['gasto', 'ingreso', 'transferencia'].concat(F.type === 'ajuste' ? ['ajuste'] : []).map(k => [k, TIPOS[k].nombre]);
+  const types = ['ingreso', 'gasto', 'transferencia'].concat(F.type === 'ajuste' ? ['ajuste'] : []).map(k => [k, TIPOS[k].nombre]);
   /* cada cuenta con su saldo de hoy y, si guarda plata de otros, cuánto es tuyo; las subcuentas junto a su cuenta */
   const fb = balances(), faj = ajenaPorCuenta(fb);
   const accChips = (key) => { const l = cuentasElegibles(fb, F[key]), extra = S.accounts.filter(a => a.id === F[key] && !l.includes(a) && !esDeuda(a));
@@ -173,10 +173,10 @@ function cambiarTipo(tipo){
   if (esDeuda(accById(F.toAccountId))) F.toAccountId = null;
   drawForm();
 }
-/* deslizar a los lados en la hoja de registro pasa entre Gasto, Ingreso y Transferencia como páginas.
+/* deslizar a los lados en la hoja de registro pasa entre Ingreso, Gasto y Transferencia como páginas.
    No arranca sobre campos de texto ni cuadrículas de categorías y cuentas, para no cambiar de página al elegir algo. */
 (() => {
-  const PAG = ['gasto', 'ingreso', 'transferencia'];
+  const PAG = ['ingreso', 'gasto', 'transferencia'];
   let x0 = null, y0 = 0, dx = 0, on = false, t0 = 0;
   const pg = () => $('#txf .fpage'), ind = () => $('#txf .seg-ind');
   const idx = () => PAG.indexOf(F.type);
