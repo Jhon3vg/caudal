@@ -129,16 +129,16 @@ function duenoPreguntar(p, moviendo, acciones){
   const una = mias.filter(x => x[1] >= p.falta), ops = una.map(x => [[x[0], p.falta]]);
   /* si ninguna alcanza sola: entre varias, o lo que tengas y el resto queda como usado */
   if (!una.length && mias.length) { const l = []; let v = p.falta; for (const [id, x] of mias) { if (v <= 0) break; const q = Math.min(v, x); l.push([id, q]); v -= q; } ops.push(l); }
-  const pone = ops.length ? ops[0].reduce((s, x) => s + x[1], 0) : 0, resto = p.falta - pone, sigue = moviendo ? 'se mueven con la transferencia' : 'quedas debiéndoselos'; acciones.ops = ops;
+  const pone = ops.length ? ops[0].reduce((s, x) => s + x[1], 0) : 0, resto = p.falta - pone; acciones.ops = ops;
+  /* corto: qué falta y los botones; cada botón dice en una línea qué pasa */
+  const boton = (tono, attr, t, s) => '<button type="button" class="btn accent block dq" data-tono="' + tono + '" ' + attr + '><b>' + t + '</b><small>' + s + '</small></button>';
   const d = document.createElement('div'); d.id = 'dueno'; d.className = 'dueno'; d.dataset.tono = 'personas';
-  d.innerHTML = '<div class="dueno-card" role="alertdialog" aria-labelledby="dq-t"><b id="dq-t">Ahí hay plata de ' + esc(quien) + '</b>' +
-    '<p class="insight">En ' + esc(accShort(p.acc)) + ' no alcanza tu plata: faltan <b>' + money(p.falta) + '</b> que saldrían de la plata de ' + esc(quien) + '. Elige y todo queda registrado de una vez.</p>' +
-    '<span class="label">Usar mi plata</span>' + (ops.length ? '<p class="note" style="padding:0;margin:0">' + (pone < p.falta ? 'Solo tienes ' + money(pone) + ' tuyos en otras cuentas. Los otros ' + money(resto) + ' ' + sigue + '.' : 'La plata de ' + esc(quien) + ' queda completa, ahora en ' + (ops[0].length > 1 ? 'esas cuentas' : 'la cuenta que elijas') + '. No se mueve nada en el banco.') + '</p>' +
-      ops.map((l, i) => '<button type="button" class="btn accent block" data-tono="movs" data-dqc="' + i + '">' + (l.length > 1 ? 'Con ' + l.map(([id, v]) => esc(accShort(id)) + ' ' + money(v)).join(' y ') : 'Con ' + esc(accShort(l[0][0])) + ' · ' + (pone < p.falta ? money(pone) : 'tienes ' + money(mias.find(x => x[0] === l[0][0])[1]))) + '</button>').join('')
-      : '<p class="note" style="padding:0;margin:0">No tienes plata tuya en otras cuentas.</p>') +
-    '<button type="button" class="btn accent block" data-tono="' + (moviendo ? 'movs' : 'sale') + '" data-dqu>' + (moviendo ? 'Mover también la plata de ' + esc(quien) : 'Usar la plata de ' + esc(quien)) + '</button>' +
-    '<p class="note" style="padding:0;margin:-4px 0 0">' + (moviendo ? 'Sigue siendo suya, ahora en la cuenta de destino.' : 'Queda en Personas, en lo que le debes, para pagársela después.') + '</p>' +
-    '<button type="button" class="pill" data-dqx>Cancelar</button></div>';
+  d.innerHTML = '<div class="dueno-card" role="alertdialog" aria-labelledby="dq-t"><b id="dq-t">Te faltan ' + money(p.falta) + ' en ' + esc(accShort(p.acc)) + '</b>' +
+    '<p class="insight">El resto ahí es de ' + esc(quien) + '.</p>' +
+    ops.map((l, i) => boton('movs', 'data-dqc="' + i + '"', 'Usar mi plata de ' + l.map(([id]) => esc(accShort(id))).join(' y '),
+      resto ? 'Pones ' + money(pone) + (moviendo ? ' y se mueven ' + money(resto) + ' de ' + esc(quien) : ' y le quedas debiendo ' + money(resto)) : 'La de ' + esc(quien) + ' queda completa')).join('') +
+    (moviendo ? boton('movs', 'data-dqu', 'Mover la de ' + esc(quien), 'Sigue siendo suya en la otra cuenta') : boton('sale', 'data-dqu', 'Usar la de ' + esc(quien), 'Le quedas debiendo ' + money(p.falta))) +
+    '<button type="button" class="btn ghost block" data-dqx>Cancelar</button></div>';
   document.body.appendChild(d);
 }
 document.addEventListener('click', e => {
