@@ -75,7 +75,7 @@ const chipsPersona = (id, l, val) => l.map(x => '<button type="button" class="ch
 function notaPersonaCampo(id, k, n, v, de){
   n = (n || '').trim();
   const val = v || '', l = n ? notasPersonaHab(k, n, de, val) : [];
-  return '<div class="field"><label class="label" for="' + id + '">Comentario</label><input class="inp" id="' + id + '" value="' + esc(val) + '" placeholder="Escribe tu comentario" autocomplete="off" data-npk="' + esc(k) + '" data-npn="' + esc(n) + '" data-npde="' + esc(de || '') + '">' +
+  return '<div class="field"><label class="label" for="' + id + '">Comentario</label><input class="inp" id="' + id + '" value="' + esc(val) + '" placeholder="Escribe tu comentario" autocomplete="off" autocapitalize="sentences" data-npk="' + esc(k) + '" data-npn="' + esc(n) + '" data-npde="' + esc(de || '') + '">' +
     '<div class="chips" id="' + id + '-sug" style="margin:8px 0 4px">' + chipsPersona(id, l, val) + '</div></div>';
 }
 document.addEventListener('input', e => { const i = e.target; if (!i.dataset || i.dataset.npk === undefined || !i.dataset.npn) return;

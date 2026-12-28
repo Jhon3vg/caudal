@@ -522,7 +522,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .two>*{min-width:0}
 .inp{width:100%;height:46px;padding-inline:14px;border:1px solid transparent;border-radius:var(--r-field);background:var(--surface-2);outline:none;transition:border-color .2s}
 .inp:focus{border-color:var(--brand)}
-select.inp option,.rv-type option,.set select option{background:var(--surface)}
+select.inp option,.set select option{background:var(--surface)}
 input[type="date"],input[type="time"]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;text-align:left;line-height:44px}
 input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0}
 input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
@@ -664,7 +664,6 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .rv{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface-2)}
 .rv.bad{border-color:var(--neg)}
 .rv-top{display:flex;align-items:center;gap:8px}
-.rv-type{height:38px;padding-inline:10px;border:1px solid var(--line-2);border-radius:var(--r-ctl);background:transparent;color:var(--ink)}
 .rv-amt{flex:1;min-width:0;display:flex;align-items:baseline;gap:4px}
 .rv-amt span{font-family:var(--font-d);font-weight:600;color:var(--muted)}
 .rv-amt input{width:100%;min-width:0;border:0;outline:none;background:none;font-family:var(--font-d);font-size:22px;font-weight:600;color:var(--ink)}
