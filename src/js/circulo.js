@@ -29,12 +29,12 @@ const aroCirc = (r, g, c, x) => '<circle cx="100" cy="100" r="' + r + '" fill="n
 /* arco entre dos ángulos en grados desde arriba, en el sentido del reloj */
 function aroArco(r, a, b){ const pt = x => { const t = (x - 90) * Math.PI / 180; return (100 + r * Math.cos(t)).toFixed(2) + ' ' + (100 + r * Math.sin(t)).toFixed(2); };
   return 'M' + pt(a) + 'A' + r + ' ' + r + ' 0 ' + (b - a > 180 ? 1 : 0) + ' 1 ' + pt(b); }
-const aroTrazo = (d, g, c, x) => '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + g + '" stroke-linecap="round"' + (x || '') + '/>';
+const aroTrazo = (d, g, c, x) => '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + g + '" ' + (x || '') + '/>';
 function mesCirculo(p){
   GIRO = null;
   const m = mesDatos(p), e = mesEstado(m), tope = Math.max(m.inc, m.exp), vs = vsAntes(m.exp, m.antes.exp, m.actual), sobra = m.queda >= 0;
-  /* un anillo quieto: sus tramos, con puntas redondas y aire entre ellos sin cambiar la proporción a la vista */
-  const anillo = (k, tramos) => { const { r, g, de, a:hasta } = ARO[k], l = tramos.filter(t => t.v > 0), cap = l.length > 1 ? (g / 2 + 2) / r * 180 / Math.PI : 0, zona = (de + hasta) / 2; let a = 0, hit = '';
+  /* un anillo quieto: sus tramos terminan rectos, con una separación fina entre ellos (pedido de Yeferson: sin puntas redondas) */
+  const anillo = (k, tramos) => { const { r, g, de, a:hasta } = ARO[k], l = tramos.filter(t => t.v > 0), cap = l.length > 1 ? 1.6 / r * 180 / Math.PI : 0, zona = (de + hasta) / 2; let a = 0, hit = '';
     const h = l.map(t => { const w = t.v / tope * 360, i = a, f = a + w; a = f; const q = Math.min(cap, w / 2 - .05);
       if (t.k === 'queda') hit = '<path d="' + aroArco(zona, i + 2, Math.max(i + 2.1, Math.min(f, i + 359) - 2)) + '" fill="none" stroke="transparent" stroke-width="' + (hasta - de) + '" pointer-events="stroke" data-aro="queda"/>';
       const x = t.k === 'queda' ? ' data-resto' : ' data-tramo'; return l.length > 1 ? aroTrazo(aroArco(r, i + q, f - q), g, t.c, x) : aroCirc(r, g, t.c, x); }).join('');
@@ -76,7 +76,7 @@ function giroDibujo(P, u){ const t = Math.floor(u / 360), r = u - t * 360; let k
 function giroActivar(k){
   giroSoltar(true); const P = aroParadas(k), sv = $('.circ svg'); if (!P || !sv) return;
   const { r, g } = ARO[k], q = sv.querySelector('[data-arog="' + k + '"] .aro-q'), tr = q.querySelector('[data-tramo]'), color = tr.getAttribute('stroke'), NS = 'http://www.w3.org/2000/svg', y = 100 - r + g / 2 + 2;
-  /* el mismo tramo, con sus puntas, pintado por categorías: la máscara es su propia forma */
+  /* el mismo tramo pintado por categorías: la máscara es su propia forma */
   const cats = P.filter(x => !x.total && !x.resto), corte = x => { const t = (x - 90) * Math.PI / 180, z = h => (100 + h * Math.cos(t)).toFixed(2) + ' ' + (100 + h * Math.sin(t)).toFixed(2); return 'M' + z(r - g / 2 - 1) + 'L' + z(r + g / 2 + 1); };
   const capa = document.createElementNS(NS, 'g'); capa.setAttribute('class', 'aro-r');
   const forma = tr.cloneNode(); forma.setAttribute('stroke', '#fff'); forma.removeAttribute('data-tramo');
