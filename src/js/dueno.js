@@ -15,6 +15,8 @@
 const gastadaPaga = t => { const it = esGastada(t) && deudaItem(t.id); return !!(it && it.abonos.length); };
 const GASTADA_PAGA = 'Ya le pagaste algo de esta deuda. Elimina primero ese pago, en la hoja de la persona.';
 const pinta = t => t && [t.type, t.amount, t.date, t.accountId, t.toAccountId].join('|');
+/* reconoce un movimiento entre los recién hechos aunque cambie de id; #n distingue dos iguales */
+const llave = (t, l) => { const x = pinta(t); return x + '#' + l.slice(0, l.indexOf(t)).filter(y => pinta(y) === x).length; };
 const NOTA_ACOMODO = 'Acomodo de plata';
 const esPropia = a => !!a && !esDeuda(a) && !isCard(a);
 function plataAjena(){ const r = {}; for (const [k, p] of ajenaPersonas()) for (const id in p.acc) if (p.acc[id] > 0) (r[id] = r[id] || {})[k] = p.acc[id]; return r; }
@@ -57,8 +59,10 @@ function conReglas(aplica, listo, o){
   /* al editar algo que ya tenía cambios de dueño, si cambió el valor, la cuenta o la fecha se quitan y se decide otra vez,
      comparando con cómo estaría todo sin ese movimiento */
   let sin = null; const viejo = o && o.edita && S.transactions.find(t => t.id === o.edita);
-  if (viejo) { const f0 = pinta(viejo), suyos = new Set(S.transactions.filter(t => t.id === viejo.id || (viejo.grp && t.grp === viejo.grp)).map(t => t.id)), deEl = t => (t.src === 'dueno' || t.src === 'repone' || esGastada(t)) && suyos.has(t.lig);
-    if (S.transactions.some(deEl)) { const r = aplica(), cambio = (r && r.err) || pinta(S.transactions.find(t => t.id === viejo.id)) !== f0; volver(inicio);
+  /* en un gasto dividido cuentan todas sus partes: puede cambiar solo una */
+  const comoEsta = () => { const v = S.transactions.find(t => t.id === viejo.id), g = (v && v.grp) || viejo.grp; return S.transactions.filter(t => t.id === viejo.id || (g && t.grp === g)).map(pinta).sort().join('/'); };
+  if (viejo) { const f0 = comoEsta(), suyos = new Set(S.transactions.filter(t => t.id === viejo.id || (viejo.grp && t.grp === viejo.grp)).map(t => t.id)), deEl = t => (t.src === 'dueno' || t.src === 'repone' || esGastada(t)) && suyos.has(t.lig);
+    if (S.transactions.some(deEl)) { const r = aplica(), cambio = (r && r.err) || comoEsta() !== f0; volver(inicio);
       if (r && r.err) return r.err;
       if (cambio && S.transactions.some(t => deEl(t) && gastadaPaga(t))) return GASTADA_PAGA;
       if (cambio) { const sinEl = S.transactions.filter(t => !deEl(t)); S.transactions = sinEl.filter(t => !suyos.has(t.id)); DCACHE = null; const f = fotoEstado(); sin = { aj:f.aj, us:f.us }; S.transactions = sinEl; DCACHE = null; } } }
@@ -68,7 +72,7 @@ function conReglas(aplica, listo, o){
     /* cambios de dueño ya elegidos: siempre con hora posterior al movimiento que los causó, para que surtan efecto de una vez */
     if (extra.length) { const hechos = cambiados(antes), ult = Math.max(Date.now(), ...hechos.map(t => t.ts || 0));
       /* el movimiento se crea otra vez al guardar y puede llevar otro id: se busca por cómo es */
-      extra.forEach((x, i) => { const causa = hechos.find(t => pinta(t) === x.lig), ts = ult + 1 + i;
+      extra.forEach((x, i) => { const causa = hechos.find(t => llave(t, hechos) === x.lig), ts = ult + 1 + i;
         if (x.gastada) return S.transactions.push(gastadaTx(causa || hechos[0], x.persona, x.v, ts));
         const y = { ...x, ts }; if (causa) y.lig = causa.id; else delete y.lig; S.transactions.push(y); }); }
     const p = problema(antes, libres, permitidas);
@@ -76,7 +80,7 @@ function conReglas(aplica, listo, o){
     if (p) {
       const hechos = cambiados(antes), moviendo = hechos.some(t => t.type === 'transferencia' && t.src !== 'dueno' && t.accountId === p.acc && esPropia(accById(t.toAccountId)));
       const comp = compensar(antes, p, hechos, moviendo);
-      const elegir = cupos => { const causa = hechos.find(t => t.accountId === p.acc) || hechos[0], l = comp(cupos).map(x => ({ ...x, lig:pinta(causa) }));
+      const elegir = cupos => { const causa = hechos.find(t => t.accountId === p.acc) || hechos[0], l = comp(cupos).map(x => ({ ...x, lig:x.lig || llave(causa, hechos) }));
         extra.push(...l); libres.push(...l.filter(x => x.gastada).map(x => normP(x.persona))); seguir(p, cupos.reduce((s, c) => s + c[1], 0), cupos, moviendo); };
       volver(antes);
       duenoPreguntar(p, moviendo, {
@@ -104,16 +108,19 @@ function conReglas(aplica, listo, o){
    cupos = [[cuenta, valor]]: cuánto pone cada una; lo que no alcancen a cubrir queda como deuda en pausa (gastadaTx) */
 function compensar(f, p, hechos, moviendo){
   const aj = plataAjena(), hoy = iso(new Date()), fecha = hechos.reduce((d, t) => t.date > d ? t.date : d, hoy);
+  /* con cuál de los movimientos recién hechos se gastó cada parte: si van varios juntos (dividido, por voz), cada uno queda con lo suyo */
+  const de = new Map(p.de.map(([k]) => [k, ((ajenaPersonas().get(k) || {}).usos || []).filter(u => u.acc === p.acc).map(u => [hechos.find(t => t.id === u.id), u.v]).filter(u => u[0]).map(([t, v]) => [llave(t, hechos), v])]));
   return cupos => { const l = [], c = cupos.map(x => x.slice());
     const tomar = (v, fn) => { for (const x of c) { const q = Math.min(v, x[1]); if (q > 0) { fn(x[0], q); x[1] -= q; v -= q; } } return v; };
-    for (const [k, dec] of p.de) { const nombre = nombreP(k); let falta = dec;
+    for (const [k, dec] of p.de) { const nombre = nombreP(k), us = (de.get(k) || []).map(x => x.slice()); let falta = dec;
+      const porGasto = (v, fn) => { for (const u of us) { const q = Math.min(v, u[1]); if (q > 0) { fn(q, { lig:u[0] }); u[1] -= q; v -= q; } } if (v > 0) fn(v, {}); };
       /* en una transferencia propia, lo que llegó a la otra cuenta sigue siendo suyo. En cualquier otro movimiento, todo lo que faltó se gastó:
          no se resta nada más, para que Le debes suba siempre lo que decía la pregunta */
       if (moviendo) for (const id of Object.keys(aj)) { if (falta <= 0) break; if (id === p.acc) continue;
         const v = Math.min(falta, ((aj[id] || {})[k] || 0) - ((f.aj[id] || {})[k] || 0)); if (v <= 0) continue; falta -= v;
         tomar(v, (otra, q) => { if (id !== otra) l.push(acomodo(id, otra, nombre, q, fecha)); }); }
-      const debe = tomar(falta, (id, q) => l.push({ ...acomodo(id, id, nombre, q, fecha), src:'repone' }));
-      if (debe > 0) l.push({ gastada:true, persona:nombre, v:debe }); /* se guarda como deuda en pausa */
+      const debe = tomar(falta, (id, q) => porGasto(q, (z, lig) => l.push({ ...acomodo(id, id, nombre, z, fecha), src:'repone', ...lig })));
+      if (debe > 0) porGasto(debe, (z, lig) => l.push({ gastada:true, persona:nombre, v:z, ...lig })); /* se guarda como deuda en pausa */
     }
     return l; };
 }
