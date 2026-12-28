@@ -560,7 +560,10 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 /* hoja que sube desde abajo: casi negra */
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;max-height:92vh;margin:0 auto;padding:10px 18px calc(20px + var(--safe-b));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border-radius:32px 32px 0 0;background:#0E0E0E;border:0;box-shadow:0 -14px 40px rgba(0,0,0,.75);transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .sheet.on{transform:none}
-.sheet-out{pointer-events:none} /* copia que baja al cerrar (registro.js closeSheet) */
+.hojasale{pointer-events:none} /* copia que baja al cerrar */
+.hojabajo{pointer-events:none;filter:brightness(.38)} /* la hoja de atrás mientras hay otra encima (volver.js) */
+.hojavuelve{animation:hojavuelve .22s ease-out}
+@keyframes hojavuelve{from{filter:brightness(.38)}to{filter:brightness(1)}}
 .sheet .card{background:var(--surface)}
 .grab{width:40px;height:4px;margin:0 auto 12px;border-radius:2px;background:var(--brand);opacity:.5}
 .sheet-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
@@ -1138,7 +1141,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261228180254';
+const BUILD = '20261228183128';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1523,6 +1526,9 @@ const DEFS = '<defs><linearGradient id="gSale" x1="0" y1="0" x2="0" y2="1"><stop
    tu plata de la otra cuenta pasa a ser suya. Nada queda por confirmar después. Llevan en lig el id del movimiento que los causó: se borran con él y, si se edita, se vuelven a decidir. Además se corrigen solos: el cálculo nunca
    repone más de lo usado ni mueve más de lo que hay suyo en la cuenta, así que si borras el pago dejan de tener efecto.
    En la hoja de la persona se ven como una sola línea: su plata pasó de una cuenta a otra. */
+/* si ya le pagaste algo de lo que usaste, el gasto no se cambia ni se borra sin quitar antes ese pago: las cuentas dejarían de cuadrar */
+const gastadaPaga = t => { const it = esGastada(t) && deudaItem(t.id); return !!(it && it.abonos.length); };
+const GASTADA_PAGA = 'Ya le pagaste algo de esta deuda. Elimina primero ese pago, en la hoja de la persona.';
 const pinta = t => t && [t.type, t.amount, t.date, t.accountId, t.toAccountId].join('|');
 const NOTA_ACOMODO = 'Acomodo de plata';
 const esPropia = a => !!a && !esDeuda(a) && !isCard(a);
@@ -1566,9 +1572,10 @@ function conReglas(aplica, listo, o){
   /* al editar algo que ya tenía cambios de dueño, si cambió el valor, la cuenta o la fecha se quitan y se decide otra vez,
      comparando con cómo estaría todo sin ese movimiento */
   let sin = null; const viejo = o && o.edita && S.transactions.find(t => t.id === o.edita);
-  if (viejo) { const f0 = pinta(viejo), suyos = new Set(S.transactions.filter(t => t.id === viejo.id || (viejo.grp && t.grp === viejo.grp)).map(t => t.id)), deEl = t => (t.src === 'dueno' || t.src === 'repone') && suyos.has(t.lig);
+  if (viejo) { const f0 = pinta(viejo), suyos = new Set(S.transactions.filter(t => t.id === viejo.id || (viejo.grp && t.grp === viejo.grp)).map(t => t.id)), deEl = t => (t.src === 'dueno' || t.src === 'repone' || esGastada(t)) && suyos.has(t.lig);
     if (S.transactions.some(deEl)) { const r = aplica(), cambio = (r && r.err) || pinta(S.transactions.find(t => t.id === viejo.id)) !== f0; volver(inicio);
       if (r && r.err) return r.err;
+      if (cambio && S.transactions.some(t => deEl(t) && gastadaPaga(t))) return GASTADA_PAGA;
       if (cambio) { const sinEl = S.transactions.filter(t => !deEl(t)); S.transactions = sinEl.filter(t => !suyos.has(t.id)); DCACHE = null; const f = fotoEstado(); sin = { aj:f.aj, us:f.us }; S.transactions = sinEl; DCACHE = null; } } }
   const intento = permitidas => {
     const antes = { ...fotoEstado(), ...(sin || {}) }, r = aplica();
@@ -1576,16 +1583,19 @@ function conReglas(aplica, listo, o){
     /* cambios de dueño ya elegidos: siempre con hora posterior al movimiento que los causó, para que surtan efecto de una vez */
     if (extra.length) { const hechos = cambiados(antes), ult = Math.max(Date.now(), ...hechos.map(t => t.ts || 0));
       /* el movimiento se crea otra vez al guardar y puede llevar otro id: se busca por cómo es */
-      extra.forEach((x, i) => { const causa = hechos.find(t => pinta(t) === x.lig), y = { ...x, ts:ult + 1 + i }; if (causa) y.lig = causa.id; else delete y.lig; S.transactions.push(y); }); }
+      extra.forEach((x, i) => { const causa = hechos.find(t => pinta(t) === x.lig), ts = ult + 1 + i;
+        if (x.gastada) return S.transactions.push(gastadaTx(causa || hechos[0], x.persona, x.v, ts));
+        const y = { ...x, ts }; if (causa) y.lig = causa.id; else delete y.lig; S.transactions.push(y); }); }
     const p = problema(antes, libres, permitidas);
     if (p && p.tipo === 'fondos') { volver(inicio); return sinFondosTxt(p); }
     if (p) {
       const hechos = cambiados(antes), moviendo = hechos.some(t => t.type === 'transferencia' && t.src !== 'dueno' && t.accountId === p.acc && esPropia(accById(t.toAccountId)));
       const comp = compensar(antes, p, hechos);
+      const elegir = cupos => { const causa = hechos.find(t => t.accountId === p.acc) || hechos[0], l = comp(cupos).map(x => ({ ...x, lig:pinta(causa) }));
+        extra.push(...l); libres.push(...l.filter(x => x.gastada).map(x => normP(x.persona))); seguir(p, cupos.reduce((s, c) => s + c[1], 0), cupos, moviendo); };
       volver(antes);
       duenoPreguntar(p, moviendo, {
-        cambiar:cupos => { const causa = hechos.find(t => t.accountId === p.acc) || hechos[0]; extra.push(...comp(cupos).map(x => ({ ...x, lig:pinta(causa) }))); seguir(p, cupos.reduce((s, c) => s + c[1], 0), cupos, moviendo); },
-        usar:() => seguir(p, 0, [], moviendo),
+        cambiar:cupos => elegir(cupos), usar:() => elegir([]),
         cancelar:() => volver(inicio)
       });
       return '';
@@ -1606,18 +1616,18 @@ function conReglas(aplica, listo, o){
 }
 /* lo que hace falta para que la plata usada de la otra persona quede repuesta con tu plata de otras cuentas (se calcula con el
    movimiento ya aplicado): lo que gastaste de la suya se repone y lo que se fue con una transferencia pasa allá.
-   cupos = [[cuenta, valor]]: cuánto pone cada una; si no alcanzan para todo, el resto queda como usado */
+   cupos = [[cuenta, valor]]: cuánto pone cada una; lo que no alcancen a cubrir queda como deuda en pausa (gastadaTx) */
 function compensar(f, p, hechos){
-  const aj = plataAjena(), us = {}; for (const [k, x] of ajenaPersonas()) us[k] = x.usado;
-  const hoy = iso(new Date()), fecha = hechos.reduce((d, t) => t.date > d ? t.date : d, hoy);
+  const aj = plataAjena(), hoy = iso(new Date()), fecha = hechos.reduce((d, t) => t.date > d ? t.date : d, hoy);
   return cupos => { const l = [], c = cupos.map(x => x.slice());
-    const tomar = (v, fn) => { for (const x of c) { const q = Math.min(v, x[1]); if (q > 0) { fn(x[0], q); x[1] -= q; v -= q; } } };
-    for (const [k, dec] of p.de) {
-      const nombre = nombreP(k), usado = Math.min(dec, Math.max(0, (us[k] || 0) - (f.us[k] || 0))); let movido = dec - usado;
-      tomar(usado, (id, q) => l.push({ ...acomodo(id, id, nombre, q, fecha), src:'repone' }));
-      for (const id of Object.keys(aj)) { if (movido <= 0) break; if (id === p.acc) continue;
-        const v = Math.min(movido, ((aj[id] || {})[k] || 0) - ((f.aj[id] || {})[k] || 0)); if (v <= 0) continue; movido -= v;
+    const tomar = (v, fn) => { for (const x of c) { const q = Math.min(v, x[1]); if (q > 0) { fn(x[0], q); x[1] -= q; v -= q; } } return v; };
+    for (const [k, dec] of p.de) { const nombre = nombreP(k); let falta = dec;
+      /* lo que se fue a otra de tus cuentas sigue siendo suyo; todo lo demás se gastó */
+      for (const id of Object.keys(aj)) { if (falta <= 0) break; if (id === p.acc) continue;
+        const v = Math.min(falta, ((aj[id] || {})[k] || 0) - ((f.aj[id] || {})[k] || 0)); if (v <= 0) continue; falta -= v;
         tomar(v, (otra, q) => { if (id !== otra) l.push(acomodo(id, otra, nombre, q, fecha)); }); }
+      const debe = tomar(falta, (id, q) => l.push({ ...acomodo(id, id, nombre, q, fecha), src:'repone' }));
+      if (debe > 0) l.push({ gastada:true, persona:nombre, v:debe }); /* se guarda como deuda en pausa */
     }
     return l; };
 }
@@ -2829,7 +2839,7 @@ function txBorrar(ids){
   const grps = new Set(S.transactions.filter(x => del.has(x.id) && x.grp).map(x => x.grp));
   S.transactions.forEach(x => { if (x.grp && grps.has(x.grp)) del.add(x.id); });
   const ajena = new Set(S.transactions.filter(x => del.has(x.id) && x.src === 'ajena').map(x => x.id));
-  S.transactions = S.transactions.filter(x => !del.has(x.id) && !(del.has(x.auto) && x.pending && x.type === 'transferencia') && !((x.src === 'dueno' || x.src === 'repone') && del.has(x.lig)) && !(ajena.has(x.auto) && x.src === 'deuda'));
+  S.transactions = S.transactions.filter(x => !del.has(x.id) && !(del.has(x.auto) && x.pending && x.type === 'transferencia') && !((x.src === 'dueno' || x.src === 'repone' || esGastada(x)) && del.has(x.lig)) && !(ajena.has(x.auto) && x.src === 'deuda'));
 }
 function reviewSave(){
   let bad = false;
@@ -5596,7 +5606,12 @@ const deudaClase = it => it.k === 'cobrar' ? 'teDebe' : it.guardo ? 'suya' : 'de
 let DCACHE = null;
 /* devolver tiene dos casos: '*tiene' le devuelve la plata suya que tienes y '*usado' le paga la suya que gastaste (está en Le debes).
    Los dos bajan lo que te dejó; '*suya' es como se guardaba antes */
-const PAGO_CLASE = { tiene:'suya', usado:'suya' };
+const PAGO_CLASE = { tiene:'suya', usado:'suya', gastada:'suya' };
+/* gastaste plata de alguien y aceptaste debérsela (dueno.js): un solo movimiento de En pausa a Por pagar. Baja lo que tienes suyo y queda
+   como deuda en pausa, igual que cualquier otra. Se guarda, no se calcula: Le debes siempre sube justo ese valor (pedido de Yeferson, 28 dic).
+   lig = el gasto que la causó; no sale en Movimientos porque ahí ya está ese gasto */
+const esGastada = t => t.src === 'deuda' && t.auto === '*gastada';
+const gastadaTx = (causa, persona, v, ts) => ({ id:uid(), type:'transferencia', amount:v, date:causa.date, ts, accountId:deudaCrear('pausa').id, toAccountId:deudaCrear('pagar').id, note:causa.note || '', persona, src:'deuda', auto:'*gastada', lig:causa.id });
 function deudasTodas(){
   const P = deudaAcc('pagar'), C = deudaAcc('cobrar'), Z = deudaAcc('pausa'); if (!P && !C && !Z) { DCACHE = null; return []; }
   /* firma de todos los movimientos (fecha, tipo, cuentas, valor, persona…): si algo cambia, se recalcula */
@@ -5611,10 +5626,10 @@ function deudasTodas(){
     const guardo = !!P && t.type === 'transferencia' && t.accountId === P.id && t.src !== 'deuda';
     const k = P && ((t.type === 'gasto' && t.accountId === P.id) || guardo) ? 'pagar'
       : C && t.type === 'transferencia' && t.toAccountId === C.id && t.src !== 'deuda' ? 'cobrar'
-      : Z && t.accountId === Z.id && ((t.type === 'ajuste' && t.amount < 0) || (t.type === 'transferencia' && t.src !== 'deuda')) ? 'pausa' : null;
+      : Z && t.accountId === Z.id && ((t.type === 'ajuste' && t.amount < 0) || (t.type === 'transferencia' && (t.src !== 'deuda' || esGastada(t)))) ? 'pausa' : null;
     if (!k) continue;
     const monto = Math.abs(t.amount), ab = (abonos[t.id] || []).slice(), pagado = ab.reduce((a, x) => a + x.amount, 0);
-    out.push({ t, k, guardo, entro:k === 'pausa' && t.type === 'transferencia', monto, abonos:ab, pagado, falta:Math.max(0, monto - pagado) });
+    out.push({ t, k, guardo, entro:k === 'pausa' && t.type === 'transferencia' && !esGastada(t), usada:esGastada(t), monto, abonos:ab, pagado, falta:Math.max(0, monto - pagado) });
   }
   out.sort((a, b) => a.t.date.localeCompare(b.t.date) || (a.t.ts || 0) - (b.t.ts || 0));
   porPersona.sort((a, b) => a.date.localeCompare(b.date) || (a.ts || 0) - (b.ts || 0));
@@ -5641,7 +5656,7 @@ const deudaSobrantes = () => { deudasTodas(); return DCACHE ? DCACHE.sobra : [];
 const deudaItem = id => deudasTodas().find(x => x.t.id === id) || null;
 /* de qué tipo es un movimiento con persona: debes | suya | teDebe | apartar | debo | presto | guardo | preste (null si no es con persona) */
 function movClase(t, por){
-  if (!t || !t.persona) return null;
+  if (!t || !t.persona || esGastada(t)) return null;
   if (t.lig) return 'apartar';
   if (t.src === 'deuda') { if (t.auto && t.auto[0] === '*') return t.auto === '*usado' ? 'debes' : PAGO_CLASE[t.auto.slice(1)] || t.auto.slice(1); const it = t.auto && (por ? por.get(t.auto) : deudaItem(t.auto)); return it ? deudaClase(it) : null; }
   const P = deudaAcc('pagar'), C = deudaAcc('cobrar'), Z = deudaAcc('pausa');
@@ -5668,7 +5683,7 @@ function ajenaPersonas(){
   for (const it of items) { if (it.k === 'cobrar' && it.t.de) prestamo.set(it.t.id, it); for (const a of it.abonos) (deTx.get(a.id) || deTx.set(a.id, []).get(a.id)).push({ it, v:a.amount }); }
   const guarda = new Map(items.filter(it => it.guardo).map(it => [it.t.id, it]));
   if (!guarda.size) return m;
-  const per = n => { const k = normP(n) || '_'; if (!m.has(k)) m.set(k, { nombre:(n || '').trim(), suya:0, fuera:0, usado:0, acc:{}, usos:[], movs:[], deuda:[], presta:0, mio:0, antes:0 }); return m.get(k); };
+  const per = n => { const k = normP(n) || '_'; if (!m.has(k)) m.set(k, { nombre:(n || '').trim(), suya:0, fuera:0, usado:0, acc:{}, usos:[], movs:[], deuda:[], presta:0, mio:0, antes:0, tot:0 }); return m.get(k); };
   const propia = id => { const a = accById(id); return !!a && !esDeuda(a) && !isCard(a); };
   const bal = {}, held = {}; /* held[cuenta] = Map(clave → valor) */
   const H = id => held[id] || (held[id] = new Map()), totH = id => { let s = 0; for (const v of H(id).values()) s += v; return s; };
@@ -5677,12 +5692,16 @@ function ajenaPersonas(){
      de lo que tenías: así, lo que aceptaste deber nunca desaparece de Le debes por devolverle otra parte.
      Lo que sobre de una devolución se recuerda, para no contar dos veces su plata: si parte estaba prestada, ese préstamo pasa a ser
      tuyo (mio); si la devolución quedó anotada antes de que la recibieras, se descuenta al recibirla (antes) */
-  const quitarPersona = (k, v, id, auto) => { const p = m.get(k);
+  const quitarPersona = (k, v, id, t) => { const p = m.get(k), auto = t.auto;
+    if (auto === '*gastada') { let r = v; for (const u of p.usos) if (u.id === t.lig) { const z = Math.min(r, u.v); u.v -= z; r -= z; } } /* ya es una deuda guardada: no se muestra dos veces */
     const usado = () => { const u = Math.min(v, p.usado); p.usado -= u; v -= u; };
-    if (auto === '*usado') usado();
+    if (auto === '*usado' || auto === '*gastada') usado();
+    /* de sus cuentas solo sale lo que sobra frente a lo que tienes suyo (tot): quitarle más la dejaba como debida otra vez */
+    if (auto === '*usado') { let hay = p.usado + p.presta - p.mio; for (const c in held) hay += held[c].get(k) || 0; v = Math.max(0, Math.min(v, hay - p.tot));
+      for (const c in held) { const q = Math.min(v, (held[c].get(k) || 0), Math.max(0, totH(c) - Math.max(0, bal[c] || 0))); if (q > 0) v -= sacar(c, k, q); } id = null; }
     if (id) v -= sacar(id, k, v);
     for (const c of Object.keys(held).sort((a, b) => (held[b].get(k) || 0) - (held[a].get(k) || 0))) { if (v <= 0) break; v -= sacar(c, k, v); }
-    usado(); const l = Math.max(0, Math.min(v, p.presta - p.mio)); p.mio += l; p.antes += v - l; };
+    usado(); if (auto === '*gastada') return; const l = Math.max(0, Math.min(v, p.presta - p.mio)); p.mio += l; p.antes += v - l; };
   /* su plata pasó de una cuenta a otra. Si es la segunda parte del mismo movimiento (lig), se junta en un solo paso */
   const movio = (t, k, v, de, a) => { const por = t.src === 'repone' || t.lig ? 'pago' : t.src === 'dueno' ? 'acomodo' : 'transf', l = m.get(k).movs, x = t.lig && de && l.find(z => z.id === t.lig && z.a === de && z.v > 0);
     if (x) { const q = Math.min(x.v, v); x.v -= q; l.push({ id:t.id, d:t.date, ts:t.ts || 0, v:q, de:x.de, a, por }); v -= q; }
@@ -5709,13 +5728,13 @@ function ajenaPersonas(){
     const a = t.amount;
     if (t.type === 'transferencia' && t.pending) continue;
     /* acomodo (dueno.js): su plata pasa de una cuenta a otra sin que cambie ningún saldo, o repones la que usaste */
-    if (t.src === 'dueno' || t.src === 'repone') { const falta = acomodar(t, a); if (falta > 0) espera.push([t, falta]); continue; }
+    if (t.src === 'dueno' || t.src === 'repone') { const falta = acomodar(t, a); if (falta > 0 && (t.src === 'dueno' || t.note === NOTA_ACOMODO)) espera.push([t, falta]); continue; } /* apartar no espera: se llevaría una deuda nueva */
     /* transferencia en la que dijiste de quién era la plata que pasabas (Acomodar › La paso en el banco) */
     if (t.type === 'transferencia' && t.de && t.src !== 'deuda' && propia(t.accountId) && propia(t.toAccountId)) { const k = normP(t.de), h0 = H(t.accountId).get(k) || 0, q = Math.min(a, h0); H(t.accountId).set(k, h0 - q);
       bal[t.accountId] = (bal[t.accountId] || 0) - a; bal[t.toAccountId] = (bal[t.toAccountId] || 0) + a; if (q) { const h = H(t.toAccountId); h.set(k, (h.get(k) || 0) + q); if (m.has(k)) movio(t, k, q, t.accountId, t.toAccountId); }
       desborde(t.accountId, t.toAccountId, t); continue; }
     /* recibiste plata de alguien */
-    if (guarda.has(t.id)) { const p = per(t.persona), ya = Math.min(a, p.antes), v = a - ya; p.antes -= ya; bal[t.toAccountId] = (bal[t.toAccountId] || 0) + a;
+    if (guarda.has(t.id)) { const p = per(t.persona), ya = Math.min(a, p.antes), v = a - ya; p.antes -= ya; p.tot += a; bal[t.toAccountId] = (bal[t.toAccountId] || 0) + a;
       if (propia(t.toAccountId)) { const h = H(t.toAccountId), k = normP(p.nombre) || '_'; h.set(k, (h.get(k) || 0) + v); } else p.usado += v; /* entró a una tarjeta: no la tienes, se la debes */
       continue; }
     /* devolviste su plata, o te pagaron un préstamo hecho con plata de otros */
@@ -5725,7 +5744,7 @@ function ajenaPersonas(){
       if (propia(t.toAccountId)) bal[t.toAccountId] = (bal[t.toAccountId] || 0) + a;
       let resto = a;
       for (const { it, v } of partes) {
-        if (it.guardo) { resto -= v; per(it.t.persona); quitarPersona(normP(it.t.persona) || '_', v, t.accountId, t.auto); }
+        if (it.guardo) { resto -= v; per(it.t.persona).tot -= v; quitarPersona(normP(it.t.persona) || '_', v, t.accountId, t); }
         else if (prestamo.has(it.t.id) && propia(t.toAccountId)) { resto -= v; const k = normP(it.t.de), p = per(it.t.de), mio = Math.min(v, p.mio), h = H(t.toAccountId); p.mio -= mio; p.presta -= v; h.set(k, (h.get(k) || 0) + v - mio); }
       }
       if (propia(t.accountId)) desborde(t.accountId, null, t);
@@ -5834,7 +5853,7 @@ function deudaNotasViejas(){
   return cambio;
 }
 /* qué dice cada fila según el caso */
-const deudaVerbo = it => it.k === 'cobrar' ? 'Te debe' : it.guardo ? 'Es suya, la tienes tú' : it.entro ? 'Le debes · te prestó' : it.k === 'pausa' ? 'Le debes · en pausa' : 'Le debes';
+const deudaVerbo = it => it.k === 'cobrar' ? 'Te debe' : it.guardo ? 'Es suya, la tienes tú' : it.entro ? 'Le debes · te prestó' : it.usada ? 'Le debes · usaste su plata' : it.k === 'pausa' ? 'Le debes · en pausa' : 'Le debes';
 const deudaBoton = it => it.k === 'cobrar' ? 'Me pagó' : it.guardo ? 'Devolver' : 'Pagar';
 
 /* ----- un préstamo descuenta del presupuesto del rubro de donde salió (su categoryId apunta al rubro).
@@ -5893,7 +5912,7 @@ function deudaVerSheet(id){
   const h = '<div class="sheet-h"><b id="sheet-title">' + esc(deudaNombre(t)) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     '<section class="card glow" style="padding:16px"><span class="label">' + (falta ? (pagar ? 'Te falta pagar' : 'Te falta recibir') : 'Saldada ✓') + '</span><div class="tile-v num">' + money(falta || monto) + '</div>' +
     '<span class="tile-s">' + (it.guardo ? 'Plata de otra persona' : it.entro ? 'Te prestó y llegó a ' + esc(accShort(t.toAccountId)) + ', deuda' : pagar ? 'Deuda' : 'Préstamo' + (t.de ? ' con plata de ' + esc(t.de) + ',' : '')) + ' de ' + money(monto) + ' del ' + fmtShort(parseISO(t.date)) + (pagado ? ' · abonado ' + money(pagado) : '') + '</span></section>' +
-    '<div><span class="label">Abonos</span>' + (abonos.length ? abonos.map(x => '<div class="set"><div class="t"><b class="num">' + money(x.amount) + '</b><span>' + fmtShort(parseISO(x.date)) + ' · ' + (pagar ? 'desde ' : 'a ') + esc(accShort(pagar ? x.accountId : x.toAccountId)) + '</span></div><button class="pill" data-tx="' + esc(x.id) + '">Editar</button></div>').join('') : '<p class="note" style="padding:0">Aún no hay abonos.</p>') + '</div>' +
+    '<div><span class="label">Abonos</span>' + (abonos.length ? abonos.map(x => esGastada(x) ? '<div class="set"><div class="t"><b class="num">' + money(x.amount) + '</b><span>' + fmtShort(parseISO(x.date)) + ' · la usaste y quedó en Le debes</span></div></div>' : '<div class="set"><div class="t"><b class="num">' + money(x.amount) + '</b><span>' + fmtShort(parseISO(x.date)) + ' · ' + (pagar ? 'desde ' : 'a ') + esc(accShort(pagar ? x.accountId : x.toAccountId)) + '</span></div><button class="pill" data-tx="' + esc(x.id) + '">Editar</button></div>').join('') : '<p class="note" style="padding:0">Aún no hay abonos.</p>') + '</div>' +
     (falta ? '<button class="btn accent block" data-dpay="' + esc(t.id) + '">' + (it.guardo ? 'Registrar que se la devolviste' : pagar ? 'Registrar un pago' : 'Registrar lo que te pagaron') + '</button>' : '') +
     '<p class="note" style="padding:0">Puedes pagar el total o abonar por partes; cada abono queda aquí con su fecha.</p></div>';
   if ($('#sheet').hidden) openSheet(h, 'personas'); else hojaTono('personas').innerHTML = '<div class="grab"></div>' + h;
@@ -6248,10 +6267,20 @@ const detDatos = l => l.filter(x => x && x[1]).map(([n, v]) => dato(n, esc(v))).
 const detMovio = x => detDatos([['Fecha', detFecha(x.d, x.ts)], ['Estaba en', x.de && accById(x.de) ? accShort(x.de) : ''], ['Quedó en', x.a.map(id => accShort(id)).join(' y ')],
   ['Por qué', { pago:'Pagaste algo con tu plata', acomodo:'La acomodaste', transf:'Pasaste plata entre cuentas' }[x.por]], ['Lo que tienes suyo', 'No cambió']]);
 /* la gastaste: en qué, de dónde salió y cuánto falta */
-function detUsada(it){
-  const t = it.t.id && S.transactions.find(x => x.id === it.t.id), u = ajenaPersonas().get(normP(it.t.persona) || '_'), acc = u && (u.deuda.find(x => x.id === it.t.id) || {}).acc;
-  return detDatos([['Fecha', detFecha(it.t.date, it.t.ts)], ['Categoría', t && t.type === 'gasto' ? catPath(t.categoryId) : ''], ['Salió de', acc ? accShort(acc) : ''], t && t.amount !== it.monto && ['Pago completo', money(t.amount)],
-    ['Te falta pagarle', it.falta ? money(it.falta) : 'Nada, ya quedó']]) + (t ? '<button type="button" class="pill" data-tx="' + esc(t.id) + '">Ver el movimiento</button>' : '');
+function detUsada(it, p){
+  const id = it.t.lig || it.t.id, t = id && S.transactions.find(x => x.id === id);
+  /* registrado antes de guardarse como deuda (28 dic): si el cálculo no lo suma completo, se pasa a Le debes con un toque */
+  const suelta = it.k === 'usado' && t && it.falta < it.monto && p.items.reduce((s, x) => s + (x.guardo ? x.falta : 0), 0) > 0;
+  return detDatos([['Fecha', detFecha(it.t.date, t ? t.ts : it.t.ts)], ['Categoría', t && t.type === 'gasto' ? catPath(t.categoryId) : ''], ['Salió de', t && accById(t.accountId) ? accShort(t.accountId) : ''], t && t.amount !== it.monto && ['Pago completo', money(t.amount)],
+    it.pagado && ['Ya le pagaste', money(it.pagado)], ['Te falta pagarle', it.falta ? money(it.falta) : 'Nada']]) + (suelta ? '<button type="button" class="pill" data-aledebo="' + esc(p.key + '|' + it.monto + '|' + id) + '">Sumarlo a Le debes</button> ' : '') + (t ? detBtn(t.id, 'Ver el gasto') : '');
+}
+const detBtn = (id, t, k) => '<button type="button" class="pill" data-' + (k || 'tx') + '="' + esc(id) + '">' + t + '</button> ';
+/* lo que dejó, lo que le debes o lo que le prestaste: cuánto se ha pagado y cuánto falta */
+function detItem(it){
+  const t = it.t, uso = it.abonos.filter(esGastada).reduce((s, a) => s + a.amount, 0), pago = it.pagado - uso;
+  return detDatos([['Fecha', detFecha(t.date, t.ts)], [it.guardo || it.entro ? 'Llegó a' : 'Salió de', it.guardo || it.entro ? accShort(t.toAccountId) : it.k === 'cobrar' ? accShort(t.accountId) : ''], ['Categoría', t.type === 'gasto' ? catPath(t.categoryId) : ''],
+    pago > 0 && [it.k === 'cobrar' ? 'Ya te pagó' : it.guardo ? 'Ya le devolviste' : 'Ya le pagaste', money(pago)], uso > 0 && ['Usaste', money(uso)], [it.k === 'cobrar' ? 'Te falta recibir' : it.guardo ? 'Todavía tienes' : 'Te falta pagarle', it.falta ? money(it.falta) : 'Nada']]) +
+    detBtn(t.id, 'Editar') + (it.abonos.length ? detBtn(t.id, 'Ver abonos', 'dver') : '');
 }
 /* ----- hoja de una persona: totales, acciones e historial ----- */
 let PS = null;
@@ -6261,13 +6290,16 @@ function personaSheet(key){
   const accion = (k, txt) => p[k] ? '<button class="btn accent block" type="button" data-ppagar="' + k + '">' + txt + ' · ' + money(p[k]) + '</button>' : '';
   const ev = [];
   for (const it of p.items) {
-    if (it.usada) { ev.push({ d:it.t.date, ts:it.t.ts, id:it.t.id, tx:true, v:it.monto, sube:true, txt:it.t.note || 'Usaste su plata', nota:it.t.note ? 'Le quedaste debiendo · usaste su plata' : 'Le quedaste debiendo', c:'gas', det:detUsada(it) }); continue; }
-    ev.push({ d:it.t.date, ts:it.t.ts || 0, id:it.t.id, v:it.monto, sube:true, kind:1, c:{ teDebe:'pos', suya:'per', debes:'gas' }[deudaClase(it)], txt:it.k === 'cobrar' ? 'Le prestaste' + (it.t.de ? ' plata de ' + it.t.de : '') : it.guardo && it.t.lig ? 'Apartaste para pagarle' + (it.t.toAccountId ? ' en ' + accShort(it.t.toAccountId) : '') : it.guardo ? 'Te dejó su plata' + (it.t.toAccountId ? ' en ' + accShort(it.t.toAccountId) : '') : it.entro ? 'Te prestó en ' + accShort(it.t.toAccountId) : it.k === 'pausa' ? 'Le quedaste debiendo' : 'Pagó por ti', nota:it.t.note || '' });
-    for (const a of it.abonos) { if (a.lig) continue; /* el apartado ya sale como una sola línea (la de su plata) */ const ya = ev.find(e => e.tx && e.id === a.id); if (ya) { ya.v += a.amount; continue; } ev.push({ d:a.date, ts:a.ts || 0, id:a.id, tx:true, v:a.amount, sube:false, c:'', txt:a.note || (it.k === 'cobrar' ? 'Te pagó' : it.guardo && a.auto !== '*usado' ? 'Le devolviste' : 'Le pagaste'), nota:(it.k === 'cobrar' ? 'Te pagó · ' : it.guardo && a.auto !== '*usado' ? 'Le devolviste · ' : 'Le pagaste · ') + accShort(it.k === 'cobrar' ? a.toAccountId : a.accountId) }); }
+    const causa = it.usada && S.transactions.find(x => x.id === (it.t.lig || it.t.id));
+    if (it.usada) { const n = (causa && causa.note) || it.t.note; ev.push({ d:it.t.date, ts:it.t.ts || 0, v:it.monto, sube:true, txt:n || 'Usaste su plata', nota:'Le quedaste debiendo' + (n ? ' · usaste su plata' : ''), c:'gas', det:detUsada(it, p) }); }
+    else ev.push({ d:it.t.date, ts:it.t.ts || 0, v:it.monto, sube:true, kind:1, det:detItem(it), c:{ teDebe:'pos', suya:'per', debes:'gas' }[deudaClase(it)], txt:it.k === 'cobrar' ? 'Le prestaste' + (it.t.de ? ' plata de ' + it.t.de : '') : it.guardo && it.t.lig ? 'Apartaste para pagarle' + (it.t.toAccountId ? ' en ' + accShort(it.t.toAccountId) : '') : it.guardo ? 'Te dejó su plata' + (it.t.toAccountId ? ' en ' + accShort(it.t.toAccountId) : '') : it.entro ? 'Te prestó en ' + accShort(it.t.toAccountId) : it.k === 'pausa' ? 'Le quedaste debiendo' : 'Pagó por ti', nota:it.t.note || '' });
+    for (const a of it.abonos) { if (a.lig) continue; /* lo apartado y lo usado ya salen como una sola línea */ const ya = ev.find(e => e.pago === a.id); if (ya) { ya.v += a.amount; continue; }
+      const que = it.k === 'cobrar' ? 'Te pagó' : it.guardo && a.auto !== '*usado' ? 'Le devolviste' : 'Le pagaste', cta = accShort(it.k === 'cobrar' ? a.toAccountId : a.accountId);
+      ev.push({ d:a.date, ts:a.ts || 0, pago:a.id, v:a.amount, sube:false, c:'', txt:a.note || que, nota:que + ' · ' + cta, det:detDatos([['Fecha', detFecha(a.date, a.ts)], [it.k === 'cobrar' ? 'Llegó a' : 'Salió de', cta]]) + detBtn(a.id, 'Editar') }); }
   }
   /* préstamos hechos con su plata: siguen siendo suyos, pero los tiene otra persona */
   for (const it of deudasTodas()) if (it.k === 'cobrar' && it.t.de && normP(it.t.de) === p.key)
-    ev.push({ d:it.t.date, ts:it.t.ts || 0, id:it.t.id, v:it.monto, sube:true, c:'', txt:'Prestaste de su plata' + (it.t.persona ? ' a ' + it.t.persona : ''), nota:it.falta ? 'faltan ' + money(it.falta) : 'ya te pagaron' });
+    ev.push({ d:it.t.date, ts:it.t.ts || 0, v:it.monto, sube:true, c:'', det:detItem(it), txt:'Prestaste de su plata' + (it.t.persona ? ' a ' + it.t.persona : ''), nota:it.falta ? 'faltan ' + money(it.falta) : 'ya te pagaron' });
   const AP = ajenaPersonas().get(p.key);
   /* cuando su plata cambió de cuenta: una sola línea, sin el gasto que lo causó (ese fue con tu plata y va en tu historial) */
   if (AP) { const l = AP.movs.filter(x => !x.ap).sort((x, y) => x.ts - y.ts), g = [];
@@ -6288,8 +6320,7 @@ function personaSheet(key){
     '</section>' + personaAgregar(p) + (donde ? '<div><span class="label">Dónde está su plata</span>' + donde + '</div>' : '') +
     accion('debes', 'Pagarle') + (p.debes ? '<button class="btn ghost block" type="button" data-ppagar="apartar">Apartar para pagarle · ' + money(p.debes) + '</button><p class="note" style="padding:0;margin:-6px 0 0">Usa tu plata de una cuenta, pero se queda ahí: pasa a ser suya y baja lo que le debes.</p>' : '') + accion('suya', 'Devolverle su plata') + accion('teDebe', 'Registrar que te pagó') +
     (p.key !== '_' ? '<button class="btn ghost block" type="button" data-buscar="persona:' + esc(p.key) + '">Ver todos sus movimientos</button>' : '') +
-    '<div><span class="label">Historial</span>' + ev.map(x => x.det ? '<details class="pdet"><summary class="set deuda"><span class="t"><b>' + esc(x.txt) + '</b><span>' + fmtShort(parseISO(x.d)) + ' · ' + esc(x.nota) + '</span></span><span class="num ' + x.c + '">' + money(x.v) + '</span></summary><div class="pdet-d">' + x.det + '</div></details>'
-      : '<button class="set deuda" type="button" ' + (x.tx ? 'data-tx' : 'data-dver') + '="' + esc(x.id) + '"><span class="t"><b>' + esc(x.txt) + '</b><span>' + fmtShort(parseISO(x.d)) + (x.nota ? ' · ' + esc(x.nota) : '') + '</span></span><span class="num ' + x.c + '">' + (x.sube ? '' : '<i class="pos">✓</i> ') + money(x.v) + '</span></button>').join('') + '</div></div>';
+    '<div><span class="label">Historial</span>' + ev.map(x => '<details class="pdet"><summary class="set deuda"><span class="t"><b>' + esc(x.txt) + '</b><span>' + fmtShort(parseISO(x.d)) + (x.nota ? ' · ' + esc(x.nota) : '') + '</span></span><span class="num ' + x.c + '">' + (x.sube === false ? '<i class="pos">✓</i> ' : '') + money(x.v) + '</span></summary><div class="pdet-d">' + x.det + '</div></details>').join('') + '</div></div>';
   if ($('#sheet').hidden) openSheet(h, 'personas'); else hojaTono('personas').innerHTML = '<div class="grab"></div>' + h;
 }
 
@@ -6313,15 +6344,15 @@ function personaPagoAplicar(key, k, v, acc, fecha, nota){
   const ap = k === 'apartar', K = ap ? 'debes' : k, p = personasLista().find(x => x.key === key);
   if (!p) return { err:'No encontré a esa persona.' };
   if (!v) return { err:'Escribe el valor.' }; /* al devolver de más, el resto paga la suya que gastaste */
-  const gastada = p.items.reduce((s, x) => s + (x.usada ? x.falta : 0), 0), tope = p[K] + (k === 'suya' ? gastada : 0);
+  const deUso = f => p.items.reduce((s, x) => s + (x.usada && f(x) ? x.falta : 0), 0), gastada = deUso(() => true), tope = p[K] + (k === 'suya' ? gastada : 0);
   if (v > tope) return { err:'Es más del total (' + money(tope) + ').' }; if (!accById(acc)) return { err:'Elige la cuenta.' };
   if (ap) { const b = balances(), propia = (b[acc] || 0) - ((ajenaPorCuenta()[acc] || {}).v || 0);
     if (v > propia) return { err:'En ' + accShort(acc) + ' solo tienes ' + money(Math.max(0, propia)) + ' tuyos (el resto es de otras personas). Elige otra cuenta, o acomoda la plata primero (Personas › Acomodar).' }; }
   /* un solo movimiento por pago (auto '*clase'): Caudal lo reparte por dentro entre sus deudas, de la más vieja a la más nueva.
      Solo si lo que le debes está en dos cuentas de deuda distintas (Por pagar y En pausa) quedan dos movimientos, uno por cada una. */
-  let resta = k === 'suya' ? Math.min(v, p.suya) : v, n = 0, usada = v - resta; const ahora = Date.now(), dia = fecha || iso(new Date()), porCuenta = new Map();
+  let resta = k === 'suya' ? Math.min(v, p.suya) : v, n = 0, usada = Math.min(v - resta, deUso(x => x.k === 'usado')); const enPausa = v - resta - usada, ahora = Date.now(), dia = fecha || iso(new Date()), porCuenta = new Map();
   for (const it of p.items.filter(x => x.falta && DEU_KIND[K](x)).sort((a, b) => a.t.date.localeCompare(b.t.date) || (a.t.ts || 0) - (b.t.ts || 0))) {
-    if (resta <= 0) break; const parte = Math.min(resta, it.falta); resta -= parte; if (it.usada) { usada += parte; continue; } const D = deudaAcc(it.k);
+    if (resta <= 0) break; const parte = Math.min(resta, it.falta); resta -= parte; if (it.k === 'usado') { usada += parte; continue; } const D = deudaAcc(it.k);
     porCuenta.set(D.id, (porCuenta.get(D.id) || 0) + parte);
   }
   const falta = Math.max(0, p[K] - v);
@@ -6336,6 +6367,7 @@ function personaPagoAplicar(key, k, v, acc, fecha, nota){
     return { key, msg:'Apartado ' + money(v) + ' para ' + p.nombre + (falta ? ' · le debes ' + money(falta) : ' · saldada') }; }
   for (const [D, monto] of porCuenta) S.transactions.push({ id:uid(), type:'transferencia', amount:monto, date:dia, ts:ahora + n++,
     accountId:k === 'teDebe' ? D : acc, toAccountId:k === 'teDebe' ? acc : D, note:nota, src:'deuda', auto:k === 'suya' ? '*tiene' : '*' + k, persona:p.nombre });
+  if (enPausa) S.transactions.push({ id:uid(), type:'transferencia', amount:enPausa, date:dia, ts:ahora + n++, accountId:acc, toAccountId:deudaAcc('pausa').id, note:nota, src:'deuda', auto:'*debes', persona:p.nombre });
   if (usada) S.transactions.push({ id:uid(), type:'transferencia', amount:usada, date:dia, ts:ahora + n++, accountId:acc, toAccountId:deudaCrear('pagar').id, note:nota, src:'deuda', auto:'*usado', persona:p.nombre });
   return { key, msg:falta ? 'Abono registrado · faltan ' + money(falta) : k === 'teDebe' ? p.nombre + ' te pagó todo' : k === 'suya' ? 'Le devolviste todo a ' + p.nombre : 'Le pagaste todo a ' + p.nombre };
 }
@@ -6354,6 +6386,9 @@ function personaPagar(k){
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
+  if (d.aledebo) { e.stopPropagation(); const [key, v, id] = d.aledebo.split('|'), p = personasLista().find(x => x.key === key), t = S.transactions.find(x => x.id === id); if (!p || !t) return;
+    const x = Math.min(+v, p.items.reduce((s, i) => s + (i.guardo ? i.falta : 0), 0)); if (x <= 0) return;
+    S.transactions.push(gastadaTx(t, p.nombre, x, Math.max(Date.now(), (t.ts || 0) + 1))); sortTx(S); save(); render(); const y = $('#sheet').scrollTop; personaSheet(key); $('#sheet').scrollTop = y; return toast(money(x) + ' quedaron en lo que le debes a ' + p.nombre + '.', 3500, 'sale'); }
   if (d.persona) { e.stopPropagation(); PP = null; return personaSheet(d.persona); }
   if (d.pnueva && PS) { e.stopPropagation(); const p = personasLista().find(x => x.key === PS.key); deudaNuevaSheet(); DN.tipo = d.pnueva; DN.persona = p ? p.nombre : ''; return deudaNuevaDraw(); }
   if (d.persver) { e.stopPropagation(); return personasVerSheet(d.persver); }
@@ -8256,7 +8291,7 @@ document.addEventListener('visibilitychange', () => {
 /* Hoja de registro: nuevo o editar gasto, ingreso, transferencia o ajuste; gasto dividido. */
 let F = null, LOCKY = 0, SHEET_T = null; /* SHEET_T: espera para esconder la hoja al cerrarla */
 /* pone el color de la sección en la hoja (data-tono) y devuelve la hoja, para repintarla sin cerrarla */
-function hojaTono(t){ const sh = $('#sheet'); sh.dataset.tono = t || 'marca'; HOJA = null; HOJA_N++; return sh; }
+function hojaTono(t){ const sh = $('#sheet'); sh.dataset.tono = t || 'marca'; HOJA = null; HOJA_N++; hojaEntra(); return sh; }
 /* cada llamada dice de qué sección es la hoja; sin decirlo, usa el color de la pantalla donde está */
 function openSheet(html, tono){
   /* si una hoja se cerró hace un instante, su espera ya no debe esconder la que se abre ahora (dejaba la pantalla bloqueada) */
@@ -8276,11 +8311,7 @@ function closeSheet(){
      lo que se ve bajar es una copia sin ids ni toques que se borra sola */
   const sh = $('#sheet'), sc = $('#scrim');
   clearTimeout(SHEET_T);
-  if (!sh.hidden && sh.classList.contains('on')) {
-    const fx = sh.cloneNode(true), y = sh.scrollTop; fx.removeAttribute('id'); fx.setAttribute('aria-hidden', 'true'); fx.classList.add('sheet-out');
-    fx.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
-    sh.after(fx); fx.scrollTop = y; requestAnimationFrame(() => fx.classList.remove('on')); setTimeout(() => fx.remove(), 340);
-  }
+  hojaBaja();
   sh.hidden = true; sh.innerHTML = ''; sh.className = 'sheet'; sc.classList.remove('on');
   SHEET_T = setTimeout(() => { SHEET_T = null; if (sh.hidden) sc.hidden = true; }, 260);
   if (document.body.classList.contains('lock')) { document.body.classList.remove('lock'); document.body.style.top = ''; window.scrollTo(0, LOCKY); }
@@ -9213,33 +9244,46 @@ setTimeout(lanzarAccion, 500);
 /* Volver a la ventana anterior (pedido de Yeferson, 28 dic): si desde una ventana de consulta (una persona, una cuenta, una
    categoría, un día, una búsqueda…) se abre un movimiento o un pago, al cerrarlo, guardarlo o borrarlo se vuelve a esa misma
    ventana, ya actualizada, en el punto donde estaba y con lo que estaba desplegado. Nunca se cierra lo que se estaba revisando.
+   La nueva sale desde abajo encima de la anterior, que se queda quieta y oscurecida detrás: la pantalla nunca cambia (28 dic).
+   Lo que queda detrás es una copia sin ids ni toques (.hojabajo); la hoja real siempre es una sola (#sheet).
    HOJA es la ventana de consulta que se ve; PILA, las que esperan debajo. Al cambiar de sección se olvidan todas. */
-let HOJA = null, PILA = [], HOJA_N = 0;
+let HOJA = null, PILA = [], HOJA_N = 0, HOJA_NUEVA = false;
+/* copia quieta de la hoja que se ve */
+function hojaCopia(cls){ const sh = $('#sheet'), c = sh.cloneNode(true); c.removeAttribute('id'); c.setAttribute('aria-hidden', 'true'); c.inert = true; c.classList.add(cls); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+  if (cls === 'hojasale') sh.after(c); else sh.before(c); c.scrollTop = sh.scrollTop; return c; }
+/* lo que se ve bajar al cerrar una hoja */
+function hojaBaja(){ const sh = $('#sheet'); if (sh.hidden || !sh.classList.contains('on')) return; const fx = hojaCopia('hojasale'); requestAnimationFrame(() => fx.classList.remove('on')); setTimeout(() => fx.remove(), 340); }
+/* la hoja que se dibuja encima de otra entra desde abajo */
+function hojaEntra(){ if (!HOJA_NUEVA) return; HOJA_NUEVA = false; const sh = $('#sheet'); if (sh.hidden) return;
+  sh.style.transition = 'none'; sh.classList.remove('on'); void sh.offsetWidth; sh.style.transition = ''; sh.scrollTop = 0; requestAnimationFrame(() => requestAnimationFrame(() => { if (!sh.hidden) sh.classList.add('on'); })); }
+const pilaSuelta = l => l.forEach(v => v.bajo && v.bajo.remove());
+function pilaFuera(){ pilaSuelta(PILA); PILA = []; }
 const VUELVE = '[data-tx],[data-dver],[data-dpay],[data-accsheet],[data-accedit],[data-persona],[data-perspagar],[data-ppagar],[data-pnueva],[data-dnueva],[data-acomodar],[data-buscar],[data-cid],[data-cs],[data-cated],[data-dayadd]';
 const hojaDet = () => [...$('#sheet').querySelectorAll('details')].map(d => d.open);
 function hojaComo(v){ const sh = $('#sheet'); [...sh.querySelectorAll('details')].forEach((d, i) => { if (v.det[i]) d.open = true; }); sh.scrollTop = v.y; }
 /* una ventana de consulta sabe volver a abrirse: clave la identifica y estado() guarda lo que se estaba viendo */
 function hojaVuelve(clave, abre, estado){
-  const i = PILA.findIndex(x => x.clave === clave); let v = null; if (i >= 0) { v = PILA[i]; PILA.length = i; } /* se volvió a ella por otro camino (p. ej. al pagar) */
+  const i = PILA.findIndex(x => x.clave === clave); let v = null; if (i >= 0) { v = PILA[i]; pilaSuelta(PILA.slice(i)); PILA.length = i; } /* se volvió a ella por otro camino (p. ej. al pagar) */
   HOJA = { clave, abre, estado }; if (v) hojaComo(v);
 }
-const conVuelta = (nombre, f, clave, estado) => { const abre = (...a) => { const r = f(...a); if (!$('#sheet').hidden) hojaVuelve(nombre + ':' + (clave ? clave(a) : a.join('|')), x => abre(...(x || a)), estado); return r; }; return abre; };
+const conVuelta = (nombre, f, clave, estado) => { const abre = (...a) => { const k = nombre + ':' + (clave ? clave(a) : a.join('|')); if (PILA.some(x => x.clave === k)) hojaBaja(); /* se guardó y vuelve a la de atrás */
+  const r = f(...a); if (!$('#sheet').hidden) hojaVuelve(k, x => abre(...(x || a)), estado); return r; }; return abre; };
 personaSheet = conVuelta('persona', personaSheet); personasVerSheet = conVuelta('personas', personasVerSheet); deudaVerSheet = conVuelta('deuda', deudaVerSheet);
 catSheet = conVuelta('cat', catSheet); daySheet = conVuelta('dia', daySheet); catsSheet = conVuelta('cats', catsSheet); mesSheet = conVuelta('mes', mesSheet); cuentasVerSheet = conVuelta('cuentas', cuentasVerSheet);
 accSheet = conVuelta('cuenta', accSheet, a => a[0], () => [CQ && CQ.id, CQ ? CQ.real : null]);
 buscarSheet = conVuelta('buscar', buscarSheet, () => '', () => [{ ...BQ }]);
 window.addEventListener('click', e => {
   const el = HOJA && e.target.closest && e.target.closest(VUELVE); if (!el || !el.closest('#sheet')) return;
-  const h = HOJA, n = HOJA_N, v = { clave:h.clave, abre:h.abre, e:h.estado && h.estado(), y:$('#sheet').scrollTop, det:hojaDet() }; PILA.push(v); HOJA = null;
+  const h = HOJA, n = HOJA_N, v = { clave:h.clave, abre:h.abre, e:h.estado && h.estado(), y:$('#sheet').scrollTop, det:hojaDet(), bajo:hojaCopia('hojabajo') }; PILA.push(v); HOJA = null; HOJA_NUEVA = true;
   /* si el botón no abrió nada, todo sigue como estaba */
-  setTimeout(() => { if (HOJA_N === n && !$('#sheet').hidden && PILA[PILA.length - 1] === v) { PILA.pop(); HOJA = h; } }, 0);
+  setTimeout(() => { HOJA_NUEVA = false; if (HOJA_N === n && !$('#sheet').hidden && PILA[PILA.length - 1] === v) { PILA.pop(); v.bajo.remove(); HOJA = h; } }, 0);
 }, true);
 /* la llama closeSheet: espera a que termine lo que la cerró (guardar, borrar) y, si no se abrió otra, vuelve */
 function hojaVolver(){
   HOJA = null; if (!PILA.length) return;
-  queueMicrotask(() => { const sh = $('#sheet'), sc = $('#scrim'); if (!sh.hidden || !PILA.length) return; const v = PILA.pop(); v.abre(v.e); if (sh.hidden) return;
+  queueMicrotask(() => { const sh = $('#sheet'), sc = $('#scrim'); if (!sh.hidden || !PILA.length) return; const v = PILA.pop(); v.abre(v.e); v.bajo.remove(); if (sh.hidden) return;
     /* aparece de una vez debajo de la que baja, sin animación */
-    sh.style.transform = ''; sh.style.transition = sc.style.transition = 'none'; sh.classList.add('on'); sc.classList.add('on'); hojaComo(v); void sh.offsetWidth; sh.style.transition = sc.style.transition = ''; });
+    sh.style.transform = ''; sh.style.transition = sc.style.transition = 'none'; sh.classList.add('on', 'hojavuelve'); sc.classList.add('on'); hojaComo(v); void sh.offsetWidth; sh.style.transition = sc.style.transition = ''; });
 }
 
 /* Eventos generales, navegación, privacidad y arranque de la app. */
@@ -9267,7 +9311,7 @@ new MutationObserver(ms => { if (!privOn()) return; for (const m of ms) { if (m.
   .observe(document.body, { childList:true, subtree:true, characterData:true });
 document.addEventListener('click', e => { const b = e.target.closest('#eyebtn'); if (!b) return; e.stopPropagation(); const on = !privOn(); document.body.classList.toggle('priv', on); try { localStorage.setItem('caudal.priv', on ? '1' : '0'); } catch (_) {} eyeSync(); render(); if (on) maskNode(document.body); const sh = document.getElementById('sheet'); if (!on && sh && !sh.hidden) closeSheet(); }, true);
 function go(v, sec){
-  const from = ui.view; PILA = [];
+  const from = ui.view; pilaFuera();
   if (v === 'ajustes') { ui.setSec = sec || null; ui.setQ = '';
     if (from !== 'ajustes') { ui.ajFrom = from; navPush('aj'); if (sec) navPush('sec'); } else navTo(Math.min(NAVH.depth, sec ? 2 : 1)); }
   else if (from === 'ajustes') navTo(0);
@@ -9366,6 +9410,7 @@ document.addEventListener('click', e => {
     /* una deuda con abonos no se borra sola: los abonos quedarían sin deuda y Personas dejaría de cuadrar */
     { const id = F.id, it = id && deudaItem(id); if (it && it.abonos.length) { ui.delArm = false; closeSheet(); render(); setTimeout(() => deudaVerSheet(id), 300);
       return toast('Esta deuda tiene abonos por ' + money(it.pagado) + '. Elimínalos primero, desde aquí.', 4500); } }
+    if (S.transactions.some(t => t.lig === F.id && gastadaPaga(t))) { ui.delArm = false; return toast(GASTADA_PAGA, 5000, 'avisos'); }
     txBorrar([F.id]); save(); const ret = CQ_RET; closeSheet(); render(); if (ret) setTimeout(ret, 300); return toast('Movimiento eliminado'); }
 });
 $('#scrim').addEventListener('click', closeSheet);

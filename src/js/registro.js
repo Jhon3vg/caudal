@@ -1,7 +1,7 @@
 /* Hoja de registro: nuevo o editar gasto, ingreso, transferencia o ajuste; gasto dividido. */
 let F = null, LOCKY = 0, SHEET_T = null; /* SHEET_T: espera para esconder la hoja al cerrarla */
 /* pone el color de la sección en la hoja (data-tono) y devuelve la hoja, para repintarla sin cerrarla */
-function hojaTono(t){ const sh = $('#sheet'); sh.dataset.tono = t || 'marca'; HOJA = null; HOJA_N++; return sh; }
+function hojaTono(t){ const sh = $('#sheet'); sh.dataset.tono = t || 'marca'; HOJA = null; HOJA_N++; hojaEntra(); return sh; }
 /* cada llamada dice de qué sección es la hoja; sin decirlo, usa el color de la pantalla donde está */
 function openSheet(html, tono){
   /* si una hoja se cerró hace un instante, su espera ya no debe esconder la que se abre ahora (dejaba la pantalla bloqueada) */
@@ -21,11 +21,7 @@ function closeSheet(){
      lo que se ve bajar es una copia sin ids ni toques que se borra sola */
   const sh = $('#sheet'), sc = $('#scrim');
   clearTimeout(SHEET_T);
-  if (!sh.hidden && sh.classList.contains('on')) {
-    const fx = sh.cloneNode(true), y = sh.scrollTop; fx.removeAttribute('id'); fx.setAttribute('aria-hidden', 'true'); fx.classList.add('sheet-out');
-    fx.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
-    sh.after(fx); fx.scrollTop = y; requestAnimationFrame(() => fx.classList.remove('on')); setTimeout(() => fx.remove(), 340);
-  }
+  hojaBaja();
   sh.hidden = true; sh.innerHTML = ''; sh.className = 'sheet'; sc.classList.remove('on');
   SHEET_T = setTimeout(() => { SHEET_T = null; if (sh.hidden) sc.hidden = true; }, 260);
   if (document.body.classList.contains('lock')) { document.body.classList.remove('lock'); document.body.style.top = ''; window.scrollTo(0, LOCKY); }
