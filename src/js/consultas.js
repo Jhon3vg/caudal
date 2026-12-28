@@ -57,7 +57,7 @@ function dailyExp(p, budgeted){
   a.counts = c; return a;
 }
 const cum = a => { let s = 0; return a.map(v => (s += v)); };
-const short = v => { const a = Math.abs(v); return a >= 1e6 ? (v / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace('.', ',') + ' M' : a >= 1e3 ? Math.round(v / 1e3) + ' mil' : String(Math.round(v)); };
+const short = v => { const a = Math.abs(v); return a >= 1e6 ? (v / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace('.', ',') + ' M' : a >= 1e3 ? Math.round(v / 1e3) + ' mil' : a >= 500 ? '1 mil' : String(Math.round(v)); };
 function niceStep(x){ const e = Math.pow(10, Math.floor(Math.log10(x || 1))); const f = x / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e; }
 const longDate = d => DIAL[d.getDay()] + ' ' + d.getDate() + ' de ' + MESL[d.getMonth()];
 const userName = () => (S.settings && S.settings.name) || '';

@@ -111,8 +111,8 @@ input,select,textarea{font:inherit;color:inherit}
 .menubtn{border-radius:50%;background:var(--surface-2)}
 .menubtn[data-on]{background:var(--main);color:var(--on-c)}
 .cloudst,.eyetop{color:var(--muted)}
-.cloudst{width:32px}
-.cloudst .mark{width:25px;height:22px}
+.cloudst{width:30px}
+.cloudst .mark{width:21px;height:18px}
 .cloudst[data-st="ok"]{color:var(--pos)}
 .cloudst[data-st="subiendo"],.cloudst[data-st="pendiente"],.cloudst[data-st="vacio"]{color:var(--warn)}
 .cloudst[data-st="error"],.cloudst[data-st="offline"]{color:var(--neg)}
@@ -1043,9 +1043,9 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-f.tarjetas{grid-template-columns:repeat(auto-fit,minmax(400px,1fr))}
   /* una tarjeta manda el alto y la lista de al lado se acomoda a ella, con Ver más */
   .tb-f.movs.n1{--h:640px}
-  .tb-f:is(.movs.n2,.dias):not(.abierta){height:auto}
+  .tb-f.dias,.tb-f.movs.n2:not(.abierta){height:auto}
   .tb-f.movs.n2{min-height:560px}
-  .tb-f:not(.abierta):is(.movs.n2,.dias)>:is(#movs,.caros){height:0;min-height:100%}
+  .tb-f.movs.n2:not(.abierta)>#movs{height:0;min-height:100%}
   /* lo que no cabe queda tras "Ver más" (tbAjustar); al abrirla la fila crece y sus tarjetas siguen parejas */
   .tb-no{display:none!important}
   .tb-mas{position:absolute;left:22px;right:22px;bottom:16px;height:36px;border-radius:999px;background:var(--surface-2);font-size:12.5px;font-weight:500}
@@ -1142,16 +1142,34 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-c span,.tb-c small{font-size:12.5px}
   .tb-par{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px}
   .tb-col{display:flex;flex-direction:column;gap:14px}
-  /* las cuentas llenan cada fila: la última se estira si no completa */
-  .tb-ctas{display:flex;flex-wrap:wrap;gap:16px}
-  .tb-cta{flex:1 1 calc((100% - (var(--n) - 1)*16px)/var(--n) - 1px);min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 12px;align-items:baseline;padding:38px 20px 18px;transition:transform .15s}
-  .tb-cta:hover{transform:translateY(-3px)}
   .tb-par .xt td,.tb-par .xt th{padding-inline:6px}
+  /* Cuentas: la pila de carpetas en tonos de su morado y, al lado, la abierta con sus movimientos */
+  .tb-cc{display:grid;grid-template-columns:minmax(280px,4fr) minmax(0,8fr);gap:18px;align-items:stretch}
+  .tb-pila{display:flex;flex-direction:column}
+  .tb-cta{--c:color-mix(in srgb,var(--lila) calc(24% + var(--i)*11%),#101012);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:baseline;width:100%;padding:30px 20px 36px;color:var(--ink);transition:transform .18s}
+  .tb-cta+.tb-cta{margin-top:-20px}
+  .tb-cta:last-child{padding-bottom:20px}
+  .tb-cta:hover{transform:translateX(6px)}
+  /* la elegida se une con su contenido: una sola pieza. Su saldo pasa adentro, en grande */
+  .tb-cta[aria-pressed="true"]{--c:var(--lila);color:var(--on-c);transform:none}
+  .tb-cta[aria-pressed="true"]::after{right:-64px}
+  .tb-cta[aria-pressed="true"]>:is(.num,.tb-pie){visibility:hidden}
+  .tb-cta[aria-pressed="true"] .ctan{align-self:center;grid-row:1/3;font-size:18px}
   .tb-cta .ctan{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600}
-  .tb-cta>.num{font-size:21px;font-weight:600}
+  .tb-cta>.num{font-size:19px;font-weight:600}
   .tb-cta .num.neg{color:var(--neg)}
   .tb-pie{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--muted)}
-  .sheet .cta.front{display:flex;flex-direction:column;gap:12px;padding:32px 18px 18px}
+  .tb-panel{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px;margin-top:18px;padding:16px 16px 16px 26px;border-radius:26px;background:var(--lila)}
+  .tb-panel.entra>*{animation:ctalado .3s cubic-bezier(.2,.8,.2,1)}
+  @keyframes ctalado{from{opacity:0;transform:translateX(-22px)}}
+  .tb-det{position:sticky;top:84px;align-self:start;display:flex;flex-direction:column;gap:14px;padding:12px 0}
+  .tb-det .ctat{margin:0}
+  .tb-det .ctab{padding-top:8px}
+  .tb-det .ctab .btn{padding-inline:12px;white-space:nowrap}
+  .tb-ult{--ink:#fff;--muted:#A3A3A3;--faint:#8A8A8A;--line:rgba(255,255,255,.08);--surface-2:#222;color:var(--ink);background:#0B0B0B;border-radius:18px}
+  .tb-ult .pill{background:var(--surface-2);color:#fff}
+  .tb-ult .ramt{max-width:48%}
+  .tb-ult .ramt small{max-width:100%}
   .v-personas .prows{display:flex;flex-wrap:wrap;gap:10px}
   .v-personas .prow{flex:1 1 340px;width:auto;padding:16px;border-top:0;border-radius:18px;background:var(--surface-2)}
   .v-personas .prow:hover{background:color-mix(in srgb,var(--rosado) 12%,var(--surface-2))}
@@ -1182,14 +1200,14 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-f.n3>:last-child{grid-column:1/-1}
   .tb-f.uno-dos,.tb-f.movs{grid-template-columns:minmax(0,1fr)!important}
   .tb-f.n2.dias,.tb-f.n2.tres-dos{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tb-f:not(.abierta):is(.movs.n2)>:is(#movs){height:560px;min-height:0}
+  .tb-f.movs.n2:not(.abierta)>#movs{height:560px;min-height:0}
   .tb-rs{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}
   .tb-k{gap:10px}
   .tb-k .tile{padding:28px 28px 12px 14px}
   .tb-k .tile b{font-size:18px}
   .tb-as{grid-template-columns:minmax(0,1fr)}
   .tb-lado{position:static;order:-1;min-height:0}
-  .tb-ctas{--n:2!important}
+  .tb-panel{grid-template-columns:minmax(0,1fr)}
   .tb .buds{--n:1!important}
 }
 /* computador mediano o con zoom: barra lateral solo con íconos para dejarle el ancho al contenido */
@@ -1216,5 +1234,8 @@ html.pinon,html.pinon body{overflow:hidden}
   .v-cuentas>.hello,.v-personas>.hello,.v-asistente>.hello,.v-ajustes>.hello{padding-right:60px}
   .top{pointer-events:none}
   .top>*{pointer-events:auto}
+  /* el título va encima de la cabecera: solo sus botones reciben el clic, para no tapar el periodo ni el ojo */
+  .view>.hello{pointer-events:none}
+  .view>.hello :is(button,a,input){pointer-events:auto}
   .top::before{pointer-events:none}
 }

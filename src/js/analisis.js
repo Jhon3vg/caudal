@@ -21,7 +21,7 @@ function chartRitmo(p){
   const proj = !isCur ? spent : spent + (spent / (ti + 1)) * daysLeft, pasa = B > 0 && proj > B;
   const colProj = pasa ? PAL.rosa : PAL.turquesa;
   const cifras = B > 0
-    ? '<div class="stats3"><div><span>' + (isCur ? 'Llevas' : 'Gastaste') + '</span><b class="num gas">' + money(spent) + '</b></div>' + (isCur ? '<div><span>Ideal a hoy</span><b class="num">' + money(ideal) + '</b></div><div><span>Si sigues así</span><b class="num ' + (pasa ? 'gas' : '') + '">' + money(proj) + '</b></div>' : '<div><span>' + TP.nombre + '</span><b class="num">' + money(B) + '</b></div>') + '</div>'
+    ? '<div class="stats3"><div><span>' + (isCur ? 'Llevas' : 'Gastaste') + '</span><b class="num gas">' + money(spent) + '</b></div>' + (isCur ? '<div><span>Ideal a hoy</span><b class="num">' + aprox(ideal) + '</b></div><div><span>Si sigues así</span><b class="num ' + (pasa ? 'gas' : '') + '">' + aprox(proj) + '</b></div>' : '<div><span>' + TP.nombre + '</span><b class="num">' + money(B) + '</b></div>') + '</div>'
     : '<p class="insight">Registra tus ingresos o arma tu Plan para comparar.</p>';
   const desk = isDesk(), W = desk ? GR.ritmo.W : 340, H = desk ? GR.ritmo.H : 210, L = 40, R = 12, T = 18, Bm = 24, caja = '<section class="ritmo' + (desk ? ' card' : '') + '">', pw = W - L - R, ph = H - T - Bm;
   const X = i => L + (N <= 1 ? 0 : i * pw / (N - 1)), xb = i => L + (i + .5) * pw / N;
@@ -78,7 +78,7 @@ function chartRitmo(p){
   g += '<rect x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '" fill="transparent"/>';
   CH.ritmo = { N, cur, prev, B, ref:mode === 'acum' ? B : B / N, mode, X:mode === 'acum' ? X : xb, Y, W, L, pw, p };
   const avg = cur.reduce((a, v) => a + v, 0) / (ti + 1);
-  const foot = '<p class="note">' + (mode === 'dia' ? 'Promedio: <b>' + money(avg) + '</b> por día' + (B > 0 ? ' (te alcanza para ' + money(B / N) + '). ' : '. ') : bud ? 'Solo cuenta los gastos variables de tu Plan. ' : '') + 'Toca la gráfica para ver cada día.</p>';
+  const foot = '<p class="note">' + (mode === 'dia' ? 'Promedio: <b>' + aprox(avg) + '</b> por día' + (B > 0 ? ' (te alcanza para ' + aprox(B / N) + '). ' : '. ') : bud ? 'Solo cuenta los gastos variables de tu Plan. ' : '') + 'Toca la gráfica para ver cada día.</p>';
   return caja + head + cifras + '<div class="legend">' + legend.join('') + '</div>' +
     '<div class="chart" data-kind="ritmo"' + (desk ? ' data-gr="ritmo"' : '') + '><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ritmo del gasto del periodo">' + g + '</svg></div>' + foot +
     '<button class="pill" data-ritprev aria-pressed="' + showPrev + '" style="align-self:flex-start">' + (showPrev ? 'Ocultar mes pasado' : 'Comparar con el mes pasado') + '</button></section>';
@@ -106,7 +106,7 @@ function chartPresupuestos(p){
     else msg = 'Quedan ' + money(b - s);
     out += '<div class="bullet"><div class="catline"><span class="em">' + esc(c.emoji) + '</span><span class="nm">' + esc(c.name) + '</span><span class="am num ' + cls + '">' + msg + '</span></div>' +
       '<div class="btrack"><div class="fill ' + cls + '" style="width:' + (s / mx * 100).toFixed(1) + '%"></div><div class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></div>' + (isCurrent ? '<div class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></div>' : '') + '</div>' +
-      '<div class="meta num"><span>' + money(s) + ' de ' + money(b) + '</span>' + (isCurrent ? '<span>Hoy: ' + money(ideal) + '</span>' : '') + '</div></div>';
+      '<div class="meta num"><span>' + money(s) + ' de ' + money(b) + '</span>' + (isCurrent ? '<span>Hoy: ' + aprox(ideal) + '</span>' : '') + '</div></div>';
   }
   return out.replace('@n', list.length % 3 && list.length % 2 === 0 || list.length < 3 ? Math.min(2, list.length) : 3) + '</div></section>';
 }
@@ -131,7 +131,7 @@ function chartCalendario(p){
     for (let i = 0; i <= qi; i++) { const d = new Date(q.start); d.setDate(d.getDate() + i); wsum[d.getDay()] += dq[i]; wcnt[d.getDay()]++; } }
   const avg = wsum.map((s, i) => wcnt[i] ? s / wcnt[i] : 0), top = avg.indexOf(Math.max(...avg));
   const zero = daily.slice(0, ti + 1).filter(v => !v).length;
-  let ins = avg[top] > 0 ? 'Gastas más los <b>' + DIAL[top].toLowerCase().replace(/([^s])$/, '$1s') + '</b> (' + money(avg[top]) + ' en promedio).' : '';
+  let ins = avg[top] > 0 ? 'Gastas más los <b>' + DIAL[top].toLowerCase().replace(/([^s])$/, '$1s') + '</b> (' + aprox(avg[top]) + ' en promedio).' : '';
   if (ti >= 0) ins += ' <b>' + zero + (zero === 1 ? ' día' : ' días') + ' sin gastos</b>.';
   return '<section class="card"><div class="card-h"><h2>Cuándo gastas</h2><span class="aside">toca un día</span></div>' + (ins ? '<p class="insight">' + ins + '</p>' : '') +
     '<div class="chart cal" data-kind="cal">' + cells + '</div>' + constanciaResumen(p) +
@@ -164,7 +164,7 @@ function chartPeriodos(){
   const closed = data.filter(d => !(d.cur && isLive) && d.inc > 0);
   const avgNet = closed.length ? closed.reduce((a, d) => a + d.net, 0) / closed.length : 0;
   const avgRate = closed.length ? Math.round(closed.reduce((a, d) => a + d.net / d.inc, 0) / closed.length * 100) : null;
-  let ins = avgRate !== null ? (avgNet < 0 ? 'En promedio te faltan <b>' : 'En promedio te quedan <b>') + money(Math.abs(avgNet)) + '</b> al mes (' + avgRate + '%).' : '';
+  let ins = avgRate !== null ? (avgNet < 0 ? 'En promedio te faltan <b>' : 'En promedio te quedan <b>') + aprox(Math.abs(avgNet)) + '</b> al mes (' + avgRate + '%).' : '';
   return '<section class="card"><div class="card-h"><h2>Cuánto te queda cada mes</h2><span class="aside">últimos 6 periodos</span></div>' + (ins ? '<p class="insight">' + ins + '</p>' : '') +
     '<div class="chart" data-kind="cols">' + svg + '</div>' +
     '<div class="legend"><span><i class="box" style="background:' + PAL.turquesa + '"></i>Te sobró</span><span><i class="box" style="background:' + PAL.naranja + '"></i>Te faltó</span></div>' +
@@ -192,11 +192,11 @@ function patrimonioSvg(W, H){
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Tu patrimonio al cierre de cada periodo">' + g + '</svg>';
 }
 function patrimonioCard(){
-  const d = patrimonioDatos(), n = d.v.length, desk = isDesk(); if (n < 2) return '';
+  const d = patrimonioDatos(), n = d.v.length; if (n < 2) return '';
   PATRI.ps = d.ps; PATRI.v = d.v; const v = d.v, c = tbCifra;
   return '<section class="card"><div class="card-h"><h2>Tu patrimonio</h2><span class="aside">al cierre de cada periodo</span></div><div class="tb-g"><div class="tb-c">' +
     c(ui.offset ? 'Al cierre' : 'Hoy', signo(v[n - 1]), 'ya restado lo que debes') + c('En ' + plural(n - 1, 'periodo', 'periodos'), money(v[n - 1] - v[0], true), 'desde ' + MESL[d.ps[0].end.getMonth()]) + c('Frente al anterior', money(v[n - 1] - v[n - 2], true), 'era ' + signo(v[n - 2])) +
-    '</div><div class="chart" data-kind="patri"' + (desk ? ' data-gr="patri"' : '') + '>' + (desk ? patrimonioSvg(GR.patri.W, GR.patri.H) : patrimonioSvg(340, 190)) + '</div></div></section>';
+    '</div><div class="chart" data-kind="patri" data-gr="patri">' + patrimonioSvg(GR.patri.W, GR.patri.H) + '</div></div></section>';
 }
 
 const hayGastos = () => S.transactions.some(t => t.type === 'gasto');
@@ -204,5 +204,5 @@ function vAnalisis(p){
   if (!hayGastos()) return '<div class="hello"><h1>Análisis</h1><p>En qué se va tu plata</p></div>' +
     '<section class="card vacio"><h2>Aquí vas a ver en qué se te va la plata</h2><p class="insight">Cuando registres tus gastos, esta pantalla te muestra cuánto gastas por categoría, si vas más rápido de lo que alcanza y cómo te va frente al mes pasado.</p>' +
     '<button class="btn accent block" data-paso="gasto">Registrar mi primer gasto</button></section>';
-  return '<div class="hello"><h1>Análisis</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>' + mesCirculo(p) + chartRitmo(p) + mismoDiaCard(p) + cuidarCard(p, 3) + (planFor(p) ? '' : chartPresupuestos(p)) + chartCalendario(p) + diasCaros(p, 3) + chartPeriodos() + patrimonioCard();
+  return '<div class="hello"><h1>Análisis</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>' + mesCirculo(p) + chartRitmo(p) + mismoDiaCard(p) + cuidarCard(p, 3) + (planFor(p) ? '' : chartPresupuestos(p)) + chartCalendario(p) + diasCaros(p, 3) + chartPeriodos();
 }

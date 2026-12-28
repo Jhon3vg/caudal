@@ -59,7 +59,7 @@ function mesSheet(k){
   if (k === 'queda') {
     const pl = planFor(p), libre = pl ? planQueda(pl, p, planReal(pl, p)) : m.queda, l = [], subio = mesSubio(m);
     /* nada de repetir Entró y Salió, que ya se ven en Inicio: solo lo que ayuda a decidir */
-    if (m.actual && libre > 0) l.push(dato(m.dias > 1 ? 'Por día hasta el ' + fmtShort(p.end) : 'Para hoy, último día', money(libre / Math.max(1, m.dias))));
+    if (m.actual && libre > 0) l.push(dato(m.dias > 1 ? 'Por día hasta el ' + fmtShort(p.end) : 'Para hoy, último día', aprox(libre / Math.max(1, m.dias))));
     if (m.antes.inc || m.antes.exp) l.push(dato('El periodo anterior' + (m.actual ? ' a hoy' : '') + (m.antes.inc >= m.antes.exp ? ', te quedaba' : ', te faltaba'), money(Math.abs(m.antes.inc - m.antes.exp))));
     if (subio) l.push(dato('Subió más: ' + esc(subio.n), money(subio.v, true)));
     return openSheet(cab(m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : 'Gastaste de más', money(Math.abs(m.queda)), m.queda >= 0 ? 'que' : 'warn', '') +

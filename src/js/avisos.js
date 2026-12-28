@@ -79,8 +79,8 @@ function avItems(){
   if (avOn('recibos')) for (const b of (S.bills || []).filter(b => b.active !== false)) {
     const c = billCycle(b); if (c.cy.paid) continue;
     const R = avCfg('recibos');
-    if (R.antes) { const pre = new Date(c.pay); pre.setDate(pre.getDate() - R.antes); add('recibos', atK(pre, 'recibos'), 'En ' + plural(R.antes, 'día', 'días') + ' toca pagar ' + b.name, (c.amount ? 'Cerca de ' + money(c.amount) + '. ' : '') + 'Ve separando la plata.'); }
-    add('recibos', atK(c.pay, 'recibos'), 'Hoy toca pagar ' + b.name, (c.amount ? 'Cerca de ' + money(c.amount) + '. ' : '') + 'Vence el ' + c.due.getDate() + ' de ' + MESL[c.due.getMonth()] + '.');
+    if (R.antes) { const pre = new Date(c.pay); pre.setDate(pre.getDate() - R.antes); add('recibos', atK(pre, 'recibos'), 'En ' + plural(R.antes, 'día', 'días') + ' toca pagar ' + b.name, (c.amount ? 'Cerca de ' + aprox(c.amount) + '. ' : '') + 'Ve separando la plata.'); }
+    add('recibos', atK(c.pay, 'recibos'), 'Hoy toca pagar ' + b.name, (c.amount ? 'Cerca de ' + aprox(c.amount) + '. ' : '') + 'Vence el ' + c.due.getDate() + ' de ' + MESL[c.due.getMonth()] + '.');
     if (iso(c.due) !== iso(c.pay)) add('recibos', atK(c.due, 'recibos'), 'Vence hoy: ' + b.name, 'Si ya lo pagaste, márcalo en Caudal.');
   }
   if (avOn('tarjeta')) for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {

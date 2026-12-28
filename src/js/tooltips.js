@@ -28,7 +28,7 @@ function onChart(e){
     const rows = [];
     if (i < R.cur.length) rows.push([PAL.tinta, R.mode === 'acum' ? 'Llevabas' : 'Gastaste', money(R.cur[i])]);
     if (i < R.prev.length) rows.push([PAL.velo(.4), 'Mes pasado', money(R.prev[i])]);
-    if (R.ref > 0) rows.push([PAL.gris, R.mode === 'acum' ? 'Ideal a esa fecha' : 'Alcanza por día', money(R.mode === 'acum' ? R.B * (i + 1) / R.N : R.ref), true]);
+    if (R.ref > 0) rows.push([PAL.gris, R.mode === 'acum' ? 'Ideal a esa fecha' : 'Alcanza por día', aprox(R.mode === 'acum' ? R.B * (i + 1) / R.N : R.ref), true]);
     tipShow(rc.left + x / R.W * rc.width, rc.top + 8, 'Día ' + (i + 1) + ' · ' + d.getDate() + ' ' + MES[d.getMonth()], rows);
     return;
   }

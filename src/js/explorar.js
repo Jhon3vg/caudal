@@ -71,7 +71,7 @@ function xTable(){
   const f = ui.xf, list = xFiltered();
   const g = list.filter(t => t.type === 'gasto').reduce((a, t) => a + t.amount, 0), i = list.filter(t => t.type === 'ingreso').reduce((a, t) => a + t.amount, 0);
   const th = (k, l, cls) => '<th class="' + (cls || '') + '"><button data-xsort="' + k + '">' + l + (f.sort === k ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (f.dir > 0 ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6') + '"/></svg>' : '') + '</button></th>';
-  let h = '<div class="xsum"><span><b>' + nf.format(list.length) + '</b> movimientos</span><span>Gastos <b class="num gas">' + money(g) + '</b></span><span>Ingresos <b class="num pos">' + money(i) + '</b></span>' + (g && list.length ? '<span>Gasto promedio <b class="num">' + money(g / Math.max(1, list.filter(t => t.type === 'gasto').length)) + '</b></span>' : '') + '</div>';
+  let h = '<div class="xsum"><span><b>' + nf.format(list.length) + '</b> movimientos</span><span>Gastos <b class="num gas">' + money(g) + '</b></span><span>Ingresos <b class="num pos">' + money(i) + '</b></span>' + (g && list.length ? '<span>Gasto promedio <b class="num">' + aprox(g / Math.max(1, list.filter(t => t.type === 'gasto').length)) + '</b></span>' : '') + '</div>';
   h += '<div class="xscroll xlistwrap"><table class="xt xmovs"><thead><tr>' + th('date', 'Fecha') + th('note', 'Descripción', 'xl') + th('cat', 'Categoría') + th('acc', 'Cuenta') + th('amount', 'Valor', 'num') + '</tr></thead><tbody>';
   for (const t of list.slice(0, f.limit)) {
     const c = cat(t.categoryId), pc = parentOf(c), d = parseISO(t.date);
