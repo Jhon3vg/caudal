@@ -13,15 +13,15 @@ function mismoDiaCard(p){
   const g = prevs.map(q => totalsTuyo(hastaMismoDia(m, q)).exp), prom = g.reduce((a, v) => a + v, 0) / g.length, ant = m.antes.exp, mx = Math.max(1, m.exp, ant, prom), f = v => v / mx * .86;
   const vs = b => { if (!b) return ''; const d = (m.exp - b) / b, v = m.actual ? 'vas ' : '';
     return '<span class="delta">' + (Math.abs(d) < .05 ? 'casi igual' : d >= 2 ? v + Math.round(d + 1) + ' veces más' : v + Math.round(Math.abs(d) * 100) + '% ' + (d > 0 ? 'más' : 'menos')) + '</span>'; };
-  const col = (n, v, x, cls, attr) => '<button type="button" class="mdia-c' + cls + '" ' + attr + '><span class="mdia-b"><i style="height:' + (f(v) * 100).toFixed(1) + '%"></i></span><span class="mdia-n">' + n + '</span><b class="num">' + money(v) + '</b>' + x + '</button>';
+  const col = (n, v, x, cls, attr) => '<button type="button" class="mdia-c' + cls + '" ' + attr + '><span class="mdia-b"><i style="height:' + (f(v) * 100).toFixed(1) + '%"></i></span><span class="mdia-n">' + n + '</span><b class="num">' + (cls === ' prom' ? aprox : money)(v) + '</b>' + x + '</button>';
   return '<section class="card mdia-k" data-tono="sale"><div class="card-h"><h2>' + (m.actual ? 'A este mismo día' : 'Todo el periodo') + '</h2><span class="aside">' + (m.actual ? 'día ' + (m.ti + 1) + ' de ' + m.N : 'lo que gastaste') + '</span></div>' +
-    '<div class="mdia" style="--n:' + (prevs.length > 1 ? 3 : 2) + ';--f:' + f(m.exp).toFixed(3) + '">' + (prevs.length > 1 ? col('Tu promedio', prom, vs(prom), '', 'data-mdia') : '') + col('El anterior', ant, vs(ant), '', 'data-mdia') + col(m.actual ? 'Hoy' : 'Este periodo', m.exp, '', ' hoy', 'data-mesver="gasto"') + '</div></section>';
+    '<div class="mdia" style="--n:' + (prevs.length > 1 ? 3 : 2) + ';--f:' + f(m.exp).toFixed(3) + '">' + (prevs.length > 1 ? col('Tu promedio', prom, vs(prom), ' prom', 'data-mdia') : '') + col('El anterior', ant, vs(ant), '', 'data-mdia') + col(m.actual ? 'Hoy' : 'Este periodo', m.exp, '', ' hoy', 'data-mesver="gasto"') + '</div></section>';
 }
 /* de qué está hecho el promedio: cada periodo anterior contado hasta el mismo día */
 function mismoDiaSheet(){
   const p = period(ui.offset), m = mesDatos(p), prevs = previosConDatos(6), l = [[p, m.exp]].concat(prevs.map(q => [q, totalsTuyo(hastaMismoDia(m, q)).exp])), mx = Math.max(1, ...l.map(x => x[1])), prom = prevs.length ? l.slice(1).reduce((s, x) => s + x[1], 0) / prevs.length : 0;
   openSheet('<div class="sheet-h"><b id="sheet-title">' + (m.actual ? 'Hasta el día ' + (m.ti + 1) : 'Tus últimos periodos') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
-    '<section class="card glow"><span class="label">Lo que sueles gastar' + (m.actual ? ' hasta este día' : ' en un periodo') + '</span><div class="tile-v num">' + money(prom) + '</div><span class="tile-s">promedio de ' + plural(prevs.length, 'periodo', 'periodos') + '</span></section><div>' +
+    '<section class="card glow"><span class="label">Lo que sueles gastar' + (m.actual ? ' hasta este día' : ' en un periodo') + '</span><div class="tile-v num">' + aprox(prom) + '</div><span class="tile-s">promedio de ' + plural(prevs.length, 'periodo', 'periodos') + '</span></section><div>' +
     l.map(([q, v], i) => '<div class="ctaparte"><span class="l1"><span>' + esc(pLabel(q)) + '</span><small>' + (i ? '' : 'este periodo') + '</small><b class="num' + (i ? '' : ' gas') + '">' + money(v) + '</b></span><span class="ctaparte-b"><i style="width:' + (v / mx * 100).toFixed(1) + '%;background:' + (i ? PAL.gris : PAL.rosa) + '"></i></span></div>').join('') + '</div></div>', 'sale');
 }
 

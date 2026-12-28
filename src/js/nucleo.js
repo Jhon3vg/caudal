@@ -7,6 +7,9 @@ const isDesk = () => DESK_MQ.matches;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf = new Intl.NumberFormat('es-CO', {maximumFractionDigits:0});
 const money = (n, sign) => (sign && n > 0 ? '+' : n < 0 ? '−' : '') + '$\u00a0' + nf.format(Math.abs(Math.round(n))); /* espacio duro: el signo nunca queda solo en otra línea */
+/* valores calculados (promedios, ideales, proyecciones, por día): al mil más cercano, nunca pesos sueltos (pedido de Yeferson, 28 dic).
+   Saldos, movimientos, sumas y deudas van exactos con money */
+const aprox = (n, sign) => n && Math.abs(n) < 500 ? 'menos de ' + money(1000) : money(Math.round(n / 1000) * 1000, sign);
 /* valores en pesos: se leen sin puntos y se muestran con separador de miles mientras se escriben */
 const leerPesos = v => parseInt(String(v || '').replace(/\D/g, ''), 10) || 0;
 const pesosCampo = el => { const v = leerPesos(el.value); el.value = v ? nf.format(v) : ''; return v; };

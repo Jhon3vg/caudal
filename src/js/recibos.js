@@ -57,7 +57,7 @@ function billRow(b, c, full){
     '</div><div class="ramt num"><span>' + money(p.amount || 0) + '</span></div></button><span class="pill sello">✓ Pagado</span></div>';
   const st = c.cy.paid ? '' : b.url ? '<button class="pill solid" data-billgo="' + esc(b.id) + '">Pagar ↗</button>' : c.state !== 'espera' ? '<button class="pill solid" data-billpay="' + esc(b.id) + '">Pagar</button>' : '';
   return '<div class="bill ' + c.state + '"><button class="bill-main" data-bill="' + esc(b.id) + '"><div class="ico">' + esc(billEmoji(b)) + '</div><div class="rmain"><b>' + esc(b.name) + '</b><span>' + c.label + ' · vence el ' + diaMes(c.due) + '</span>' + ref +
-    '</div><div class="ramt num"><span>' + (c.real ? '' : '≈ ') + money(c.amount) + '</span>' + (c.real ? '' : '<small>sin recibo</small>') + '</div></button>' + st + '</div>';
+    '</div><div class="ramt num"><span>' + (c.real ? money(c.amount) : '≈ ' + aprox(c.amount)) + '</span>' + (c.real ? '' : '<small>sin recibo</small>') + '</div></button>' + st + '</div>';
 }
 const billList = () => (S.bills || []).filter(b => b.active !== false).map(b => ({ b, c:billCycle(b) })).sort((x, y) => x.c.pay - y.c.pay);
 /* tarjeta de Inicio: los recibos de los próximos días; si no hay ninguno, una línea con el próximo */
@@ -80,7 +80,7 @@ function servicesSheet(){
     '<section class="card glow" style="padding:16px"><span class="label">Por pagar en los próximos 30 días</span><div class="tile-v num">' + money(total) + '</div>' +
     '<span class="tile-s">Con Pagar ↗ copio el número de cuenta y abro el sitio. Al volver, registras el valor y el recibo queda al día.</span></section>' +
     (list.length ? '<div>' + list.map(x => billRow(x.b, x.c, true)).join('') + '</div>' : '<p class="insight">Aún no tienes recibos.</p>') +
-    (earned > 0 ? '<p class="insight">Este año pagar a tiempo y no antes te ha dejado <b>≈ ' + money(earned) + '</b> en rendimientos.</p>' : '') +
+    (earned >= 500 ? '<p class="insight">Este año pagar a tiempo y no antes te ha dejado <b>≈ ' + aprox(earned) + '</b> en rendimientos.</p>' : '') +
     '<button class="btn ghost block" data-newbill>Agregar recibo</button>', 'avisos');
 }
 /* ir a pagar: abre el sitio, copia la cuenta y, al volver a la app, pregunta el valor para registrarlo */
@@ -158,7 +158,7 @@ function billSheet(b){
   BF._key = c ? c.key : null; /* el mes que muestra la ficha: es el que se paga */
   let h = '<div class="sheet-h"><b id="sheet-title">' + (BF.id ? esc(billEmoji(BF) + ' ' + BF.name) : 'Nuevo recibo') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><form class="form" id="billf" novalidate>';
   if (c) h += '<section class="card glow" style="padding:16px"><span class="label">' + (c.cy.paid ? 'Pagado' : 'Próximo') + ' · vence el ' + c.due.getDate() + ' de ' + MESL[c.due.getMonth()] + '</span><div class="tile-v">' + (c.cy.paid ? 'Pagado ✓' : c.label) + '</div>' +
-    '<span class="tile-s">' + (c.cy.paid ? 'Pagaste ' + money(c.cy.amount || 0) + (c.cy.paidOn ? ' el ' + fmtShort(parseISO(c.cy.paidOn)) : '') + (c.cy.auto ? ', lo vi en tus movimientos' : '') : 'Te aviso el ' + DIAL[c.pay.getDay()].toLowerCase() + ' ' + c.pay.getDate() + ' de ' + MESL[c.pay.getMonth()] + (y >= 1 ? ' · tu dinero rinde ≈ ' + money(y) + ' mientras tanto' : '')) + '</span></section>' +
+    '<span class="tile-s">' + (c.cy.paid ? 'Pagaste ' + money(c.cy.amount || 0) + (c.cy.paidOn ? ' el ' + fmtShort(parseISO(c.cy.paidOn)) : '') + (c.cy.auto ? ', lo vi en tus movimientos' : '') : 'Te aviso el ' + DIAL[c.pay.getDay()].toLowerCase() + ' ' + c.pay.getDate() + ' de ' + MESL[c.pay.getMonth()] + (y >= 500 ? ' · tu dinero rinde ≈ ' + aprox(y) + ' mientras tanto' : '')) + '</span></section>' +
     (c.cy.paid ? '' : '<div class="field"><label class="label" for="b-amt">¿Ya llegó? Valor de este recibo</label><div class="amount" style="padding:10px 16px"><span>$</span><input id="b-amt" inputmode="numeric" class="num" value="' + (c.cy.amount ? nf.format(c.cy.amount) : '') + '" placeholder="' + (BF.estimate ? nf.format(BF.estimate) + ' aprox.' : 'Cuando llegue') + '" style="font-size:28px"></div></div>' +
     (BF.url ? '<button class="btn block" type="button" id="b-go">Ir a pagar ↗' + (BF.ref ? ' · copio la cuenta' : '') + '</button>' : '') +
     '<button class="btn ' + (BF.url ? 'ghost ' : '') + 'block" type="button" id="b-pay">Ya lo pagué: registrar el gasto</button><p class="note" style="padding:0;margin-top:-6px">Si llega la notificación del pago o lo anotas tú, se marca solo.</p>');
@@ -255,7 +255,7 @@ function payBill(b, key){
     Object.assign(cy, { amount, paid:true, paidOn:t.date, txId:t.id, arrived:cy.arrived || null });
     save(); closeSheet(); render();
     const y = cy.arrived ? yieldOn(amount, Math.round((parseISO(t.date) - parseISO(cy.arrived)) / 864e5)) : 0;
-    toast(b.name + ' pagado' + (y >= 1 ? ' · rindió ≈ ' + money(y) : '') , 3000, 'sale');
+    toast(b.name + ' pagado' + (y >= 500 ? ' · rindió ≈ ' + aprox(y) : '') , 3000, 'sale');
   });
 }
 function icsFor(b){
@@ -290,7 +290,7 @@ function billsAdminCard(){
   if (!bs.length) h += '<p class="insight">Agrega luz, agua, gas o internet con su enlace de pago. Te aviso el día que toca, te llevo al sitio y, cuando registras el pago, el recibo queda al día solo.</p>';
   else h += '<div>' + bs.map(b => { const c = billCycle(b), paid = c.cy.paid;
     const st = paid ? '<span class="bst ok">Pagado ✓</span>' : c.state !== 'espera' ? '<span class="bst due">' + esc(c.label) + '</span>' : '<span class="bst">' + esc(c.label.replace('Págala en', 'En')) + '</span>';
-    return '<button class="brow" data-bill="' + esc(b.id) + '"><span class="ico">' + esc(billEmoji(b)) + '</span><span class="t"><b>' + esc(b.name) + '</b><span>' + ((+b.every || 1) > 1 ? 'Cada ' + b.every + ' meses · ' : '') + 'Vence el ' + b.dueDay + (b.url ? ' · pago en línea' : '') + ' · aviso ' + (b.lead ? b.lead + (b.lead === 1 ? ' día antes' : ' días antes') : 'ese día') + '</span></span><span class="r"><span class="num">' + (c.real ? '' : '≈ ') + money(c.amount) + '</span>' + st + '</span></button>'; }).join('') + '</div>';
+    return '<button class="brow" data-bill="' + esc(b.id) + '"><span class="ico">' + esc(billEmoji(b)) + '</span><span class="t"><b>' + esc(b.name) + '</b><span>' + ((+b.every || 1) > 1 ? 'Cada ' + b.every + ' meses · ' : '') + 'Vence el ' + b.dueDay + (b.url ? ' · pago en línea' : '') + ' · aviso ' + (b.lead ? b.lead + (b.lead === 1 ? ' día antes' : ' días antes') : 'ese día') + '</span></span><span class="r"><span class="num">' + (c.real ? money(c.amount) : '≈ ' + aprox(c.amount)) + '</span>' + st + '</span></button>'; }).join('') + '</div>';
   if (BSUG.length) h += '<div class="field"><span class="label">Agregar rápido desde tus servicios</span><div class="pills">' + BSUG.map((s, i) => '<button class="pill" data-bsug="' + i + '">+ ' + esc(s.name) + (s.estimate ? ' · ' + short(s.estimate) : '') + '</button>').join('') + '</div></div>';
   h += '<button class="btn block' + (bs.length ? ' ghost' : '') + '" data-newbill>Agregar recibo</button>';
   h += '<div class="set"><div class="t"><b>Rendimiento de tu cuenta</b><span>% efectivo anual, para calcular lo que ganas pagando el día justo.</span></div><input inputmode="decimal" id="b-rate" value="' + (S.settings.rate || '') + '" placeholder="Ej. 9" aria-label="Rendimiento anual" style="width:90px"></div>';
