@@ -1129,7 +1129,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261228080729';
+const BUILD = '20261228162652';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2108,7 +2108,7 @@ document.addEventListener('click', e => {
 /* cómo se reparte lo que hay en tus cuentas. Siempre se cumple: total = disponible + de otros + apartado + por pagar */
 function cuentasReparto(){
   const b = balances(), aj = ajenaPorCuenta(b), vis = cuentasOrden(), suma = (l, f) => l.reduce((x, a) => x + f(a), 0), aparts = vis.filter(a => a.apart);
-  const total = suma(vis, a => b[a.id] || 0), otros = suma(vis, a => (aj[a.id] || {}).v || 0), apartado = suma(aparts, a => b[a.id] || 0), disp = dispTotal(b);
+  const total = suma(vis, a => b[a.id] || 0), otros = suma(vis, a => (aj[a.id] || {}).v || 0), apartado = suma(aparts, a => tuyoYAjeno(b, aj, a, false).tuyo), disp = dispTotal(b);
   const debe = Math.round(total - otros - apartado - disp);
   return { b, aj, vis, tops:vis.filter(a => !madreDe(a) || madreDe(a).hidden), aparts, total, otros, apartado, disp, debe };
 }
@@ -2118,7 +2118,7 @@ function cuentasReparto(){
 function cuentasTotales(){
   const r = cuentasReparto(), aparte = r.apartado + Math.max(0, r.debe), l = [];
   if (r.otros || aparte) l.push(['turquesa', ICO('<circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.6 2.6 4.8-5.2"/>'), signo(r.disp), 'Disponible tuyo', 'data-ctasver="disp"']);
-  if (r.otros) l.push(['rosado', ICO('<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0M16 5.6a3.2 3.2 0 0 1 0 5.8M17.5 13.6A6 6 0 0 1 21 19"/>'), money(r.otros), 'De otras personas', 'data-persver="suya"']);
+  if (r.otros) l.push(['rosado', ICO('<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0M16 5.6a3.2 3.2 0 0 1 0 5.8M17.5 13.6A6 6 0 0 1 21 19"/>'), money(r.otros), 'De otras personas', 'data-persver="cuentas"']);
   return '<div class="tiles">' + carpeta('lila wide ctatot', ICO_BILLETERA, signo(r.total), !l.length ? 'En tus cuentas, todo disponible' : 'En tus cuentas' + (aparte > 0 ? '<br>' + money(aparte) + ' ' + [r.apartado ? 'apartado' : '', r.debe > 0 ? 'por pagar' : ''].filter(Boolean).join(' y ') : ''), 'data-ctasver="total"') +
     l.map(x => carpeta(x[0] + (l.length === 1 ? ' wide' : ''), x[1], x[2], x[3], x[4])).join('') + '</div>';
 }
@@ -2134,13 +2134,19 @@ function cuentasDonde(l, color){
 function cuentasVerSheet(k){
   const r = cuentasReparto(), p = period(0), { b, aj } = r;
   const cab = (t, v, cls, x) => '<div class="sheet-h"><b id="sheet-title">' + t + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><section class="card glow"><span class="label">' + x + '</span><div class="tile-v num ' + cls + '">' + signo(v) + '</div></section>';
-  if (k === 'disp') { const l = r.vis.filter(a => !a.apart).map(a => [a, tuyoYAjeno(b, aj, a, false).tuyo]).filter(x => x[1]);
-    /* solo lo que no está en la pantalla: en qué cuentas, lo que no cuadra con esa suma y cuánto quedaría libre de deudas */
+  if (k === 'disp') { const l = r.vis.filter(a => !a.apart).map(a => [a, tuyoYAjeno(b, aj, a, false).tuyo]).filter(x => x[1]), hay = l.filter(x => x[1] > 0);
+    /* si algo se resta, la cuenta completa va primero: lo tuyo en tus cuentas menos cada cosa da exactamente el disponible de arriba */
+    const resta = l.filter(x => x[1] < 0).map(([a, v]) => [esc(accShort(a.id)) + (isCard(a) ? ', lo que debes' : ', en negativo'), v]), por = {};
+    for (const p of ajenaPersonas().values()) if (p.usado) resta.push(['Por reponer' + (p.nombre ? ' a ' + esc(p.nombre) : ''), -p.usado]);
+    for (const it of deudasAbiertas()) if (it.k === 'pagar' && !it.guardo) { const n = (it.t.persona || '').trim(); por[n] = (por[n] || 0) + it.falta; }
+    for (const n in por) resta.push(['Por pagar' + (n ? ' a ' + esc(n) : ''), -por[n]]);
+    const suma = hay.reduce((s, x) => s + x[1], 0), otro = Math.round(r.disp - suma - resta.reduce((s, x) => s + x[1], 0)); if (otro) resta.push(['Pagos por revisar en Personas', otro]);
     const debes = deudasAbiertas().reduce((s, it) => s + (it.k === 'pausa' ? it.falta : 0), 0), x = [];
-    if (r.debe > 0) x.push(dato('Ya restado: por pagar o reponer', signo(-r.debe)));
     if (r.apartado) x.push(dato('Aparte, en ' + esc(r.aparts.map(a => accShort(a.id)).join(', ')), signo(r.apartado)));
     if (debes) x.push(dato('Si pagas lo que debes, te queda', signo(r.disp - debes)));
-    return openSheet(cab('Disponible tuyo', r.disp, 'que', 'Lo que puedes usar') + cuentasDonde(l, PAL.turquesa) + (x.length ? '<div>' + x.join('') + '</div>' : '') +
+    return openSheet(cab('Disponible tuyo', r.disp, 'que', 'Lo que puedes usar') +
+      (resta.length ? '<div class="field"><span class="label">De dónde sale</span><div>' + dato('Tuyo en tus cuentas', signo(suma)) + resta.map(([n, v]) => dato(n, signo(v))).join('') + '</div></div>' : '') +
+      cuentasDonde(hay, PAL.turquesa) + (x.length ? '<div>' + x.join('') + '</div>' : '') +
       (r.otros ? '<button type="button" class="btn ghost block" data-acomodar="">' + tipoIcono('transferencia') + 'Acomodar la plata</button>' : '') + '</div>', 'analisis'); }
   /* total: lo que cambió desde que empezó el periodo y cada cuenta con su parte tuya y de otros */
   const ayer = new Date(p.start); ayer.setDate(ayer.getDate() - 1); const b0 = balances(iso(ayer)), antes = r.vis.reduce((x, a) => x + (b0[a.id] || 0), 0), cambio = r.total - antes;
@@ -4240,7 +4246,7 @@ function sobranteInfo(){
     const aj = S.transactions.filter(t => t.type === 'ajuste' && t.accountId === c.id && inP(t, p)).reduce((a, t) => a + t.amount, 0);
     v[c.card.pocket] -= Math.max(0, -((Bp[c.id] || 0) + aj));
   }
-  v[pl.from] -= debesTotal(B);
+  v[pl.from] -= Math.max(0, debesTotal(B) - prestadoAjeno() - ajenaEn(a => !a || !ids.has(a.id))); /* la plata de otros que está en otras cuentas o prestada no sale de aquí */
   /* primero el efectivo, para que quede en cero; nunca más de lo que la cuenta tiene hoy */
   const orden = [...ids].sort((x, y) => esEfectivo(y) - esEfectivo(x));
   let neto = Math.floor(orden.reduce((a, id) => a + v[id], 0) / 1000) * 1000;
@@ -4487,6 +4493,8 @@ function askContext(compact){
   const bal = balances();
   L.push('\n## Saldos de cuentas hoy');
   S.accounts.filter(a => !a.hidden).forEach(a => L.push('- ' + a.name + ' (' + a.group + (a.apart ? ', apartada para otro fin: no es dinero disponible' : '') + (a.card ? ', tarjeta de crédito: saldo negativo es deuda' : '') + (a.debt === 'pagar' ? ', deudas: lo que debe a otras personas' : a.debt === 'cobrar' ? ', deudas: lo que prestó y le deben' : a.debt === 'pausa' ? ', deudas en pausa: lo que debe pero no tiene en sus cuentas (no resta del disponible)' : '') + '): ' + COP(bal[a.id] || 0)));
+
+  { const r = cuentasReparto(); L.push('- En la pantalla Cuentas: total ' + COP(r.total) + ', disponible suyo ' + COP(r.disp) + ', de otras personas ' + COP(r.otros) + (r.apartado ? ', apartado ' + COP(r.apartado) : '') + (r.debe ? ', por pagar o reponer ' + COP(r.debe) : '')); }
 
   /* 5. recibos */
   const bs = (S.bills || []).filter(b => b.active !== false);
@@ -5532,8 +5540,12 @@ function deudaCrear(k){
   if (k === 'cobrar' || k === 'pausa') a.apart = true;
   S.accounts.push(a); return a;
 }
-/* disponible: cuentas visibles que no están apartadas (Por cobrar y En pausa lo están; Por pagar resta con su saldo negativo) */
-const dispTotal = b => S.accounts.filter(a => !a.hidden && !a.apart).reduce((s, a) => s + (b[a.id] || 0), 0) + prestadoAjeno();
+/* disponible: cuentas visibles que no están apartadas (Por cobrar y En pausa lo están; Por pagar resta con su saldo negativo).
+   Por pagar resta toda la plata de otros, así que se suma de vuelta la que no está en esas cuentas: la prestada y la que está en
+   cuentas apartadas u ocultas (si no, se restaría dos veces). Siempre: disponible = lo tuyo en esas cuentas - lo que debes pagar o reponer */
+const dispTotal = b => S.accounts.filter(a => !a.hidden && !a.apart).reduce((s, a) => s + (b[a.id] || 0), 0) + prestadoAjeno() + ajenaEn(a => !a || a.hidden || a.apart);
+/* plata de otros que está en las cuentas que cumplen la condición */
+const ajenaEn = f => { let s = 0; for (const p of ajenaPersonas().values()) for (const id in p.acc) if (f(accById(id))) s += p.acc[id]; return s; };
 /* lo que debes: ya está comprometido aunque la plata siga en tu cuenta */
 const debesTotal = b => { const P = deudaAcc('pagar'); return P ? Math.max(0, -(b[P.id] || 0)) : 0; };
 
@@ -5682,6 +5694,9 @@ function ajenaPersonas(){
     else if (dif < 0) p.usado += -dif;
     if (!p.suya && !p.fuera) m.delete(k);
   }
+  /* en ninguna cuenta puede haber más plata de otros que saldo (pasa si entró a una cuenta en negativo): lo que no cabe queda por reponer */
+  const b = balances(), en = {}; for (const p of m.values()) for (const id in p.acc) en[id] = (en[id] || 0) + p.acc[id];
+  for (const id in en) { let x = en[id] - Math.max(0, b[id] || 0); for (const p of m.values()) { if (x <= 0) break; const q = Math.min(x, p.acc[id] || 0); if (!q) continue; p.acc[id] -= q; p.usado += q; x -= q; if (!p.acc[id]) delete p.acc[id]; } }
   if (DCACHE) DCACHE.aj = m;
   return m;
 }
@@ -6119,15 +6134,18 @@ const PERS_VER = {
   suya:{ t:'De otras personas', cls:'per', btn:'Devolver', nada:'No tienes plata de otras personas.', nuevo:'pagar', nt:'Registrar plata que te dejaron' },
   teDebe:{ t:'Te deben', cls:'pos', btn:'Cobrar', nada:'Nadie te debe plata.', nuevo:'cobrar', nt:'Registrar un préstamo' }
 };
-function personasVerSheet(k){
-  const V = PERS_VER[k], l = personasLista().filter(p => p[k] > 0).sort((a, b) => b[k] - a[k]), total = l.reduce((s, p) => s + p[k], 0);
+/* 'cuentas' es la misma hoja abierta desde Cuentas: la cifra es la de esa carpeta (lo que está en tus cuentas) y lo demás va aparte */
+function personasVerSheet(k0){
+  const k = k0 === 'cuentas' ? 'suya' : k0, V = PERS_VER[k], l = personasLista().filter(p => p[k] > 0).sort((a, b) => b[k] - a[k]), total = l.reduce((s, p) => s + p[k], 0), enVis = cuentasReparto().otros, solo = k0 === 'cuentas' && enVis !== total;
   let h = '<div class="sheet-h"><b id="sheet-title">' + V.t + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
-    '<section class="card glow"><span class="label">' + (l.length ? plural(l.length, 'persona', 'personas') : 'Nada pendiente') + '</span><div class="tile-v num ' + V.cls + '">' + money(total) + '</div></section>';
+    '<section class="card glow"><span class="label">' + (l.length ? (solo ? 'En tus cuentas' : plural(l.length, 'persona', 'personas')) : 'Nada pendiente') + '</span><div class="tile-v num ' + V.cls + '">' + money(solo ? enVis : total) + '</div></section>';
   if (!l.length) h += '<div class="empty">' + V.nada + '</div>';
   /* la plata de otros: primero dónde está (igual que Disponible tuyo) y luego de quién es */
   const suyas = k === 'suya' && l.length;
   if (suyas) { const m = {}, AT = ajenaTotales(); for (const x of ajenaPersonas().values()) for (const id in x.acc) if (x.acc[id]) m[id] = (m[id] || 0) + x.acc[id];
-    h += cuentasDonde(Object.keys(m).map(id => [accById(id), m[id]]), PAL.rosado) + (AT.fuera || AT.usado ? '<div>' + (AT.fuera ? dato('Prestada a otra persona', money(AT.fuera)) : '') + (AT.usado ? dato('La usaste: por reponer', money(AT.usado), 'warn') : '') + '</div>' : ''); }
+    const vis = new Set(cuentasOrden().map(a => a.id)), ids = Object.keys(m), ocultas = ids.filter(id => !vis.has(id)).reduce((s, id) => s + m[id], 0);
+    h += cuentasDonde(ids.filter(id => vis.has(id)).map(id => [accById(id), m[id]]), PAL.rosado) + (AT.fuera || AT.usado || ocultas ? '<div>' + (AT.fuera ? dato('Prestada a otra persona', money(AT.fuera)) : '') + (ocultas ? dato('En cuentas ocultas', money(ocultas)) : '') +
+      (AT.usado ? dato('La usaste: por reponer', money(AT.usado), 'warn') : '') + (solo ? dato('Es de ellos en total', money(total)) : '') + '</div>' : ''); }
   if (l.length) h += (suyas ? '<div class="field"><span class="label">De quién es</span>' : '') + '<div>' + l.map(p => { const its = p.items.filter(it => it.falta && DEU_KIND[k](it)), desde = its.map(it => it.t.date).sort()[0];
     return '<div class="pver"><button type="button" class="pver-t" data-persona="' + esc(p.key) + '"><span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t"><b>' + esc(p.nombre) + '</b><span>' + (its.length > 1 ? its.length + ' desde el ' : 'Desde el ') + (desde ? fmtShort(parseISO(desde)) : '') + '</span></span><b class="num">' + money(p[k]) + '</b></button>' +
       '<button type="button" class="pill solid" data-perspagar="' + k + '|' + esc(p.key) + '">' + V.btn + '</button></div>'; }).join('') + '</div>' + (suyas ? '</div>' : '');

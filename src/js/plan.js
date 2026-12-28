@@ -429,7 +429,7 @@ function sobranteInfo(){
     const aj = S.transactions.filter(t => t.type === 'ajuste' && t.accountId === c.id && inP(t, p)).reduce((a, t) => a + t.amount, 0);
     v[c.card.pocket] -= Math.max(0, -((Bp[c.id] || 0) + aj));
   }
-  v[pl.from] -= debesTotal(B);
+  v[pl.from] -= Math.max(0, debesTotal(B) - prestadoAjeno() - ajenaEn(a => !a || !ids.has(a.id))); /* la plata de otros que está en otras cuentas o prestada no sale de aquí */
   /* primero el efectivo, para que quede en cero; nunca más de lo que la cuenta tiene hoy */
   const orden = [...ids].sort((x, y) => esEfectivo(y) - esEfectivo(x));
   let neto = Math.floor(orden.reduce((a, id) => a + v[id], 0) / 1000) * 1000;

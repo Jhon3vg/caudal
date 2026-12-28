@@ -56,15 +56,18 @@ const PERS_VER = {
   suya:{ t:'De otras personas', cls:'per', btn:'Devolver', nada:'No tienes plata de otras personas.', nuevo:'pagar', nt:'Registrar plata que te dejaron' },
   teDebe:{ t:'Te deben', cls:'pos', btn:'Cobrar', nada:'Nadie te debe plata.', nuevo:'cobrar', nt:'Registrar un préstamo' }
 };
-function personasVerSheet(k){
-  const V = PERS_VER[k], l = personasLista().filter(p => p[k] > 0).sort((a, b) => b[k] - a[k]), total = l.reduce((s, p) => s + p[k], 0);
+/* 'cuentas' es la misma hoja abierta desde Cuentas: la cifra es la de esa carpeta (lo que está en tus cuentas) y lo demás va aparte */
+function personasVerSheet(k0){
+  const k = k0 === 'cuentas' ? 'suya' : k0, V = PERS_VER[k], l = personasLista().filter(p => p[k] > 0).sort((a, b) => b[k] - a[k]), total = l.reduce((s, p) => s + p[k], 0), enVis = cuentasReparto().otros, solo = k0 === 'cuentas' && enVis !== total;
   let h = '<div class="sheet-h"><b id="sheet-title">' + V.t + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
-    '<section class="card glow"><span class="label">' + (l.length ? plural(l.length, 'persona', 'personas') : 'Nada pendiente') + '</span><div class="tile-v num ' + V.cls + '">' + money(total) + '</div></section>';
+    '<section class="card glow"><span class="label">' + (l.length ? (solo ? 'En tus cuentas' : plural(l.length, 'persona', 'personas')) : 'Nada pendiente') + '</span><div class="tile-v num ' + V.cls + '">' + money(solo ? enVis : total) + '</div></section>';
   if (!l.length) h += '<div class="empty">' + V.nada + '</div>';
   /* la plata de otros: primero dónde está (igual que Disponible tuyo) y luego de quién es */
   const suyas = k === 'suya' && l.length;
   if (suyas) { const m = {}, AT = ajenaTotales(); for (const x of ajenaPersonas().values()) for (const id in x.acc) if (x.acc[id]) m[id] = (m[id] || 0) + x.acc[id];
-    h += cuentasDonde(Object.keys(m).map(id => [accById(id), m[id]]), PAL.rosado) + (AT.fuera || AT.usado ? '<div>' + (AT.fuera ? dato('Prestada a otra persona', money(AT.fuera)) : '') + (AT.usado ? dato('La usaste: por reponer', money(AT.usado), 'warn') : '') + '</div>' : ''); }
+    const vis = new Set(cuentasOrden().map(a => a.id)), ids = Object.keys(m), ocultas = ids.filter(id => !vis.has(id)).reduce((s, id) => s + m[id], 0);
+    h += cuentasDonde(ids.filter(id => vis.has(id)).map(id => [accById(id), m[id]]), PAL.rosado) + (AT.fuera || AT.usado || ocultas ? '<div>' + (AT.fuera ? dato('Prestada a otra persona', money(AT.fuera)) : '') + (ocultas ? dato('En cuentas ocultas', money(ocultas)) : '') +
+      (AT.usado ? dato('La usaste: por reponer', money(AT.usado), 'warn') : '') + (solo ? dato('Es de ellos en total', money(total)) : '') + '</div>' : ''); }
   if (l.length) h += (suyas ? '<div class="field"><span class="label">De quién es</span>' : '') + '<div>' + l.map(p => { const its = p.items.filter(it => it.falta && DEU_KIND[k](it)), desde = its.map(it => it.t.date).sort()[0];
     return '<div class="pver"><button type="button" class="pver-t" data-persona="' + esc(p.key) + '"><span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t"><b>' + esc(p.nombre) + '</b><span>' + (its.length > 1 ? its.length + ' desde el ' : 'Desde el ') + (desde ? fmtShort(parseISO(desde)) : '') + '</span></span><b class="num">' + money(p[k]) + '</b></button>' +
       '<button type="button" class="pill solid" data-perspagar="' + k + '|' + esc(p.key) + '">' + V.btn + '</button></div>'; }).join('') + '</div>' + (suyas ? '</div>' : '');

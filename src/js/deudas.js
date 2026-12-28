@@ -19,8 +19,12 @@ function deudaCrear(k){
   if (k === 'cobrar' || k === 'pausa') a.apart = true;
   S.accounts.push(a); return a;
 }
-/* disponible: cuentas visibles que no están apartadas (Por cobrar y En pausa lo están; Por pagar resta con su saldo negativo) */
-const dispTotal = b => S.accounts.filter(a => !a.hidden && !a.apart).reduce((s, a) => s + (b[a.id] || 0), 0) + prestadoAjeno();
+/* disponible: cuentas visibles que no están apartadas (Por cobrar y En pausa lo están; Por pagar resta con su saldo negativo).
+   Por pagar resta toda la plata de otros, así que se suma de vuelta la que no está en esas cuentas: la prestada y la que está en
+   cuentas apartadas u ocultas (si no, se restaría dos veces). Siempre: disponible = lo tuyo en esas cuentas - lo que debes pagar o reponer */
+const dispTotal = b => S.accounts.filter(a => !a.hidden && !a.apart).reduce((s, a) => s + (b[a.id] || 0), 0) + prestadoAjeno() + ajenaEn(a => !a || a.hidden || a.apart);
+/* plata de otros que está en las cuentas que cumplen la condición */
+const ajenaEn = f => { let s = 0; for (const p of ajenaPersonas().values()) for (const id in p.acc) if (f(accById(id))) s += p.acc[id]; return s; };
 /* lo que debes: ya está comprometido aunque la plata siga en tu cuenta */
 const debesTotal = b => { const P = deudaAcc('pagar'); return P ? Math.max(0, -(b[P.id] || 0)) : 0; };
 
@@ -169,6 +173,9 @@ function ajenaPersonas(){
     else if (dif < 0) p.usado += -dif;
     if (!p.suya && !p.fuera) m.delete(k);
   }
+  /* en ninguna cuenta puede haber más plata de otros que saldo (pasa si entró a una cuenta en negativo): lo que no cabe queda por reponer */
+  const b = balances(), en = {}; for (const p of m.values()) for (const id in p.acc) en[id] = (en[id] || 0) + p.acc[id];
+  for (const id in en) { let x = en[id] - Math.max(0, b[id] || 0); for (const p of m.values()) { if (x <= 0) break; const q = Math.min(x, p.acc[id] || 0); if (!q) continue; p.acc[id] -= q; p.usado += q; x -= q; if (!p.acc[id]) delete p.acc[id]; } }
   if (DCACHE) DCACHE.aj = m;
   return m;
 }

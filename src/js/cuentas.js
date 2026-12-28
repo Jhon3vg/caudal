@@ -71,7 +71,7 @@ document.addEventListener('click', e => {
 /* cómo se reparte lo que hay en tus cuentas. Siempre se cumple: total = disponible + de otros + apartado + por pagar */
 function cuentasReparto(){
   const b = balances(), aj = ajenaPorCuenta(b), vis = cuentasOrden(), suma = (l, f) => l.reduce((x, a) => x + f(a), 0), aparts = vis.filter(a => a.apart);
-  const total = suma(vis, a => b[a.id] || 0), otros = suma(vis, a => (aj[a.id] || {}).v || 0), apartado = suma(aparts, a => b[a.id] || 0), disp = dispTotal(b);
+  const total = suma(vis, a => b[a.id] || 0), otros = suma(vis, a => (aj[a.id] || {}).v || 0), apartado = suma(aparts, a => tuyoYAjeno(b, aj, a, false).tuyo), disp = dispTotal(b);
   const debe = Math.round(total - otros - apartado - disp);
   return { b, aj, vis, tops:vis.filter(a => !madreDe(a) || madreDe(a).hidden), aparts, total, otros, apartado, disp, debe };
 }
@@ -81,7 +81,7 @@ function cuentasReparto(){
 function cuentasTotales(){
   const r = cuentasReparto(), aparte = r.apartado + Math.max(0, r.debe), l = [];
   if (r.otros || aparte) l.push(['turquesa', ICO('<circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.6 2.6 4.8-5.2"/>'), signo(r.disp), 'Disponible tuyo', 'data-ctasver="disp"']);
-  if (r.otros) l.push(['rosado', ICO('<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0M16 5.6a3.2 3.2 0 0 1 0 5.8M17.5 13.6A6 6 0 0 1 21 19"/>'), money(r.otros), 'De otras personas', 'data-persver="suya"']);
+  if (r.otros) l.push(['rosado', ICO('<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0M16 5.6a3.2 3.2 0 0 1 0 5.8M17.5 13.6A6 6 0 0 1 21 19"/>'), money(r.otros), 'De otras personas', 'data-persver="cuentas"']);
   return '<div class="tiles">' + carpeta('lila wide ctatot', ICO_BILLETERA, signo(r.total), !l.length ? 'En tus cuentas, todo disponible' : 'En tus cuentas' + (aparte > 0 ? '<br>' + money(aparte) + ' ' + [r.apartado ? 'apartado' : '', r.debe > 0 ? 'por pagar' : ''].filter(Boolean).join(' y ') : ''), 'data-ctasver="total"') +
     l.map(x => carpeta(x[0] + (l.length === 1 ? ' wide' : ''), x[1], x[2], x[3], x[4])).join('') + '</div>';
 }
@@ -97,13 +97,19 @@ function cuentasDonde(l, color){
 function cuentasVerSheet(k){
   const r = cuentasReparto(), p = period(0), { b, aj } = r;
   const cab = (t, v, cls, x) => '<div class="sheet-h"><b id="sheet-title">' + t + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><section class="card glow"><span class="label">' + x + '</span><div class="tile-v num ' + cls + '">' + signo(v) + '</div></section>';
-  if (k === 'disp') { const l = r.vis.filter(a => !a.apart).map(a => [a, tuyoYAjeno(b, aj, a, false).tuyo]).filter(x => x[1]);
-    /* solo lo que no está en la pantalla: en qué cuentas, lo que no cuadra con esa suma y cuánto quedaría libre de deudas */
+  if (k === 'disp') { const l = r.vis.filter(a => !a.apart).map(a => [a, tuyoYAjeno(b, aj, a, false).tuyo]).filter(x => x[1]), hay = l.filter(x => x[1] > 0);
+    /* si algo se resta, la cuenta completa va primero: lo tuyo en tus cuentas menos cada cosa da exactamente el disponible de arriba */
+    const resta = l.filter(x => x[1] < 0).map(([a, v]) => [esc(accShort(a.id)) + (isCard(a) ? ', lo que debes' : ', en negativo'), v]), por = {};
+    for (const p of ajenaPersonas().values()) if (p.usado) resta.push(['Por reponer' + (p.nombre ? ' a ' + esc(p.nombre) : ''), -p.usado]);
+    for (const it of deudasAbiertas()) if (it.k === 'pagar' && !it.guardo) { const n = (it.t.persona || '').trim(); por[n] = (por[n] || 0) + it.falta; }
+    for (const n in por) resta.push(['Por pagar' + (n ? ' a ' + esc(n) : ''), -por[n]]);
+    const suma = hay.reduce((s, x) => s + x[1], 0), otro = Math.round(r.disp - suma - resta.reduce((s, x) => s + x[1], 0)); if (otro) resta.push(['Pagos por revisar en Personas', otro]);
     const debes = deudasAbiertas().reduce((s, it) => s + (it.k === 'pausa' ? it.falta : 0), 0), x = [];
-    if (r.debe > 0) x.push(dato('Ya restado: por pagar o reponer', signo(-r.debe)));
     if (r.apartado) x.push(dato('Aparte, en ' + esc(r.aparts.map(a => accShort(a.id)).join(', ')), signo(r.apartado)));
     if (debes) x.push(dato('Si pagas lo que debes, te queda', signo(r.disp - debes)));
-    return openSheet(cab('Disponible tuyo', r.disp, 'que', 'Lo que puedes usar') + cuentasDonde(l, PAL.turquesa) + (x.length ? '<div>' + x.join('') + '</div>' : '') +
+    return openSheet(cab('Disponible tuyo', r.disp, 'que', 'Lo que puedes usar') +
+      (resta.length ? '<div class="field"><span class="label">De dónde sale</span><div>' + dato('Tuyo en tus cuentas', signo(suma)) + resta.map(([n, v]) => dato(n, signo(v))).join('') + '</div></div>' : '') +
+      cuentasDonde(hay, PAL.turquesa) + (x.length ? '<div>' + x.join('') + '</div>' : '') +
       (r.otros ? '<button type="button" class="btn ghost block" data-acomodar="">' + tipoIcono('transferencia') + 'Acomodar la plata</button>' : '') + '</div>', 'analisis'); }
   /* total: lo que cambió desde que empezó el periodo y cada cuenta con su parte tuya y de otros */
   const ayer = new Date(p.start); ayer.setDate(ayer.getDate() - 1); const b0 = balances(iso(ayer)), antes = r.vis.reduce((x, a) => x + (b0[a.id] || 0), 0), cambio = r.total - antes;
