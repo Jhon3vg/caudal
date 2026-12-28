@@ -37,7 +37,7 @@ function ajSugerido(dif){
 
 /* bloque de rubros para la hoja del plan; el nombre abre el rubro completo, − / + y el campo cambian el valor */
 function ajBloque(){
-  const grupos = CLS.concat([['_otros', PAL.gris]]).map(([k, col]) => [k, col, AJ.pl.items.filter(i => k === '_otros' ? !CLS.some(c => c[0] === i.cls) : i.cls === k)]).filter(g => g[2].length);
+  const grupos = CLS.concat([['_otros', PAL.queda]]).map(([k, col]) => [k, col, AJ.pl.items.filter(i => k === '_otros' ? !CLS.some(c => c[0] === i.cls) : i.cls === k)]).filter(g => g[2].length);
   let h = '<div class="aj" id="aj-rubros"><div class="card-h" style="margin-bottom:4px"><span class="label">Rubros</span><button class="pill" type="button" data-padd>Agregar</button></div>';
   if (!AJ.pl.items.length) return h + '<p class="note" style="padding:0">Aún no tienes rubros.</p></div>';
   h += '<div class="aj-bar" id="aj-bar"></div>' +

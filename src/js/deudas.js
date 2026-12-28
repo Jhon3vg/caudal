@@ -29,7 +29,7 @@ const ajenaEn = f => { let s = 0; for (const p of ajenaPersonas().values()) for 
 /* lo que debes: ya está comprometido aunque la plata siga en tu cuenta */
 const debesTotal = b => { const P = deudaAcc('pagar'); return P ? Math.max(0, -(b[P.id] || 0)) : 0; };
 
-/* color de un movimiento, para su aviso: con personas, el mismo de Le debes (rojo), Te deben (verde) y Tienes de otras personas (rosado). Devolver la suya va en blanco: ni entra ni sale plata tuya */
+/* color de un movimiento, para su aviso: con personas, el mismo de Le debes (rojo), Te deben (blanco) y Tienes de otras personas (gris). Devolver la suya va en blanco: ni entra ni sale plata tuya */
 const TONO_CLASE = { debes:'sale', debo:'sale', presto:'sale', suya:'general', guardo:'personas', apartar:'personas', teDebe:'entra', preste:'entra' };
 const tonoTx = t => !t ? 'general' : TONO_CLASE[movClase(t)] || ({ gasto:'sale', ingreso:'entra', transferencia:'movs' })[t.type] || 'general';
 /* qué tipo de saldo con la persona es cada deuda: debes (le debes), suya (su plata la tienes tú), teDebe (te debe) */

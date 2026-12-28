@@ -21,7 +21,7 @@ function xMonthly(){
   const cerrado = ps.map(q => q.e < today), nc = cerrado.filter(Boolean).length, conProm = nc > 0, conTend = N >= 3;
   const prom = v => suma(v.filter((_, i) => cerrado[i])) / nc;
   const spark = v => { const mx = Math.max(1, ...v), w = 72, h = 20;
-    return '<svg width="' + w + '" height="' + (h + 4) + '" viewBox="0 -2 ' + w + ' ' + (h + 4) + '" aria-hidden="true"><polyline points="' + v.map((x, i) => (i * w / (N - 1)).toFixed(1) + ',' + (h - x / mx * h).toFixed(1)).join(' ') + '" fill="none" stroke="' + (type === 'gasto' ? PAL.rosa : PAL.verde) + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
+    return '<svg width="' + w + '" height="' + (h + 4) + '" viewBox="0 -2 ' + w + ' ' + (h + 4) + '" aria-hidden="true"><polyline points="' + v.map((x, i) => (i * w / (N - 1)).toFixed(1) + ',' + (h - x / mx * h).toFixed(1)).join(' ') + '" fill="none" stroke="' + (type === 'gasto' ? PAL.rojo : PAL.blanco) + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
   const cola = v => (conProm ? '<td class="num xavg">' + short(prom(v)) + '</td>' : '') + (conTend ? '<td class="xtend">' + spark(v) + '</td>' : '');
   let h = '<section class="card xwide"><div class="card-h"><h2>Mes a mes por categoría</h2><div class="pills">' + [['gasto','Gastos'],['ingreso','Ingresos']].map(([k, l]) => '<button class="pill" data-xmtype="' + k + '" aria-pressed="' + (type === k) + '">' + l + '</button>').join('') + '</div></div>';
   const lista = Object.entries(rows).sort((a, b) => suma(b[1]) - suma(a[1]));
@@ -113,7 +113,7 @@ function xWorth(){
   const usadas = accs.filter(a => bal.some(b => b[a.id])); if (!usadas.length) return '';
   const totales = ps.map((_, k) => accs.reduce((s, a) => s + de(k, a.id), 0)), hoy = totales[N - 1];
   const orden = usadas.slice().sort((a, b) => de(N - 1, b.id) - de(N - 1, a.id)), top = orden.slice(0, 6), resto = orden.slice(6);
-  const series = top.map((a, i) => ({ name:accShort(a.id), col:SERIE[i % SERIE.length], v:ps.map((_, k) => Math.max(0, de(k, a.id))) }));
+  const series = top.map((a, i) => ({ name:accShort(a.id), col:serieColor(i + 1), v:ps.map((_, k) => Math.max(0, de(k, a.id))) }));
   if (resto.length) series.push({ name:'Otras', col:PAL.gris, v:ps.map((_, k) => resto.reduce((s, a) => s + Math.max(0, de(k, a.id)), 0)) });
   SALDO = { ps, series, totales };
   const d = N > 1 ? hoy - totales[N - 2] : 0, off = Math.max(0, N - 4), cols = ps.slice(off), conCambio = cols.length > 1;

@@ -1,4 +1,4 @@
-/* El mes en tres carpetas (solo Inicio): lo que entró (verde), lo que salió (rojo) y lo que queda.
+/* El mes en tres carpetas (solo Inicio): lo que entró (blanco), lo que salió (rojo) y lo que queda.
    Tocar una abre su detalle (mesSheet). El círculo con el porcentaje y si el periodo va bien o mal vive en Análisis (circulo.js).
    La plata de otras personas no cuenta: solo se mide lo tuyo (totalsTuyo, consultas.js). */
 const pctDe = (v, base) => base > 0 ? Math.round(v / base * 100) : 0;
@@ -33,9 +33,9 @@ const vsAntes = (v, antes, actual) => { if (!antes) return ''; const d = Math.ro
 function mesTiles(p){
   const m = mesDatos(p);
   return '<section class="mes"><div class="tiles">' +
-    carpeta('green', tipoIcono('ingreso', 20), money(m.inc), 'Entró', 'data-mesver="ingreso"') +
-    carpeta('coral', tipoIcono('gasto', 20), money(m.exp), 'Salió', 'data-mesver="gasto"') +
-    carpeta((m.queda >= 0 ? 'turquesa' : 'naranja') + ' wide', ICO_BILLETERA, money(Math.abs(m.queda)), m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : m.inc ? 'Gastaste de más' : 'Gastado sin ingresos registrados', 'data-mesver="queda"') +
+    carpeta('blanco', tipoIcono('ingreso', 20), money(m.inc), 'Entró', 'data-mesver="ingreso"') +
+    carpeta('rojo', tipoIcono('gasto', 20), money(m.exp), 'Salió', 'data-mesver="gasto"') +
+    carpeta((m.queda >= 0 ? 'gris' : 'falta') + ' wide', ICO_BILLETERA, money(Math.abs(m.queda)), m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : m.inc ? 'Gastaste de más' : 'Gastado sin ingresos registrados', 'data-mesver="queda"') +
     '</div></section>';
 }
 /* renglón de detalle: nombre a la izquierda y valor a la derecha, siempre en una línea */

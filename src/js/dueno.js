@@ -92,7 +92,7 @@ function conReglas(aplica, listo, o){
     listo(r); if (hecho.length) toast(hecho.join(' '), 5000, tono); return '';
   };
   /* con lo elegido se guarda todo junto (el pago y de quién queda cada plata) y se dice cómo quedó: nada queda por confirmar */
-  const hecho = []; let tono = 'movs'; /* azul si su plata solo cambió de cuenta; rojo si la gastaste y se la debes */
+  const hecho = []; let tono = 'movs'; /* gris si su plata solo cambió de cuenta; rojo si la gastaste y se la debes */
   let permitidas = [];
   const seguir = (p, mio, cupos, moviendo) => {
     const quien = p.de.map(([k]) => nombreP(k)).join(' y '), debe = p.falta - mio;
