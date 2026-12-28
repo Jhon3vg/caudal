@@ -87,7 +87,7 @@ function ajGuardar(){
   const pl = AJ.pl, n = ajCambios().length;
   pl.items.forEach(i => i.amount = AJ.amt[i.id]);
   AJ = null; save(); render();
-  toast(n === 1 ? 'Rubro reacomodado' : n + ' rubros reacomodados', 2600);
+  toast(n === 1 ? 'Rubro reacomodado' : n + ' rubros reacomodados', 2600, 'plan');
   return pl;
 }
 

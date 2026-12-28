@@ -325,9 +325,10 @@ function reviewSave(){
     const last = hechos[hechos.length - 1];
     if (SM.origin === 'inbox') S.inbox = (S.inbox || []).filter(x => !SM.items.some(it => it.inboxId === x.id) && !SM.discarded?.includes(x.id));
     save();
+    const tonos = new Set(SM.items.map(x => x.type === 'persona' ? TONO_CLASE[PT_K[x.pt] || x.pt] || 'personas' : tonoTx({ type:x.type }))); /* varios de distinto color: general */
     const n = SM.items.length, back = SM.retAcc; SM = null; closeSheet(); render();
     if (back) setTimeout(() => accSheet(back), 300);
-    toast((last && budgetMsg(last)) || (n === 1 && msgs.length ? msgs[0] : n + (n === 1 ? ' movimiento guardado' : ' movimientos guardados')), 3200);
+    toast((last && budgetMsg(last)) || (n === 1 && msgs.length ? msgs[0] : n + (n === 1 ? ' movimiento guardado' : ' movimientos guardados')), 3200, tonos.size === 1 ? [...tonos][0] : 'general');
   };
   const e = conReglas(aplicar, listo, { libres:SM.items.filter(x => x.type === 'persona' && x.pt === 'devolver').map(x => normP(x.persona)) });
   if (e) drawReview(e);

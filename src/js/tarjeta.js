@@ -123,7 +123,7 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   const d = el.dataset;
-  if (d.movedone) { e.stopPropagation(); const t = S.transactions.find(x => x.id === d.movedone); if (t) moverPlata(() => { const x = S.transactions.find(y => y.id === d.movedone); delete x.pending; x.date = iso(new Date()); x.ts = Date.now(); }, () => { sortTx(S); save(); render(); toast('Traslado registrado'); }); return; }
+  if (d.movedone) { e.stopPropagation(); const t = S.transactions.find(x => x.id === d.movedone); if (t) moverPlata(() => { const x = S.transactions.find(y => y.id === d.movedone); delete x.pending; x.date = iso(new Date()); x.ts = Date.now(); }, () => { sortTx(S); save(); render(); toast('Traslado registrado', 0, 'movs'); }); return; }
   if (d.cardpay) { e.stopPropagation(); const a = accById(d.cardpay), pk = cardPocket(a), debt = Math.max(0, -(balances()[a.id] || 0));
     txForm(null); F.type = 'transferencia'; F.accountId = pk; F.toAccountId = a.id; F.amount = debt; F.note = 'Pago tarjeta'; return drawForm(); }
   if (d.foto !== undefined) { e.stopPropagation(); return fotoOpen(); }

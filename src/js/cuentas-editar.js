@@ -101,8 +101,8 @@ function accEditGuardar(){
   /* posiciones siempre enteras (la base las guarda así): la subcuenta queda justo después de su cuenta */
   if (a.parentAcc) cuentasOrden().forEach((x, k) => { x.order = k + 1; });
   const nuevo = !AE.id, madre = AE.madre; sortTx(S); save(); AE = null;
-  if (nuevo && madre) { accEditSheet(madre); render(); return toast('Subcuenta creada'); }
-  closeSheet(); render(); toast(nuevo ? 'Cuenta creada' : 'Cuenta actualizada');
+  if (nuevo && madre) { accEditSheet(madre); render(); return toast('Subcuenta creada', 0, 'cuentas'); }
+  closeSheet(); render(); toast(nuevo ? 'Cuenta creada' : 'Cuenta actualizada', 0, 'cuentas');
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
@@ -115,7 +115,7 @@ document.addEventListener('click', e => {
   if (d.aemadre !== undefined) { AE.madre = d.aemadre || null; return accEditDraw(); }
   if (d.aeapart !== undefined) { AE.apart = !AE.apart; return accEditDraw(); }
   if (d.aego !== undefined) return accEditGuardar();
-  if (d.aehide !== undefined) { const a = accById(AE.id); a.hidden = !a.hidden; save(); AE = null; closeSheet(); render(); return toast(a.hidden ? 'Cuenta oculta' : 'Cuenta visible de nuevo'); }
+  if (d.aehide !== undefined) { const a = accById(AE.id); a.hidden = !a.hidden; save(); AE = null; closeSheet(); render(); return toast(a.hidden ? 'Cuenta oculta' : 'Cuenta visible de nuevo', 0, 'cuentas'); }
   if (d.aemover) { AE.mover = d.aemover; AE.del = false; return accEditDraw(); }
   if (d.aedel !== undefined) { const uso = cuentaEnUso(AE.id), to = uso ? AE.mover : null;
     if (subsDe(AE.id).length || (uso && !cuentasDestino(AE.id).some(x => x.id === to))) return;
@@ -123,7 +123,7 @@ document.addEventListener('click', e => {
     const n = to ? cuentaPasar(AE.id, to) : 0;
     S.accounts = S.accounts.filter(x => x.id !== AE.id); if (S.lastAccount === AE.id) S.lastAccount = to || undefined;
     if (!S.lastAccount) delete S.lastAccount;
-    save(); AE = null; closeSheet(); render(); return toast(to ? 'Cuenta eliminada: ' + plural(n, 'movimiento pasó', 'movimientos pasaron') + ' a ' + accShort(to) : 'Cuenta eliminada'); }
+    save(); AE = null; closeSheet(); render(); return toast(to ? 'Cuenta eliminada: ' + plural(n, 'movimiento pasó', 'movimientos pasaron') + ' a ' + accShort(to) : 'Cuenta eliminada', 0, 'cuentas'); }
 }, true);
 document.addEventListener('input', e => { if (e.target.id === 'ae-bal') pesosCampo(e.target); });
 

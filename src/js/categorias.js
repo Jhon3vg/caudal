@@ -182,18 +182,18 @@ document.addEventListener('click', e => {
   if (d.catunir) { const c = cat(d.catunir), dest = cat(($('#c-unir') || {}).value); if (!c) return;
     if (!dest) { $('#c-unir').focus(); return toast('Elige a qué categoría pasa todo'); }
     if (!el.classList.contains('danger')) { el.classList.add('danger'); el.classList.remove('ghost'); el.textContent = '¿Seguro? Pasa todo a ' + dest.name + ' y elimina ' + c.name; return; }
-    catUnir(c, dest); catRefrescar(dest.id); return toast('Listo: todo quedó en ' + dest.name); }
+    catUnir(c, dest); catRefrescar(dest.id); return toast('Listo: todo quedó en ' + dest.name, 0, 'analisis'); }
   if (d.ccls) { document.querySelectorAll('[data-ccls]').forEach(b => b.setAttribute('aria-pressed', b === el)); return; }
   /* abre el rubro del plan y, al guardarlo, vuelve a esta categoría */
   if (d.catplan) { const c = cat(d.catplan); PF = planFor(period(0)); if (c && PF) itemSheet(null, { name:c.name, cats:[c.id], back:c.id }); return; }
   if (d.catrubro) { PF = planFor(period(0)); const it = PF && PF.items.find(i => i.id === d.catrubro); if (it) { itemSheet(it); IF.back = d.catback; } return; }
   if (d.cattab) { ui.catTab = d.cattab; return render(); }
   if (d.cated) { const c = cat(d.cated); if (c) catForm(c); return; }
-  if (d.cathide) { const c = cat(d.cathide); if (!c) return; c.hidden = !c.hidden; catRefrescar(c.id); return toast(c.hidden ? 'Categoría oculta' : 'Categoría visible de nuevo'); }
+  if (d.cathide) { const c = cat(d.cathide); if (!c) return; c.hidden = !c.hidden; catRefrescar(c.id); return toast(c.hidden ? 'Categoría oculta' : 'Categoría visible de nuevo', 0, 'analisis'); }
   if (d.catdel) { const c = cat(d.catdel); if (!c || catUsos(c).length) return;
     if (!el.classList.contains('danger')) { el.classList.add('danger'); el.classList.remove('ghost'); el.textContent = '¿Seguro? Toca para eliminar'; return; }
     S.categories = S.categories.filter(x => x.id !== c.id); delete S.budgets[c.id];
-    catRefrescar(null); return toast('Categoría eliminada'); }
+    catRefrescar(null); return toast('Categoría eliminada', 0, 'analisis'); }
 });
 
 /* el presupuesto opcional solo aplica a una categoría principal de gasto */
@@ -219,7 +219,7 @@ document.addEventListener('submit', e => {
     const monto = tipo === 'gasto' && $('#c-amt') ? leerPesos($('#c-amt').value) : 0, pl = monto && planFor(period(0));
     if (pl) { const cls = ($('[data-ccls][aria-pressed="true"]') || {}).dataset.ccls || 'No esenciales';
       pl.items.push({ id:uid(), name, amount:monto, cls, cats:[nueva.id], acc:pl.from }); }
-    save(); closeSheet(); render(); return toast(pl ? 'Categoría creada y agregada a tu plan' : 'Categoría creada');
+    save(); closeSheet(); render(); return toast(pl ? 'Categoría creada y agregada a tu plan' : 'Categoría creada', 0, 'analisis');
   }
   const clave = catClave(c); if (clave && !clave.ok(name)) { err.textContent = clave.msg; return; }
   c.name = name; c.emoji = emoji || (parent ? parent.emoji : '•'); c.parentId = parentId; c.type = tipo;

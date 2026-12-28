@@ -159,7 +159,7 @@ function cierreApply(i){
   const it = pl.items.find(x => x.id === (a.itemNew || a.item.id) || x.name === a.item.name); if (!it) return toast('No encontré ese rubro en el plan');
   it.amount = a.nuevo; a.done = true;
   CIE.ajustes.forEach(x => { if (!x.itemNew) { const m = pl.items.find(y => y.name === x.item.name); if (m) x.itemNew = m.id; } });
-  cierreGuardar(); save(); render(); cierreDraw(); toast('Plan actualizado');
+  cierreGuardar(); save(); render(); cierreDraw(); toast('Plan actualizado', 0, 'plan');
 }
 
 /* ----- eventos ----- */
