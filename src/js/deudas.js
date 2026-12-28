@@ -122,13 +122,16 @@ function ajenaPersonas(){
   const bal = {}, held = {}; /* held[cuenta] = Map(clave → valor) */
   const H = id => held[id] || (held[id] = new Map()), totH = id => { let s = 0; for (const v of H(id).values()) s += v; return s; };
   const sacar = (id, k, v) => { const h = H(id), q = Math.min(v, h.get(k) || 0); if (q) h.set(k, (h.get(k) || 0) - q); return q; };
+  /* baja lo usado y dice de qué gasto era: r es lo que falta de cada uno. Lo pagado o repuesto se descuenta del más viejo al más nuevo,
+     así un gasto ya saldado nunca deja cupo para que un cambio de dueño suelto se lleve uno nuevo (error del 28 dic) */
+  const baja = (p, v, cual) => { v = Math.min(v, p.usado); p.usado -= v; let r = v; for (const u of p.usos) { if (r <= 0) break; if (cual && !cual(u)) continue; const z = Math.min(r, u.r); u.r -= z; r -= z; } return v; };
   /* quita v de la plata de una persona. Lo que gastaste de la suya (usado) solo baja al pagárselo ('*usado') o si le devolviste más
      de lo que tenías: así, lo que aceptaste deber nunca desaparece de Le debes por devolverle otra parte.
      Lo que sobre de una devolución se recuerda, para no contar dos veces su plata: si parte estaba prestada, ese préstamo pasa a ser
      tuyo (mio); si la devolución quedó anotada antes de que la recibieras, se descuenta al recibirla (antes) */
   const quitarPersona = (k, v, id, t) => { const p = m.get(k), auto = t.auto;
-    if (auto === '*gastada') { let r = v; for (const u of p.usos) if (u.id === t.lig) { const z = Math.min(r, u.v); u.v -= z; r -= z; } } /* ya es una deuda guardada: no se muestra dos veces */
-    const usado = () => { const u = Math.min(v, p.usado); p.usado -= u; v -= u; };
+    if (auto === '*gastada') { let r = v; for (const u of p.usos) if (u.id === t.lig) { const z = Math.min(r, u.r); u.v -= z; r -= baja(p, z, x => x === u); } v = r; } /* ya es una deuda guardada: no se muestra dos veces */
+    const usado = () => { v -= baja(p, v); };
     if (auto === '*usado' || auto === '*gastada') usado();
     /* de sus cuentas solo sale lo que sobra frente a lo que tienes suyo (tot): quitarle más la dejaba como debida otra vez */
     if (auto === '*usado') { let hay = p.usado + p.presta - p.mio; for (const c in held) hay += held[c].get(k) || 0; v = Math.max(0, Math.min(v, hay - p.tot));
@@ -149,11 +152,11 @@ function ajenaPersonas(){
   const suyo = (t, x) => t.lig ? x.id === t.lig : x.ts <= (t.ts || 0) + 2000;
   const acomodar = (t, a, tarde) => { const k = normP(t.de); if (!m.has(k) || !propia(t.fund) || (t.lig && !ids.has(t.lig))) return 0; let q; const suma = l => l.reduce((s, x) => s + x.v, 0);
     if (t.src === 'dueno') { const h0 = H(t.accountId).get(k) || 0; q = Math.min(a, h0, tarde ? suma(m.get(k).movs.filter(x => x.a === t.accountId && x.ts >= (t.ts || 0) && suyo(t, x))) : a); H(t.accountId).set(k, h0 - q); }
-    else { q = Math.min(a, m.get(k).usado, t.note === NOTA_ACOMODO ? suma(m.get(k).usos.filter(x => suyo(t, x))) : a); m.get(k).usado -= q; }
+    else { const p = m.get(k); q = Math.min(a, p.usado); if (t.note === NOTA_ACOMODO) q = Math.min(q, p.usos.reduce((s, x) => s + (suyo(t, x) ? x.r : 0), 0)); else baja(p, q); }
     if (q) { const h = H(t.fund), p = m.get(k); h.set(k, (h.get(k) || 0) + q);
       if (t.src === 'dueno') movio(t, k, q, t.accountId, t.fund);
       else if (t.note !== NOTA_ACOMODO) p.movs.push({ id:t.id, d:t.date, ts:t.ts || 0, v:q, a:t.fund, ap:true, nota:t.note }); /* la apartaste después para pagarle */
-      else { let r = q; for (let i = p.usos.length - 1; i >= 0 && r > 0; i--) { const u = p.usos[i], z = suyo(t, u) ? Math.min(r, u.v) : 0; if (!z) continue; u.v -= z; r -= z; movio(t, k, z, u.acc, t.fund); } /* pagaste con tu plata: ese gasto no fue con la suya, solo cambió de cuenta */
+      else { let r = q; for (let i = p.usos.length - 1; i >= 0 && r > 0; i--) { const u = p.usos[i], z = suyo(t, u) ? Math.min(r, u.r) : 0; if (!z) continue; u.v -= z; r -= baja(p, z, x => x === u); movio(t, k, z, u.acc, t.fund); } /* pagaste con tu plata: ese gasto no fue con la suya, solo cambió de cuenta */
         if (r) movio(t, k, r, null, t.fund); } }
     desborde(t.fund, null, t); return a - q; };
   const cerrarDia = () => { const l = espera; espera = []; for (const [t, a] of l) acomodar(t, a, true); };
@@ -186,7 +189,7 @@ function ajenaPersonas(){
     }
     /* prestaste plata de otra persona */
     if (prestamo.has(t.id)) { bal[t.accountId] = (bal[t.accountId] || 0) - a; const k = normP(t.de); { const p = per(t.de); p.presta += a; let v = a - sacar(t.accountId, k, a);
-        for (const c of Object.keys(held)) { if (v <= 0) break; v -= sacar(c, k, v); } const u = Math.min(v, p.usado); p.usado -= u; p.mio += v - u; }
+        for (const c of Object.keys(held)) { if (v <= 0) break; v -= sacar(c, k, v); } const u = baja(p, v); p.mio += v - u; }
       desborde(t.accountId, null, t); continue; }
     /* todo lo demás: entradas suman; salidas toman primero tu plata */
     const sale = t.type === 'gasto' ? t.accountId : t.type === 'transferencia' ? t.accountId : t.type === 'ajuste' && a < 0 ? t.accountId : null;
@@ -201,7 +204,7 @@ function ajenaPersonas(){
   function desborde(id, destino, por){
     const tot = totH(id), sobra = tot - Math.max(0, bal[id] || 0); if (sobra <= 0) return;
     for (const [k, v] of H(id)) { if (!v) continue; const q = Math.round(sobra * v / tot); H(id).set(k, v - q);
-      if (destino) { const h = H(destino); h.set(k, (h.get(k) || 0) + q); if (q && por && m.has(k)) movio(por, k, q, id, destino); } else if (m.has(k)) { m.get(k).usado += q; if (q && por) m.get(k).usos.push({ id:por.id, v:q, d:por.date, ts:por.ts || 0, nota:por.note || '', acc:id }); } }
+      if (destino) { const h = H(destino); h.set(k, (h.get(k) || 0) + q); if (q && por && m.has(k)) movio(por, k, q, id, destino); } else if (m.has(k)) { m.get(k).usado += q; if (q && por) m.get(k).usos.push({ id:por.id, v:q, r:q, d:por.date, ts:por.ts || 0, nota:por.note || '', acc:id }); } }
   }
   /* cuadre final con lo que dice Personas: nunca se pierde ni se inventa plata de otros */
   for (const [k, p] of m) {
@@ -219,7 +222,7 @@ function ajenaPersonas(){
   const b = balances(), en = {}; for (const p of m.values()) for (const id in p.acc) en[id] = (en[id] || 0) + p.acc[id];
   for (const id in en) { let x = en[id] - Math.max(0, b[id] || 0); for (const p of m.values()) { if (x <= 0) break; const q = Math.min(x, p.acc[id] || 0); if (!q) continue; p.acc[id] -= q; p.usado += q; x -= q; if (!p.acc[id]) delete p.acc[id]; } }
   for (const [k, p] of m) { let r = p.usado; p.usos = p.usos.filter(u => u.v > 0); p.movs = p.movs.filter(x => x.v > 0);
-    for (let i = p.usos.length - 1; i >= 0; i--) { const u = p.usos[i], falta = Math.min(r, u.v); r -= falta; p.deuda.push({ ...u, falta }); }
+    for (let i = p.usos.length - 1; i >= 0; i--) { const u = p.usos[i], falta = Math.min(r, u.r); r -= falta; p.deuda.push({ ...u, falta }); }
     if (r > 0) { const g = items.find(it => it.guardo && it.falta && (normP(it.t.persona) || '_') === k); p.deuda.push({ id:null, v:r, falta:r, d:g ? g.t.date : iso(new Date()), ts:g ? (g.t.ts || 0) + 1 : 0, nota:'' }); } }
   if (DCACHE) DCACHE.aj = m;
   return m;

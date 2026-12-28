@@ -75,7 +75,7 @@ function conReglas(aplica, listo, o){
     if (p && p.tipo === 'fondos') { volver(inicio); return sinFondosTxt(p); }
     if (p) {
       const hechos = cambiados(antes), moviendo = hechos.some(t => t.type === 'transferencia' && t.src !== 'dueno' && t.accountId === p.acc && esPropia(accById(t.toAccountId)));
-      const comp = compensar(antes, p, hechos);
+      const comp = compensar(antes, p, hechos, moviendo);
       const elegir = cupos => { const causa = hechos.find(t => t.accountId === p.acc) || hechos[0], l = comp(cupos).map(x => ({ ...x, lig:pinta(causa) }));
         extra.push(...l); libres.push(...l.filter(x => x.gastada).map(x => normP(x.persona))); seguir(p, cupos.reduce((s, c) => s + c[1], 0), cupos, moviendo); };
       volver(antes);
@@ -102,13 +102,14 @@ function conReglas(aplica, listo, o){
 /* lo que hace falta para que la plata usada de la otra persona quede repuesta con tu plata de otras cuentas (se calcula con el
    movimiento ya aplicado): lo que gastaste de la suya se repone y lo que se fue con una transferencia pasa allá.
    cupos = [[cuenta, valor]]: cuánto pone cada una; lo que no alcancen a cubrir queda como deuda en pausa (gastadaTx) */
-function compensar(f, p, hechos){
+function compensar(f, p, hechos, moviendo){
   const aj = plataAjena(), hoy = iso(new Date()), fecha = hechos.reduce((d, t) => t.date > d ? t.date : d, hoy);
   return cupos => { const l = [], c = cupos.map(x => x.slice());
     const tomar = (v, fn) => { for (const x of c) { const q = Math.min(v, x[1]); if (q > 0) { fn(x[0], q); x[1] -= q; v -= q; } } return v; };
     for (const [k, dec] of p.de) { const nombre = nombreP(k); let falta = dec;
-      /* lo que se fue a otra de tus cuentas sigue siendo suyo; todo lo demás se gastó */
-      for (const id of Object.keys(aj)) { if (falta <= 0) break; if (id === p.acc) continue;
+      /* en una transferencia propia, lo que llegó a la otra cuenta sigue siendo suyo. En cualquier otro movimiento, todo lo que faltó se gastó:
+         no se resta nada más, para que Le debes suba siempre lo que decía la pregunta */
+      if (moviendo) for (const id of Object.keys(aj)) { if (falta <= 0) break; if (id === p.acc) continue;
         const v = Math.min(falta, ((aj[id] || {})[k] || 0) - ((f.aj[id] || {})[k] || 0)); if (v <= 0) continue; falta -= v;
         tomar(v, (otra, q) => { if (id !== otra) l.push(acomodo(id, otra, nombre, q, fecha)); }); }
       const debe = tomar(falta, (id, q) => l.push({ ...acomodo(id, id, nombre, q, fecha), src:'repone' }));

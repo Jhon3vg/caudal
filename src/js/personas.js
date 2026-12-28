@@ -97,12 +97,10 @@ const detDatos = l => l.filter(x => x && x[1]).map(([n, v]) => dato(n, esc(v))).
 const detMovio = x => detDatos([['Fecha', detFecha(x.d, x.ts)], ['Estaba en', x.de && accById(x.de) ? accShort(x.de) : ''], ['Quedó en', x.a.map(id => accShort(id)).join(' y ')],
   ['Por qué', { pago:'Pagaste algo con tu plata', acomodo:'La acomodaste', transf:'Pasaste plata entre cuentas' }[x.por]], ['Lo que tienes suyo', 'No cambió']]);
 /* la gastaste: en qué, de dónde salió y cuánto falta */
-function detUsada(it, p){
+function detUsada(it){
   const id = it.t.lig || it.t.id, t = id && S.transactions.find(x => x.id === id);
-  /* registrado antes de guardarse como deuda (28 dic): si el cálculo no lo suma completo, se pasa a Le debes con un toque */
-  const suelta = it.k === 'usado' && t && it.falta < it.monto && p.items.reduce((s, x) => s + (x.guardo ? x.falta : 0), 0) > 0;
   return detDatos([['Fecha', detFecha(it.t.date, t ? t.ts : it.t.ts)], ['Categoría', t && t.type === 'gasto' ? catPath(t.categoryId) : ''], ['Salió de', t && accById(t.accountId) ? accShort(t.accountId) : ''], t && t.amount !== it.monto && ['Pago completo', money(t.amount)],
-    it.pagado && ['Ya le pagaste', money(it.pagado)], ['Te falta pagarle', it.falta ? money(it.falta) : 'Nada']]) + (suelta ? '<button type="button" class="pill" data-aledebo="' + esc(p.key + '|' + it.monto + '|' + id) + '">Sumarlo a Le debes</button> ' : '') + (t ? detBtn(t.id, 'Ver el gasto') : '');
+    it.pagado && ['Ya le pagaste', money(it.pagado)], ['Te falta pagarle', it.falta ? money(it.falta) : 'Nada']]) + (t ? detBtn(t.id, 'Ver el gasto') : '');
 }
 const detBtn = (id, t, k) => '<button type="button" class="pill" data-' + (k || 'tx') + '="' + esc(id) + '">' + t + '</button> ';
 /* lo que dejó, lo que le debes o lo que le prestaste: cuánto se ha pagado y cuánto falta */
@@ -121,7 +119,7 @@ function personaSheet(key){
   const ev = [];
   for (const it of p.items) {
     const causa = it.usada && S.transactions.find(x => x.id === (it.t.lig || it.t.id));
-    if (it.usada) { const n = (causa && causa.note) || it.t.note; ev.push({ d:it.t.date, ts:it.t.ts || 0, v:it.monto, sube:true, txt:n || 'Usaste su plata', nota:'Le quedaste debiendo' + (n ? ' · usaste su plata' : ''), c:'gas', det:detUsada(it, p) }); }
+    if (it.usada) { const n = (causa && causa.note) || it.t.note; ev.push({ d:it.t.date, ts:it.t.ts || 0, v:it.monto, sube:true, txt:n || 'Usaste su plata', nota:'Le quedaste debiendo' + (n ? ' · usaste su plata' : ''), c:'gas', det:detUsada(it) }); }
     else ev.push({ d:it.t.date, ts:it.t.ts || 0, v:it.monto, sube:true, kind:1, det:detItem(it), c:{ teDebe:'pos', suya:'per', debes:'gas' }[deudaClase(it)], txt:it.k === 'cobrar' ? 'Le prestaste' + (it.t.de ? ' plata de ' + it.t.de : '') : it.guardo && it.t.lig ? 'Apartaste para pagarle' + (it.t.toAccountId ? ' en ' + accShort(it.t.toAccountId) : '') : it.guardo ? 'Te dejó su plata' + (it.t.toAccountId ? ' en ' + accShort(it.t.toAccountId) : '') : it.entro ? 'Te prestó en ' + accShort(it.t.toAccountId) : it.k === 'pausa' ? 'Le quedaste debiendo' : 'Pagó por ti', nota:it.t.note || '' });
     for (const a of it.abonos) { if (a.lig) continue; /* lo apartado y lo usado ya salen como una sola línea */ const ya = ev.find(e => e.pago === a.id); if (ya) { ya.v += a.amount; continue; }
       const que = it.k === 'cobrar' ? 'Te pagó' : it.guardo && a.auto !== '*usado' ? 'Le devolviste' : 'Le pagaste', cta = accShort(it.k === 'cobrar' ? a.toAccountId : a.accountId);
@@ -216,9 +214,6 @@ function personaPagar(k){
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
-  if (d.aledebo) { e.stopPropagation(); const [key, v, id] = d.aledebo.split('|'), p = personasLista().find(x => x.key === key), t = S.transactions.find(x => x.id === id); if (!p || !t) return;
-    const x = Math.min(+v, p.items.reduce((s, i) => s + (i.guardo ? i.falta : 0), 0)); if (x <= 0) return;
-    S.transactions.push(gastadaTx(t, p.nombre, x, Math.max(Date.now(), (t.ts || 0) + 1))); sortTx(S); save(); render(); const y = $('#sheet').scrollTop; personaSheet(key); $('#sheet').scrollTop = y; return toast(money(x) + ' quedaron en lo que le debes a ' + p.nombre + '.', 3500, 'sale'); }
   if (d.persona) { e.stopPropagation(); PP = null; return personaSheet(d.persona); }
   if (d.pnueva && PS) { e.stopPropagation(); const p = personasLista().find(x => x.key === PS.key); deudaNuevaSheet(); DN.tipo = d.pnueva; DN.persona = p ? p.nombre : ''; return deudaNuevaDraw(); }
   if (d.persver) { e.stopPropagation(); return personasVerSheet(d.persver); }
