@@ -18,11 +18,14 @@ function catsDe(p, tipo){
   return Object.entries(r).sort((a, b) => b[1] - a[1]);
 }
 /* la lista completa: %, cambio frente al periodo anterior y valor. Tocar una abre sus movimientos */
-function catsSheet(tipo){
-  const p = period(ui.offset), l = catsDe(p, tipo), antes = Object.fromEntries(catsDe(period(ui.offset - 1), tipo)), total = l.reduce((s, x) => s + x[1], 0), gasto = tipo === 'gasto';
+function catsLista(p, tipo, max){
+  const l = catsDe(p, tipo), antes = Object.fromEntries(catsDe(period(ui.offset - 1), tipo)), total = l.reduce((s, x) => s + x[1], 0), gasto = tipo === 'gasto';
   const cambio = (id, v) => { const a = antes[id]; if (!a) return gasto ? 'nuevo' : 'nueva'; const d = Math.round((v - a) / a * 100); return Math.abs(d) < 5 ? 'igual que antes' : Math.abs(d) + '% ' + (d > 0 ? 'más' : 'menos') + ' que antes'; };
-  openSheet('<div class="sheet-h"><b id="sheet-title">' + (gasto ? 'En qué se va' : 'De dónde entra') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
-    (l.length ? '<div class="cats" data-kind="tree">' + l.map(([id, v]) => catFila(id, v, total, cambio(id, v), tipo)).join('') + '</div>' : '<div class="empty">' + (gasto ? 'Sin gastos' : 'Sin ingresos') + ' en este periodo.</div>') + '</div>', gasto ? 'sale' : 'entra');
+  return l.length ? '<div class="cats" data-kind="tree">' + l.slice(0, max || l.length).map(([id, v]) => catFila(id, v, total, cambio(id, v), tipo)).join('') + '</div>' : '<div class="empty">' + (gasto ? 'Sin gastos' : 'Sin ingresos') + ' en este periodo.</div>';
+}
+function catsSheet(tipo){
+  const gasto = tipo === 'gasto';
+  openSheet('<div class="sheet-h"><b id="sheet-title">' + (gasto ? 'En qué se va' : 'De dónde entra') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' + catsLista(period(ui.offset), tipo) + '</div>', gasto ? 'sale' : 'entra');
 }
 
 /* ----- dibujo ----- */

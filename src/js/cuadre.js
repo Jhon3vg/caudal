@@ -112,6 +112,7 @@ document.addEventListener('click', e => {
   if (d.accsheet) { e.stopPropagation(); return accSheet(d.accsheet); }
   if (d.accapart) { e.stopPropagation(); const a = accById(d.accapart); if (a) { a.apart = !a.apart; save(); render(); accSheet(a.id); toast(a.apart ? 'Ya no cuenta en tu disponible' : 'Cuenta en tu disponible', 0, 'cuentas'); } return; }
   if (d.cqlater !== undefined) { e.stopPropagation(); try { localStorage.setItem('caudal.cqlater', iso(new Date())); } catch (_) {} return render(); }
+  if (d.cqlist) { e.stopPropagation(); const id = d.cqlist; closeSheet(); if (isDesk()) { ui.xf = { ...xDefaults(), from:'', acc:id }; ui.anv = 'movs'; return go('analisis'); } ui.accFilter = id; ui.view = 'inicio'; render(); return scrollMovs(); }
   if (!CQ || !el.closest('.cq')) return;
   if (d.tx) return; // el manejador general abre el movimiento y al cerrarlo vuelve aquí (volver.js)
   e.stopPropagation();
@@ -127,5 +128,4 @@ document.addEventListener('click', e => {
     return cqMark(0, 'Anotado como gasto sin identificar');
   }
   if (d.cqadd) { const id = CQ.id, D = Math.abs(CQ.diff); CQ_RET = ((real) => () => accSheet(id, real))(CQ.real); txForm(null); F.type = d.cqadd; F.amount = D; F.accountId = id; F.catOpen = true; return drawForm(); }
-  if (d.cqlist) { const id = d.cqlist; closeSheet(); ui.accFilter = id; ui.view = 'inicio'; render(); return scrollMovs(); }
 }, true);

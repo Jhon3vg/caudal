@@ -51,7 +51,6 @@ const COLORES = [
   ['avisos', 'Naranja', 'Avisos', 'Servicios por pagar, pendientes y lo que faltó'],
   ['asistente', 'Fucsia', 'Asistente', 'Inteligencia artificial y registro por voz'],
   ['ajustes', 'Plata', 'Ajustes', 'Configuración de la app'],
-  ['explorar', 'Cobre', 'Explorar', 'Solo en el computador'],
   ['general', 'Blanco', 'General', 'Todos y lo que no es de un tema'],
 ];
 function setSecBody(id){

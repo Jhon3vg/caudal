@@ -37,20 +37,25 @@ function cuentasElegibles(b, incluir){
 function mvCuenta(ids, p){
   return S.transactions.filter(t => inP(t, p) && !hiddenTx(t)).reduce((s, t) => s + (ids.includes(t.accountId) ? (t.type === 'ingreso' || t.type === 'ajuste' ? t.amount : -t.amount) : 0) + (ids.includes(t.toAccountId) ? t.amount : 0), 0);
 }
+/* lo de adentro de una cuenta: tuyo y de otros, el periodo, el cuadre y sus bolsillos. Lo usan la carpeta abierta y el panel del computador */
+function cuentaDetalle(a, x, { b, aj, p }){
+  const subs = subsDe(a.id);
+  const de = x.quien.length ? 'De ' + esc(x.quien.slice(0, 2).join(' y ')) + (x.quien.length > 2 ? ' y otros' : '') : 'De otros', mv = mvCuenta([a.id].concat(subs.map(z => z.id)), p);
+  const bol = subs.map(s => { const y = tuyoYAjeno(b, aj, s, false); return '<button type="button" class="dato" data-accsheet="' + esc(s.id) + '"><span>' + esc(s.name) + (y.ajeno ? '<small>' + money(y.ajeno) + ' de ' + (y.quien.length ? esc(y.quien[0]) : 'otros') + '</small>' : '') + '</span><b class="num">' + signo(y.tot) + '</b>' + CHEV + '</button>'; }).join('');
+  return (cuentaTipo(a) ? '<span class="ctas-t">' + cuentaTipo(a) + '</span>' : '') +
+    '<div class="ctad">' + (x.ajeno ? dato('Tuyo', signo(x.tuyo)) + dato(de, money(x.ajeno)) : '') + dato('Este periodo', mv ? money(mv, true) : 'Sin movimiento') + (subs.length ? '' : dato('Cuadre con el banco', cuadreTxt(a.id).replace('Cuadrada h', 'H').replace('Cuadrada a', 'A'))) + '</div>' +
+    (subs.length ? '<div class="ctad"><span class="label">Bolsillos</span>' + bol + ((b[a.id] || 0) ? dato('Fuera de los bolsillos', signo(b[a.id])) : '') + '</div>' : '');
+}
 /* una cuenta como carpeta: al entrar todas están guardadas, con su nombre y su saldo, y se abre una a la vez.
    Tocar una la abre; tocar la abierta la guarda (quedan todas cerradas, ui.cta = ''); deslizarla hacia los lados
    pasa a la siguiente o a la anterior. */
 function cuentaCarpeta(a, on, i, { b, aj, p }){
-  const x = tuyoYAjeno(b, aj, a, true), subs = subsDe(a.id);
+  const x = tuyoYAjeno(b, aj, a, true);
   const cab = '<span class="ctan">' + esc(a.name) + '</span>';
   const guardar = '<button type="button" class="ctah" data-ctacierra aria-expanded="true" aria-label="Guardar ' + esc(a.name) + '">' + cab + '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>';
   if (!on) return '<button type="button" class="folder cta ' + (i % 2 ? 'c-gray' : 'c-gray2') + '" data-ctaver="' + esc(a.id) + '" aria-expanded="false">' + cab + '<b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b></button>';
-  const de = x.quien.length ? 'De ' + esc(x.quien.slice(0, 2).join(' y ')) + (x.quien.length > 2 ? ' y otros' : '') : 'De otros', mv = mvCuenta([a.id].concat(subs.map(z => z.id)), p);
-  const bol = subs.map(s => { const y = tuyoYAjeno(b, aj, s, false); return '<button type="button" class="dato" data-accsheet="' + esc(s.id) + '"><span>' + esc(s.name) + (y.ajeno ? '<small>' + money(y.ajeno) + ' de ' + (y.quien.length ? esc(y.quien[0]) : 'otros') + '</small>' : '') + '</span><b class="num">' + signo(y.tot) + '</b>' + CHEV + '</button>'; }).join('');
   return '<section class="folder cta on front c-lila" data-ctaon>' + guardar + '<div class="ctat num">' + signo(x.tot) + '</div>' +
-    (cuentaTipo(a) ? '<span class="ctas-t">' + cuentaTipo(a) + '</span>' : '') +
-    '<div class="ctad">' + (x.ajeno ? dato('Tuyo', signo(x.tuyo)) + dato(de, money(x.ajeno)) : '') + dato('Este periodo', mv ? money(mv, true) : 'Sin movimiento') + (subs.length ? '' : dato('Cuadre con el banco', cuadreTxt(a.id).replace('Cuadrada h', 'H').replace('Cuadrada a', 'A'))) + '</div>' +
-    (subs.length ? '<div class="ctad"><span class="label">Bolsillos</span>' + bol + ((b[a.id] || 0) ? dato('Fuera de los bolsillos', signo(b[a.id])) : '') + '</div>' : '') +
+    cuentaDetalle(a, x, { b, aj, p }) +
     '<div class="ctab"><button type="button" class="btn sm" data-accsheet="' + esc(a.id) + '">Movimientos y cuadre</button><button type="button" class="btn sm sec" data-accedit="' + esc(a.id) + '">Editar</button></div></section>';
 }
 document.addEventListener('click', e => {
