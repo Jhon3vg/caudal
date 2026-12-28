@@ -449,7 +449,6 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .circ-g[data-activo] [data-arog]{opacity:.3}
 .circ-g[data-activo=gasto] [data-arog=gasto],.circ-g[data-activo=ingreso] [data-arog=ingreso]{opacity:1}
 .circ-g[data-activo=gasto] [data-aro=gasto],.circ-g[data-activo=ingreso] [data-aro=ingreso]{touch-action:none;cursor:grab}
-.circ-g[data-activo] [data-aro=queda]{pointer-events:none}
 .circ-g [data-tr],.circ-g [data-resto]{transition:opacity .2s}
 .aro-r,.aro-marca{pointer-events:none}
 .aro-cortes,.aro-marca{opacity:0;transition:opacity .25s}
