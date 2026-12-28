@@ -29,7 +29,7 @@ function xMonthly(){
   h += '<p class="insight">Más color, más plata en esa categoría. Toca un valor para ver sus movimientos.</p>' +
     '<div class="xscroll"><table class="xt xmes ' + type + (N > 8 ? ' muchos' : '') + '"><thead><tr><th class="xl">Categoría</th>' + ps.map((q, i) => '<th class="num' + xVieja(i, N) + '">' + MES[q.end.getMonth()] + ' <span>' + String(q.end.getFullYear()).slice(2) + '</span></th>').join('') + (conProm ? '<th class="num">Promedio</th>' : '') + (conTend ? '<th class="xtend">Tendencia</th>' : '') + '</tr></thead><tbody>';
   for (const [k, v] of lista) { const c = cat(k), mx = Math.max(...v);
-    h += '<tr class="xfila"><td class="xl"><button class="xcat" data-buscar="catper:' + esc(k) + '"><span class="fico">' + esc(c && c.emoji ? c.emoji : '•') + '</span>' + esc(c ? c.name : 'Sin categoría') + '</button></td>' +
+    h += '<tr class="xfila"><td class="xl"><button class="xcat" data-buscar="catper:' + esc(k) + '"><span class="fico">' + esc(c && c.emoji ? c.emoji : '•') + '</span><span class="xn">' + esc(c ? c.name : 'Sin categoría') + '</span></button></td>' +
       v.map((x, i) => x ? '<td class="num' + xVieja(i, N) + '"><button class="xc num" data-xcell="' + esc(k) + '|' + i + '" style="--k:' + Math.round(10 + 45 * x / mx) + '%">' + short(x) + '</button></td>' : '<td class="num xcero' + xVieja(i, N) + '">·</td>').join('') + cola(v) + '</tr>'; }
   return h + '<tr class="xtot"><td class="xl">Total</td>' + tot.map((v, i) => '<td class="num' + xVieja(i, N) + '">' + (v ? short(v) : '·') + '</td>').join('') + cola(tot) + '</tr></tbody></table></div>' +
     (conProm && nc < N ? '<p class="note">El promedio no cuenta el periodo en curso.</p>' : '') + '</section>';

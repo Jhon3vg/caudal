@@ -129,6 +129,8 @@ input,select,textarea{font:inherit;color:inherit}
 .menubtn{border-radius:50%;background:var(--surface-2)}
 .menubtn[data-on]{background:var(--main);color:var(--on-c)}
 .cloudst,.eyetop{color:var(--muted)}
+.cloudst{width:32px}
+.cloudst .mark{width:25px;height:22px}
 .cloudst[data-st="ok"]{color:var(--pos)}
 .cloudst[data-st="subiendo"],.cloudst[data-st="pendiente"],.cloudst[data-st="vacio"]{color:var(--warn)}
 .cloudst[data-st="error"],.cloudst[data-st="offline"]{color:var(--neg)}
@@ -506,6 +508,36 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .cal .c.today{box-shadow:inset 0 0 0 2px var(--ink)}
 .scale{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
 .scale i{display:inline-block;width:11px;height:11px;border-radius:50%}
+/* a este mismo día, dónde cuidarte y días más caros (comparar.js) */
+.mdia{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;--alto:120px}
+.mdia::after{content:"";position:absolute;left:0;right:0;top:calc(var(--alto)*(1 - var(--f)));border-top:2px dashed var(--ink);pointer-events:none}
+.mdia-c{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
+.mdia-b{display:flex;align-items:flex-end;width:100%;height:var(--alto);margin-bottom:6px;overflow:hidden;border-radius:18px;background:var(--surface-2)}
+.mdia-b i{width:100%;min-height:3px;background:color-mix(in srgb,var(--ink) 30%,var(--surface-2))}
+.mdia-c.hoy .mdia-b i{background:var(--coral)}
+.mdia-n{font-size:12px;color:var(--muted)}
+.mdia-c.hoy .mdia-n{font-weight:600;color:var(--ink)}
+.mdia-c>b{font-size:clamp(12.5px,3.6vw,15px);font-weight:600;white-space:nowrap}
+.mdia-c .delta{max-width:100%;padding-inline:7px;font-size:11px}
+.cui{display:flex;flex-direction:column;gap:8px;width:100%;padding:12px 0;border-top:1px solid var(--line);text-align:left}
+.cui:first-child{padding-top:2px;border-top:0}
+.cui-n{display:flex;align-items:center;gap:9px;font-size:13.5px}
+.cui-n b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.cui-n .num{font-weight:600;white-space:nowrap}
+.cui-b{position:relative;display:block;height:7px;border-radius:999px;background:var(--track)}
+.cui-b i{position:absolute;inset:0 auto 0 0;min-width:4px;border-radius:999px;background:var(--warn)}
+.cui-b .cui-p{background:color-mix(in srgb,var(--warn) 34%,var(--surface-3))}
+.cui-b u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+.cui-m span{white-space:nowrap}
+.cui-m{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--muted)}
+.caro{display:grid;grid-template-columns:36px auto minmax(0,1fr) auto;align-items:center;gap:7px 11px;width:100%;padding:10px 0;border-top:1px solid var(--line);text-align:left;font-size:13.5px}
+.caro:first-child{border-top:0}
+.caro .fico{width:36px;height:36px}
+.caro b{font-weight:500;white-space:nowrap}
+.caro b.num{font-weight:600}
+.caro small{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted)}
+.caro .delta{justify-self:end;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--muted)}
+.caro .cbar{grid-column:1/-1}
 .racha{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:12px;border-top:1px solid var(--line)}
 .racha div{display:flex;flex-direction:column;align-items:center;text-align:center}
 .racha b{font-size:20px;font-weight:600}
@@ -895,6 +927,7 @@ html.pinon,html.pinon body{overflow:hidden}
 .xt .xl{max-width:280px;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .xcat{display:flex;align-items:center;gap:10px;max-width:100%;text-align:left;font-size:13.5px;font-weight:500;color:var(--ink)}
 .xcat .fico{width:32px;height:32px;font-size:15px}
+.xcat .xn{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .xcat:hover{color:var(--brand)}
 .xmes{--tono:var(--coral)}
 .xmes.ingreso{--tono:var(--green)}
@@ -953,8 +986,10 @@ html.pinon,html.pinon body{overflow:hidden}
   body.scrolled .top::before{opacity:1}
   .ptitle{display:block;font-family:var(--font-d);font-size:14px;font-weight:600;opacity:0;transition:opacity .2s}
   body.scrolled .ptitle{opacity:1}
-  .top .brand{position:fixed;left:26px;top:18px;z-index:12}
-  .cloudst,.menubtn{display:none}
+  .top .brand{position:fixed;left:26px;top:15px;z-index:12}
+  .menubtn{display:none}
+  .cloudst{order:-1;width:34px;height:34px;margin-left:-4px}
+  .cloudst .mark{width:28px;height:24px}
   /* barra lateral negra */
   .nav{top:0;right:auto;width:240px;padding:0;pointer-events:auto}
   .nav-in{display:flex;flex-direction:column;align-items:stretch;gap:2px;max-width:none;height:100%;padding:76px 14px 18px;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;background:#0A0A0A;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -1020,6 +1055,7 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-f.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .tb-f.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
   .tb-f.n2.dos-uno{grid-template-columns:minmax(0,calc((200% - 16px)/3)) minmax(0,1fr)}
+  .tb-f.n2.tres-dos{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
   .tb-f.n2.uno-dos{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
   .tb-f.libre{height:auto}
   .tb-f.tarjetas{grid-template-columns:repeat(auto-fit,minmax(400px,1fr))}
@@ -1027,7 +1063,7 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-f.movs.n1{--h:640px}
   .tb-f:is(.movs.n2,.dias):not(.abierta){height:auto}
   .tb-f.movs.n2{min-height:560px}
-  .tb-f:not(.abierta):is(.movs.n2,.dias)>:is(#movs,.tb-cats){height:0;min-height:100%}
+  .tb-f:not(.abierta):is(.movs.n2,.dias)>:is(#movs,.caros){height:0;min-height:100%}
   /* lo que no cabe queda tras "Ver más" (tbAjustar); al abrirla la fila crece y sus tarjetas siguen parejas */
   .tb-no{display:none!important}
   .tb-mas{position:absolute;left:22px;right:22px;bottom:16px;height:36px;border-radius:999px;background:var(--surface-2);font-size:12.5px;font-weight:500}
@@ -1064,15 +1100,24 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb .chart[data-gr] text{font-size:11px}
   .tb .ritmo .stats3 b{font-size:18px}
   .tb .ritmo .note{display:none}
-  /* el calendario del celular: los mismos círculos, repartidos en el ancho de la tarjeta */
-  .tb .cal{gap:8px}
-  .tb .cal .c{justify-self:center;width:min(100%,54px)}
+  /* el calendario del celular: los mismos círculos, juntos; su tarjeta toma solo el ancho que necesita */
+  .tb-f.n2.dias{grid-template-columns:minmax(0,484px) minmax(0,1fr)}
+  .tb .cal{gap:8px;width:100%;max-width:440px;margin-inline:auto}
   .tb .cal .wd{font-size:12px}
   .tb .cal .c{font-size:13px}
   .tb-f.movs .bill{border-top:1px solid var(--line)}
   .tb-f.movs .bill .sello{display:none} /* ya lo dice su renglón */
   .tb-f.movs .bill:first-child{border-top:0}
   .tb-f.movs .bill .rmain span{white-space:normal;line-height:1.35}
+  /* las barras toman el alto que quede: abajo van tres renglones de alto fijo */
+  .mdia-k .mdia{flex:1;min-height:270px;--alto:calc(100% - 77px);gap:14px}
+  .mdia-c{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 18px 23px 21px;justify-items:center;gap:5px}
+  .mdia-b{height:100%;margin:0}
+  .mdia-b{border-radius:22px}
+  .caros-l,.cuidar-l{flex:1!important;display:flex;flex-direction:column;justify-content:space-between}
+  .tb-f .caro:has(small){flex:1;align-content:center;max-height:150px}
+  .caro:hover,.cui:hover{background:var(--surface-2);border-radius:12px;box-shadow:-8px 0 0 var(--surface-2),8px 0 0 var(--surface-2)}
+  .xmes.muchos thead th span{display:block;line-height:1.2}
   .tb-f .catrow{gap:12px;padding-block:8px}
   .tb-f .catrow .fico{width:34px;height:34px}
   /* Asistente: la conversación y, al lado, lo de hoy */
@@ -1153,8 +1198,9 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-f.n3,.tb-f.n4{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;grid-auto-rows:var(--h)}
   .tb-f.n3.libre,.tb-f.n4.libre{grid-auto-rows:auto}
   .tb-f.n3>:last-child{grid-column:1/-1}
-  .tb-f.uno-dos,.tb-f.movs,.tb-f.dias{grid-template-columns:minmax(0,1fr)!important}
-  .tb-f:not(.abierta):is(.movs.n2,.dias)>:is(#movs,.tb-cats){height:560px;min-height:0}
+  .tb-f.uno-dos,.tb-f.movs{grid-template-columns:minmax(0,1fr)!important}
+  .tb-f.n2.dias,.tb-f.n2.tres-dos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tb-f:not(.abierta):is(.movs.n2)>:is(#movs){height:560px;min-height:0}
   .tb-rs{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}
   .tb-k{gap:10px}
   .tb-k .tile{padding:28px 28px 12px 14px}
@@ -1231,7 +1277,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261228220734';
+const BUILD = '20261228223207';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2198,7 +2244,7 @@ function vAnalisis(p){
   if (!hayGastos()) return '<div class="hello"><h1>Análisis</h1><p>En qué se va tu plata</p></div>' +
     '<section class="card vacio"><h2>Aquí vas a ver en qué se te va la plata</h2><p class="insight">Cuando registres tus gastos, esta pantalla te muestra cuánto gastas por categoría, si vas más rápido de lo que alcanza y cómo te va frente al mes pasado.</p>' +
     '<button class="btn accent block" data-paso="gasto">Registrar mi primer gasto</button></section>';
-  return '<div class="hello"><h1>Análisis</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>' + mesCirculo(p) + chartRitmo(p) + (planFor(p) ? '' : chartPresupuestos(p)) + chartCalendario(p) + chartPeriodos() + patrimonioCard();
+  return '<div class="hello"><h1>Análisis</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>' + mesCirculo(p) + chartRitmo(p) + mismoDiaCard(p) + cuidarCard(p, 3) + (planFor(p) ? '' : chartPresupuestos(p)) + chartCalendario(p) + diasCaros(p, 3) + chartPeriodos() + patrimonioCard();
 }
 
 /* Cuentas: una sola lista, en el orden que la persona elige (sin grupos), con el reparto del disponible.
@@ -4718,7 +4764,7 @@ function xMonthly(){
   h += '<p class="insight">Más color, más plata en esa categoría. Toca un valor para ver sus movimientos.</p>' +
     '<div class="xscroll"><table class="xt xmes ' + type + (N > 8 ? ' muchos' : '') + '"><thead><tr><th class="xl">Categoría</th>' + ps.map((q, i) => '<th class="num' + xVieja(i, N) + '">' + MES[q.end.getMonth()] + ' <span>' + String(q.end.getFullYear()).slice(2) + '</span></th>').join('') + (conProm ? '<th class="num">Promedio</th>' : '') + (conTend ? '<th class="xtend">Tendencia</th>' : '') + '</tr></thead><tbody>';
   for (const [k, v] of lista) { const c = cat(k), mx = Math.max(...v);
-    h += '<tr class="xfila"><td class="xl"><button class="xcat" data-buscar="catper:' + esc(k) + '"><span class="fico">' + esc(c && c.emoji ? c.emoji : '•') + '</span>' + esc(c ? c.name : 'Sin categoría') + '</button></td>' +
+    h += '<tr class="xfila"><td class="xl"><button class="xcat" data-buscar="catper:' + esc(k) + '"><span class="fico">' + esc(c && c.emoji ? c.emoji : '•') + '</span><span class="xn">' + esc(c ? c.name : 'Sin categoría') + '</span></button></td>' +
       v.map((x, i) => x ? '<td class="num' + xVieja(i, N) + '"><button class="xc num" data-xcell="' + esc(k) + '|' + i + '" style="--k:' + Math.round(10 + 45 * x / mx) + '%">' + short(x) + '</button></td>' : '<td class="num xcero' + xVieja(i, N) + '">·</td>').join('') + cola(v) + '</tr>'; }
   return h + '<tr class="xtot"><td class="xl">Total</td>' + tot.map((v, i) => '<td class="num' + xVieja(i, N) + '">' + (v ? short(v) : '·') + '</td>').join('') + cola(tot) + '</tr></tbody></table></div>' +
     (conProm && nc < N ? '<p class="note">El promedio no cuenta el periodo en curso.</p>' : '') + '</section>';
@@ -6810,6 +6856,83 @@ function constanciaResumen(p){
   return '<div class="racha">' + dato(racha, 'Racha de días') + dato(mejor, 'Mejor racha') + dato(pct === null ? '–' : pct + '%', 'Días anotados') + '</div>';
 }
 
+/* ---------- Comparar (Análisis): cómo vas frente a otras veces, dónde cuidarte y tus días más caros ----------
+   Se traen del Caudal original (pedido de Yeferson, 28 dic). Solo leen. No repiten la lista de categorías, que se abre con el
+   segundo toque del círculo: Dónde cuidarte solo nombra las que se pasarían o gastan mucho más de lo normal. */
+
+/* hasta n periodos anteriores al que está a la vista, solo los que tienen movimientos */
+function previosConDatos(n){ const r = []; for (let o = 1; o <= n; o++) { const q = period(ui.offset - o); if (S.transactions.some(t => inP(t, q))) r.push(q); } return r; }
+/* un periodo anterior contado hasta el mismo día en que va el actual; si el que se mira ya cerró, completo */
+function hastaMismoDia(m, q){ if (!m.actual) return q; const d = new Date(q.start.getFullYear(), q.start.getMonth(), q.start.getDate() + m.ti), f = iso(d); return { ...q, e:f < q.e ? f : q.e }; }
+
+/* ----- A este mismo día: tu promedio, el periodo anterior y hoy ----- */
+function mismoDiaCard(p){
+  const m = mesDatos(p), prevs = previosConDatos(6); if (m.ti < 0 || !prevs.length) return '';
+  const g = prevs.map(q => totalsTuyo(hastaMismoDia(m, q)).exp), prom = g.reduce((a, v) => a + v, 0) / g.length, ant = m.antes.exp, mx = Math.max(1, m.exp, ant, prom), f = v => v / mx * .86;
+  const vs = b => { if (!b) return ''; const d = (m.exp - b) / b, v = m.actual ? 'vas ' : '';
+    return '<span class="delta">' + (Math.abs(d) < .05 ? 'casi igual' : d >= 2 ? v + Math.round(d + 1) + ' veces más' : v + Math.round(Math.abs(d) * 100) + '% ' + (d > 0 ? 'más' : 'menos')) + '</span>'; };
+  const col = (n, v, x, cls, attr) => '<button type="button" class="mdia-c' + cls + '" ' + attr + '><span class="mdia-b"><i style="height:' + (f(v) * 100).toFixed(1) + '%"></i></span><span class="mdia-n">' + n + '</span><b class="num">' + money(v) + '</b>' + x + '</button>';
+  return '<section class="card mdia-k" data-tono="sale"><div class="card-h"><h2>' + (m.actual ? 'A este mismo día' : 'Todo el periodo') + '</h2><span class="aside">' + (m.actual ? 'día ' + (m.ti + 1) + ' de ' + m.N : 'lo que gastaste') + '</span></div>' +
+    '<div class="mdia" style="--n:' + (prevs.length > 1 ? 3 : 2) + ';--f:' + f(m.exp).toFixed(3) + '">' + (prevs.length > 1 ? col('Tu promedio', prom, vs(prom), '', 'data-mdia') : '') + col('El anterior', ant, vs(ant), '', 'data-mdia') + col(m.actual ? 'Hoy' : 'Este periodo', m.exp, '', ' hoy', 'data-mesver="gasto"') + '</div></section>';
+}
+/* de qué está hecho el promedio: cada periodo anterior contado hasta el mismo día */
+function mismoDiaSheet(){
+  const p = period(ui.offset), m = mesDatos(p), prevs = previosConDatos(6), l = [[p, m.exp]].concat(prevs.map(q => [q, totalsTuyo(hastaMismoDia(m, q)).exp])), mx = Math.max(1, ...l.map(x => x[1])), prom = prevs.length ? l.slice(1).reduce((s, x) => s + x[1], 0) / prevs.length : 0;
+  openSheet('<div class="sheet-h"><b id="sheet-title">' + (m.actual ? 'Hasta el día ' + (m.ti + 1) : 'Tus últimos periodos') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
+    '<section class="card glow"><span class="label">Lo que sueles gastar' + (m.actual ? ' hasta este día' : ' en un periodo') + '</span><div class="tile-v num">' + money(prom) + '</div><span class="tile-s">promedio de ' + plural(prevs.length, 'periodo', 'periodos') + '</span></section><div>' +
+    l.map(([q, v], i) => '<div class="ctaparte"><span class="l1"><span>' + esc(pLabel(q)) + '</span><small>' + (i ? '' : 'este periodo') + '</small><b class="num' + (i ? '' : ' gas') + '">' + money(v) + '</b></span><span class="ctaparte-b"><i style="width:' + (v / mx * 100).toFixed(1) + '%;background:' + (i ? PAL.gris : PAL.rosa) + '"></i></span></div>').join('') + '</div></div>', 'sale');
+}
+
+/* ----- Dónde cuidarte -----
+   Con Plan mira sus rubros variables; sin Plan, las categorías con su presupuesto o, si no tienen, lo que se gasta normalmente en
+   ellas. Los recibos y pagos fijos no entran: ya tienen su valor.
+   El cierre no alarga el ritmo de estos días (una compra grande al comienzo lo dispararía): es el punto medio entre a) lo que llevas
+   más tu gasto normal por día en los días que faltan y b) tu total normal, o lo que llevas si ya lo pasaste. En la última semana
+   manda a). Normal es la mediana de los últimos 4 periodos, para que un mes raro no la mueva. */
+const medianaDe = l => { const a = l.slice().sort((x, y) => x - y), m = a.length >> 1; return a.length ? (a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2) : 0; };
+function cuidarDatos(p){
+  const ti = todayIdx(p); if (ti < 0) return [];
+  const pl = planFor(p), vivo = iso(new Date()) <= p.e, N = daysIn(p), falta = vivo ? N - ti - 1 : 0, w = .5 * Math.min(1, falta / 7), fijas = billCats();
+  const grupo = t => { if (pl) { const i = itemOfCat(pl, t.categoryId); return i && !isFijo(i) ? i.id : null; } const c = parentOf(cat(t.categoryId)); return c && !fijas.has(c.id) ? c.id : null; };
+  const suma = q => { const r = {}; for (const t of S.transactions) if (t.type === 'gasto' && inP(t, q)) { const k = grupo(t); if (k) r[k] = (r[k] || 0) + t.amount; } return r; };
+  const hoy = pl ? planReal(pl, p).r : suma(p), prevs = previosConDatos(4).map(q => ({ r:suma(q), n:daysIn(q) }));
+  const l = (pl ? pl.items.filter(i => isGastoItem(i) && !isFijo(i)).map(i => { const c = cat(i.cats[0]); return { id:i.id, n:partirEmoji(i.name).name, ico:(c && c.emoji) || '•', b:itemBudget(pl, i, p) }; })
+    : [...new Set(Object.keys(hoy).concat(Object.keys(S.budgets || {})))].map(cat).filter(c => c && c.type === 'gasto' && !c.parentId && !fijas.has(c.id)).map(c => ({ id:c.id, n:c.name, ico:c.emoji || '•', b:+(S.budgets || {})[c.id] || 0 }))).map(x => {
+    const s = hoy[x.id] || 0, dia = medianaDe(prevs.map(q => (q.r[x.id] || 0) / q.n)), normal = dia * N, tope = x.b || normal;
+    const cierre = !vivo || prevs.length < 2 ? s : Math.max(s, (1 - w) * (s + dia * falta) + w * Math.max(s, normal));
+    return { ...x, s, cierre, tope, usual:!x.b, pasa:cierre - tope }; });
+  /* solo lo que vale la pena mirar: más de 5% y de $ 10.000 por encima del límite, o 25% si se compara con lo normal */
+  return l.filter(x => x.tope > 0 && x.pasa > Math.max(1e4, x.tope * (x.usual ? .25 : .05))).sort((a, b) => b.pasa - a.pasa);
+}
+/* renglones con su barra (lo que llevas, dónde cerraría y el límite) y la leyenda: los usan la tarjeta y la hoja con todas */
+function cuidarFilas(l, p){
+  const vivo = iso(new Date()) <= p.e, pl = planFor(p), corto = v => short(Math.round(v / 1e4) * 1e4 || v);
+  return '<div class="cuidar-l">' + l.map(x => { const mx = Math.max(x.cierre, x.tope) * 1.05, w = v => (v / mx * 100).toFixed(1) + '%', ya = x.s > x.tope;
+    const msg = x.usual ? (ya ? corto(x.s - x.tope) + ' más de lo normal' : 'Va para ' + corto(x.pasa) + ' más') : ya ? 'Te pasaste ' + money(x.s - x.tope) : 'Se pasaría unos ' + corto(x.pasa);
+    return '<button type="button" class="cui" ' + (pl ? 'data-pbud' : 'data-cs') + '="' + esc(x.id) + '"><span class="cui-n"><span class="em">' + esc(x.ico) + '</span><b>' + esc(x.n) + '</b><span class="num ' + (ya && !x.usual ? 'neg' : 'warn') + '">' + msg + '</span></span>' +
+      '<span class="cui-b"><i class="cui-p" style="width:' + w(x.cierre) + '"></i><i class="cui-s" style="width:' + w(x.s) + '"></i><u style="left:' + w(x.tope) + '"></u></span>' +
+      '<span class="cui-m num"><span>Llevas ' + money(x.s) + '</span><span>' + (vivo && x.cierre > x.s * 1.01 ? 'al cierre ' + short(x.cierre) + ' · ' : '') + (x.usual ? 'normal ' : 'límite ') + short(x.tope) + '</span></span></button>'; }).join('') + '</div>' +
+    '<div class="legend"><span><i class="box" style="background:var(--warn)"></i>Llevas</span>' + (vivo ? '<span><i class="box" style="background:color-mix(in srgb,var(--warn) 34%,var(--surface-3))"></i>Al cierre</span>' : '') + '<span><i style="width:2px;height:12px;border:0;background:var(--ink)"></i>' + (l.every(x => x.usual) ? 'Lo normal' : l.some(x => x.usual) ? 'Límite o lo normal' : 'Límite') + '</span></div>';
+}
+function cuidarSheet(){ const p = period(ui.offset); openSheet('<div class="sheet-h"><b id="sheet-title">Dónde cuidarte</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' + cuidarFilas(cuidarDatos(p), p) + '</div>', 'avisos'); }
+function cuidarCard(p, max){
+  if (todayIdx(p) < 0) return '';
+  const l = cuidarDatos(p), vivo = iso(new Date()) <= p.e, head = '<section class="card cuidar" data-tono="avisos"><div class="card-h"><h2>' + (vivo ? 'Dónde cuidarte' : 'Dónde te pasaste') + '</h2>' + (l.length > max ? '<button type="button" class="pill" data-cuidar>Ver las ' + l.length + '</button>' : '') + '</div>';
+  if (!l.length) return isDesk() ? head + '<div class="empty"><span>' + (vivo ? 'Todo en orden: ninguna categoría va a pasarse.' : 'Ninguna categoría se pasó en este periodo.') + '</span></div></section>' : '';
+  return head + cuidarFilas(l.slice(0, max), p) + '</section>';
+}
+
+/* ----- Tus días más caros: al lado del calendario. Tocar uno abre ese día ----- */
+function diasCaros(p, n){
+  const d = {}; for (const t of S.transactions) if (t.type === 'gasto' && inP(t, p)) { const x = d[t.date] = d[t.date] || { v:0, c:{} }, c = parentOf(cat(t.categoryId)), k = c ? c.id : '_'; x.v += t.amount; x.c[k] = (x.c[k] || 0) + t.amount; }
+  const l = Object.entries(d).sort((a, b) => b[1].v - a[1].v).slice(0, n), total = Object.values(d).reduce((a, x) => a + x.v, 0); if (!l.length) return '';
+  /* con pocos días hay espacio para decir también en qué fue */
+  const que = f => S.transactions.filter(t => t.type === 'gasto' && t.date === f).sort((a, b) => b.amount - a.amount).slice(0, 3).map(t => esc(t.note || (cat(t.categoryId) || {}).name || 'Gasto') + ' ' + money(t.amount)).join(' · ');
+  return '<section class="card caros" data-tono="sale"><div class="card-h"><h2>Tus días más caros</h2><span class="aside num">' + pctDe(l.reduce((a, x) => a + x[1].v, 0), total) + '% del gasto</span></div><div class="caros-l">' + l.map(([f, x]) => { const c = cat(Object.entries(x.c).sort((a, b) => b[1] - a[1])[0][0]), dt = parseISO(f);
+    return '<button type="button" class="caro" data-diacaro="' + f + '"><span class="fico">' + esc(c && c.emoji ? c.emoji : '•') + '</span><b>' + DIAL[dt.getDay()] + ' ' + dt.getDate() + ' ' + MES[dt.getMonth()] + '</b><span class="delta">' + esc(c ? c.name : 'Sin categoría') + '</span><b class="num">' + money(x.v) + '</b><i class="cbar"><i style="width:' + (x.v / l[0][1].v * 100).toFixed(1) + '%"></i></i>' + (n > 3 && l.length < 5 ? '<small class="num">' + que(f) + '</small>' : '') + '</button>'; }).join('') + '</div></section>';
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-diacaro],[data-mdia],[data-cuidar]'); if (!b) return; b.dataset.diacaro ? daySheet(b.dataset.diacaro) : b.dataset.cuidar !== undefined ? cuidarSheet() : mismoDiaSheet(); });
+
 /* Personas por voz y texto: en "Registrar con IA" se pueden decir cosas como "le debo 100 mil a Laura", "Pedro me dejó 50 mil",
    "le presté 200 mil a Juan", "le pagué 50 mil a Laura", "aparté 60 mil para Laura". Se entienden aquí mismo, sin internet,
    y la IA (cuando está disponible) ayuda con lo demás. Todo pasa por la hoja de revisión antes de guardar, y se guarda con
@@ -8025,16 +8148,14 @@ function setSync(st, msg){
   const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = st; }
 }
 /* ícono de nube del celular según el estado de la sincronización */
-const CLOUD_P = 'M7 18.5h10.2a4.3 4.3 0 0 0 .6-8.55A6.2 6.2 0 0 0 6 9.4a4.6 4.6 0 0 0 1 9.1z';
-const CLOUD_X = { ok:'<path d="M9.4 14l2 2 3.8-3.9"/>', subiendo:'<path d="M12 16.5v-5M9.7 13.6l2.3-2.3 2.3 2.3"/>', pendiente:'<path d="M12 16.5v-5M9.7 13.6l2.3-2.3 2.3 2.3"/>',
-  offline:'<path d="M4 4l16 16"/>', error:'<path d="M12 11.2v2.8M12 16.4v.1"/>', vacio:'' };
+/* el estado de tus datos es el ícono de la app en pequeño: verde sincronizado, naranja subiendo o por subir, rojo sin conexión,
+   gris si solo está en este dispositivo (pedido de Yeferson, 28 dic). Tocarlo dice qué pasa y reintenta */
+const LOGO_ESTADO = LOGO.replace(PAL.verde, 'currentColor');
 function cloudIcon(){
   const b = document.getElementById('cloudst'); if (!b) return;
   const st = syncState || 'local'; if (b.dataset.st === st && b.innerHTML) { b.setAttribute('aria-label', syncText()); return; }
   b.dataset.st = st; b.setAttribute('aria-label', syncText()); b.title = syncText();
-  b.innerHTML = st === 'local'
-    ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>'
-    : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + CLOUD_P + '"/>' + (CLOUD_X[st] || '') + '</svg>';
+  b.innerHTML = LOGO_ESTADO;
 }
 document.addEventListener('click', e => {
   if (!e.target.closest('#cloudst')) return;
@@ -8043,7 +8164,7 @@ document.addEventListener('click', e => {
   toast(syncText(), 2600);
 });
 function syncText(){
-  return { ok:'Sincronizado' + (syncedAt ? ' · ' + new Date(syncedAt).toLocaleTimeString('es-CO', { hour:'numeric', minute:'2-digit' }) : ''), subiendo:'Guardando en tu nube…', pendiente:'Cambios por guardar…', offline:'Sin internet: todo queda guardado en el celular y se sube solo al volver', error:'No se pudo guardar. Reintentando…', vacio:'Tu nube está vacía: importa tu respaldo', local:'Solo en este dispositivo' }[syncState] || '';
+  return { ok:'Sincronizado' + (syncedAt ? ' · ' + new Date(syncedAt).toLocaleTimeString('es-CO', { hour:'numeric', minute:'2-digit' }) : ''), subiendo:'Guardando en tu nube…', pendiente:'Cambios por guardar…', offline:'Sin internet: todo queda guardado en ' + (isDesk() ? 'este computador' : 'el celular') + ' y se sube solo al volver', error:'No se pudo guardar. Reintentando…', vacio:'Tu nube está vacía: importa tu respaldo', local:'Solo en este dispositivo' }[syncState] || '';
 }
 window.addEventListener('online', () => { if (session) scheduleSync(500); else reintentarSesion(); });
 window.addEventListener('offline', () => { if (session || cuentaGuardada()) setSync('offline'); });
@@ -9003,7 +9124,7 @@ function cuentasAdminCard(){
 
 /* ---------- Tablero: las pantallas en computador ----------
    Acomodo del Caudal original con el contenido, el orden y los colores del celular (pedido de Yeferson, 28 dic): título con sus
-   acciones, las cifras en carpetas (tbTile) y filas de tarjetas de igual alto (tbFila). Nada que el celular no tenga: ni gráficas ni cifras de más. Lo que no cabe en una tarjeta queda tras
+   acciones, las cifras en carpetas (tbTile) y filas de tarjetas de igual alto (tbFila). Sin repetir información ni recargar. Lo que no cabe en una tarjeta queda tras
    "Ver más" (tbAjustar): ninguna crece más que sus vecinas ni se desliza por dentro. Aquí solo se organiza: los cálculos y las
    gráficas son los del celular. Las usa render() cuando isDesk(). Una tarjeta nueva entra en una fila, nunca suelta. */
 const tbCab = (titulo, sub, acciones) => '<div class="hello con"><div><h1>' + titulo + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (acciones ? '<div class="tb-acc">' + acciones + '</div>' : '') + '</div>';
@@ -9035,7 +9156,7 @@ function tbPorPagar(){
   return !l.length ? u : '<section class="card" data-tono="avisos"><div class="card-h"><h2>Servicios</h2><button type="button" class="pill" data-billall>Ver todos</button></div>' + h + (u ? '<div class="tb-js">' + u + '</div>' : '') + '</section>';
 }
 
-/* ----- Análisis: Periodo lleva lo del celular en su orden; las tablas anchas van en las otras dos vistas ----- */
+/* ----- Análisis: Periodo lleva lo del celular en su orden y, al final, el mes a mes por categoría, que en el celular no cabe ----- */
 const TB_AN = { periodo:['Periodo', tbPeriodo], historia:['Últimos 12 meses', tbHistoria], movs:['Movimientos', () => tbFila([xExplorer()], 'libre')] };
 const tbVista = () => TB_AN[ui.anv] ? ui.anv : 'periodo';
 function tbAnalisis(p){
@@ -9044,13 +9165,11 @@ function tbAnalisis(p){
   return tbCab('Análisis', '', Object.entries(TB_AN).map(([k, x]) => '<button type="button" class="pill" data-anv="' + k + '" aria-pressed="' + (k === v) + '">' + x[0] + '</button>').join('')) + TB_AN[v][1](p);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-anv]'); if (!b) return; ui.anv = b.dataset.anv; go('analisis'); });
-function tbPeriodo(p){ return tbFila([mesCirculo(p), chartRitmo(p)], 'uno-dos libre') + (planFor(p) ? '' : tbFila([chartPresupuestos(p)], 'libre')) + tbFila([chartCalendario(p), tbCategorias(p)], 'dias'); }
-function tbHistoria(){ return tbFila([quedaCard()], 'libre') + tbFila([patrimonioCard()], 'libre') + tbFila([xMonthly()], 'libre') + tbFila([xWorth()], 'libre'); }
-/* las categorías a la vista: en el celular se llega a ellas con el segundo toque del círculo */
-function tbCategorias(p){
-  const n = catsDe(p, 'gasto').length;
-  return '<section class="card tb-cats" data-tono="sale"><div class="card-h"><h2>En qué se va</h2><span class="aside">' + plural(n, 'categoría', 'categorías') + '</span></div>' + catsLista(p, 'gasto') + '</section>';
+function tbPeriodo(p){
+  return tbFila([mesCirculo(p), chartRitmo(p)], 'uno-dos libre') + tbFila([mismoDiaCard(p), cuidarCard(p, 4)], 'tres-dos libre') + (planFor(p) ? '' : tbFila([chartPresupuestos(p)], 'libre')) +
+    tbFila([chartCalendario(p), diasCaros(p, 7)], 'dias') + tbFila([xMonthly()], 'libre');
 }
+function tbHistoria(){ return tbFila([quedaCard()], 'libre') + tbFila([patrimonioCard()], 'libre') + tbFila([xWorth()], 'libre'); }
 /* cuánto queda cada periodo: a la izquierda las cifras y a la derecha la gráfica, como el patrimonio */
 function quedaCard(){
   const ps = xPeriodos(), hoy = iso(new Date()), l = ps.filter(q => q.e < hoy).map(q => { const t = totalsTuyo(q); return { q, v:t.inc - t.exp, inc:t.inc }; }).filter(x => x.inc > 0);
