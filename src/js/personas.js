@@ -46,8 +46,8 @@ function vPersonas(){
   const s = k => ab.reduce((a, p) => a + p[k], 0);
   const AT = ajenaTotales(), enCuentas = cuentasOrden().reduce((a, c) => a + ((ajenaPorCuenta(balances())[c.id] || {}).v || 0), 0);
   let h = '<div class="hello con"><div><h1>Personas</h1><p>Con quién tienes plata pendiente</p></div><button type="button" class="btn sm" data-dnueva>+ Nuevo</button></div>' + deudasCierre() +
-    '<div class="tiles">' + carpeta('rojo', tipoIcono('gasto', 20), money(s('debes')), 'Le debes', 'data-persver="debes"') + carpeta('gris', ICO_BILLETERA, money(s('suya')), 'De otras personas', 'data-persver="suya"') +
-    carpeta('blanco wide', tipoIcono('ingreso', 20), money(s('teDebe')), 'Te deben', 'data-persver="teDebe"') + '</div>' +
+    '<div class="tiles">' + carpeta('rojo', tipoIcono('gasto', 20), money(s('debes')), 'Le debes', 'data-persver="debes"') + carpeta('blanco', tipoIcono('ingreso', 20), money(s('teDebe')), 'Te deben', 'data-persver="teDebe"') +
+    carpeta('gris wide', ICO_BILLETERA, money(s('suya')), 'De otras personas', 'data-persver="suya"') + '</div>' +
     ajenaDesglose(AT, enCuentas) + personasSobrantes();
   h += '<section class="card"><div class="card-h"><h2>' + (ab.length ? 'Con pendientes' : 'Personas') + '</h2>' + (ab.length ? '<span class="aside">' + deudasConteo() + '</span>' : '') + '</div>';
   if (ab.length) h += '<div class="prows">' + ab.map(personaFila).join('') + '</div>';
