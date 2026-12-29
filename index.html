@@ -208,10 +208,11 @@ button.tile:active{filter:brightness(.94)}
 .cta+.cta{margin-top:-18px}
 .cta:last-child{padding-bottom:18px}
 button.cta{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.cta .ctan{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600}
+/* el nombre es lo que se busca primero: más grande que el valor, sin cambiar el alto de la carpeta (pedido de Yeferson, 29 dic) */
+.cta .ctan{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18.5px;line-height:24px;font-weight:600}
 button.cta .num{flex:none;font-size:16px;font-weight:600}
 .cta.on{display:flex;flex-direction:column;gap:12px;padding-top:26px;animation:ctain .22s ease-out}
-.cta.on .ctan{font-size:20px}
+.cta.on .ctan{font-size:23px;line-height:30px}
 .cta.on{cursor:pointer}
 .ctah{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left}
 .ctah svg{flex:none;opacity:.6}
@@ -678,7 +679,8 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .xtog{padding:2px 0;font-size:12.5px;color:var(--muted)}
 .xtog[aria-pressed="true"]{color:var(--brand)}
 .fnote{display:block;width:100%;min-height:48px;resize:none;overflow:hidden;font-family:inherit;line-height:1.4;padding-block:12px}
-.nsug{margin-top:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+/* se desliza de lado: el aire de arriba y de abajo también cuenta, para no tener que atinarle al botón */
+.nsug{margin:-2px 0 -10px;padding:10px 0;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
 .nsug:empty{display:none}
 .nsug .chip{flex:none;height:32px;font-size:13px;border-style:dashed;border-color:var(--line-2);color:var(--brand)}
 .bq-d{margin:10px 0 2px;font-size:11.5px;color:var(--muted)}
@@ -1196,12 +1198,15 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-cta:last-child{padding-bottom:22px}
   .tb-cta:hover{transform:translateY(-4px)}
   .tb-cta[aria-expanded="true"]{--c:var(--blanco);--neg:#C01D12;color:var(--on-c);transform:none}
-  .tb-cta .ctan{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600}
+  .tb-cta .ctan{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:19px;line-height:24px;font-weight:600}
   .tb-cta>b.num{font-size:19px;font-weight:600}
   .tb-cta .num.neg{color:var(--neg)}
+  /* en ventanas medianas el valor cede un poco para que el nombre no se corte */
+  @media (max-width:1339px){.tb-cta{gap:8px}.tb-cta .ctan{font-size:17.5px}.tb-cta>b.num{font-size:17.5px;line-height:27.5px}}
   /* el detalle entra desde la derecha al cambiar de cuenta */
   .tb-panel{position:sticky;top:84px;flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;padding:36px 24px 20px;overflow:hidden}
   .tb-panel.card{padding:20px 22px 16px}
+  .tb-panel.front>.card-h h2{font-size:22px;line-height:28px}
   /* dónde está la plata: una fila por cuenta */
   .tb-rep{display:grid;grid-template-columns:minmax(110px,1.3fr) 82px minmax(60px,2fr) 106px;gap:12px;align-items:center;width:100%;padding:13px 6px;border-top:1px solid var(--line);text-align:left;font-size:13.5px}
   .tb-rep:first-child{border-top:0}
@@ -1339,7 +1344,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229192843';
+const BUILD = '20261229194615';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2682,7 +2687,7 @@ document.addEventListener('click', e => {
   document.addEventListener('touchstart', e => {
     const s = sh(); if (!s || s.hidden || !mobile() || e.touches.length > 1) return;
     if (!s.contains(e.target)) return;
-    if (e.target.closest('input,textarea,select,.chart,.pills') && !e.target.closest('.grab,.sheet-h')) return;
+    if (e.target.closest('input,textarea,select,.chart,.pills,.nsug') && !e.target.closest('.grab,.sheet-h')) return;
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; drag = false; track = [[Date.now(), y0]];
   }, { passive:true });
   document.addEventListener('touchmove', e => {
@@ -8800,7 +8805,8 @@ function cambiarTipo(tipo){
   drawForm();
 }
 /* deslizar a los lados en la hoja de registro pasa entre Ingreso, Gasto y Transferencia como páginas.
-   No arranca sobre campos de texto ni cuadrículas de categorías y cuentas, para no cambiar de página al elegir algo. */
+   No arranca sobre campos de texto, cuadrículas de categorías y cuentas, sugerencias del comentario ni botones para
+   elegir, para no cambiar de página al elegir algo o al deslizar una fila (pedido de Yeferson, 29 dic). */
 (() => {
   const PAG = ['ingreso', 'gasto', 'transferencia'];
   let x0 = null, y0 = 0, dx = 0, on = false, t0 = 0;
@@ -8809,7 +8815,7 @@ function cambiarTipo(tipo){
   document.addEventListener('touchstart', e => {
     x0 = null; const s = $('#sheet');
     if (!F || !pg() || idx() < 0 || e.touches.length > 1 || !s.contains(e.target)) return;
-    if (e.target.closest('input,textarea,select,.cgrid,.csubs')) return;
+    if (e.target.closest('input,textarea,select,.cgrid,.csubs,.chips,.pills')) return;
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; on = false; t0 = Date.now();
   }, { passive:true });
   document.addEventListener('touchmove', e => {
