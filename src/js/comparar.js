@@ -65,18 +65,18 @@ function cuidarCard(p, max){
 }
 
 /* ----- Tus días más caros: al lado del calendario. Tocar uno abre ese día -----
-   Con n, los n más caros (celular). Sin n, los que juntos se acercan más al 60 % del gasto del periodo: uno solo si con ese basta, o todos los que hagan falta */
-const CAROS_META = .6;
+   Los que juntos se acercan más a la mitad del gasto del periodo: uno solo si con ese basta, o todos los que hagan falta. Los mismos en celular y computador */
+const CAROS_META = .5;
 function carosCuantos(vals, total){
   let s = 0, k = 0, mejor = Infinity;
   for (const v of vals) { const d = Math.abs((s + v) / total - CAROS_META); if (d >= mejor) break; mejor = d; s += v; k++; }
   return k;
 }
-function diasCaros(p, n){
+function diasCaros(p){
   const d = {}; for (const t of S.transactions) if (t.type === 'gasto' && inP(t, p)) { const x = d[t.date] = d[t.date] || { v:0, c:{} }, c = parentOf(cat(t.categoryId)), k = c ? c.id : '_'; x.v += t.amount; x.c[k] = (x.c[k] || 0) + t.amount; }
-  const orden = Object.entries(d).sort((a, b) => b[1].v - a[1].v), total = orden.reduce((a, x) => a + x[1].v, 0), l = orden.slice(0, n || carosCuantos(orden.map(x => x[1].v), total)); if (!l.length) return '';
-  /* con pocos días hay espacio para decir también en qué fue: un renglón por gasto, de mayor a menor */
-  const cab = n ? 0 : [0, 8, 4, 2, 1][l.length] || 0;
+  const orden = Object.entries(d).sort((a, b) => b[1].v - a[1].v), total = orden.reduce((a, x) => a + x[1].v, 0), l = orden.slice(0, carosCuantos(orden.map(x => x[1].v), total)); if (!l.length) return '';
+  /* en computador, con pocos días hay espacio para decir también en qué fue: un renglón por gasto, de mayor a menor */
+  const cab = !isDesk() ? 0 : [0, 8, 4, 2, 1][l.length] || 0;
   const que = f => { const g = S.transactions.filter(t => t.type === 'gasto' && t.date === f).sort((a, b) => b.amount - a.amount), ver = g.length > cab ? g.slice(0, Math.max(1, cab - 1)) : g, r = g.length - ver.length;
     return ver.map(t => '<small><span>' + esc(t.note || (cat(t.categoryId) || {}).name || 'Gasto') + '</span><span class="num">' + money(t.amount) + '</span></small>').join('') + (r ? '<small><span>y ' + r + ' más</span></small>' : ''); };
   return '<section class="card caros' + (l.length > 7 ? ' muchos' : '') + '" data-tono="sale"><div class="card-h"><h2>Tus días más caros</h2><span class="aside num">' + pctDe(l.reduce((a, x) => a + x[1].v, 0), total) + '% del gasto</span></div><div class="caros-l">' + l.map(([f, x]) => { const c = cat(Object.entries(x.c).sort((a, b) => b[1] - a[1])[0][0]), dt = parseISO(f);

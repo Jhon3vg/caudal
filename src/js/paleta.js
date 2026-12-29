@@ -12,6 +12,10 @@ const PAL = {
   superficie:'#1B1A1A', // fondo de tarjeta (borde de puntos en las gráficas)
   velo: a => 'rgba(255,255,255,' + a + ')' // líneas de rejilla y referencias tenues
 };
+/* calendario: cinco tonos fijos, los mismos de su leyenda (sin gasto, menos de lo normal, normal, desde 1,5 y desde 3 veces lo normal). Se comparan con un día normal y no con
+   el más caro: así un solo pago grande no deja los demás días del mismo color. Van ya mezclados para que se vean igual en cualquier navegador */
+const CAL_TONOS = ['#292727', '#682D29', '#9D312A', '#D2362C', PAL.rojo];
+const calNivel = (v, normal) => !(v > 0) ? 0 : v < normal * .75 ? 1 : v < normal * 1.5 ? 2 : v < normal * 3 ? 3 : 4;
 /* orden fijo para series, cuentas y categorías (siempre con leyenda): de lo que más pesa a lo que menos, alternando claro y oscuro */
 const SERIE = [PAL.rojo, PAL.blanco, '#918B8B', '#CBC6C6', '#686262', PAL.falta, '#4B4646'];
 const serieColor = i => SERIE[i % SERIE.length];

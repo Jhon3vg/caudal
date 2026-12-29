@@ -114,7 +114,7 @@ function chartPresupuestos(p){
 /* ----- calendario de calor ----- */
 function chartCalendario(p){
   const N = daysIn(p), ti = todayIdx(p), daily = dailyExp(p);
-  const max = Math.max(1, ...daily.slice(0, Math.max(0, ti + 1)));
+  const gastos = daily.slice(0, Math.max(0, ti + 1)).filter(v => v > 0), normal = medianaDe(gastos);
   const off = (p.start.getDay() + 6) % 7, todayS = iso(new Date());
   CH.cal = [];
   let cells = ['L','M','M','J','V','S','D'].map(d => '<div class="wd">' + d + '</div>').join('');
@@ -122,9 +122,9 @@ function chartCalendario(p){
   for (let i = 0; i < N; i++) {
     const d = new Date(p.start); d.setDate(d.getDate() + i); const v = daily[i];
     if (i > ti) { cells += '<div class="c fut">' + d.getDate() + '</div>'; continue; }
-    const pc = v ? Math.round(20 + 80 * (v / max)) : 0;
+    const nv = calNivel(v, normal);
     CH.cal.push({ title:longDate(d), rows:[[PAL.rojo, 'Gastaste', money(v)], [PAL.gris, 'Movimientos', String(daily.counts[i])]] });
-    cells += '<div class="c' + (pc >= 72 ? ' hi' : '') /* a partir de ahí el fondo es claro y el número va en negro */ + (iso(d) === todayS ? ' today' : '') + '" data-i="' + (CH.cal.length - 1) + '" data-day="' + iso(d) + '" role="button" tabindex="0" style="' + (v ? 'background:color-mix(in srgb,var(--rojo) ' + pc + '%,var(--surface-2))' : '') + '">' + d.getDate() + '</div>';
+    cells += '<div class="c' + (nv > 2 ? ' hi' : '') /* fondo claro: el número va en negro */ + (iso(d) === todayS ? ' today' : '') + '" data-i="' + (CH.cal.length - 1) + '" data-day="' + iso(d) + '" role="button" tabindex="0" style="background:' + CAL_TONOS[nv] + '">' + d.getDate() + '</div>';
   }
   const wsum = new Array(7).fill(0), wcnt = new Array(7).fill(0);
   for (let o = 0; o < 3; o++) { const q = period(ui.offset - o), qi = todayIdx(q); if (qi < 0) continue; const dq = dailyExp(q);
@@ -134,8 +134,8 @@ function chartCalendario(p){
   let ins = avg[top] > 0 ? 'Gastas más los <b>' + DIAL[top].toLowerCase().replace(/([^s])$/, '$1s') + '</b> (' + aprox(avg[top]) + ' en promedio).' : '';
   if (ti >= 0) ins += ' <b>' + zero + (zero === 1 ? ' día' : ' días') + ' sin gastos</b>.';
   return '<section class="card"><div class="card-h"><h2>Cuándo gastas</h2><span class="aside">toca un día</span></div>' + (ins ? '<p class="insight">' + ins + '</p>' : '') +
-    '<div class="chart cal" data-kind="cal">' + cells + '</div>' + constanciaResumen(p) +
-    '<div class="scale"><span>Menos</span>' + [0, 30, 55, 80, 100].map(x => '<i style="background:' + (x ? 'color-mix(in srgb,var(--rojo) ' + x + '%,var(--surface-2))' : PAL.velo(.04)) + '"></i>').join('') + '<span>Más</span></div></section>';
+    '<div class="chart cal" data-kind="cal">' + cells + '</div>' + constanciaResumen(p, gastos.length > 2 ? normal : 0) +
+    '<div class="scale"><span>Menos</span>' + CAL_TONOS.map(x => '<i style="background:' + x + '"></i>').join('') + '<span>Más</span></div></section>';
 }
 
 /* ----- entra y sale, periodo a periodo: seis en el celular, doce en el tablero ----- */
@@ -204,5 +204,5 @@ function vAnalisis(p){
   if (!hayGastos()) return '<div class="hello"><h1>Análisis</h1><p>En qué se va tu plata</p></div>' +
     '<section class="card vacio"><h2>Aquí vas a ver en qué se te va la plata</h2><p class="insight">Cuando registres tus gastos, esta pantalla te muestra cuánto gastas por categoría, si vas más rápido de lo que alcanza y cómo te va frente al mes pasado.</p>' +
     '<button class="btn accent block" data-paso="gasto">Registrar mi primer gasto</button></section>';
-  return '<div class="hello"><h1>Análisis</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>' + mesCirculo(p) + chartRitmo(p) + mismoDiaCard(p) + cuidarCard(p, 3) + (planFor(p) ? '' : chartPresupuestos(p)) + chartCalendario(p) + diasCaros(p, 3) + chartPeriodos();
+  return '<div class="hello"><h1>Análisis</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>' + mesCirculo(p) + chartRitmo(p) + mismoDiaCard(p) + cuidarCard(p, 3) + (planFor(p) ? '' : chartPresupuestos(p)) + chartCalendario(p) + diasCaros(p) + chartPeriodos();
 }

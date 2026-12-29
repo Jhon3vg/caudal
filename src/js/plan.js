@@ -216,7 +216,7 @@ function newPlan(fromBudgets){
 /* hoja del plan: primero los rubros (lo que más se ajusta); ingreso, cuentas y Excedentes plegados;
    las versiones al final, solo para cuando el plan cambie de fondo */
 function planSheet(pl){
-  PF = pl;
+  PF = pl; delete pl._arm;
   ajIniciar(pl);
   const vs = (S.plans || []).slice().sort((a, b) => b.start.localeCompare(a.start)), varias = vs.length > 1, p0 = period(0);
   let h = '<div class="sheet-h"><b id="sheet-title">' + (varias ? esc(pl.name || 'Plan') : 'Tu plan') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
@@ -232,7 +232,8 @@ function planSheet(pl){
       '<div>' + vs.map(v => '<button class="acc" type="button" data-pedit="' + esc(v.id) + '"' + (v === pl ? ' aria-current="true"' : '') + '><span class="nm">' + esc(v.name || 'Plan') + (v === pl ? ' · abierta' : '') + '<br><span class="tile-s">Desde el ' + fmtShort(parseISO(v.start)) + ' de ' + v.start.slice(0, 4) + '</span></span><span class="am num">' + money(planTotal(v)) + '</span></button>').join('') + '</div>' +
       '<button class="btn ghost block" type="button" id="p-del">Eliminar esta versión</button>' : '') +
     (pl.start < p0.s ? '<button class="btn ghost block" type="button" data-pver>Crear versión desde el ' + fmtShort(p0.start) + '</button>' : '') + '</div></details>' +
-    '<button class="btn block" type="button" id="p-listo" data-close>Listo</button></div>';
+    '<button class="btn block" type="button" id="p-listo" data-close>Listo</button>' +
+    (varias ? '' : '<button class="btn ghost block" type="button" id="p-del">Eliminar plan</button><p class="note" style="padding:0">Tus movimientos, cuentas y categorías no cambian. Puedes crear otro plan cuando quieras.</p>') + '</div>';
   openSheet(h, 'plan'); ajRefresh();
 }
 /* ----- hoja de un rubro: arriba lo esencial (para qué es, nombre, valor y qué gastos cuentan); lo demás plegado ----- */
@@ -321,11 +322,12 @@ document.addEventListener('click', e => {
   if (d.pnewcat && IF) { IF._touched = true; IF.newCat = d.pnewcat === '1'; return itemCatsRefresh(); }
   if (el.id === 'i-del' && IF && PF) { if (!IF._arm) { IF._arm = true; el.textContent = 'Toca otra vez para eliminar'; el.className = 'btn danger block'; return; }
     PF.items = PF.items.filter(i => i.id !== IF.id); save(); const pl = PF; IF = null; render(); toast('Rubro eliminado', 0, 'plan'); return planSheet(pl); }
-  if (el.id === 'p-del' && PF) { if (!PF._arm) { PF._arm = true; el.textContent = 'Toca otra vez para eliminar la versión'; el.className = 'btn danger block'; return; }
+  if (el.id === 'p-del' && PF) { if (!PF._arm) { PF._arm = true; el.textContent = 'Toca otra vez para eliminar ' + (S.plans.length > 1 ? 'la versión' : 'el plan'); el.className = 'btn danger block'; return; }
     S.plans = S.plans.filter(x => x.id !== PF.id);
     const first = S.plans.slice().sort((a, b) => a.start.localeCompare(b.start))[0];
     if (first && first.start > PF.start) first.start = PF.start; /* la siguiente cubre los meses que quedaban sin plan */
-    save(); render(); toast('Versión eliminada', 0, 'plan'); return first ? planSheet(first) : closeSheet(); }
+    if (!first) PF = null;
+    save(); render(); toast(first ? 'Versión eliminada' : 'Plan eliminado', 0, 'plan'); return first ? planSheet(first) : closeSheet(); }
 });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'pitemf') return; e.preventDefault();
