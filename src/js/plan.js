@@ -132,7 +132,7 @@ function planFuera(R){
 }
 function vPlan(p){
   const pl = planFor(p);
-  let out = '<div class="hello"><h1>Tu <em>plan</em></h1><p>Lo que planeaste contra lo que pasó, del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>';
+  let out = '<div class="hello"><h1>Plan</h1><p>Lo que planeaste contra lo que pasó, del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>';
   const metas = metasCard();
   if (!pl) {
     return out + planVacio() + metas;
