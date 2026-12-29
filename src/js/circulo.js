@@ -50,7 +50,7 @@ function mesCirculo(p){
     '</svg><div class="circ-c" aria-live="polite">' + circCentro(m) + '</div></div>' +
     (m.inc || m.exp ? '<p class="circ-t">' + CIRC_T + '</p>' : '') +
     '<div class="circ-l">' + dat('ingreso', 'blanco', 'Entró', money(m.inc), m.inc ? '100%' : '–') + dat('gasto', 'rojo', 'Salió', money(m.exp), pc(m.exp)) + dat('queda', sobra ? 'gris' : 'rojo', sobra ? 'Queda' : 'Faltó', money(Math.abs(m.queda)), pc(Math.abs(m.queda))) + '</div>' +
-    '<p class="insight">' + e.d + (vs ? ' Gasto: ' + vs + '.' : '') + '</p></section>';
+    '<p class="insight"><span>' + e.d + '</span>' + (vs ? ' <span>Gasto: ' + vs + '.</span>' : '') + '</p></section>';
 }
 const CIRC_T = 'Toca un anillo para girarlo';
 const circCentro = m => '<b class="cp">' + (m.inc ? m.pct + '%' : '–') + '</b>' + (m.inc ? '<small>gastado</small>' : '');

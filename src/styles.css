@@ -484,7 +484,9 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .circ-l span{font-size:12px;font-weight:600;color:var(--c)}
 .circ-l b{font-size:clamp(11px,3.4vw,14px);font-weight:600;letter-spacing:-.01em;white-space:nowrap}
 .circ-l small{font-size:11px;color:var(--muted)}
+/* cada frase en su propio renglón y, si no cabe, partida en partes parejas: nunca una palabra sola al final */
 .circ .insight{text-align:center}
+.circ .insight span{display:block;text-wrap:balance}
 .ritmo{display:flex;flex-direction:column;gap:12px}
 .note b{color:var(--ink);font-weight:600}
 .subbar{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;margin-top:6px;padding:11px 14px;overflow:hidden;border-radius:var(--r-ctl);background:var(--surface-2);font-size:13px;text-align:left}
@@ -1170,6 +1172,29 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-cc{display:flex;gap:16px;align-items:flex-start}
   .tb-pila,.tb-gente{flex:none;display:flex;flex-direction:column;width:max(310px,calc((100% - 32px)/3))}
   .tb-gente{gap:16px}
+  /* Personas: los totales en carpetas montadas y al lado la gente en dos columnas (una sobre otra si la ventana es mediana) */
+  #perspila{display:flex;flex-direction:column}
+  .tb-pc,.tb-pc-h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center;width:100%;text-align:left}
+  .tb-pc{padding:34px 20px 42px}
+  .tb-pc+.tb-pc{margin-top:-20px}
+  .tb-pc:last-child{padding-bottom:22px}
+  .tb-pc:is(button){transition:transform .18s}
+  .tb-pc:is(button):hover{transform:translateY(-4px)}
+  .tb-pc .ctan{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:19px;line-height:26px;font-weight:600}
+  .tb-pc .ctan+b{font-size:19px;font-weight:600;text-align:right}
+  .tb-pc small{font-size:13px;line-height:20px;opacity:.82}
+  .tb-pc small+.chev{justify-self:end;color:currentColor;opacity:.6;transform:rotate(90deg)}
+  .tb-pc.on{display:block}
+  .tb-pc.on small+.chev{transform:rotate(-90deg)}
+  .tb-pc-c{display:flex;flex-direction:column;gap:14px;margin-top:12px;animation:ctain .22s ease-out}
+  .tb-pc .pav{color:#fff}
+  .tb-pc .ctaparte-b{background:var(--line)}
+  .tb-pc .ctaparte-b i{background:var(--on-c)!important}
+  .tb-grupos>.nada{align-self:start}
+  .tb-grupos{flex:1;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  @media (max-width:1279px){.tb-grupos{grid-template-columns:minmax(0,1fr)}}
+  /* carpetas angostas: letra un poco menor y sin iniciales, para que quepan el nombre, la fecha y el botón */
+  @media (max-width:1339px){.tb-pc .ctan,.tb-pc .ctan+b{font-size:17.5px}.tb-pc .ctan{white-space:normal}.tb-pc .pav{display:none}}
   /* en Cuentas, lo de al lado termina a la misma altura que las carpetas: las filas se reparten el alto */
   .tb-cc:has(>.tb-pila){align-items:stretch}
   .tb-reps,.tb-ult,.tb-ult [data-cabe]{flex:1;display:flex;flex-direction:column}
