@@ -41,7 +41,7 @@ function txRow(t){
 }
 
 const demoBanner = () => '<div class="banner"><span><b>Estos son datos de ejemplo</b> para que veas cómo funciona. Cuando quieras, arma tu Caudal con tus cuentas reales.</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="bienvenida">Configurar mi Caudal</button><button class="btn sm ghost" data-go="ajustes" data-sec="datos">Importar respaldo</button></span></div>';
-/* Inicio: registrar, el mes en tres carpetas, los avisos, los pagos que vienen y los movimientos. */
+/* Inicio: registrar, el mes en tres carpetas, los pendientes, los avisos y los movimientos. */
 function vInicio(p){
   const today = iso(new Date());
   const head = '<div class="hello"><h1>Inicio</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>';
@@ -70,7 +70,7 @@ function vInicio(p){
   out += '</div>';
   if (cut) out += '<button class="btn ghost block" data-alltx>Ver los ' + totalTx + ' movimientos</button>';
   else if (ui.allTx && totalTx > 10) out += '<button class="btn ghost block" data-alltx>Mostrar menos</button>';
-  return head.replace('<div class="hello">', '<div class="hello con"><div>').replace(/<\/div>$/, '</div><button type="button" class="btn sm" data-tono="asistente" data-smart="voz" aria-label="Registrar por voz">' + MIC + 'Por voz</button></div>') + demo + mesTiles(p) + pasos + pagosAviso() + notices + out + '</section>';
+  return head.replace('<div class="hello">', '<div class="hello con"><div>').replace(/<\/div>$/, '</div><button type="button" class="btn sm" data-tono="asistente" data-smart="voz" aria-label="Registrar por voz">' + MIC + 'Por voz</button></div>') + demo + mesTiles(p) + pasos + pendientesCard() + notices + out + '</section>';
 }
 
 /* ----- movimientos en tabla (Inicio en computador, tablero.js) ----- */
