@@ -33,9 +33,9 @@ const vsAntes = (v, antes, actual) => { if (!antes) return ''; const d = Math.ro
 function mesTiles(p){
   const m = mesDatos(p);
   return '<section class="mes"><div class="tiles">' +
-    carpeta('blanco', tipoIcono('ingreso', 20), money(m.inc), 'Entró', 'data-mesver="ingreso"') +
     carpeta('rojo', tipoIcono('gasto', 20), money(m.exp), 'Salió', 'data-mesver="gasto"') +
-    carpeta((m.queda >= 0 ? 'gris' : 'falta') + ' wide', ICO_BILLETERA, money(Math.abs(m.queda)), m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : m.inc ? 'Gastaste de más' : 'Gastado sin ingresos registrados', 'data-mesver="queda"') +
+    carpeta((m.queda >= 0 ? 'gris' : 'falta'), ICO_BILLETERA, money(Math.abs(m.queda)), m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : m.inc ? 'Gastaste de más' : 'Gastado sin ingresos', 'data-mesver="queda"') +
+    carpeta('blanco wide', tipoIcono('ingreso', 20), money(m.inc), 'Entró', 'data-mesver="ingreso"') +
     '</div></section>';
 }
 /* renglón de detalle: nombre a la izquierda y valor a la derecha, siempre en una línea */

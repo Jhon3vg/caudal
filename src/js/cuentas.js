@@ -85,8 +85,8 @@ function cuentasReparto(){
    Si todo es tuyo y está libre, basta el total */
 function cuentasTotales(){
   const r = cuentasReparto(), aparte = r.apartado + Math.max(0, r.debe), l = [];
-  if (r.otros || aparte) l.push(['blanco', ICO('<circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.6 2.6 4.8-5.2"/>'), signo(r.disp), 'Disponible tuyo', 'data-ctasver="disp"']);
   if (r.otros) l.push(['gris', ICO('<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0M16 5.6a3.2 3.2 0 0 1 0 5.8M17.5 13.6A6 6 0 0 1 21 19"/>'), money(r.otros), 'De otras personas', 'data-persver="cuentas"']);
+  if (r.otros || aparte) l.push(['blanco', ICO('<circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.6 2.6 4.8-5.2"/>'), signo(r.disp), 'Disponible tuyo', 'data-ctasver="disp"']);
   return '<div class="tiles">' + carpeta('rojo wide ctatot', ICO_BILLETERA, signo(r.total), !l.length ? 'En tus cuentas, todo disponible' : 'En tus cuentas' + (aparte > 0 ? '<br>' + money(aparte) + ' ' + [r.apartado ? 'apartado' : '', r.debe > 0 ? 'por pagar' : ''].filter(Boolean).join(' y ') : ''), 'data-ctasver="total"') +
     l.map(x => carpeta(x[0] + (l.length === 1 ? ' wide' : ''), x[1], x[2], x[3], x[4])).join('') + '</div>';
 }

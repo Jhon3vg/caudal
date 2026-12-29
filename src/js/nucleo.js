@@ -17,10 +17,13 @@ const pad = n => String(n).padStart(2, '0');
 const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id' + Date.now() + Math.random().toString(36).slice(2));
-const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+/* los meses, siempre con mayúscula inicial (pedido de Yeferson, 29 dic) */
+const MES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const diaMes = d => d.getDate() + ' ' + MES[d.getMonth()];
 const DIAL = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
-const MESL = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MESL = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+/* los planes creados antes guardan el mes en minúscula: se muestra con mayúscula sin cambiar lo guardado */
+const planNombre = v => String(v.name || 'Plan').replace(new RegExp('\\b(' + MESL.join('|').toLowerCase() + ')\\b', 'g'), m => m[0].toUpperCase() + m.slice(1));
 
 /* preferencias pequeñas de este dispositivo (avisos vistos, conversación del chat) */
 const lsGet = k => { try { return localStorage.getItem('caudal.' + k) || ''; } catch (_) { return ''; } };
