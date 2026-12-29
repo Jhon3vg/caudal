@@ -1168,6 +1168,11 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-cc{display:flex;gap:16px;align-items:flex-start}
   .tb-pila,.tb-gente{flex:none;display:flex;flex-direction:column;width:max(310px,calc((100% - 32px)/3))}
   .tb-gente{gap:16px}
+  /* en Cuentas, lo de al lado termina a la misma altura que las carpetas: las filas se reparten el alto */
+  .tb-cc:has(>.tb-pila){align-items:stretch}
+  .tb-reps,.tb-ult,.tb-ult [data-cabe]{flex:1;display:flex;flex-direction:column}
+  .tb-reps .tb-rep{flex:1 0 auto}
+  .tb-ult [data-cabe]>*{flex:1 0 auto;max-height:80px}
   .tb-cta{--neg:var(--rojo-c);--c:color-mix(in srgb,var(--gray2) calc(var(--i)*100%),var(--gray));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;width:100%;padding:32px 20px 38px;color:var(--ink);transition:transform .18s}
   .tb-cta+.tb-cta{margin-top:-20px}
   .tb-cta:last-child{padding-bottom:22px}
