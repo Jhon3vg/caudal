@@ -142,6 +142,7 @@ input,select,textarea{font:inherit;color:inherit}
 .nav-in{max-width:484px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;height:var(--nav-b);padding:0 8px;border:1px solid rgba(255,255,255,.13);border-radius:999px;background:var(--velo);pointer-events:auto}
 .nav-in>button[data-v]{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#C4C4C4;transition:color .2s}
 .nav-in>button[data-v] span{font-size:10.5px;font-weight:500;line-height:1;opacity:0;transition:opacity .2s}
+.nav-in>button[data-v="personas"]{order:1} /* en el celular Personas va al final; en computador, después de Cuentas */
 .nav-in>button[aria-current="page"]{color:var(--ink)}
 .nav-in>button[aria-current="page"] span{opacity:1}
 .nav-in>button[data-v]:active svg{transform:scale(.9)}
@@ -985,6 +986,7 @@ html.pinon,html.pinon body{overflow:hidden}
   .nav{top:0;right:auto;width:240px;padding:0;pointer-events:auto}
   .nav-in{display:flex;flex-direction:column;align-items:stretch;gap:2px;max-width:none;height:100%;padding:76px 14px 18px;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;background:#0A0A0A;-webkit-backdrop-filter:none;backdrop-filter:none}
   .nav-in>button[data-v]{flex-direction:row;justify-content:flex-start;gap:12px;height:42px;padding:0 14px;border-radius:var(--r-ctl);font-size:15px;color:var(--muted)}
+  .nav-in>button[data-v="personas"]{order:0}
   .nav-in>button[data-v] svg{width:18px;height:18px}
   .nav-in>button[data-v]:hover{background:var(--surface);color:var(--ink)}
   .nav-in>button[aria-current="page"]{background:var(--surface);color:var(--brand)}
