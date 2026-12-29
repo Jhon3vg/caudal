@@ -546,7 +546,8 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .caro .fico{width:36px;height:36px}
 .caro b{font-weight:500;white-space:nowrap}
 .caro b.num{font-weight:600}
-.caro small{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted)}
+.caro small{grid-column:1/-1;display:flex;justify-content:space-between;gap:14px;font-size:12.5px;color:var(--muted)}
+.caro small span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .caro .delta{justify-self:end;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--muted)}
 .caro .cbar{grid-column:1/-1}
 .racha{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:12px;border-top:1px solid var(--line)}
@@ -1118,8 +1119,8 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb .circ-c .cp{font-size:44px}
   .tb .circ-c small,.tb .circ-c span{font-size:14px}
   /* el calendario del celular: los mismos círculos, juntos; su tarjeta toma solo el ancho que necesita */
-  .tb-f.n2.dias{grid-template-columns:minmax(0,min(570px,55%)) minmax(0,1fr)}
-  .tb .cal{gap:8px;width:100%;max-width:526px;margin-inline:auto}
+  .tb-f.n2.dias{grid-template-columns:minmax(0,5fr) minmax(0,4fr)}
+  .tb .cal{gap:8px;width:100%;max-width:660px;margin-inline:auto}
   .tb .cal .wd{font-size:12.5px}
   .tb .cal .c{font-size:14.5px}
   .tb-f.movs .bill{border-top:1px solid var(--line)}
@@ -1132,7 +1133,9 @@ html.pinon,html.pinon body{overflow:hidden}
   .mdia-b{height:100%;margin:0}
   .mdia-b{border-radius:22px}
   .caros-l,.cuidar-l{flex:1!important;display:flex;flex-direction:column;justify-content:space-between}
-  .tb-f .caro:has(small){flex:1;align-content:center;max-height:150px}
+  .caros-l:has(small){justify-content:flex-start;gap:14px}
+  .caros.muchos .caro{gap:4px 11px;padding:5px 0}
+  .caros.muchos .fico{width:30px;height:30px}
   .caro:hover,.cui:hover{background:var(--surface-2);border-radius:12px;box-shadow:-8px 0 0 var(--surface-2),8px 0 0 var(--surface-2)}
   .xmes.muchos thead th span{display:block;line-height:1.2}
   .tb-f .catrow{gap:12px;padding-block:8px}
@@ -1313,7 +1316,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229164355';
+const BUILD = '20261229165948';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -6978,14 +6981,23 @@ function cuidarCard(p, max){
   return head + cuidarFilas(l.slice(0, max), p) + '</section>';
 }
 
-/* ----- Tus días más caros: al lado del calendario. Tocar uno abre ese día ----- */
+/* ----- Tus días más caros: al lado del calendario. Tocar uno abre ese día -----
+   Con n, los n más caros (celular). Sin n, los que juntos se acercan más al 60 % del gasto del periodo: uno solo si con ese basta, o todos los que hagan falta */
+const CAROS_META = .6;
+function carosCuantos(vals, total){
+  let s = 0, k = 0, mejor = Infinity;
+  for (const v of vals) { const d = Math.abs((s + v) / total - CAROS_META); if (d >= mejor) break; mejor = d; s += v; k++; }
+  return k;
+}
 function diasCaros(p, n){
   const d = {}; for (const t of S.transactions) if (t.type === 'gasto' && inP(t, p)) { const x = d[t.date] = d[t.date] || { v:0, c:{} }, c = parentOf(cat(t.categoryId)), k = c ? c.id : '_'; x.v += t.amount; x.c[k] = (x.c[k] || 0) + t.amount; }
-  const l = Object.entries(d).sort((a, b) => b[1].v - a[1].v).slice(0, n), total = Object.values(d).reduce((a, x) => a + x.v, 0); if (!l.length) return '';
-  /* con pocos días hay espacio para decir también en qué fue */
-  const que = f => S.transactions.filter(t => t.type === 'gasto' && t.date === f).sort((a, b) => b.amount - a.amount).slice(0, 3).map(t => esc(t.note || (cat(t.categoryId) || {}).name || 'Gasto') + ' ' + money(t.amount)).join(' · ');
-  return '<section class="card caros" data-tono="sale"><div class="card-h"><h2>Tus días más caros</h2><span class="aside num">' + pctDe(l.reduce((a, x) => a + x[1].v, 0), total) + '% del gasto</span></div><div class="caros-l">' + l.map(([f, x]) => { const c = cat(Object.entries(x.c).sort((a, b) => b[1] - a[1])[0][0]), dt = parseISO(f);
-    return '<button type="button" class="caro" data-diacaro="' + f + '"><span class="fico">' + esc(c && c.emoji ? c.emoji : '•') + '</span><b>' + DIAL[dt.getDay()] + ' ' + dt.getDate() + ' ' + MES[dt.getMonth()] + '</b><span class="delta">' + esc(c ? c.name : 'Sin categoría') + '</span><b class="num">' + money(x.v) + '</b><i class="cbar"><i style="width:' + (x.v / l[0][1].v * 100).toFixed(1) + '%"></i></i>' + (n > 3 && l.length < 5 ? '<small class="num">' + que(f) + '</small>' : '') + '</button>'; }).join('') + '</div></section>';
+  const orden = Object.entries(d).sort((a, b) => b[1].v - a[1].v), total = orden.reduce((a, x) => a + x[1].v, 0), l = orden.slice(0, n || carosCuantos(orden.map(x => x[1].v), total)); if (!l.length) return '';
+  /* con pocos días hay espacio para decir también en qué fue: un renglón por gasto, de mayor a menor */
+  const cab = n ? 0 : [0, 8, 4, 2, 1][l.length] || 0;
+  const que = f => { const g = S.transactions.filter(t => t.type === 'gasto' && t.date === f).sort((a, b) => b.amount - a.amount), ver = g.length > cab ? g.slice(0, Math.max(1, cab - 1)) : g, r = g.length - ver.length;
+    return ver.map(t => '<small><span>' + esc(t.note || (cat(t.categoryId) || {}).name || 'Gasto') + '</span><span class="num">' + money(t.amount) + '</span></small>').join('') + (r ? '<small><span>y ' + r + ' más</span></small>' : ''); };
+  return '<section class="card caros' + (l.length > 7 ? ' muchos' : '') + '" data-tono="sale"><div class="card-h"><h2>Tus días más caros</h2><span class="aside num">' + pctDe(l.reduce((a, x) => a + x[1].v, 0), total) + '% del gasto</span></div><div class="caros-l">' + l.map(([f, x]) => { const c = cat(Object.entries(x.c).sort((a, b) => b[1] - a[1])[0][0]), dt = parseISO(f);
+    return '<button type="button" class="caro" data-diacaro="' + f + '"><span class="fico">' + esc(c && c.emoji ? c.emoji : '•') + '</span><b>' + DIAL[dt.getDay()] + ' ' + dt.getDate() + ' ' + MES[dt.getMonth()] + '</b><span class="delta">' + esc(c ? c.name : 'Sin categoría') + '</span><b class="num">' + money(x.v) + '</b><i class="cbar"><i style="width:' + (x.v / l[0][1].v * 100).toFixed(1) + '%"></i></i>' + (cab ? que(f) : '') + '</button>'; }).join('') + '</div></section>';
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-diacaro],[data-mdia],[data-cuidar]'); if (!b) return; b.dataset.diacaro ? daySheet(b.dataset.diacaro) : b.dataset.cuidar !== undefined ? cuidarSheet() : mismoDiaSheet(); });
 
@@ -9233,9 +9245,9 @@ function tbPestanas(){
 document.addEventListener('click', e => { const b = e.target.closest('[data-anv]'); if (!b) return; ui.anv = b.dataset.anv; go('analisis'); });
 function tbPeriodo(p){
   return tbFila([mesCirculo(p), chartRitmo(p)], 'uno-dos libre') + tbFila([mismoDiaCard(p), cuidarCard(p, 4)], 'tres-dos libre') + (planFor(p) ? '' : tbFila([chartPresupuestos(p)], 'libre')) +
-    tbFila([chartCalendario(p), diasCaros(p, 5)], 'dias');
+    tbFila([chartCalendario(p), diasCaros(p)], 'dias');
 }
-function tbHistoria(){ return tbFila([quedaCard()], 'libre') + tbFila([xMonthly()], 'libre') + tbFila([patrimonioCard()], 'libre') + tbFila([xWorth()], 'libre'); }
+function tbHistoria(){ return tbFila([patrimonioCard()], 'libre') + tbFila([quedaCard()], 'libre') + tbFila([xWorth()], 'libre') + tbFila([xMonthly()], 'libre'); }
 /* cuánto queda cada periodo: a la izquierda las cifras y a la derecha la gráfica, como el patrimonio */
 function quedaCard(){
   const ps = xPeriodos(), hoy = iso(new Date()), l = ps.filter(q => q.e < hoy).map(q => { const t = totalsTuyo(q); return { q, v:t.inc - t.exp, inc:t.inc }; }).filter(x => x.inc > 0);

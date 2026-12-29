@@ -47,9 +47,9 @@ function tbPestanas(){
 document.addEventListener('click', e => { const b = e.target.closest('[data-anv]'); if (!b) return; ui.anv = b.dataset.anv; go('analisis'); });
 function tbPeriodo(p){
   return tbFila([mesCirculo(p), chartRitmo(p)], 'uno-dos libre') + tbFila([mismoDiaCard(p), cuidarCard(p, 4)], 'tres-dos libre') + (planFor(p) ? '' : tbFila([chartPresupuestos(p)], 'libre')) +
-    tbFila([chartCalendario(p), diasCaros(p, 5)], 'dias');
+    tbFila([chartCalendario(p), diasCaros(p)], 'dias');
 }
-function tbHistoria(){ return tbFila([quedaCard()], 'libre') + tbFila([xMonthly()], 'libre') + tbFila([patrimonioCard()], 'libre') + tbFila([xWorth()], 'libre'); }
+function tbHistoria(){ return tbFila([patrimonioCard()], 'libre') + tbFila([quedaCard()], 'libre') + tbFila([xWorth()], 'libre') + tbFila([xMonthly()], 'libre'); }
 /* cuánto queda cada periodo: a la izquierda las cifras y a la derecha la gráfica, como el patrimonio */
 function quedaCard(){
   const ps = xPeriodos(), hoy = iso(new Date()), l = ps.filter(q => q.e < hoy).map(q => { const t = totalsTuyo(q); return { q, v:t.inc - t.exp, inc:t.inc }; }).filter(x => x.inc > 0);
