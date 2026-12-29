@@ -136,7 +136,7 @@ document.addEventListener('click', e => {
   if (d.xmtype) { ui.xmType = d.xmtype; return render(); }
   if (d.xcell) { const [k, i] = d.xcell.split('|'); return xCellSheet(k, i); }
   if (d.xsort) { if (ui.xf.sort === d.xsort) ui.xf.dir *= -1; else { ui.xf.sort = d.xsort; ui.xf.dir = d.xsort === 'note' || d.xsort === 'cat' || d.xsort === 'acc' ? 1 : -1; } return xRedraw(); }
-  if (d.xmore !== undefined) { ui.xf.limit += 150; return xRedraw(); }
+  if (d.xmore !== undefined) { const y = ($('.xlistwrap') || {}).scrollTop; ui.xf.limit += 150; xRedraw(); if (y) $('.xlistwrap').scrollTop = y; return; }
   if (d.xreset !== undefined) { ui.xf = xDefaults(); return render(); }
   if (d.xcsv !== undefined) return xCsv();
 });

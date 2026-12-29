@@ -153,7 +153,6 @@ input,select,textarea{font:inherit;color:inherit}
 @keyframes navback{from{transform:translateX(-24px);opacity:.4}}
 .hello{padding:4px 0 0}
 .hello h1{margin:0;font-size:27px;font-weight:600;line-height:1.15;letter-spacing:-.01em}
-.hello h1 em{font-style:normal}
 .hello p{margin:3px 0 0;font-size:13px;color:var(--muted)}
 /* barra inferior: solo los íconos; la sección elegida lleva su nombre debajo. Al centro, registrar */
 /* flota sobre el contenido con el mismo negro de la franja de arriba (--velo); negro parejo, sin degradado, sombra ni desenfoque; el borde fino marca su forma */
@@ -988,7 +987,7 @@ html.pinon,html.pinon body{overflow:hidden}
 
 /* ---------- 9. Computador: barra lateral, tableros y formularios en panel ---------- */
 @media (min-width:860px){
-  .app{max-width:none;padding:0 32px 56px 272px}
+  .app{max-width:none;padding:0 32px 24px 272px}
   .nav-in{grid-template-columns:none;padding:0}
   .nav-in>button[data-v] span{font-size:13.5px;opacity:1}
   .bname{display:inline;margin:0 8px}
@@ -1076,10 +1075,12 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-f.libre{height:auto}
   .tb-f.tarjetas{grid-template-columns:repeat(auto-fit,minmax(400px,1fr))}
   /* una tarjeta manda el alto y la lista de al lado se acomoda a ella, con Ver más */
-  .tb-f.movs.n1{--h:640px}
-  .tb-f.dias,.tb-f.movs.n2:not(.abierta){height:auto}
-  .tb-f.movs.n2{min-height:560px}
-  .tb-f.movs.n2:not(.abierta)>#movs{height:0;min-height:100%}
+  .tb-f.dias{height:auto}
+  /* Inicio y Análisis › Movimientos: hasta el borde de la ventana (tbAlto); en la tabla solo se mueve la lista */
+  .tb-f>.card.xwide{height:var(--h)}
+  .xwide #xtable{flex:1;min-height:0;display:flex;flex-direction:column}
+  .xwide #xtable>*{flex:none}
+  .xwide #xtable>.xscroll{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain}
   /* lo que no cabe queda tras "Ver más" (tbAjustar); al abrirla la fila crece y sus tarjetas siguen parejas */
   .tb-no{display:none!important}
   .tb-mas{position:absolute;left:22px;right:22px;bottom:16px;height:36px;border-radius:999px;background:var(--surface-2);font-size:12.5px;font-weight:500}
@@ -1184,18 +1185,30 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-col{display:flex;flex-direction:column;gap:14px}
   .tb-par .xt td,.tb-par .xt th{padding-inline:6px}
   /* Cuentas: la pila de carpetas en grises y, al lado, la abierta con sus movimientos */
-  .tb-cc{display:grid;grid-template-columns:minmax(290px,4fr) minmax(0,8fr);gap:20px;align-items:start}
-  .tb-pila{display:flex;flex-direction:column}
+  .tb-cc{display:flex;gap:16px;align-items:flex-start}
+  .tb-pila,.tb-gente{flex:none;display:flex;flex-direction:column;width:max(310px,calc((100% - 32px)/3))}
+  .tb-gente{gap:16px}
   .tb-cta{--neg:var(--rojo-c);--c:color-mix(in srgb,var(--gray2) calc(var(--i)*100%),var(--gray));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;width:100%;padding:32px 20px 38px;color:var(--ink);transition:transform .18s}
   .tb-cta+.tb-cta{margin-top:-20px}
   .tb-cta:last-child{padding-bottom:22px}
   .tb-cta:hover{transform:translateY(-4px)}
-  .tb-cta[aria-pressed="true"]{--c:var(--blanco);--neg:#C01D12;color:var(--on-c);transform:none}
+  .tb-cta[aria-expanded="true"]{--c:var(--blanco);--neg:#C01D12;color:var(--on-c);transform:none}
   .tb-cta .ctan{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600}
-  .tb-cta>.num{font-size:19px;font-weight:600}
+  .tb-cta>b.num{font-size:19px;font-weight:600}
   .tb-cta .num.neg{color:var(--neg)}
   /* el detalle entra desde la derecha al cambiar de cuenta */
-  .tb-panel{position:sticky;top:84px;display:flex;flex-direction:column;gap:18px;padding:22px 24px;overflow:hidden}
+  .tb-panel{position:sticky;top:84px;flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;padding:36px 24px 20px;overflow:hidden}
+  .tb-panel.card{padding:20px 22px 16px}
+  /* dónde está la plata: una fila por cuenta */
+  .tb-rep{display:grid;grid-template-columns:minmax(110px,1.3fr) 82px minmax(60px,2fr) 106px;gap:12px;align-items:center;width:100%;padding:13px 6px;border-top:1px solid var(--line);text-align:left;font-size:13.5px}
+  .tb-rep:first-child{border-top:0}
+  .tb-rep:hover{background:var(--surface-2);border-radius:14px}
+  .tb-rep .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+  .tb-rep b{font-weight:600;text-align:right;white-space:nowrap}
+  .tb-rep small{font-size:12.5px;color:var(--muted);text-align:right;white-space:nowrap}
+  .tb-panel .pav{flex:0 0 42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#000;font-size:13.5px;font-weight:600}
+  .tb-panel.front{--out:#C01D12;--move:rgba(11,11,11,.68)}
+  .tb-panel .ico{color:#fff}
   .tb-panel.entra>*{animation:ctalado .3s cubic-bezier(.2,.8,.2,1)}
   @keyframes ctalado{from{opacity:0;transform:translateX(36px)}}
   .tb-acc{display:flex;gap:8px}
@@ -1208,8 +1221,8 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-det .dato>b{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:16px}
   .tb-det .dato .chev{position:absolute;right:12px;top:calc(50% - 8px);margin:0}
   .tb-ult h3{font-size:14px;font-weight:600}
-  .v-personas .prows{display:flex;flex-wrap:wrap;gap:10px}
-  .v-personas .prow{flex:1 1 340px;width:auto;padding:16px;border-top:0;border-radius:18px;background:var(--surface-2)}
+  .v-personas .prows{display:flex;flex-direction:column;gap:10px}
+  .v-personas .prow{padding:14px 16px;border-top:0;border-radius:18px;background:var(--surface-2)}
   .v-personas .prow:hover{background:var(--surface-3)}
   /* Ajustes: lista a la izquierda y la sección abierta a la derecha */
   .setdesk{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,2fr);gap:16px;align-items:start;min-height:calc(100vh - 130px)}
@@ -1236,9 +1249,11 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-f.n3,.tb-f.n4{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;grid-auto-rows:var(--h)}
   .tb-f.n3.libre,.tb-f.n4.libre{grid-auto-rows:auto}
   .tb-f.n3>:last-child{grid-column:1/-1}
-  .tb-f.uno-dos,.tb-f.movs{grid-template-columns:minmax(0,1fr)!important}
+  .tb-f.uno-dos{grid-template-columns:minmax(0,1fr)!important}
+  .tb-f.movs.n2{grid-template-columns:minmax(0,3fr) minmax(0,2fr);height:var(--h);grid-auto-rows:auto}
+  .tb-f.movs.n2 :is(.mt-h,.trow){grid-template-columns:62px minmax(0,1fr) 92px}
+  .tb-f.movs.n2 :is(.mt-h>span,.trow>.tc):nth-child(3){display:none}
   .tb-f.n2.dias,.tb-f.n2.tres-dos{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tb-f.movs.n2:not(.abierta)>#movs{height:560px;min-height:0}
   .tb-rs{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}
   .tb-k{gap:10px}
   .tb-k .tile{padding:28px 28px 12px 14px}
@@ -1250,7 +1265,7 @@ html.pinon,html.pinon body{overflow:hidden}
 @media (min-width:1700px){.tb .cdatos{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* computador mediano o con zoom: barra lateral solo con íconos para dejarle el ancho al contenido */
 @media (min-width:860px) and (max-width:1199px){
-  .app{padding:0 24px 48px 100px}
+  .app{padding:0 24px 24px 100px}
   .top::before{inset:0 -24px}
   .top .brand{left:22px}
   .top .brand .bname{display:none}
@@ -1319,7 +1334,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229172851';
+const BUILD = '20261229185445';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2045,7 +2060,7 @@ const demoBanner = () => '<div class="banner"><span><b>Estos son datos de ejempl
 /* Inicio: registrar, el mes en tres carpetas, los avisos, los pagos que vienen y los movimientos. */
 function vInicio(p){
   const today = iso(new Date());
-  const head = '<div class="hello"><h1>Hola' + (userName() ? ', ' + esc(userName()) : '') + '</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · <span style="white-space:nowrap">solo tu plata</span></p></div>';
+  const head = '<div class="hello"><h1>Inicio</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · <span style="white-space:nowrap">solo tu plata</span></p></div>';
   const pasos = pasosCard();
   const demo = offlineBanner() + installBanner() + (S.demo ? demoBanner() : '');
   const notices = semanalCard() + inboxCard() + pendingCard() + movesCard() + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges());
@@ -2510,7 +2525,7 @@ const setTono = id => (SET_SECS.find(x => x.id === id) || {}).tono || 'ajustes';
 const setSecs = () => SET_SECS.filter(x => !x.show || x.show());
 function setSecBody(id){
   if (id === 'general') { const sm = S.settings.periodMode === 'sueldo', sc = salaryCat(), p0 = period(0);
-    return '<section class="card"><div class="card-h"><h2>Tú</h2></div><div><div class="set" style="border-top:0"><div class="t"><b>Tu nombre</b><span>Para el saludo de inicio.</span></div><input type="text" id="uname" value="' + esc(userName()) + '" autocomplete="off" aria-label="Tu nombre"></div></div></section>' +
+    return '<section class="card"><div class="card-h"><h2>Tú</h2></div><div><div class="set" style="border-top:0"><div class="t"><b>Tu nombre</b><span>Para saludarte en la pantalla de la clave.</span></div><input type="text" id="uname" value="' + esc(userName()) + '" autocomplete="off" aria-label="Tu nombre"></div></div></section>' +
       '<section class="card"><div class="card-h"><h2>Periodo</h2></div><div>' +
       '<div class="set" style="border-top:0"><div class="t"><b>Empieza cuando llega el sueldo</b><span>' + (sm ? (sc ? 'Cada periodo arranca el día en que registras un ingreso en ' + esc(sc.name) + '. El actual va desde el ' + fmtShort(p0.start) + (p0.start.getFullYear() === new Date().getFullYear() ? '' : ' de ' + p0.start.getFullYear()) + ' y sigue abierto hasta el próximo sueldo.' : 'Crea una categoría de ingreso llamada Salario o Sueldo para usar este modo.') : 'Si lo activas, no importa si te pagan el 25 o el 30: el periodo se ajusta solo al día en que registras el sueldo.') + '</span></div><button class="pill" data-pmode aria-pressed="' + sm + '" aria-label="Periodo según el sueldo">' + (sm ? 'Sí' : 'No') + '</button></div>' +
       '<div class="set"><div class="t"><b>' + (sm ? 'Día de respaldo' : 'Día de inicio del mes') + '</b><span>' + (sm ? 'Solo se usa si no hay sueldo registrado.' : 'Tu periodo va del ' + S.settings.startDay + ' al ' + (S.settings.startDay === 1 ? 'último día' : (S.settings.startDay - 1)) + ' del mes siguiente.') + '</span></div><select id="sday" aria-label="Día de inicio">' + Array.from({ length:28 }, (_, i) => '<option' + (i + 1 === S.settings.startDay ? ' selected' : '') + '>' + (i + 1) + '</option>').join('') + '</select></div>' +
@@ -3306,7 +3321,7 @@ function buscarBarra(){
 /* Vista Asistente (chat con tus gastos y herramientas de la IA) */
 /* ----- vista Asistente: todo lo de la IA en un lugar (resumen del día, revisión y cierre, guardados) y el chat ----- */
 function vAsistente(){
-  const head = '<div class="hello"><h1>Tu <em>asistente</em></h1><p>Lo que pide tu atención hoy y una conversación sobre tu plata</p></div>';
+  const head = '<div class="hello"><h1>Asistente</h1><p>Lo que pide tu atención hoy y una conversación sobre tu plata</p></div>';
   /* Para hoy no usa IA: se ve siempre. La conversación y el cierre sí la necesitan */
   if (!aiOn() || S.demo) return head + paraHoyCard() + '<section class="card"><p class="insight">La conversación funciona cuando inicias sesión con tu cuenta. Tus datos de ejemplo no se le envían.</p></section>';
   return head + paraHoyCard() + chatCard() + aiCard();
@@ -4229,7 +4244,7 @@ function planFuera(R){
 }
 function vPlan(p){
   const pl = planFor(p);
-  let out = '<div class="hello"><h1>Tu <em>plan</em></h1><p>Lo que planeaste contra lo que pasó, del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>';
+  let out = '<div class="hello"><h1>Plan</h1><p>Lo que planeaste contra lo que pasó, del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>';
   const metas = metasCard();
   if (!pl) {
     return out + planVacio() + metas;
@@ -4937,7 +4952,7 @@ document.addEventListener('click', e => {
   if (d.xmtype) { ui.xmType = d.xmtype; return render(); }
   if (d.xcell) { const [k, i] = d.xcell.split('|'); return xCellSheet(k, i); }
   if (d.xsort) { if (ui.xf.sort === d.xsort) ui.xf.dir *= -1; else { ui.xf.sort = d.xsort; ui.xf.dir = d.xsort === 'note' || d.xsort === 'cat' || d.xsort === 'acc' ? 1 : -1; } return xRedraw(); }
-  if (d.xmore !== undefined) { ui.xf.limit += 150; return xRedraw(); }
+  if (d.xmore !== undefined) { const y = ($('.xlistwrap') || {}).scrollTop; ui.xf.limit += 150; xRedraw(); if (y) $('.xlistwrap').scrollTop = y; return; }
   if (d.xreset !== undefined) { ui.xf = xDefaults(); return render(); }
   if (d.xcsv !== undefined) return xCsv();
 });
@@ -9215,7 +9230,7 @@ const tbRubro = (e, attrs) => '<button type="button" class="tb-r" ' + attrs + '>
 /* ----- Inicio: lo mismo del celular; los movimientos a la izquierda y lo que hay por pagar al lado ----- */
 function tbInicio(p){
   const m = mesDatos(p), anota = '<div class="busca" data-tono="asistente"><button type="button" class="busca-t" data-smart="texto">' + SPARK + '<span>Anota un movimiento…</span></button><button type="button" class="busca-f" data-smart="voz" aria-label="Registrar por voz">' + MIC + '</button></div>';
-  return tbCab('Hola' + (userName() ? ', ' + esc(userName()) : ''), 'Solo tu plata', anota) + offlineBanner() + installBanner() + (S.demo ? demoBanner() : '') +
+  return tbCab('Inicio', 'Solo tu plata', anota) + offlineBanner() + installBanner() + (S.demo ? demoBanner() : '') +
     tbTiles([tbTile('blanco', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'), tbTile('rojo', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'),
       tbTile(m.queda < 0 ? 'falta' : 'gris', m.queda < 0 ? (m.inc ? 'Gastaste de más' : 'Gastado sin ingresos') : m.actual ? 'Te queda' : 'Te quedó', money(Math.abs(m.queda)), m.actual ? 'día ' + (m.ti + 1) + ' de ' + m.N : 'periodo cerrado', 'data-mesver="queda"')]) +
     tbFila([pasosCard()], 'libre') + tbFila([semanalCard()], 'libre') + tbFila([inboxCard(), pendingCard(), movesCard()], 'libre') + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges()) +
@@ -9257,29 +9272,46 @@ function quedaCard(){
 }
 const tbCifra = (n, v, sub, cls) => '<div><span>' + n + '</span><b class="num' + (cls ? ' ' + cls : '') + '">' + v + '</b><small>' + sub + '</small></div>';
 
-/* ----- Cuentas: los totales, la pila de carpetas y al lado, siempre a la vista, la que está abierta ----- */
+/* ----- Cuentas: los totales y la pila de carpetas. Al entrar todas están guardadas y al lado va cómo se
+   reparte la plata; al tocar una, ese lugar lo toma la cuenta, en su mismo color. La pila no cambia de tamaño ----- */
 function tbCuentas(){
   const r = cuentasReparto(), aparte = r.apartado + Math.max(0, r.debe);
   return tbCab('Cuentas', '', (aiOn() ? '<button type="button" class="pill" data-foto>Cuadrar con captura</button>' : '') + (ajenaTotales().suya ? '<button type="button" class="pill" data-acomodar="">Acomodar la plata</button>' : '') + '<button type="button" class="pill" aria-pressed="true" data-newacc>+ Nueva cuenta</button>') +
     tbTiles([tbTile('rojo', 'En tus cuentas', signo(r.total), aparte > 0 ? money(aparte) + ' ' + [r.apartado ? 'apartado' : '', r.debe > 0 ? 'por pagar' : ''].filter(Boolean).join(' y ') : plural(r.tops.length, 'cuenta activa', 'cuentas activas'), 'data-ctasver="total"'),
       tbTile('blanco', 'Disponible tuyo', signo(r.disp), r.disp === r.total ? 'todo es tuyo' : 'lo que puedes usar', 'data-ctasver="disp"'), tbTile('gris', 'De otras personas', money(r.otros), r.otros ? 'está en tus cuentas' : 'no guardas plata de nadie', 'data-persver="cuentas"')]) +
     (r.tops.length ? '<div class="tb-cc"><div class="tb-pila">' + r.tops.map((a, i) => { const x = tuyoYAjeno(r.b, r.aj, a, true);
-        return '<button type="button" class="folder tb-cta" style="--i:' + i % 2 + '" data-ctalado="' + esc(a.id) + '" aria-pressed="' + (a.id === ctaVista(r)) + '"><span class="ctan" title="' + esc(a.name) + '">' + esc(a.name) + '</span><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b></button>'; }).join('') + '</div><section class="card tb-panel" id="ctapanel">' + ctaPanel(ctaVista(r), r) + '</section></div>'
+        return '<button type="button" class="folder tb-cta" style="--i:' + i % 2 + '" data-ctalado="' + esc(a.id) + '" aria-expanded="' + (a.id === ctaVista(r)) + '"><span class="ctan" title="' + esc(a.name) + '">' + esc(a.name) + '</span><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b></button>'; }).join('') + '</div><section class="' + ctaClase() + '" id="ctapanel">' + (ctaVista(r) ? ctaPanel(ctaVista(r), r) : ctaReparto(r)) + '</section></div>'
       : '<section class="card"><p class="insight">Aún no tienes cuentas. Agrega dónde guardas tu plata: efectivo, Nequi, tu banco…</p></section>') +
     tbFila([cardSummary()], 'tarjetas libre');
 }
-/* la cuenta abierta: la última que se tocó o, al comenzar, la primera */
-const ctaVista = r => r.tops.some(a => a.id === ui.ctd) ? ui.ctd : r.tops[0].id;
-/* el detalle de la elegida, en una tarjeta normal al lado de la pila. No repite el saldo, que ya está en su carpeta (en el celular se abre en su sitio, cuentaCarpeta) */
+/* la cuenta abierta; '' si están todas guardadas (go la limpia al entrar) */
+const ctaVista = r => r.tops.some(a => a.id === ui.ctd) ? ui.ctd : '';
+const ctaClase = () => ui.ctd ? 'folder front c-blanco tb-panel' : 'card tb-panel';
+/* sin ninguna abierta: qué parte de la plata está en cada cuenta y cuánto se movió este periodo. No repite los saldos */
+function ctaReparto(r){
+  const p = period(0), l = r.tops.map(a => ({ a, v:tuyoYAjeno(r.b, r.aj, a, true).tot, mv:mvCuenta([a.id].concat(subsDe(a.id).map(s => s.id)), p) })).sort((x, y) => y.v - x.v), suma = l.reduce((s, x) => s + Math.max(0, x.v), 0);
+  return '<div class="card-h"><h2>Dónde está la plata</h2><span class="aside">se movió este periodo</span></div><div>' + l.map(({ a, v, mv }) => { const pc = suma ? Math.max(0, v) / suma * 100 : 0;
+    return '<button type="button" class="tb-rep" data-ctalado="' + esc(a.id) + '"><span class="nm">' + esc(a.name) + '</span><b class="num">' + (v < 0 ? 'en negativo' : pc > 0 && pc < 1 ? '< 1%' : Math.round(pc) + '%') + '</b><span class="btrack">' + (pc ? '<span class="fill" style="width:' + pc.toFixed(1) + '%"></span>' : '') + '</span><small class="num">' + (mv ? money(mv, true) : 'sin movimiento') + '</small></button>'; }).join('') + '</div>';
+}
+/* el detalle de la abierta, en una carpeta blanca como ella. No repite el saldo, que ya está en su carpeta (en el celular se abre en su sitio, cuentaCarpeta) */
 function ctaPanel(id, r){
   const a = accById(id), ids = [id].concat(subsDe(id).map(s => s.id)), x = tuyoYAjeno(r.b, r.aj, a, true), ult = S.transactions.filter(t => (ids.includes(t.accountId) || ids.includes(t.toAccountId)) && !hiddenTx(t)).slice(0, Math.max(6, Math.min(12, r.tops.length)));
   return '<div class="card-h"><h2>' + esc(a.name) + '</h2><span class="tb-acc"><button type="button" class="pill" data-accsheet="' + esc(id) + '">Cuadrar con el banco</button><button type="button" class="pill" data-accedit="' + esc(id) + '">Editar</button></span></div>' +
     '<div class="tb-det">' + cuentaDetalle(a, x, { b:r.b, aj:r.aj, p:period(0) }) + '</div>' +
-    '<div class="tb-ult" data-tono="movs"><div class="card-h"><h3>Últimos movimientos</h3>' + (ult.length ? '<button type="button" class="pill" data-cqlist="' + esc(id) + '">Ver todos</button>' : '') + '</div>' + (ult.length ? '<div>' + ult.map(txRow).join('') + '</div>' : '<p class="insight">Aún no tiene movimientos.</p>') + '</div>';
+    '<div class="tb-ult" data-tono="movs"><div class="card-h"><h3>Últimos movimientos</h3>' + (ult.length ? '<button type="button" class="pill" data-cqlist="' + esc(id) + '">Ver todos</button>' : '') + '</div>' + (ult.length ? '<div data-cabe>' + ult.map(txRow).join('') + '</div>' : '<p class="insight">Aún no tiene movimientos.</p>') + '</div>';
 }
+/* tocar una la abre; tocar la abierta la guarda */
 document.addEventListener('click', e => { const b = e.target.closest('[data-ctalado]'), el = b && $('#ctapanel'); if (!el) return;
-  ui.ctd = b.dataset.ctalado; for (const c of document.querySelectorAll('[data-ctalado]')) c.setAttribute('aria-pressed', c === b);
-  el.innerHTML = ctaPanel(ui.ctd, cuentasReparto()); el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra'); });
+  ui.ctd = b.dataset.ctalado === ui.ctd ? '' : b.dataset.ctalado; for (const c of document.querySelectorAll('.tb-cta')) c.setAttribute('aria-expanded', c.dataset.ctalado === ui.ctd);
+  const r = cuentasReparto(); el.className = ctaClase(); el.innerHTML = ui.ctd ? ctaPanel(ui.ctd, r) : ctaReparto(r); tbCabe(); void el.offsetWidth; el.classList.add('entra'); });
+/* listas de últimos movimientos (data-cabe): solo las filas que caben en la ventana o al lado de la primera columna (mínimo una) */
+function tbCabe(){
+  for (const c of document.querySelectorAll('#main [data-cabe]')) {
+    const l = [...c.children], el = c.closest('.tb-panel'); l.forEach(x => { x.hidden = false; });
+    const lim = Math.max(window.innerHeight - TB_PIE, c.closest('.tb-cc').firstElementChild.getBoundingClientRect().bottom + window.scrollY) - parseFloat(getComputedStyle(el).paddingBottom);
+    l.forEach((x, i) => { x.hidden = i > 0 && x.getBoundingClientRect().bottom + window.scrollY > lim; });
+  }
+}
 
 /* ----- Personas: los totales y lo pendiente con cada quien ----- */
 function tbPersonas(){
@@ -9289,8 +9321,15 @@ function tbPersonas(){
     tbTiles([tbTile('rojo', 'Le debes', money(s('debes')), s('debes') ? 'a ' + n('debes') : 'no le debes a nadie', 'data-persver="debes"'), tbTile('blanco', 'Te deben', money(s('teDebe')), s('teDebe') ? n('teDebe') : 'nadie te debe', 'data-persver="teDebe"'),
       tbTile('gris', 'Tienes de otras personas', money(s('suya')), !s('suya') ? 'no guardas plata de nadie' : enC === s('suya') ? 'está en tus cuentas' : money(enC) + ' en tus cuentas', 'data-persver="suya"')]) +
     ajenaDesglose(AT, enC) + personasSobrantes() +
-    tbFila(['<section class="card"><div class="card-h"><h2>Pendientes</h2>' + (ab.length ? '<span class="aside">' + deudasConteo() + '</span>' : '') + '</div>' + (ab.length ? '<div class="prows">' + ab.map(personaFila).join('') + '</div>' : '<div class="empty"><span>No tienes nada pendiente con nadie. Con <b>+ Nuevo</b> registras lo que debes, lo que prestaste o la plata que te dejaron.</span></div>') + '</section>'], 'libre') +
-    tbFila([paz.length ? '<section class="card"><div class="card-h"><h2>A paz y salvo</h2><span class="aside">' + paz.length + '</span></div><div class="prows">' + paz.map(personaFila).join('') + '</div></section>' : ''], 'libre');
+    '<div class="tb-cc"><div class="tb-gente"><section class="card"><div class="card-h"><h2>Pendientes</h2>' + (ab.length ? '<span class="aside">' + deudasConteo() + '</span>' : '') + '</div>' + (ab.length ? '<div class="prows">' + ab.map(personaFila).join('') + '</div>' : '<p class="insight">No tienes nada pendiente con nadie. Con <b>+ Nuevo</b> registras lo que debes, lo que prestaste o la plata que te dejaron.</p>') + '</section>' +
+    (paz.length ? '<section class="card"><div class="card-h"><h2>A paz y salvo</h2><span class="aside">' + paz.length + '</span></div><div class="prows">' + paz.map(personaFila).join('') + '</div></section>' : '') + '</div>' + tbConPersonas(ab.length + paz.length) + '</div>';
+}
+/* lo último que pasó con todos, junto: en el celular se ve persona por persona */
+const CON_CLS = { debo:'gas', presto:'gas', guardo:'per', apartar:'per' };
+function tbConPersonas(n){
+  const por = new Map(deudasTodas().map(it => [it.t.id, it])), l = S.transactions.filter(t => t.persona && !hiddenTx(t)).slice(0, Math.max(8, Math.min(14, n * 2)));
+  return '<section class="card tb-panel"><div class="card-h"><h2>Últimos movimientos</h2></div>' + (l.length ? '<div data-cabe>' + l.map(t => { const k = movClase(t, por), que = k ? notaPersona(k, t.persona) : t.persona, nota = t.note || que;
+    return '<button type="button" class="row" data-tx="' + esc(t.id) + '"><span class="pav" aria-hidden="true">' + esc(iniciales(t.persona)) + '</span><div class="rmain"><b>' + esc(nota) + '</b><span>' + esc(normP(nota) === normP(que) ? t.persona : que) + '</span></div><div class="ramt num"><span class="' + (CON_CLS[k] || 'pos') + '">' + money(Math.abs(t.amount)) + '</span><small>' + fmtShort(parseISO(t.date)) + '</small></div></button>'; }).join('') + '</div>' : '<p class="insight">Aquí vas a ver lo que registres con otras personas.</p>') + '</section>';
 }
 
 /* ----- Plan: el resumen en cuatro cifras, el reparto, los rubros a lo ancho, lo que quedó por fuera y las metas ----- */
@@ -9335,8 +9374,16 @@ function tbCorta(el, lim){
   }
   return n;
 }
+/* Inicio y Análisis › Movimientos miden justo la ventana: la página no se mueve (pedido de Yeferson, 29 dic). Si la ventana es muy
+   baja o hay muchos avisos, la fila guarda un alto mínimo y ahí sí se baja */
+const TB_PIE = 24;
+function tbAlto(){
+  const f = document.querySelector('#main .tb-f.movs,#main .xwide'); if (!f) return;
+  f.style.setProperty('--h', Math.max(f.matches('.movs') ? (window.innerWidth < 1100 ? 340 : 290) : 420, Math.floor(window.innerHeight - TB_PIE - f.getBoundingClientRect().top - window.scrollY)) + 'px');
+}
 function tbAjustar(){
   if (!isDesk() || !TABLERO[ui.view]) return;
+  tbAlto(); tbCabe();
   grAjustar();
   document.querySelectorAll('.tb-no').forEach(e => e.classList.remove('tb-no')); document.querySelectorAll('.tb-mas').forEach(e => { e.parentNode.style.minHeight = ''; e.remove(); });
   document.querySelectorAll(TB_FILAS).forEach((f, i) => {
@@ -9795,7 +9842,7 @@ function go(v, sec){
   if (v === 'ajustes') { ui.setSec = sec || null; ui.setQ = '';
     if (from !== 'ajustes') { ui.ajFrom = from; navPush('aj'); if (sec) navPush('sec'); } else navTo(Math.min(NAVH.depth, sec ? 2 : 1)); }
   else if (from === 'ajustes') navTo(0);
-  if (v === 'cuentas') ui.cta = '';
+  if (v === 'cuentas') ui.cta = ui.ctd = '';
   ui.view = v; ui.resetArm = false; render(); window.scrollTo({ top:0 });
 }
 /* ---------- volver con el gesto del celular ----------
