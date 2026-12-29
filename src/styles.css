@@ -491,7 +491,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .subbar span{position:relative}
 .subbar .num{font-weight:600}
 .subbar.on{box-shadow:inset 0 0 0 1.5px var(--main)}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-inline:0}
 .cal .wd{padding-bottom:2px;text-align:center;font-size:11px;font-weight:500;color:var(--muted)}
 .cal .c{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--surface-2);font-size:12px;font-weight:500;color:var(--ink)}
 .cal .c[data-day]{cursor:pointer}
@@ -532,7 +532,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .caro small span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .caro .delta{justify-self:end;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--muted)}
 .caro .cbar{grid-column:1/-1}
-.racha{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.racha{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;padding-top:12px;border-top:1px solid var(--line)}
 .racha div{display:flex;flex-direction:column;align-items:center;text-align:center}
 .racha b{font-size:20px;font-weight:600}
 .racha span{font-size:10.5px;color:var(--muted)}
