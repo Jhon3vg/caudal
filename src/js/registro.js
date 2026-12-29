@@ -172,7 +172,8 @@ function cambiarTipo(tipo){
   drawForm();
 }
 /* deslizar a los lados en la hoja de registro pasa entre Ingreso, Gasto y Transferencia como páginas.
-   No arranca sobre campos de texto ni cuadrículas de categorías y cuentas, para no cambiar de página al elegir algo. */
+   No arranca sobre campos de texto, cuadrículas de categorías y cuentas, sugerencias del comentario ni botones para
+   elegir, para no cambiar de página al elegir algo o al deslizar una fila (pedido de Yeferson, 29 dic). */
 (() => {
   const PAG = ['ingreso', 'gasto', 'transferencia'];
   let x0 = null, y0 = 0, dx = 0, on = false, t0 = 0;
@@ -181,7 +182,7 @@ function cambiarTipo(tipo){
   document.addEventListener('touchstart', e => {
     x0 = null; const s = $('#sheet');
     if (!F || !pg() || idx() < 0 || e.touches.length > 1 || !s.contains(e.target)) return;
-    if (e.target.closest('input,textarea,select,.cgrid,.csubs')) return;
+    if (e.target.closest('input,textarea,select,.cgrid,.csubs,.chips,.pills')) return;
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; on = false; t0 = Date.now();
   }, { passive:true });
   document.addEventListener('touchmove', e => {
