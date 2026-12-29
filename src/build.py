@@ -16,6 +16,7 @@ ORDEN = [
     'nucleo.js',             # utilidades, estado y guardado
     'periodos.js', 'consultas.js',
     'dueno.js',              # de quién es la plata al sacarla y acomodarla entre cuentas
+    'elegir-periodo.js',     # lista de periodos al tocar las fechas de la cabecera
     'inicio.js', 'analisis.js', 'cuentas.js', 'ajustes.js',
     'detalles.js', 'tooltips.js',
     'registro-ia.js', 'pagos.js', 'bandeja.js', 'respaldo.js', 'chat.js', 'eventos-secundarios.js',

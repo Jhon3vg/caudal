@@ -8,12 +8,6 @@ const bqTexto = t => {
   const c = cat(t.categoryId), pc = c ? parentOf(c) : null;
   return normP([t.note, t.persona, t.de, c && c.name, pc && pc.name, accShort(t.accountId), t.toAccountId ? accShort(t.toAccountId) : '', TIPOS[t.type] ? TIPOS[t.type].nombre : ''].filter(Boolean).join(' '));
 };
-/* los periodos desde el primer movimiento hasta el actual (o el que se está mirando), del más nuevo al más viejo */
-function bqPeriodos(){
-  const ini = S.transactions.reduce((m, t) => t.date < m ? t.date : m, iso(new Date())), out = [];
-  for (let o = Math.max(0, ui.offset); o > -240; o--) { const p = period(o); out.push({ o, p }); if (p.s <= ini && o <= Math.min(0, ui.offset)) break; }
-  return out;
-}
 /* de qué fecha a qué fecha se busca; null si es en todos */
 function bqRango(){
   if (BQ.per === '') return null;
@@ -51,7 +45,7 @@ function bqDibujar(){
   const box = $('#sheet .bq'); if (!box) return;
   const op = (v, t, sel) => '<option value="' + esc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + esc(t) + '</option>';
   const sel = (id, l, opts) => '<label class="bqf"><span class="label">' + l + '</span><select class="inp" data-bqsel="' + id + '">' + opts + '</select></label>';
-  const pers = bqPeriodos().map(({ o, p }) => op(o, (o === 0 ? 'Este periodo' : o === -1 ? 'El anterior' : pLabel(p)) + (o === 0 || o === -1 ? ' (' + pLabel(p) + ')' : ''), BQ.per)).join('');
+  const pers = periodosLista().map(({ o, p }) => op(o, (o === 0 ? 'Este periodo' : o === -1 ? 'El anterior' : pLabel(p)) + (o === 0 || o === -1 ? ' (' + pLabel(p) + ')' : ''), BQ.per)).join('');
   const cats = k => S.categories.filter(c => c.type === k && !c.parentId && (!c.hidden || c.id === BQ.cat)).sort((a, b) => (a.order || 0) - (b.order || 0)).map(c => op(c.id, (c.emoji ? c.emoji + ' ' : '') + c.name, BQ.cat)).join('');
   box.innerHTML = '<label class="bqq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="bq-q" type="search" autocomplete="off" placeholder="Comentario, nombre o valor" aria-label="Buscar" value="' + esc(BQ.q) + '"></label>' +
     '<div class="pills tipos">' + [['','Todo'],['ingreso','Ingresos'],['gasto','Gastos'],['transferencia','Transferencias']].map(([k, l]) => '<button type="button" class="pill" data-bqtipo="' + k + '" aria-pressed="' + (BQ.tipo === k) + '">' + l + '</button>').join('') + '</div>' +
@@ -69,7 +63,7 @@ function bqSuma(l){
   return [['ingreso', 'pos', 'Ingresos', '+'], ['gasto', 'gas', 'Gastos', '−'], ['transferencia', 'mov', 'Transferencias', '']].map(([k, c, n, g]) => ({ c, n, g, v:s(k) })).filter(x => x.v);
 }
 function bqGrupos(l){
-  const g = new Map(), pers = BQ.ver === 'periodo' ? bqPeriodos() : [];
+  const g = new Map(), pers = BQ.ver === 'periodo' ? periodosLista() : [];
   const claves = { periodo:t => { const x = pers.find(x => inP(t, x.p)); return x ? [x.p.s, (x.o === 0 ? 'Este periodo · ' : '') + pLabel(x.p)] : ['9', 'Más adelante']; },
     cat:t => { const c = parentOf(cat(t.categoryId)); return c ? [c.id, (c.emoji ? c.emoji + ' ' : '') + c.name] : t.type === 'transferencia' ? ['_t', 'Transferencias'] : t.type === 'ajuste' ? ['_a', 'Ajustes'] : ['_', 'Sin categoría']; },
     persona:t => { const n = t.persona || t.de; return n ? [normP(n), n.trim()] : ['_', 'Sin persona']; },

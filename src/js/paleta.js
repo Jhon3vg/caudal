@@ -3,11 +3,11 @@
    en sus atributos, así que los colores viven aquí con los mismos valores.
    Si cambias un color, cámbialo en los dos lugares. */
 const PAL = {
-  rojo:'#E04A44',      // gastos y donde hay que mirar
+  rojo:'#FC3A2D',      // gastos y donde hay que mirar
   blanco:'#F6F3F3',    // lo que entra y lo principal
   gris:'#A5A0A0',      // lo que se mueve, lo de otros y lo de referencia
   queda:'#7A7474',     // lo que queda: gris más bajo, para que al lado del rojo se separe
-  falta:'#8A302C',     // lo que faltó: el rojo apagado, para no confundirlo con lo gastado
+  falta:'#9E1F16',     // lo que faltó: el rojo apagado, para no confundirlo con lo gastado
   tinta:'#FFFFFF',
   superficie:'#1B1A1A', // fondo de tarjeta (borde de puntos en las gráficas)
   velo: a => 'rgba(255,255,255,' + a + ')' // líneas de rejilla y referencias tenues
