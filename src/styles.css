@@ -484,8 +484,8 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .circ-l span{font-size:12px;font-weight:600;color:var(--c)}
 .circ-l b{font-size:clamp(11px,3.4vw,14px);font-weight:600;letter-spacing:-.01em;white-space:nowrap}
 .circ-l small{font-size:11px;color:var(--muted)}
-/* cada frase en su propio renglón y, si no cabe, partida en partes parejas: nunca una palabra sola al final */
-.circ .insight{text-align:center}
+/* dos renglones, uno por frase: las frases son cortas para que quepan en celulares angostos */
+.circ .insight{margin-inline:-8px;text-align:center;font-size:clamp(12px,3.6vw,13px)}
 .circ .insight span{display:block;text-wrap:balance}
 .ritmo{display:flex;flex-direction:column;gap:12px}
 .note b{color:var(--ink);font-weight:600}

@@ -26,7 +26,7 @@ function mesEstado(m){
   const dia = Math.round((m.ti + 1) / m.N * 100);
   return m.exp - m.inc * (m.ti + 1) / m.N > m.inc * .02
     ? { k:'ojo', t:'Con cuidado', d:'Va el ' + dia + '% de los días y ya gastaste el <b>' + m.pct + '%</b>.' }
-    : { k:'bien', t:'Vas bien', d:'Va el ' + dia + '% de los días y has gastado el <b>' + m.pct + '%</b>.' };
+    : { k:'bien', t:'Vas bien', d:'Va el ' + dia + '% de los días y gastaste el <b>' + m.pct + '%</b>.' };
 }
 const vsAntes = (v, antes, actual) => { if (!antes) return ''; const d = Math.round((v - antes) / antes * 100);
   return (Math.abs(d) < 1 ? 'igual que' : Math.abs(d) + '% ' + (d > 0 ? 'más' : 'menos') + ' que') + ' el periodo anterior' + (actual ? ' a hoy' : ''); };
@@ -34,8 +34,8 @@ function mesTiles(p){
   const m = mesDatos(p);
   return '<section class="mes"><div class="tiles">' +
     carpeta('rojo', tipoIcono('gasto', 20), money(m.exp), 'Salió', 'data-mesver="gasto"') +
-    carpeta((m.queda >= 0 ? 'gris' : 'falta'), ICO_BILLETERA, money(Math.abs(m.queda)), m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : m.inc ? 'Gastaste de más' : 'Gastado sin ingresos', 'data-mesver="queda"') +
-    carpeta('blanco wide', tipoIcono('ingreso', 20), money(m.inc), 'Entró', 'data-mesver="ingreso"') +
+    carpeta('blanco', tipoIcono('ingreso', 20), money(m.inc), 'Entró', 'data-mesver="ingreso"') +
+    carpeta((m.queda >= 0 ? 'gris' : 'falta') + ' wide', ICO_BILLETERA, money(Math.abs(m.queda)), m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : m.inc ? 'Gastaste de más' : 'Gastado sin ingresos registrados', 'data-mesver="queda"') +
     '</div></section>';
 }
 /* renglón de detalle: nombre a la izquierda y valor a la derecha, siempre en una línea */

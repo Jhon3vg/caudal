@@ -36,7 +36,7 @@ function aroArco(r, a, b){ const pt = x => { const t = (-x - 90) * Math.PI / 180
 const aroTrazo = (d, g, c, x) => '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + g + '" ' + (x || '') + '/>';
 function mesCirculo(p){
   GIRO = null;
-  const m = mesDatos(p), e = mesEstado(m), tope = Math.max(m.inc, m.exp), vs = vsAntes(m.exp, m.antes.exp, m.actual), sobra = m.queda >= 0;
+  const m = mesDatos(p), e = mesEstado(m), tope = Math.max(m.inc, m.exp), vs = vsAntes(m.exp, m.antes.exp, false), sobra = m.queda >= 0;
   /* un anillo quieto: sus tramos terminan rectos, con una separación fina entre ellos (pedido de Yeferson: sin puntas redondas) */
   const anillo = (k, tramos) => { const { r, g, de, a:hasta } = ARO[k], l = tramos.filter(t => t.v > 0), cap = l.length > 1 ? 1.6 / r * 180 / Math.PI : 0, zona = (de + hasta) / 2; let a = 0;
     const h = l.map(t => { const w = t.v / tope * 360, i = a, f = a + w; a = f; const q = Math.min(cap, w * .3); /* un tramo mínimo no desaparece */
@@ -50,7 +50,7 @@ function mesCirculo(p){
     '</svg><div class="circ-c" aria-live="polite">' + circCentro(m) + '</div></div>' +
     (m.inc || m.exp ? '<p class="circ-t">' + CIRC_T + '</p>' : '') +
     '<div class="circ-l">' + dat('ingreso', 'blanco', 'Entró', money(m.inc), m.inc ? '100%' : '–') + dat('gasto', 'rojo', 'Salió', money(m.exp), pc(m.exp)) + dat('queda', sobra ? 'gris' : 'rojo', sobra ? 'Queda' : 'Faltó', money(Math.abs(m.queda)), pc(Math.abs(m.queda))) + '</div>' +
-    '<p class="insight"><span>' + e.d + '</span>' + (vs ? ' <span>Gasto: ' + vs + '.</span>' : '') + '</p></section>';
+    '<p class="insight"><span>' + e.d + '</span>' + (vs ? ' <span>' + (m.actual ? 'Gasto a hoy: ' + vs.replace('periodo ', '') : 'Gasto: ' + vs) + '.</span>' : '') + '</p></section>';
 }
 const CIRC_T = 'Toca un anillo para girarlo';
 const circCentro = m => '<b class="cp">' + (m.inc ? m.pct + '%' : '–') + '</b>' + (m.inc ? '<small>gastado</small>' : '');
