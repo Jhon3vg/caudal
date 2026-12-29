@@ -189,15 +189,21 @@ function setSync(st, msg){
   const el = document.getElementById('syncline'); if (el) el.textContent = syncText();
   const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = st; }
 }
-/* ícono de nube del celular según el estado de la sincronización */
-/* el estado de tus datos es el ícono de la app en pequeño: blanco sincronizado, gris subiendo o por subir, rojo sin conexión,
-   gris oscuro si solo está en este dispositivo (pedido de Yeferson, 28 dic). Tocarlo dice qué pasa y reintenta */
-const LOGO_ESTADO = LOGO.replace(PAL.rojo, 'currentColor');
+/* el logo de la cabecera muestra el estado (los movimientos y colores están en .logost, styles.css). SENAS: la seña sobre
+   su punto cuando algo pide atención; la de ok solo se asoma un momento al terminar de subir */
+const SENAS = { ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', offline:'<path d="M5 5l14 14M19 5L5 19"/>', error:'<path d="M12 4v9M12 19v.1"/>', vacio:'<path d="M12 4v9M12 19v.1"/>',
+  local:'<rect x="7" y="3" width="10" height="18" rx="2.5"/>' };
+let senaT = 0;
 function cloudIcon(){
   const b = document.getElementById('cloudst'); if (!b) return;
-  const st = syncState || 'local'; if (b.dataset.st === st && b.innerHTML) { b.setAttribute('aria-label', syncText()); return; }
-  b.dataset.st = st; b.setAttribute('aria-label', syncText()); b.title = syncText();
-  b.innerHTML = LOGO_ESTADO;
+  const st = syncState || 'local', antes = b.dataset.st;
+  b.title = syncText(); b.setAttribute('aria-label', 'Caudal. ' + b.title);
+  if (antes === st) return;
+  b.dataset.st = st; clearTimeout(senaT);
+  const listo = st === 'ok' && antes === 'subiendo';
+  if (SENAS[st]) b.querySelector('.logost-s').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">' + SENAS[st] + '</svg>';
+  b.classList.toggle('sena', listo || (st !== 'ok' && !!SENAS[st]));
+  if (listo) senaT = setTimeout(() => b.classList.remove('sena'), 1600);
 }
 document.addEventListener('click', e => {
   if (!e.target.closest('#cloudst')) return;
