@@ -110,6 +110,7 @@ input,select,textarea{font:inherit;color:inherit}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:14px 0 10px}
 .top::before{content:"";position:absolute;z-index:-1;left:-18px;right:-18px;bottom:0;top:calc(-1 * env(safe-area-inset-top,0px));background:var(--velo)}
 .brand{display:flex;align-items:center;gap:2px;min-width:0;font-weight:600;font-size:17px}
+.bname{margin-left:8px}
 @media (max-width:440px){.bname{display:none}}
 .mark{flex:none;width:40px;height:35px}
 .ptitle,.sidesync,.kbd-hint,.antabs{display:none}
@@ -550,10 +551,10 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .caro small span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .caro .delta{justify-self:end;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--muted)}
 .caro .cbar{grid-column:1/-1}
-.racha{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;padding-top:12px;border-top:1px solid var(--line)}
-.racha div{display:flex;flex-direction:column;align-items:center;text-align:center}
-.racha b{font-size:20px;font-weight:600}
-.racha span{font-size:10.5px;color:var(--muted)}
+.cdatos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cdatos div{display:flex;flex-direction:column;gap:1px;min-width:0;padding:11px 14px;border-radius:18px;background:var(--surface-2)}
+.cdatos span,.cdatos small{font-size:11.5px;color:var(--muted)}
+.cdatos b{font-size:17px;font-weight:600;white-space:nowrap}
 .pdonut{display:flex;align-items:center;gap:18px}
 .plegend{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px;font-size:12px}
 .plegend div{display:flex;align-items:center;gap:8px}
@@ -1121,6 +1122,7 @@ html.pinon,html.pinon body{overflow:hidden}
   /* el calendario del celular: los mismos círculos, juntos; su tarjeta toma solo el ancho que necesita */
   .tb-f.n2.dias{grid-template-columns:minmax(0,5fr) minmax(0,4fr)}
   .tb .cal{gap:8px;width:100%;max-width:660px;margin-inline:auto}
+  .tb .cdatos b{font-size:18px}
   .tb .cal .wd{font-size:12.5px}
   .tb .cal .c{font-size:14.5px}
   .tb-f.movs .bill{border-top:1px solid var(--line)}
@@ -1245,6 +1247,7 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-lado{position:static;order:-1;min-height:0}
   .tb .buds{--n:1!important}
 }
+@media (min-width:1700px){.tb .cdatos{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* computador mediano o con zoom: barra lateral solo con íconos para dejarle el ancho al contenido */
 @media (min-width:860px) and (max-width:1199px){
   .app{padding:0 24px 48px 100px}
@@ -1316,7 +1319,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229171022';
+const BUILD = '20261229172851';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2252,11 +2255,9 @@ function chartCalendario(p){
     for (let i = 0; i <= qi; i++) { const d = new Date(q.start); d.setDate(d.getDate() + i); wsum[d.getDay()] += dq[i]; wcnt[d.getDay()]++; } }
   const avg = wsum.map((s, i) => wcnt[i] ? s / wcnt[i] : 0), top = avg.indexOf(Math.max(...avg));
   const zero = daily.slice(0, ti + 1).filter(v => !v).length;
-  let ins = avg[top] > 0 ? 'Gastas más los <b>' + DIAL[top].toLowerCase().replace(/([^s])$/, '$1s') + '</b> (' + aprox(avg[top]) + ' en promedio).' : '';
-  if (ti >= 0) ins += ' <b>' + zero + (zero === 1 ? ' día' : ' días') + ' sin gastos</b>.';
-  return '<section class="card"><div class="card-h"><h2>Cuándo gastas</h2><span class="aside">toca un día</span></div>' + (ins ? '<p class="insight">' + ins + '</p>' : '') +
-    '<div class="chart cal" data-kind="cal">' + cells + '</div>' + constanciaResumen(p, gastos.length > 2 ? normal : 0) +
-    '<div class="scale"><span>Menos</span>' + CAL_TONOS.map(x => '<i style="background:' + x + '"></i>').join('') + '<span>Más</span></div></section>';
+  return '<section class="card"><div class="card-h"><h2>Cuándo gastas</h2><span class="aside">toca un día</span></div>' +
+    '<div class="chart cal" data-kind="cal">' + cells + '</div>' + '<div class="scale"><span>Menos</span>' + CAL_TONOS.map(x => '<i style="background:' + x + '"></i>').join('') + '<span>Más</span></div>' +
+    calDatos(p, { normal:gastos.length > 2 ? normal : 0, dia:avg[top] > 0 ? DIAL[top] : '', prom:avg[top], zero:ti < 0 ? null : zero }) + '</section>';
 }
 
 /* ----- entra y sale, periodo a periodo: seis en el celular, doce en el tablero ----- */
@@ -6893,7 +6894,7 @@ function giroCaer(G, v, giro){
   window.addEventListener('scroll', () => { if (GIRO && !d && Math.abs(window.scrollY - GIRO.y) > 40) giroSoltar(); }, { passive:true });
 })();
 
-/* Debajo del calendario de "Cuándo gastas": cuánto gastas en un día normal y qué parte de los días tiene algo anotado.
+/* Los datos del calendario de "Cuándo gastas", todos juntos debajo y con la misma forma: nombre, valor y una línea que lo explica.
    Un día normal es el del medio (mediana) entre los días con gasto: el arriendo o una compra grande no lo inflan, como sí pasa con el promedio.
    Días anotados cuenta los movimientos visibles por su fecha, sin lo oculto ni los traslados pendientes. Solo lee: no guarda nada. */
 function constanciaPct(p){
@@ -6901,11 +6902,14 @@ function constanciaPct(p){
   for (const t of S.transactions) if (inP(t, p) && t.date <= hoy && !hiddenTx(t) && !(t.pending && t.type === 'transferencia')) dias.add(t.date);
   return Math.round(dias.size / (todayIdx(p) + 1) * 100);
 }
-/* normal: la mediana de los días con gasto, la misma con que se colorea el calendario */
-function constanciaResumen(p, normal){
-  if (!S.transactions.length) return '';
-  const pct = constanciaPct(p), dato = (v, n) => '<div><b class="num">' + v + '</b><span>' + n + '</span></div>';
-  return '<div class="racha">' + (normal ? dato(aprox(normal), 'Gastas en un día normal') : '') + (pct === null ? '' : dato(pct + '%', 'Días anotados')) + '</div>';
+/* x: { normal, la mediana con que se colorea; dia y prom, el día de la semana en que más gasta (3 periodos); zero, días sin gastos }. Sin dato, no sale */
+function calDatos(p, x){
+  const pct = constanciaPct(p), l = [];
+  if (x.normal) l.push(['Un día normal', aprox(x.normal), 'es lo usual']);
+  if (x.dia) l.push(['Gastas más los', x.dia.replace(/([^s])$/, '$1s'), 'unos ' + aprox(x.prom)]);
+  if (x.zero !== null) l.push(['Sin gastos', plural(x.zero, 'día', 'días'), 'del periodo']);
+  if (pct !== null) l.push(['Días anotados', pct + '%', 'del periodo']);
+  return l.length ? '<div class="cdatos">' + l.map(([n, v, s]) => '<div><span>' + n + '</span><b class="num">' + v + '</b><small>' + s + '</small></div>').join('') + '</div>' : '';
 }
 
 /* ---------- Comparar (Análisis): cómo vas frente a otras veces, dónde cuidarte y tus días más caros ----------
