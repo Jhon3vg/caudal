@@ -96,15 +96,7 @@ input,select,textarea{font:inherit;color:inherit}
 @media (max-width:440px){.bname{display:none}}
 .mark{flex:none;width:40px;height:35px}
 .sidesync,.kbd-hint,.antabs{display:none}
-/* el nombre de la sección queda fijo en la cabecera: aparece cuando el título de la página se esconde al bajar */
-.ptitle{flex:1;min-width:0;margin-left:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px;font-weight:600;opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s}
-body.scrolled .ptitle{opacity:1;transform:none}
-body.scrolled .bname{display:none}
-@media (max-width:859px){.pnav[style*="hidden"]{position:absolute}}
-@media (max-width:409px){body.scrolled .top:not(:has(.pnav[style*="hidden"])) .eyetop{display:none}} /* le cede el lugar; vuelve al subir */
-@media (max-width:374px){.ptitle{margin-left:7px;font-size:14.5px}}
-@media (max-width:359px){body.scrolled .pnav button:not(#plabel){display:none}body.scrolled #plabel{padding:0 10px}}
-.tright{min-height:40px;display:flex;align-items:center;gap:6px}
+.tright{display:flex;align-items:center;gap:6px}
 .menubtn,.eyetop{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:none;color:var(--ink)}
 .menubtn{border-radius:50%;background:var(--surface-2)}
 .menubtn[data-on]{background:var(--blanco);color:var(--on-c)}
@@ -985,8 +977,6 @@ html.pinon,html.pinon body{overflow:hidden}
   .top{max-width:1640px;height:64px;margin:0 auto 4px;padding:0;z-index:11;top:0}
   .top::before{inset:0 -32px;background:rgba(6,8,5,.9);border-bottom:1px solid var(--line);opacity:0;transition:opacity .2s}
   body.scrolled .top::before{opacity:1}
-  .ptitle{margin-left:0;font-size:19px}
-  body.scrolled .bname{display:inline}
   .top .brand{position:fixed;left:26px;top:15px;z-index:12}
   .menubtn{display:none}
   .antabs:not(:empty){display:flex;gap:8px;margin-right:8px}
@@ -1270,11 +1260,10 @@ html.pinon,html.pinon body{overflow:hidden}
   .kbd-hint{display:none}
   .toast{right:24px;bottom:24px}
 }
-/* con espacio, el título sube a la altura de la cabecera */
-@media (min-width:1200px){
-  .ptitle{visibility:hidden}
-  /* el título, con sus botones, se queda fijo en la cabecera al bajar */
-  .view>.hello{position:sticky;top:0;z-index:12;margin-top:-74px!important;min-height:64px;padding-right:300px}
+/* el título va a la altura de la cabecera y se queda fijo ahí al bajar, siempre del mismo tamaño */
+@media (min-width:860px){
+  .tright{margin-left:auto}
+  .view>.hello{position:sticky;top:0;z-index:12;margin-top:-74px!important;min-height:64px;padding-right:230px}
   .view>.hello:not(.con){padding-top:7px}
   .v-cuentas>.hello,.v-personas>.hello,.v-asistente>.hello,.v-ajustes>.hello{padding-right:60px}
   .top{pointer-events:none}
@@ -1284,3 +1273,5 @@ html.pinon,html.pinon body{overflow:hidden}
   .view>.hello :is(button,a,input){pointer-events:auto}
   .top::before{pointer-events:none}
 }
+/* en media pantalla la cabecera solo lleva el nombre, sin la línea de abajo, para que quepan los botones */
+@media (min-width:860px) and (max-width:1199px){.view>.hello p{display:none}.view>.hello .tb-acc{gap:6px}.view>.hello .tb-acc .pill{padding-inline:13px;white-space:nowrap}}
