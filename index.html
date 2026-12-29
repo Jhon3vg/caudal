@@ -49,9 +49,9 @@
   --muted:#ACA7A7;
   --faint:#7B7676;
   /* los tres colores. Los mismos valores viven en paleta.js */
-  --rojo:#E04A44;          /* rellenos rojos */
-  --rojo-t:#EE6259;        /* el mismo rojo como texto sobre negro, más claro para que se lea */
-  --rojo-c:#F47C74;        /* texto rojo sobre un gris claro (cuentas guardadas, filtros) */
+  --rojo:#FC3A2D;          /* rellenos: tan vivo como el naranja del Caudal original (#FC5602), en rojo */
+  --rojo-t:#FF5A4D;        /* el mismo rojo como texto sobre negro, más claro para que se lea */
+  --rojo-c:#FF7F75;        /* texto rojo sobre un gris claro (cuentas guardadas, filtros) */
   --blanco:#F6F3F3;
   --gris:#A5A0A0;          /* gris intermedio */
   --humo:#3A3737;          /* gris oscuro: carpeta de apoyo, con texto blanco */
@@ -110,25 +110,41 @@ input,select,textarea{font:inherit;color:inherit}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:14px 0 10px}
 .top::before{content:"";position:absolute;z-index:-1;left:-18px;right:-18px;bottom:0;top:calc(-1 * env(safe-area-inset-top,0px));background:var(--velo)}
 .brand{display:flex;align-items:center;gap:2px;min-width:0;font-weight:600;font-size:17px}
-@media (max-width:379px){.bname{display:none}}
+@media (max-width:440px){.bname{display:none}}
 .mark{flex:none;width:40px;height:35px}
 .ptitle,.sidesync,.kbd-hint{display:none}
 .tright{display:flex;align-items:center;gap:6px}
-.menubtn,.cloudst,.eyetop{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:none;color:var(--ink)}
+.menubtn,.eyetop{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:none;color:var(--ink)}
 .menubtn{border-radius:50%;background:var(--surface-2)}
 .menubtn[data-on]{background:var(--blanco);color:var(--on-c)}
-.cloudst,.eyetop{color:var(--muted)}
-.cloudst{width:30px}
-.cloudst .mark{width:21px;height:18px}
-.cloudst[data-st="ok"]{color:var(--pos)}
-.cloudst[data-st="subiendo"],.cloudst[data-st="pendiente"],.cloudst[data-st="vacio"]{color:var(--gris)}
-.cloudst[data-st="error"],.cloudst[data-st="offline"]{color:var(--neg)}
-.cloudst[data-st="subiendo"] svg{animation:cloudup 1.1s ease-in-out infinite}
-@keyframes cloudup{50%{transform:translateY(-1.5px)}}
+.eyetop{color:var(--muted)}
+/* el logo dice cómo están los datos, igual que en el Caudal original: quieto en su color, todo guardado; la corriente corre
+   mientras sube; gris, sin internet. Lo que pide atención sale en una seña en la esquina. La corriente mide dos periodos
+   (pathLength 2) y se ve uno: al correr, el trazo avanza y la parte visible retrocede lo mismo, así no se sale de la carpeta */
+.logost{position:relative;flex:none;display:grid;place-items:center;padding:6px 4px;margin:-4px;color:inherit} /* el margen evita que la cabecera crezca */
+.logost .mark{transition:filter .3s}
+.olas path{stroke-dasharray:1 2;stroke-dashoffset:-1}
+.logost[data-st="subiendo"] .olas path,.logost[data-st="pendiente"] .olas path{animation:olas 2.2s linear infinite}
+@keyframes olas{from{stroke-dashoffset:-1;transform:translateX(0)}to{stroke-dashoffset:0;transform:translateX(80px)}}
+.logost[data-st="offline"] .mark{filter:grayscale(1)}
+.logost-s{position:absolute;right:-1px;bottom:1px;width:17px;height:17px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 0 0 2px var(--bg);transform:scale(0);transition:transform .2s}
+.logost-s svg{width:11px;height:11px}
+.logost.sena .logost-s{transform:none}
 .pnav{display:flex;align-items:center;height:40px;padding:0 2px;border-radius:999px;background:var(--surface-2)}
-.pnav button{position:relative;width:34px;height:36px;border-radius:999px;display:grid;place-items:center;color:var(--ink)}
-.pnav button::after{content:"";position:absolute;inset:-5px -2px}
-.pnav span{padding-inline:0;white-space:nowrap;font-size:12.5px;font-weight:500}
+.pnav button:not(#plabel){position:relative;width:34px;height:36px;border-radius:999px;display:grid;place-items:center;color:var(--ink)}
+.pnav button:not(#plabel)::after{content:"";position:absolute;inset:-5px -2px}
+#plabel{position:relative;z-index:1;align-self:stretch;white-space:nowrap;font-size:12.5px;font-weight:500}
+#plabel:active{opacity:.6}
+/* periodos al tocar las fechas: la misma píldora, desplegada; el que se mira va en blanco, como todo lo elegido */
+.permenu{position:fixed;inset:0;z-index:19;touch-action:none}
+.per-l{position:fixed;touch-action:pan-y;display:flex;flex-direction:column;gap:2px;max-height:min(322px,60vh);padding:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border:1px solid var(--line-2);border-radius:26px;background:var(--surface-2);box-shadow:0 10px 28px rgba(0,0,0,.7);transform-origin:50% 0;animation:perabre .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes perabre{from{opacity:0;transform:translateY(-8px) scaleY(.85)}}
+.perop{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:42px;padding:0 14px;border-radius:999px;white-space:nowrap;font-size:13px;font-weight:500}
+.perop small{font-size:11px;font-weight:400;color:var(--muted)}
+.perop:active{background:var(--surface-3)}
+.perop[aria-current]{background:var(--blanco);color:var(--on-c)}
+.perop[aria-current] small{color:inherit;opacity:.75}
+.per-a{flex:none;padding:8px 14px 3px;font-size:11px;font-weight:500;color:var(--muted)}
 .view{display:flex;flex-direction:column;gap:18px;padding-top:6px}
 .view.navfwd{animation:navfwd .22s ease-out}
 .view.navback{animation:navback .22s ease-out}
@@ -219,7 +235,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .ctaparte small{flex:1;color:var(--muted);font-size:12px}
 .ctaparte .l1 b{flex:none;font-size:14px;font-weight:600}
 .ctaparte-b{display:flex;gap:2px;height:7px;margin-top:8px;border-radius:999px;overflow:hidden;background:var(--track)}
-.front{--ink:#0B0B0B;--muted:rgba(11,11,11,.68);--faint:rgba(11,11,11,.5);--line:rgba(11,11,11,.14);--line-2:rgba(11,11,11,.3);--neg:#A32A26;--pos:var(--on-c);--in:var(--on-c);--warn:#A32A26;--brand:#0B0B0B;--surface-2:rgba(11,11,11,.08);--on-brand:#fff;color:var(--on-c)}
+.front{--ink:#0B0B0B;--muted:rgba(11,11,11,.68);--faint:rgba(11,11,11,.5);--line:rgba(11,11,11,.14);--line-2:rgba(11,11,11,.3);--neg:#C01D12;--pos:var(--on-c);--in:var(--on-c);--warn:#C01D12;--brand:#0B0B0B;--surface-2:rgba(11,11,11,.08);--on-brand:#fff;color:var(--on-c)}
 .front.c-rojo{--muted:rgba(11,11,11,.84);--line:rgba(11,11,11,.22);--neg:var(--on-c);--warn:var(--on-c)}
 .front .card-h{padding-bottom:4px}
 .front .btn.ghost{background:var(--on-c);color:#fff}
@@ -512,7 +528,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .mdia-n{font-size:12px;color:var(--muted)}
 .mdia-c.hoy .mdia-n{font-weight:600;color:var(--ink)}
 .mdia-c>b{font-size:clamp(12.5px,3.6vw,15px);font-weight:600;white-space:nowrap}
-.mdia-c .delta{max-width:100%;padding-inline:7px;font-size:11px}
+.mdia-c .delta{max-width:100%;padding-inline:clamp(3px,1.3vw,7px);font-size:clamp(10px,2.85vw,11px)}
 .cui{display:flex;flex-direction:column;gap:8px;width:100%;padding:12px 0;border-top:1px solid var(--line);text-align:left}
 .cui:first-child{padding-top:2px;border-top:0}
 .cui-n{display:flex;align-items:center;gap:9px;font-size:13.5px}
@@ -632,7 +648,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .pendt{align-self:flex-start;max-width:100%;height:auto;min-height:32px;padding-block:6px;white-space:normal;text-align:left;color:var(--muted)}
 .pendt[aria-pressed="true"]{background:transparent;color:var(--warn);border-color:var(--warn)}
 /* registro: cada tipo pinta lo elegido con su color (--tc) y su versión suave (--tcs) */
-.sheet.t-gasto{--tc:var(--rojo);--tcs:rgba(224,74,68,.1)}
+.sheet.t-gasto{--tc:var(--rojo);--tcs:rgba(252,58,45,.1)}
 .sheet.t-ingreso{--tc:var(--in);--tcs:rgba(246,243,243,.07)}
 .sheet.t-transferencia{--tc:var(--move);--tcs:rgba(155,150,150,.12)}
 .sheet.t-ajuste{--tc:var(--adjust);--tcs:rgba(155,150,150,.12)}
@@ -815,7 +831,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .brow .r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .bst{padding:1px 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-family:var(--font-d);font-size:12px;font-weight:600;white-space:nowrap;color:var(--muted)}
 .bst.ok{border-color:var(--line-2);color:var(--pos)}
-.bst.due{border-color:rgba(224,74,68,.5);color:var(--warn)}
+.bst.due{border-color:rgba(252,58,45,.5);color:var(--warn)}
 /* categorías en Ajustes */
 .brow .catdet{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .catmas{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
@@ -981,8 +997,8 @@ html.pinon,html.pinon body{overflow:hidden}
   body.scrolled .ptitle{opacity:1}
   .top .brand{position:fixed;left:26px;top:15px;z-index:12}
   .menubtn{display:none}
-  .cloudst{order:-1;width:34px;height:34px;margin-left:-4px}
-  .cloudst .mark{width:28px;height:24px}
+  .bname{display:inline;margin-left:10px}
+  .top .brand .mark{width:34px;height:30px}
   /* barra lateral negra */
   .nav{top:0;right:auto;width:240px;padding:0;pointer-events:auto}
   .nav-in{display:flex;flex-direction:column;align-items:stretch;gap:2px;max-width:none;height:100%;padding:76px 14px 18px;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;background:#0A0A0A;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -1161,7 +1177,7 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-cta+.tb-cta{margin-top:-20px}
   .tb-cta:last-child{padding-bottom:22px}
   .tb-cta:hover{transform:translateY(-4px)}
-  .tb-cta[aria-pressed="true"]{--c:var(--blanco);--neg:#B3302B;color:var(--on-c);transform:none}
+  .tb-cta[aria-pressed="true"]{--c:var(--blanco);--neg:#C01D12;color:var(--on-c);transform:none}
   .tb-cta .ctan{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600}
   .tb-cta>.num{font-size:19px;font-weight:600}
   .tb-cta .num.neg{color:var(--neg)}
@@ -1252,12 +1268,12 @@ html.pinon,html.pinon body{overflow:hidden}
 
 <div class="app" id="app">
   <header class="top">
-    <div class="brand"><span class="bname">Caudal</span><button class="cloudst" id="cloudst" type="button" aria-label="Estado de tus datos"></button></div>
+    <div class="brand"><button class="logost" id="cloudst" type="button" aria-label="Estado de tus datos"><svg class="mark" viewBox="18 22 64 56" aria-hidden="true"><path d="M18.5 35.5a13 13 0 0 1 13-13H41c5 0 7.5 2.2 10 5.5s5 5.5 10 5.5h7.5a13 13 0 0 1 13 13v18a13 13 0 0 1-13 13h-37a13 13 0 0 1-13-13z" fill="var(--rojo)"/><svg class="olas" x="18.5" y="30" width="63" height="50" viewBox="18.5 30 63 50"><path pathLength="2" fill="none" stroke="var(--bg)" stroke-width="6.5" stroke-linecap="round" d="M-70 55.5C-56 43-46 43-30 55.5S-4 68 10 55.5S34 43 50 55.5S76 68 90 55.5"/></svg></svg><span class="logost-s" aria-hidden="true"></span></button><span class="bname">Caudal</span></div>
     <span class="ptitle" id="ptitle"></span>
     <div class="tright">
     <div class="pnav" id="pnav">
       <button id="prev" aria-label="Periodo anterior"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-      <span id="plabel" class="num">…</span>
+      <button id="plabel" class="num" type="button" aria-haspopup="true" aria-expanded="false" title="Elegir periodo">…</button>
       <button id="next" aria-label="Periodo siguiente"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
     <button class="eyetop" id="eyebtn" aria-label="Ocultar valores"></button>
@@ -1274,8 +1290,8 @@ html.pinon,html.pinon body{overflow:hidden}
     <button class="fab" id="fab" aria-label="Registrar movimiento" title="Registrar (N)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <button data-v="analisis" data-tono="analisis" title="Análisis"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 20v-5h3v5M10.5 20V9h3v11M15 20v-8h3v8"/></svg><span>Análisis</span></button>
     <button data-v="personas" data-tono="personas" title="Personas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Personas</span></button>
-    <button data-v="plan" data-tono="plan" class="desk-only" title="Plan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 4v4.5M20 12h-4.5"/></svg><span>Plan</span></button>
     <button data-v="asistente" data-tono="asistente" class="desk-only" title="Asistente"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5z"/><path d="M12 7.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/></svg><span>Asistente</span></button>
+    <button data-v="plan" data-tono="plan" class="desk-only" title="Plan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 4v4.5M20 12h-4.5"/></svg><span>Plan</span></button>
     <button data-v="ajustes" data-tono="ajustes" class="desk-only" title="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Ajustes</span></button>
     <div class="sidesync" id="sidesync"></div>
     <div class="kbd-hint"><b>N</b>Nuevo movimiento<br><b>/</b>Registrar con IA<br><b>Esc</b>Cerrar ventana</div>
@@ -1288,18 +1304,18 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261228235155';
+const BUILD = '20261229002537';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
    en sus atributos, así que los colores viven aquí con los mismos valores.
    Si cambias un color, cámbialo en los dos lugares. */
 const PAL = {
-  rojo:'#E04A44',      // gastos y donde hay que mirar
+  rojo:'#FC3A2D',      // gastos y donde hay que mirar
   blanco:'#F6F3F3',    // lo que entra y lo principal
   gris:'#A5A0A0',      // lo que se mueve, lo de otros y lo de referencia
   queda:'#7A7474',     // lo que queda: gris más bajo, para que al lado del rojo se separe
-  falta:'#8A302C',     // lo que faltó: el rojo apagado, para no confundirlo con lo gastado
+  falta:'#9E1F16',     // lo que faltó: el rojo apagado, para no confundirlo con lo gastado
   tinta:'#FFFFFF',
   superficie:'#1B1A1A', // fondo de tarjeta (borde de puntos en las gráficas)
   velo: a => 'rgba(255,255,255,' + a + ')' // líneas de rejilla y referencias tenues
@@ -1568,6 +1584,12 @@ function period(offset){
 const fmtShort = d => d.getDate() + ' ' + MES[d.getMonth()];
 const pLabel = p => (S.settings.startDay === 1 && S.settings.periodMode !== 'sueldo' ? MES[p.start.getMonth()] + ' ' + p.start.getFullYear() : fmtShort(p.start) + ' – ' + fmtShort(p.end));
 const inP = (t, p) => t.date >= p.s && t.date <= p.e;
+/* los periodos desde el primer movimiento hasta el actual (o el que se está mirando), del más nuevo al más viejo */
+function periodosLista(){
+  const ini = S.transactions.reduce((m, t) => t.date < m ? t.date : m, iso(new Date())), out = [];
+  for (let o = Math.max(0, ui.offset); o > -240; o--) { const p = period(o); out.push({ o, p }); if (p.s <= ini && o <= Math.min(0, ui.offset)) break; }
+  return out;
+}
 
 /* Consultas y utilidades de análisis: totales, saldos, presupuestos y ritmo de gasto. */
 const cat = id => S.categories.find(c => c.id === id);
@@ -1918,6 +1940,44 @@ document.addEventListener('click', e => {
   acomodarDraw();
 }, true);
 document.addEventListener('input', e => { if (e.target.id === 'ac-amt') pesosCampo(e.target); });
+
+/* Elegir periodo: al tocar las fechas de la cabecera, la píldora se despliega con los periodos para saltar a cualquiera
+   (traído del Caudal original, pedido de Yeferson, 28 dic). Solo cambia el periodo que se mira: no toca datos. */
+function perCerrar(){
+  const m = document.getElementById('permenu'); if (!m) return;
+  m.remove(); $('#plabel').setAttribute('aria-expanded', 'false');
+}
+function perAbrir(){
+  const l = periodosLista(), varios = l[0].p.start.getFullYear() !== l[l.length - 1].p.start.getFullYear();
+  let anio = 0, h = '';
+  for (const { o, p } of l) {
+    const a = p.start.getFullYear(); if (varios && a !== anio) h += '<span class="per-a">' + a + '</span>'; anio = a;
+    h += '<button type="button" class="perop" data-irper="' + o + '"' + (o === ui.offset ? ' aria-current="true"' : '') + '>' + pLabel(p) + (o === 0 ? '<small>Actual</small>' : '') + '</button>';
+  }
+  const m = document.createElement('div'); m.id = 'permenu'; m.className = 'permenu';
+  m.innerHTML = '<div class="per-l" role="group" aria-label="Elegir periodo">' + h + '</div>';
+  document.body.appendChild(m);
+  /* cae justo debajo de la píldora, con su mismo ancho */
+  const r = $('#pnav').getBoundingClientRect(), c = m.firstChild, w = Math.max(r.width, 176);
+  c.style.width = w + 'px'; c.style.top = r.bottom + 6 + 'px'; c.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + (r.width - w) / 2)) + 'px';
+  const s = c.querySelector('[aria-current]'); if (s) { c.scrollTop = s.offsetTop - (c.clientHeight - s.offsetHeight) / 2; s.focus({ preventScroll:true }); }
+  $('#plabel').setAttribute('aria-expanded', 'true');
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#plabel')) return document.getElementById('permenu') ? perCerrar() : perAbrir();
+  if (!e.target.closest('#permenu')) return;
+  const b = e.target.closest('[data-irper]'); if (!b) { if (!e.target.closest('.per-l')) perCerrar(); return; } /* tocar afuera solo cierra */
+  perCerrar(); $('#plabel').focus({ preventScroll:true });
+  if (+b.dataset.irper !== ui.offset) { ui.offset = +b.dataset.irper; render(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('permenu')) { perCerrar(); $('#plabel').focus({ preventScroll:true }); } });
+window.addEventListener('resize', perCerrar);
+/* atrás de Android: cierra solo la lista */
+window.addEventListener('popstate', e => {
+  if (NAVH.skip || !document.getElementById('permenu')) return;
+  perCerrar(); e.stopImmediatePropagation();
+  try { history.pushState({ cau:'periodo' }, ''); } catch (_) {} /* repone la entrada que gastó el atrás */
+});
 
 /* Vistas: render general, filas de movimientos e Inicio. */
 function render(){
@@ -8133,15 +8193,21 @@ function setSync(st, msg){
   const el = document.getElementById('syncline'); if (el) el.textContent = syncText();
   const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = st; }
 }
-/* ícono de nube del celular según el estado de la sincronización */
-/* el estado de tus datos es el ícono de la app en pequeño: blanco sincronizado, gris subiendo o por subir, rojo sin conexión,
-   gris oscuro si solo está en este dispositivo (pedido de Yeferson, 28 dic). Tocarlo dice qué pasa y reintenta */
-const LOGO_ESTADO = LOGO.replace(PAL.rojo, 'currentColor');
+/* el logo de la cabecera muestra el estado (los movimientos y colores están en .logost, styles.css). SENAS: la seña sobre
+   su punto cuando algo pide atención; la de ok solo se asoma un momento al terminar de subir */
+const SENAS = { ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', offline:'<path d="M5 5l14 14M19 5L5 19"/>', error:'<path d="M12 4v9M12 19v.1"/>', vacio:'<path d="M12 4v9M12 19v.1"/>',
+  local:'<rect x="7" y="3" width="10" height="18" rx="2.5"/>' };
+let senaT = 0;
 function cloudIcon(){
   const b = document.getElementById('cloudst'); if (!b) return;
-  const st = syncState || 'local'; if (b.dataset.st === st && b.innerHTML) { b.setAttribute('aria-label', syncText()); return; }
-  b.dataset.st = st; b.setAttribute('aria-label', syncText()); b.title = syncText();
-  b.innerHTML = LOGO_ESTADO;
+  const st = syncState || 'local', antes = b.dataset.st;
+  b.title = syncText(); b.setAttribute('aria-label', 'Caudal. ' + b.title);
+  if (antes === st) return;
+  b.dataset.st = st; clearTimeout(senaT);
+  const listo = st === 'ok' && antes === 'subiendo';
+  if (SENAS[st]) b.querySelector('.logost-s').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">' + SENAS[st] + '</svg>';
+  b.classList.toggle('sena', listo || (st !== 'ok' && !!SENAS[st]));
+  if (listo) senaT = setTimeout(() => b.classList.remove('sena'), 1600);
 }
 document.addEventListener('click', e => {
   if (!e.target.closest('#cloudst')) return;
@@ -9457,12 +9523,6 @@ const bqTexto = t => {
   const c = cat(t.categoryId), pc = c ? parentOf(c) : null;
   return normP([t.note, t.persona, t.de, c && c.name, pc && pc.name, accShort(t.accountId), t.toAccountId ? accShort(t.toAccountId) : '', TIPOS[t.type] ? TIPOS[t.type].nombre : ''].filter(Boolean).join(' '));
 };
-/* los periodos desde el primer movimiento hasta el actual (o el que se está mirando), del más nuevo al más viejo */
-function bqPeriodos(){
-  const ini = S.transactions.reduce((m, t) => t.date < m ? t.date : m, iso(new Date())), out = [];
-  for (let o = Math.max(0, ui.offset); o > -240; o--) { const p = period(o); out.push({ o, p }); if (p.s <= ini && o <= Math.min(0, ui.offset)) break; }
-  return out;
-}
 /* de qué fecha a qué fecha se busca; null si es en todos */
 function bqRango(){
   if (BQ.per === '') return null;
@@ -9500,7 +9560,7 @@ function bqDibujar(){
   const box = $('#sheet .bq'); if (!box) return;
   const op = (v, t, sel) => '<option value="' + esc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + esc(t) + '</option>';
   const sel = (id, l, opts) => '<label class="bqf"><span class="label">' + l + '</span><select class="inp" data-bqsel="' + id + '">' + opts + '</select></label>';
-  const pers = bqPeriodos().map(({ o, p }) => op(o, (o === 0 ? 'Este periodo' : o === -1 ? 'El anterior' : pLabel(p)) + (o === 0 || o === -1 ? ' (' + pLabel(p) + ')' : ''), BQ.per)).join('');
+  const pers = periodosLista().map(({ o, p }) => op(o, (o === 0 ? 'Este periodo' : o === -1 ? 'El anterior' : pLabel(p)) + (o === 0 || o === -1 ? ' (' + pLabel(p) + ')' : ''), BQ.per)).join('');
   const cats = k => S.categories.filter(c => c.type === k && !c.parentId && (!c.hidden || c.id === BQ.cat)).sort((a, b) => (a.order || 0) - (b.order || 0)).map(c => op(c.id, (c.emoji ? c.emoji + ' ' : '') + c.name, BQ.cat)).join('');
   box.innerHTML = '<label class="bqq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="bq-q" type="search" autocomplete="off" placeholder="Comentario, nombre o valor" aria-label="Buscar" value="' + esc(BQ.q) + '"></label>' +
     '<div class="pills tipos">' + [['','Todo'],['ingreso','Ingresos'],['gasto','Gastos'],['transferencia','Transferencias']].map(([k, l]) => '<button type="button" class="pill" data-bqtipo="' + k + '" aria-pressed="' + (BQ.tipo === k) + '">' + l + '</button>').join('') + '</div>' +
@@ -9518,7 +9578,7 @@ function bqSuma(l){
   return [['ingreso', 'pos', 'Ingresos', '+'], ['gasto', 'gas', 'Gastos', '−'], ['transferencia', 'mov', 'Transferencias', '']].map(([k, c, n, g]) => ({ c, n, g, v:s(k) })).filter(x => x.v);
 }
 function bqGrupos(l){
-  const g = new Map(), pers = BQ.ver === 'periodo' ? bqPeriodos() : [];
+  const g = new Map(), pers = BQ.ver === 'periodo' ? periodosLista() : [];
   const claves = { periodo:t => { const x = pers.find(x => inP(t, x.p)); return x ? [x.p.s, (x.o === 0 ? 'Este periodo · ' : '') + pLabel(x.p)] : ['9', 'Más adelante']; },
     cat:t => { const c = parentOf(cat(t.categoryId)); return c ? [c.id, (c.emoji ? c.emoji + ' ' : '') + c.name] : t.type === 'transferencia' ? ['_t', 'Transferencias'] : t.type === 'ajuste' ? ['_a', 'Ajustes'] : ['_', 'Sin categoría']; },
     persona:t => { const n = t.persona || t.de; return n ? [normP(n), n.trim()] : ['_', 'Sin persona']; },
@@ -9821,9 +9881,9 @@ $('#scrim').addEventListener('click', closeSheet);
 function menuSheet(){
   const ir = (v, color, icono, nombre, que) => '<button type="button" class="folder franja c-' + color + '" data-menugo="' + v + '"><span class="fico">' + icono + '</span><span class="t"><b>' + nombre + '</b><span>' + que + '</span></span>' + CHEV + '</button>';
   openSheet('<div class="sheet-h"><b id="sheet-title">Más secciones</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="franjas">' +
-    ir('plan', 'blanco', ICO('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'), 'Plan', 'Ponle límite a tus gastos y mira cuánto te queda') +
     ir('asistente', 'rojo', ICO('<path d="M5 18.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5z"/>'), 'Asistente', 'Pregúntale por tu plata y te responde') +
-    ir('ajustes', 'gris', ICO('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'), 'Ajustes', 'Cuentas, categorías, avisos, clave y copias') + '</div>');
+    ir('plan', 'gris', ICO('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'), 'Plan', 'Ponle límite a tus gastos y mira cuánto te queda') +
+    ir('ajustes', 'blanco', ICO('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'), 'Ajustes', 'Cuentas, categorías, avisos, clave y copias') + '</div>');
 }
 document.addEventListener('click', e => {
   if (e.target.closest('#menubtn')) return menuSheet();
