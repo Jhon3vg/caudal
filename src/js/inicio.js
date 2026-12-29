@@ -16,6 +16,7 @@ function render(){
   { const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = syncState; } }
   if (ui.view === 'ajustes' && ui.setFocus) { const i = document.getElementById('setq'); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) {} } }
   const pt = document.getElementById('ptitle'); if (pt) pt.textContent = { inicio:'Inicio', analisis:'Análisis', plan:'Plan', personas:'Personas', asistente:'Asistente', cuentas:'Cuentas', ajustes:'Ajustes' }[ui.view] || '';
+  tbPestanas();
   if (desk) tbAjustar();
 }
 
