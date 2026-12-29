@@ -1214,7 +1214,7 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-grupos{flex:1;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
   .tb-grupos>.card{display:flex;flex-direction:column}
   .tb-grupos.solo{grid-template-columns:minmax(0,1fr)} /* un solo grupo toma todo el ancho */
-  @media (max-width:1349px){.tb-grupos{grid-template-columns:minmax(0,1fr)}.tb-grupos .prows{grid-template-rows:none!important;grid-auto-rows:72px}}
+  @media (max-width:1349px){.tb-grupos:not(.solo){grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}} /* uno sobre otro: solo se alarga el de abajo */
   /* carpetas angostas: letra un poco menor y sin iniciales, para que quepan el nombre, la fecha y el botón */
   @media (max-width:1399px){.tb-pc .ctan{font-size:20px}.tb-pc .ctan+b{font-size:19px}.tb-pc .pav{display:none}}
   .tb-reps,.tb-ult,.tb-ult [data-cabe]{flex:1;display:flex;flex-direction:column}
@@ -1257,9 +1257,8 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-det .dato>b{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:16px}
   .tb-det .dato .chev{position:absolute;right:12px;top:calc(50% - 8px);margin:0}
   .tb-ult h3{font-size:14px;font-weight:600}
-  /* las dos columnas reparten el alto en los mismos renglones: todos los recuadros miden igual */
-  .v-personas .prows{flex:1;display:grid;grid-template-rows:repeat(var(--n),minmax(72px,1fr))}
-  .v-personas .prow{max-height:104px;gap:14px;padding:11px 16px}
+  /* los recuadros quedan juntos arriba y no se mueven al abrir una carpeta: solo se alarga la tarjeta (pedido de Yeferson, 29 dic) */
+  .v-personas .prow{flex:none;height:72px;gap:14px;padding:11px 16px}
   .v-personas .prow:hover{background:var(--surface-3)}
   .tb-grupos .pav{flex-basis:46px;height:46px;font-size:15px}
   .tb-grupos .prow .t b{font-size:16.5px}
