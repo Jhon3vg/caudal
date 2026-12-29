@@ -64,13 +64,22 @@ function cuidarCard(p, max){
   return head + cuidarFilas(l.slice(0, max), p) + '</section>';
 }
 
-/* ----- Tus días más caros: al lado del calendario. Tocar uno abre ese día ----- */
+/* ----- Tus días más caros: al lado del calendario. Tocar uno abre ese día -----
+   Con n, los n más caros (celular). Sin n, los que juntos se acercan más al 60 % del gasto del periodo: uno solo si con ese basta, o todos los que hagan falta */
+const CAROS_META = .6;
+function carosCuantos(vals, total){
+  let s = 0, k = 0, mejor = Infinity;
+  for (const v of vals) { const d = Math.abs((s + v) / total - CAROS_META); if (d >= mejor) break; mejor = d; s += v; k++; }
+  return k;
+}
 function diasCaros(p, n){
   const d = {}; for (const t of S.transactions) if (t.type === 'gasto' && inP(t, p)) { const x = d[t.date] = d[t.date] || { v:0, c:{} }, c = parentOf(cat(t.categoryId)), k = c ? c.id : '_'; x.v += t.amount; x.c[k] = (x.c[k] || 0) + t.amount; }
-  const l = Object.entries(d).sort((a, b) => b[1].v - a[1].v).slice(0, n), total = Object.values(d).reduce((a, x) => a + x.v, 0); if (!l.length) return '';
-  /* con pocos días hay espacio para decir también en qué fue */
-  const que = f => S.transactions.filter(t => t.type === 'gasto' && t.date === f).sort((a, b) => b.amount - a.amount).slice(0, 3).map(t => esc(t.note || (cat(t.categoryId) || {}).name || 'Gasto') + ' ' + money(t.amount)).join(' · ');
-  return '<section class="card caros" data-tono="sale"><div class="card-h"><h2>Tus días más caros</h2><span class="aside num">' + pctDe(l.reduce((a, x) => a + x[1].v, 0), total) + '% del gasto</span></div><div class="caros-l">' + l.map(([f, x]) => { const c = cat(Object.entries(x.c).sort((a, b) => b[1] - a[1])[0][0]), dt = parseISO(f);
-    return '<button type="button" class="caro" data-diacaro="' + f + '"><span class="fico">' + esc(c && c.emoji ? c.emoji : '•') + '</span><b>' + DIAL[dt.getDay()] + ' ' + dt.getDate() + ' ' + MES[dt.getMonth()] + '</b><span class="delta">' + esc(c ? c.name : 'Sin categoría') + '</span><b class="num">' + money(x.v) + '</b><i class="cbar"><i style="width:' + (x.v / l[0][1].v * 100).toFixed(1) + '%"></i></i>' + (n > 3 && l.length < 5 ? '<small class="num">' + que(f) + '</small>' : '') + '</button>'; }).join('') + '</div></section>';
+  const orden = Object.entries(d).sort((a, b) => b[1].v - a[1].v), total = orden.reduce((a, x) => a + x[1].v, 0), l = orden.slice(0, n || carosCuantos(orden.map(x => x[1].v), total)); if (!l.length) return '';
+  /* con pocos días hay espacio para decir también en qué fue: un renglón por gasto, de mayor a menor */
+  const cab = n ? 0 : [0, 8, 4, 2, 1][l.length] || 0;
+  const que = f => { const g = S.transactions.filter(t => t.type === 'gasto' && t.date === f).sort((a, b) => b.amount - a.amount), ver = g.length > cab ? g.slice(0, Math.max(1, cab - 1)) : g, r = g.length - ver.length;
+    return ver.map(t => '<small><span>' + esc(t.note || (cat(t.categoryId) || {}).name || 'Gasto') + '</span><span class="num">' + money(t.amount) + '</span></small>').join('') + (r ? '<small><span>y ' + r + ' más</span></small>' : ''); };
+  return '<section class="card caros' + (l.length > 7 ? ' muchos' : '') + '" data-tono="sale"><div class="card-h"><h2>Tus días más caros</h2><span class="aside num">' + pctDe(l.reduce((a, x) => a + x[1].v, 0), total) + '% del gasto</span></div><div class="caros-l">' + l.map(([f, x]) => { const c = cat(Object.entries(x.c).sort((a, b) => b[1] - a[1])[0][0]), dt = parseISO(f);
+    return '<button type="button" class="caro" data-diacaro="' + f + '"><span class="fico">' + esc(c && c.emoji ? c.emoji : '•') + '</span><b>' + DIAL[dt.getDay()] + ' ' + dt.getDate() + ' ' + MES[dt.getMonth()] + '</b><span class="delta">' + esc(c ? c.name : 'Sin categoría') + '</span><b class="num">' + money(x.v) + '</b><i class="cbar"><i style="width:' + (x.v / l[0][1].v * 100).toFixed(1) + '%"></i></i>' + (cab ? que(f) : '') + '</button>'; }).join('') + '</div></section>';
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-diacaro],[data-mdia],[data-cuidar]'); if (!b) return; b.dataset.diacaro ? daySheet(b.dataset.diacaro) : b.dataset.cuidar !== undefined ? cuidarSheet() : mismoDiaSheet(); });

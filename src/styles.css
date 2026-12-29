@@ -528,7 +528,8 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .caro .fico{width:36px;height:36px}
 .caro b{font-weight:500;white-space:nowrap}
 .caro b.num{font-weight:600}
-.caro small{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted)}
+.caro small{grid-column:1/-1;display:flex;justify-content:space-between;gap:14px;font-size:12.5px;color:var(--muted)}
+.caro small span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .caro .delta{justify-self:end;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--muted)}
 .caro .cbar{grid-column:1/-1}
 .racha{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:12px;border-top:1px solid var(--line)}
@@ -1100,8 +1101,8 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb .circ-c .cp{font-size:44px}
   .tb .circ-c small,.tb .circ-c span{font-size:14px}
   /* el calendario del celular: los mismos círculos, juntos; su tarjeta toma solo el ancho que necesita */
-  .tb-f.n2.dias{grid-template-columns:minmax(0,min(570px,55%)) minmax(0,1fr)}
-  .tb .cal{gap:8px;width:100%;max-width:526px;margin-inline:auto}
+  .tb-f.n2.dias{grid-template-columns:minmax(0,5fr) minmax(0,4fr)}
+  .tb .cal{gap:8px;width:100%;max-width:660px;margin-inline:auto}
   .tb .cal .wd{font-size:12.5px}
   .tb .cal .c{font-size:14.5px}
   .tb-f.movs .bill{border-top:1px solid var(--line)}
@@ -1114,7 +1115,9 @@ html.pinon,html.pinon body{overflow:hidden}
   .mdia-b{height:100%;margin:0}
   .mdia-b{border-radius:22px}
   .caros-l,.cuidar-l{flex:1!important;display:flex;flex-direction:column;justify-content:space-between}
-  .tb-f .caro:has(small){flex:1;align-content:center;max-height:150px}
+  .caros-l:has(small){justify-content:flex-start;gap:14px}
+  .caros.muchos .caro{gap:4px 11px;padding:5px 0}
+  .caros.muchos .fico{width:30px;height:30px}
   .caro:hover,.cui:hover{background:var(--surface-2);border-radius:12px;box-shadow:-8px 0 0 var(--surface-2),8px 0 0 var(--surface-2)}
   .xmes.muchos thead th span{display:block;line-height:1.2}
   .tb-f .catrow{gap:12px;padding-block:8px}
