@@ -100,6 +100,7 @@ async function pinTecla(k){
     lsSet('pinfallos', '');
     if (m === 'abrir') return pinAbrirApp();
     if (PIN.luego === 'cambiar') return pinMostrar('nueva');
+    if (PIN.luego === 'cero') { pinCerrar(); return ceroBorrar(); }
     if (PIN.luego === 'quitar') { S.settings.pin = null; save(); pinCerrar(); SETIDX = null; render(); return toast('Quitaste la clave'); }
   }
   /* fallo: a partir del quinto, espera de 30 s que se duplica en cada intento, hasta 15 minutos */

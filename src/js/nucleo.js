@@ -30,7 +30,7 @@ const lsGet = k => { try { return localStorage.getItem('caudal.' + k) || ''; } c
 const lsSet = (k, v) => { try { localStorage.setItem('caudal.' + k, v); } catch (_) {} };
 let storageOk = true;
 let S = load();
-let ui = { view:'inicio', offset:0, statsType:'gasto', open:new Set(), accFilter:null, delArm:false, resetArm:false };
+let ui = { view:'inicio', offset:0, statsType:'gasto', open:new Set(), accFilter:null, delArm:false };
 
 function load(){
   try { const raw = localStorage.getItem(KEY); if (raw) { const s = JSON.parse(raw); if (s && s.transactions) return s; } }

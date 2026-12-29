@@ -1,7 +1,7 @@
 /* Vista Asistente (chat con tus gastos y herramientas de la IA) */
 /* ----- vista Asistente: todo lo de la IA en un lugar (resumen del día, revisión y cierre, guardados) y el chat ----- */
 function vAsistente(){
-  const head = '<div class="hello"><h1>Asistente</h1><p>Lo que pide tu atención hoy y una conversación sobre tu plata</p></div>';
+  const head = '<div class="hello"><h1>Asistente</h1><p>Pregunta por tu plata o cuéntale un movimiento</p></div>';
   /* Para hoy no usa IA: se ve siempre. La conversación y el cierre sí la necesitan */
   if (!aiOn() || S.demo) return head + paraHoyCard() + '<section class="card"><p class="insight">La conversación funciona cuando inicias sesión con tu cuenta. Tus datos de ejemplo no se le envían.</p></section>';
   return head + paraHoyCard() + chatCard() + aiCard();

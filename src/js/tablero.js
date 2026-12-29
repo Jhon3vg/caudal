@@ -128,11 +128,12 @@ function tbPersonas(){
 
 /* ----- Plan: el resumen en cuatro cifras, el reparto, los rubros a lo ancho, lo que quedó por fuera y las metas ----- */
 function tbPlan(p){
-  const pl = planFor(p); if (!pl) return tbCab('Plan', 'Lo que planeas contra lo que pasa') + tbFila([planVacio(), metasCard()], 'libre');
+  if (ui.plv === 'fijos') return tbCab('Plan', 'Lo que se repite cada mes') + planTabs() + tbFila([fijosCard(p)], 'libre') + tbFila([billsAdminCard(), recCard()], 'libre');
+  const pl = planFor(p); if (!pl) return tbCab('Plan', 'Lo que planeas contra lo que pasa') + planTabs() + tbFila([planVacio(), metasCard()], 'libre') + tbFila(limitesCards(), 'libre');
   const R = planReal(pl, p), hoy = iso(new Date()), cur = hoy >= p.s && hoy <= p.e, left = planQueda(pl, p, R), libre = pl.income - planTotal(pl);
   const clase = (k, col, its) => { if (!its.length) return ''; const n = its.length, c = n < 4 ? n : n % 3 === 1 ? 2 : 3;
     return '<section class="card"><div class="card-h"><h2><i class="tb-cls" style="background:' + col + '"></i>' + k + '</h2><span class="aside num">' + money(its.reduce((a, i) => a + (R.r[i.id] || 0), 0)) + ' de ' + money(its.reduce((a, i) => a + itemBudget(pl, i, p), 0)) + '</span></div><div class="tb-rs" style="--n:' + c + '">' + its.map(i => tbRubro(rubroEstado(pl, i, p, R), (isGastoItem(i) ? 'data-pbud="' : 'data-pitem="') + esc(i.id) + '"')).join('') + '</div></section>'; };
-  return tbCab('Plan', 'Lo que planeaste contra lo que pasó', (cur ? '<button type="button" class="pill" data-preac>Reacomodar</button>' : '') + '<button type="button" class="pill" data-padd>+ Rubro</button><button type="button" class="pill" aria-pressed="true" data-pedit>Editar plan</button>') +
+  return tbCab('Plan', 'Lo que planeaste contra lo que pasó', (cur ? '<button type="button" class="pill" data-preac>Reacomodar</button>' : '') + '<button type="button" class="pill" data-padd>+ Rubro</button><button type="button" class="pill" aria-pressed="true" data-pedit>Editar plan</button>') + planTabs() +
     tbTiles([tbTile(left < 0 ? 'falta' : 'gris', cur ? 'Te queda por gastar' : 'Quedó sin gastar', signo(left), cur ? 'día ' + (todayIdx(p) + 1) + ' de ' + daysIn(p) : 'periodo cerrado'), tbTile('blanco', 'Ha entrado', money(R.inc), pl.income ? pctDe(R.inc, pl.income) + '% de lo planeado' : ''),
       tbTile('humo', 'Ingreso del plan', money(pl.income), 'cada mes'), tbTile(libre < 0 ? 'falta' : 'humo', libre < 0 ? 'Asignas de más' : 'Sin asignar', money(Math.abs(libre)), libre ? (libre < 0 ? 'supera tu ingreso' : 'aún sin destino') : 'todo tiene destino')]) +
     tbFila([repartirCard(pl, p, R, cur), planMezcla(pl, R)], 'libre') + CLS.map(([k, col]) => clase(k, col, pl.items.filter(i => i.cls === k))).join('') + clase('Otros', PAL.queda, pl.items.filter(i => !CLS.some(c => c[0] === i.cls))) +
