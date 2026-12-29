@@ -409,7 +409,7 @@ button.cta .num{flex:none;font-size:16.5px;font-weight:600}
 .v-personas .prow .pval.uno{margin-top:0}
 @media (max-width:859px),(min-width:1350px) and (max-width:1439px){.prow .pval.uno{gap:7px}.prow .pval.uno .pv2{gap:5px}.v-personas .prow .pval.uno em{font-size:14px}.v-personas .prow .pval.uno .pv2>span{font-size:11px}}
 .prow .pv2{display:flex;flex:none;align-items:baseline;gap:9px}
-@media (max-width:345px){.tb-pc .pav{display:none}}
+@media (max-width:374px){.tb-pc .pver .pav{display:none}}
 .v-personas .prow .pval em{font-size:15.5px}
 /* Le debes, De otras personas y Te deben: carpetas montadas como las cuentas, que se abren ahí mismo (persPila) */
 #perspila{display:flex;flex-direction:column}
@@ -437,6 +437,18 @@ button.cta .num{flex:none;font-size:16.5px;font-weight:600}
 .pver .t span{font-size:11.5px;color:var(--muted)}
 .pver-t>.num{flex:none;font-size:14px;font-weight:600;white-space:nowrap}
 .pver .pill{flex:none}
+.pres{padding:2px 0 13px;border-top:1px solid var(--line)}
+.pres:first-child{border-top:0}
+.pres .pver{border-top:0}
+.pres .pver-t{padding:10px 0 8px}
+.pres .pver-t .t b{font-size:15px}
+.pres .pver-t>.num{font-size:15px}
+.pren{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:12.5px;line-height:21px}
+.pren>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.82}
+.pren>b{flex:none;font-weight:600;white-space:nowrap}
+.pfin{margin-top:-14px;border-top:1px solid var(--line)}
+@media (max-width:345px){.pres .pver-t .t>span{white-space:normal}}
+.tb-pc .pfin .dato>span{color:inherit}
 .prow svg{flex:none;color:var(--faint)}
 .pagrega{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .pagrega button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;padding:12px 4px 11px;border-radius:var(--r-tile);background:var(--surface-2);font-size:clamp(11.5px,3.3vw,13px);font-weight:500;text-align:center;white-space:nowrap}
