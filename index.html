@@ -1184,53 +1184,57 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-col{display:flex;flex-direction:column;gap:14px}
   .tb-par .xt td,.tb-par .xt th{padding-inline:6px}
   /* Cuentas: la pila de carpetas en grises y, al lado, la abierta con sus movimientos */
-  .tb-cc{display:flex;gap:16px;align-items:flex-start}
-  .tb-pila,.tb-gente{flex:none;display:flex;flex-direction:column;width:max(310px,calc((100% - 32px)/3))}
+  /* las dos columnas terminan a la misma altura: las carpetas y las filas se reparten el alto (pedidos de Yeferson, 29 dic) */
+  .tb-cc{display:flex;gap:16px;align-items:stretch}
+  .tb-cc:has(>.tb-pila){min-height:431px} /* con pocas cuentas, lo que mide una abierta: así la pila no cambia al abrirla */
+  .tb-pila,.tb-gente{flex:none;display:flex;flex-direction:column;width:max(334px,calc((100% - 32px)/3))}
   .tb-gente{gap:16px}
   /* Personas: los totales en carpetas montadas y al lado la gente en dos columnas (una sobre otra si la ventana es mediana) */
-  #perspila{display:flex;flex-direction:column}
+  #perspila{flex:1;display:flex;flex-direction:column}
+  #perspila:not(:has(.on)){position:sticky;top:84px;max-height:830px} /* con muchísimas personas, las carpetas acompañan al bajar */
   .tb-pc,.tb-pc-h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center;width:100%;text-align:left}
-  .tb-pc{padding:34px 20px 42px}
+  .tb-pc{flex:1 0 auto;max-height:290px;align-content:center;padding:38px 22px 48px}
   .tb-pc+.tb-pc{margin-top:-20px}
-  .tb-pc:last-child{padding-bottom:22px}
+  .tb-pc:last-child{padding-bottom:30px}
   .tb-pc:is(button){transition:transform .18s}
   .tb-pc:is(button):hover{transform:translateY(-4px)}
-  .tb-pc .ctan{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:19px;line-height:26px;font-weight:600}
-  .tb-pc .ctan+b{font-size:19px;font-weight:600;text-align:right}
-  .tb-pc small{font-size:13px;line-height:20px;opacity:.82}
+  .tb-pc .ctan{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:22px;line-height:30px;font-weight:600}
+  .tb-pc .ctan+b{font-size:21px;font-weight:600;text-align:right}
+  .tb-pc small{font-size:14px;line-height:22px;opacity:.82}
   .tb-pc small+.chev{justify-self:end;color:currentColor;opacity:.6;transform:rotate(90deg)}
-  .tb-pc.on{display:block}
+  .tb-pc.on{display:block;max-height:none}
   .tb-pc.on small+.chev{transform:rotate(-90deg)}
   .tb-pc-c{display:flex;flex-direction:column;gap:14px;margin-top:12px;animation:ctain .22s ease-out}
   .tb-pc .pav{color:#fff}
   .tb-pc .ctaparte-b{background:var(--line)}
   .tb-pc .ctaparte-b i{background:var(--on-c)!important}
-  .tb-grupos>.nada{align-self:start}
   .tb-grupos{flex:1;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-  @media (max-width:1279px){.tb-grupos{grid-template-columns:minmax(0,1fr)}}
+  .tb-grupos>.card{display:flex;flex-direction:column}
+  /* con un solo grupo con gente, ese ocupa todo el ancho y el otro queda en una franja */
+  .tb-grupos.solo{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto}
+  .tb-grupos.solo.abajo{grid-template-rows:auto 1fr}
+  @media (max-width:1399px){.tb-grupos{grid-template-columns:minmax(0,1fr)}}
   /* carpetas angostas: letra un poco menor y sin iniciales, para que quepan el nombre, la fecha y el botón */
-  @media (max-width:1339px){.tb-pc .ctan,.tb-pc .ctan+b{font-size:17.5px}.tb-pc .ctan{white-space:normal}.tb-pc .pav{display:none}}
-  /* en Cuentas, lo de al lado termina a la misma altura que las carpetas: las filas se reparten el alto */
-  .tb-cc:has(>.tb-pila){align-items:stretch}
+  @media (max-width:1399px){.tb-pc .ctan{font-size:20px}.tb-pc .ctan+b{font-size:19px}.tb-pc .ctan{white-space:normal}.tb-pc .pav{display:none}}
   .tb-reps,.tb-ult,.tb-ult [data-cabe]{flex:1;display:flex;flex-direction:column}
   .tb-reps .tb-rep{flex:1 0 auto}
-  .tb-ult [data-cabe]>*{flex:1 0 auto;max-height:80px}
-  .tb-cta{--neg:var(--rojo-c);--c:color-mix(in srgb,var(--gray2) calc(var(--i)*100%),var(--gray));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;width:100%;padding:32px 20px 38px;color:var(--ink);transition:transform .18s}
+  .tb-ult [data-cabe]>*{flex:1 0 auto}
+  .tb-cta{flex:1 0 auto;align-content:center;--neg:var(--rojo-c);--c:color-mix(in srgb,var(--gray2) calc(var(--i)*100%),var(--gray));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;width:100%;padding:34px 20px 42px;color:var(--ink);transition:transform .18s}
   .tb-cta+.tb-cta{margin-top:-20px}
-  .tb-cta:last-child{padding-bottom:22px}
+  .tb-cta:last-child{padding-bottom:26px}
   .tb-cta:hover{transform:translateY(-4px)}
   .tb-cta[aria-expanded="true"]{--c:var(--blanco);--neg:#C01D12;color:var(--on-c);transform:none}
-  .tb-cta .ctan{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:19px;line-height:24px;font-weight:600}
-  .tb-cta>b.num{font-size:19px;font-weight:600}
+  .tb-cta .ctan{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:22px;line-height:28px;font-weight:600}
+  .tb-cta>b.num{white-space:nowrap;font-size:18.5px;font-weight:600}
   .tb-cta .num.neg{color:var(--neg)}
   /* en ventanas medianas el valor cede un poco para que el nombre no se corte */
-  @media (max-width:1339px){.tb-cta{gap:8px}.tb-cta .ctan{font-size:17.5px}.tb-cta>b.num{font-size:17.5px;line-height:27.5px}}
+  @media (max-width:1339px){.tb-cta{gap:8px;padding-inline:18px}.tb-cta .ctan{font-size:20px}.tb-cta>b.num{font-size:17.5px}}
   /* el detalle entra desde la derecha al cambiar de cuenta */
-  .tb-panel{position:sticky;top:84px;flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;padding:36px 24px 20px;overflow:hidden}
+  .tb-panel{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;padding:36px 24px 20px;overflow:hidden}
   .tb-panel.card{padding:20px 22px 16px}
-  .tb-panel.front>.card-h h2{font-size:22px;line-height:28px}
+  .tb-panel.front>.card-h h2{font-size:27px;line-height:34px}
   /* dónde está la plata: una fila por cuenta */
-  .tb-rep{display:grid;grid-template-columns:minmax(110px,1.3fr) 82px minmax(60px,2fr) 106px;gap:12px;align-items:center;width:100%;padding:13px 6px;border-top:1px solid var(--line);text-align:left;font-size:13.5px}
+  .tb-rep{display:grid;grid-template-columns:minmax(110px,1.3fr) 82px minmax(60px,2fr) 106px;gap:12px;align-items:center;width:100%;padding:15px 6px;border-top:1px solid var(--line);text-align:left;font-size:15px}
   .tb-rep:first-child{border-top:0}
   .tb-rep:hover{background:var(--surface-2);border-radius:14px}
   .tb-rep .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
@@ -1244,16 +1248,24 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-acc{display:flex;gap:8px}
   .tb-det{display:flex;flex-direction:column;gap:12px}
   .tb-det .ctas-t{margin:-14px 0 0}
-  .tb-det .ctad{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .tb-det .ctad{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
   .tb-det .ctad>.label{grid-column:1/-1}
   .tb-det .dato{position:relative;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;padding:12px 16px;border:0;border-radius:18px;background:var(--surface-2)}
   .tb-det .dato>span{flex:none;max-width:100%;font-size:12.5px}
   .tb-det .dato>b{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:16px}
   .tb-det .dato .chev{position:absolute;right:12px;top:calc(50% - 8px);margin:0}
   .tb-ult h3{font-size:14px;font-weight:600}
-  .v-personas .prows{display:flex;flex-direction:column;gap:10px}
-  .v-personas .prow{padding:14px 16px;border-top:0;border-radius:18px;background:var(--surface-2)}
+  .v-personas .prows{flex:1;display:flex;flex-direction:column;gap:12px}
+  .v-personas .prows>.prow{flex:1 0 auto;max-height:132px}
+  .v-personas .prow{gap:16px;padding:16px 18px;border-top:0;border-radius:18px;background:var(--surface-2)}
   .v-personas .prow:hover{background:var(--surface-3)}
+  /* un grupo a todo lo ancho lleva a la gente de a dos; el último impar ocupa el renglón completo */
+  @media (min-width:1400px){.tb-grupos.solo .prows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(92px,1fr)}.tb-grupos.solo .prows>.prow{max-height:none}.tb-grupos.solo .prow:last-child:nth-child(odd){grid-column:1/-1}}
+  @media (min-width:1200px) and (max-width:1399px){.tb-grupos .prows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(92px,1fr)}.tb-grupos .prows>.prow{max-height:none}.tb-grupos .prow:last-child:nth-child(odd){grid-column:1/-1}}
+  .tb-grupos .pav{flex-basis:50px;height:50px;font-size:16px}
+  .tb-grupos .prow .t b{font-size:17px}
+  .tb-grupos .prow .t span{font-size:13px}
+  .tb-grupos .prow .pval em{font-size:17px}
   /* Ajustes: lista a la izquierda y la sección abierta a la derecha */
   .setdesk{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,2fr);gap:16px;align-items:start;min-height:calc(100vh - 130px)}
   .setdesk aside{position:sticky;top:80px;display:flex;flex-direction:column;gap:12px}
@@ -1363,7 +1375,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229215333';
+const BUILD = '20261229224955';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -9333,9 +9345,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-ctal
 /* últimos movimientos de la cuenta abierta (data-cabe): los que caben para terminar al mismo alto que las carpetas, mínimo 3 (pedido de Yeferson, 29 dic) */
 function tbCabe(){
   for (const c of document.querySelectorAll('#main [data-cabe]')) {
-    const l = [...c.children], el = c.closest('.tb-panel'); l.forEach(x => { x.hidden = false; });
-    const lim = c.closest('.tb-cc').firstElementChild.lastElementChild.getBoundingClientRect().bottom - parseFloat(getComputedStyle(el).paddingBottom);
-    l.forEach((x, i) => { x.hidden = i > 2 && x.getBoundingClientRect().bottom > lim; });
+    const l = [...c.children], cc = c.closest('.tb-cc'); l.forEach((x, i) => { x.hidden = i > 2; });
+    const alto = cc.offsetHeight; for (const x of l.slice(3)) { x.hidden = false; if (cc.offsetHeight > alto + 1) { x.hidden = true; break; } }
   }
 }
 
@@ -9357,7 +9368,7 @@ function tbPersonas(){
   const l = personasLista(), ab = l.filter(personaAbierta), paz = l.filter(x => !personaAbierta(x) && x.key !== '_'), AT = ajenaTotales();
   const grupo = (t, aside, ps, nada) => '<section class="card' + (ps.length ? '' : ' nada') + '"><div class="card-h"><h2>' + t + '</h2>' + (ps.length ? '<span class="aside">' + aside + '</span>' : '') + '</div>' + (ps.length ? '<div class="prows">' + ps.map(personaFila).join('') + '</div>' : '<p class="insight">' + nada + '</p>') + '</section>';
   return tbCab('Personas', 'Con quién tienes plata pendiente', (AT.suya ? '<button type="button" class="pill" data-acomodar="">Acomodar la plata</button>' : '') + '<button type="button" class="pill" aria-pressed="true" data-dnueva>+ Nuevo</button>') + deudasCierre() + personasSobrantes() +
-    '<div class="tb-cc"><div class="tb-gente"><div id="perspila">' + persPila() + '</div>' + ajenaDesglose(AT, cuentasReparto().otros) + '</div><div class="tb-grupos">' +
+    '<div class="tb-cc"><div class="tb-gente"><div id="perspila">' + persPila() + '</div>' + ajenaDesglose(AT, cuentasReparto().otros) + '</div><div class="tb-grupos' + (ab.length && paz.length ? '' : ab.length ? ' solo' : paz.length ? ' solo abajo' : '') + '">' +
     grupo('Con pendientes', plural(ab.length, 'persona', 'personas'), ab, 'No tienes nada pendiente con nadie. Con <b>+ Nuevo</b> registras lo que debes, lo que prestaste o la plata que te dejaron.') +
     grupo('Sin pendientes', plural(paz.length, 'persona', 'personas'), paz, l.length ? 'Cuando quedes al día con alguien, lo ves aquí.' : 'Aquí ves a las personas con las que ya estás al día.') + '</div></div>';
 }
