@@ -121,14 +121,14 @@ input,select,textarea{font:inherit;color:inherit}
 /* el logo dice cómo están los datos, igual que en el Caudal original: quieto en su color, todo guardado; la corriente corre
    mientras sube; gris, sin internet. Lo que pide atención sale en una seña en la esquina. La corriente mide dos periodos
    (pathLength 2) y se ve uno: al correr, el trazo avanza y la parte visible retrocede lo mismo, así no se sale de la carpeta */
-.logost{position:relative;flex:none;display:grid;place-items:center;padding:6px 4px;margin:-4px;color:inherit} /* el margen evita que la cabecera crezca */
-.logost .mark{transition:filter .3s}
+.logost{position:relative;flex:none;display:grid;place-items:center;padding:8px;margin:-4px -8px;color:inherit} /* dibujo pequeño con zona de toque cómoda; el margen evita que la cabecera crezca */
+.logost .mark{width:27px;height:24px;transition:filter .3s}
 .olas path{stroke-dasharray:1 2;stroke-dashoffset:-1}
 .logost[data-st="subiendo"] .olas path,.logost[data-st="pendiente"] .olas path{animation:olas 2.2s linear infinite}
 @keyframes olas{from{stroke-dashoffset:-1;transform:translateX(0)}to{stroke-dashoffset:0;transform:translateX(80px)}}
 .logost[data-st="offline"] .mark{filter:grayscale(1)}
-.logost-s{position:absolute;right:-1px;bottom:1px;width:17px;height:17px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 0 0 2px var(--bg);transform:scale(0);transition:transform .2s}
-.logost-s svg{width:11px;height:11px}
+.logost-s{position:absolute;right:3px;bottom:4px;width:13px;height:13px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 0 0 1.5px var(--bg);transform:scale(0);transition:transform .2s}
+.logost-s svg{width:9px;height:9px}
 .logost.sena .logost-s{transform:none}
 .pnav{display:flex;align-items:center;height:40px;padding:0 2px;border-radius:999px;background:var(--surface-2)}
 .pnav button:not(#plabel){position:relative;width:34px;height:36px;border-radius:999px;display:grid;place-items:center;color:var(--ink)}
@@ -998,7 +998,7 @@ html.pinon,html.pinon body{overflow:hidden}
   .top .brand{position:fixed;left:26px;top:15px;z-index:12}
   .menubtn{display:none}
   .bname{display:inline;margin-left:10px}
-  .top .brand .mark{width:34px;height:30px}
+  .top .brand .mark{width:29px;height:25px}
   /* barra lateral negra */
   .nav{top:0;right:auto;width:240px;padding:0;pointer-events:auto}
   .nav-in{display:flex;flex-direction:column;align-items:stretch;gap:2px;max-width:none;height:100%;padding:76px 14px 18px;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;background:#0A0A0A;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -1304,7 +1304,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229002537';
+const BUILD = '20261229004249';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
