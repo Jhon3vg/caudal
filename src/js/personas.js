@@ -45,10 +45,10 @@ function personasSobrantes(){
 /* carpetas de color siempre en el orden rojo, gris, blanco, en toda la app (pedido de Yeferson, 29 dic) */
 const PERS_PILA = [['debes', 'rojo', 'No le debes a nadie', 'a '], ['suya', 'gris', 'No guardas plata de nadie', 'de '], ['teDebe', 'blanco', 'Nadie te debe', '']];
 /* resumen de cada persona dentro de su carpeta (pedido de Yeferson, 29 dic): un dato que sirva, no lo que ya se hace al entrar a la persona.
-   Le debes: desde cuándo y cuánto te queda si le pagas. De otras personas: en qué cuentas está lo de cada una, y Devolver.
+   Le debes: desde cuándo y cuánto te queda si le pagas. De otras personas: cada una arriba con Devolver y debajo en qué cuentas está lo suyo, con su barra y su %; es igual en la hoja que se abre desde Cuentas.
    Te deben: desde cuándo, cuánto te ha pagado y de quién es la plata si no era tuya. Pagar y cobrar se hacen entrando a la persona */
 function desdeTxt(d, corta){ const n = daysAgo(d), m = Math.floor(n / 30); return n === 0 ? 'Desde hoy' : n === 1 ? 'Desde ayer' : 'Desde el ' + fmtShort(parseISO(d)) + (n < 0 || corta ? '' : ', hace ' + (n < 60 ? n + ' días' : m + ' meses')); }
-function persResumen(k, l){
+function persResumen(k, l, enHoja){
   const disp = dispTotal(balances()), aj = ajenaPersonas(), suma = (its, f) => its.reduce((s, it) => s + (f(it) ? it.falta : 0), 0);
   const queda = v => v < 0 ? ['te faltan', money(-v)] : ['te quedan', money(v)], ren = (n, v) => '<span class="pren"><span>' + n + '</span>' + (v ? '<b class="num">' + v + '</b>' : '') + '</span>';
   /* lo que está en Por pagar ya se descontó del disponible; lo que te deben de plata de otros no vuelve a ser tuyo */
@@ -57,17 +57,16 @@ function persResumen(k, l){
     const cab = '<span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t"><b>' + esc(p.nombre) + '</b><span>' + desdeTxt(its.map(it => it.t.date).sort()[0], k === 'suya') + '</span></span><b class="num">' + money(p[k]) + '</b>';
     if (k === 'debes') { const [t, v] = queda(disp - mio); if (pagado) r.push(ren('Ya le pagaste', money(pagado) + ' de ' + money(monto))); r.push(ren('Si le pagas, ' + t, v)); }
     if (k === 'teDebe') { r.push(ren('Te ha pagado', pagado ? money(pagado) + ' de ' + money(monto) : 'Nada aún')); const de = [...new Set(its.filter(it => it.t.de).map(it => personaCanon(it.t.de)))]; if (de.length) r.push(ren('Le prestaste plata de ' + esc(de.join(' y ')))); }
-    if (k === 'suya') { const a = aj.get(p.key) || { acc:{}, fuera:0 }, don = Object.keys(a.acc).filter(id => a.acc[id]).sort((x, y) => a.acc[y] - a.acc[x]).map(id => { const c = accById(id); return [c ? esc(accShort(id)) + (c.hidden ? ' (oculta)' : '') : 'Otra cuenta', a.acc[id]]; });
-      if (a.fuera) don.push(['Prestada a otra persona', a.fuera]);
-      don.forEach(([n, v]) => r.push(ren(n, money(v)))); }
+    if (k === 'suya') { const a = aj.get(p.key) || { acc:{}, fuera:0 }, don = Object.keys(a.acc).filter(id => a.acc[id] && accById(id)).map(id => [accById(id), a.acc[id]]);
+      r.push(cuentasFilas(don, PAL.gris)); if (a.fuera) r.push(ren('Prestada a otra persona', money(a.fuera))); }
     return '<div class="pres"><div class="pver"><button type="button" class="pver-t" data-persona="' + esc(p.key) + '">' + cab + '</button>' + (k === 'suya' ? '<button type="button" class="pill solid" data-perspagar="suya|' + esc(p.key) + '">Devolver</button>' : '') + '</div>' + r.join('') + '</div>'; }).join('');
-  const [t, v] = queda(disp - todo), fin = k === 'debes' && l.length > 1 ? dato('Si pagas todo, ' + t, v) : k === 'teDebe' && todo ? dato(l.length > 1 ? 'Si te pagan todo, tendrás' : 'Si te paga, tendrás', signo(disp + todo)) : '';
-  return '<div>' + h + '</div>' + (fin ? '<div class="pfin">' + fin + '</div>' : '') + (k === 'suya' && !isDesk() ? '<button type="button" class="btn ghost block" data-acomodar="">' + tipoIcono('transferencia') + 'Acomodar la plata</button>' : '');
+  const [t, v] = queda(disp - todo), fin = k === 'debes' && l.length > 1 ? dato('Si pagas todo, ' + t, v) : k === 'teDebe' && todo ? dato(l.length > 1 ? 'Si te pagan todo, tendrás' : 'Si te paga, tendrás', signo(disp + todo)) : enHoja && enHoja.total ? dato('Es de ellos en total', money(enHoja.total)) : '';
+  return '<div>' + h + '</div>' + (fin ? '<div class="pfin">' + fin + '</div>' : '') + (k === 'suya' && (enHoja || !isDesk()) ? '<button type="button" class="btn ghost block" data-acomodar="">' + tipoIcono('transferencia') + 'Acomodar la plata</button>' : '');
 }
 function persPila(){
   const l = personasLista();
   return PERS_PILA.map(([k, color, nada, de]) => { const ps = l.filter(p => p[k] > 0).sort((a, b) => b[k] - a[k]), tot = ps.reduce((s, p) => s + p[k], 0), on = ui.pvt === k && ps.length;
-    const cab = '<span class="ctan">' + PERS_VER[k].t + '</span><b class="num">' + money(tot) + '</b><small>' + (ps.length ? de + plural(ps.length, 'persona', 'personas') : nada) + '</small>' + (ps.length ? CHEV : ''), cls = 'folder tb-pc c-' + color;
+    const cab = '<span class="ctan">' + PERS_VER[k] + '</span><b class="num">' + money(tot) + '</b><small>' + (ps.length ? de + plural(ps.length, 'persona', 'personas') : nada) + '</small>' + (ps.length ? CHEV : ''), cls = 'folder tb-pc c-' + color;
     if (!ps.length) return '<div class="' + cls + '">' + cab + '</div>';
     return on ? '<section class="' + cls + ' front on"><button type="button" class="tb-pc-h" data-pvt="' + k + '" aria-expanded="true">' + cab + '</button><div class="tb-pc-c">' + persResumen(k, ps) + '</div></section>'
       : '<button type="button" class="' + cls + '" data-pvt="' + k + '" aria-expanded="false">' + cab + '</button>'; }).join('');
@@ -87,34 +86,14 @@ function vPersonas(){
   if (paz.length) h += '<section class="card"><div class="card-h"><h2>Sin pendientes</h2><span class="aside">' + plural(paz.length, 'persona', 'personas') + '</span></div><div class="prows">' + paz.map(personaFila).join('') + '</div></section>';
   return h + '<p class="note">La plata de otros está en tus cuentas, pero no es tuya. Lo que te deben no suma hasta que te paguen. Cada persona aparece una sola vez: si le prestas o le debes otra vez, se suma a su total. Toca una persona para ver su historial, abonar o agregar algo nuevo.</p>';
 }
-/* detalle de Le debes, Tienes de otras personas o Te deben: quiénes son, desde cuándo y el botón para pagar, devolver o cobrar ahí mismo */
-const PERS_VER = {
-  debes:{ t:'Le debes', cls:'gas', btn:'Pagar', nada:'No le debes a nadie.', nuevo:'pausa', nt:'Registrar algo que debes' },
-  suya:{ t:'De otras personas', cls:'per', btn:'Devolver', nada:'No tienes plata de otras personas.', nuevo:'pagar', nt:'Registrar plata que te dejaron' },
-  teDebe:{ t:'Te deben', cls:'pos', btn:'Cobrar', nada:'Nadie te debe plata.', nuevo:'cobrar', nt:'Registrar un préstamo' }
-};
-/* 'cuentas' es la misma hoja abierta desde Cuentas: la cifra es la de esa carpeta (lo que está en tus cuentas) y lo demás va aparte */
-function personasVerSheet(k0){
-  const k = k0 === 'cuentas' ? 'suya' : k0, V = PERS_VER[k], l = personasLista().filter(p => p[k] > 0).sort((a, b) => b[k] - a[k]), total = l.reduce((s, p) => s + p[k], 0), enVis = cuentasReparto().otros, solo = k0 === 'cuentas' && enVis !== total;
-  let h = '<div class="sheet-h"><b id="sheet-title">' + V.t + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
-    '<section class="card glow"><span class="label">' + (l.length ? (solo ? 'En tus cuentas' : plural(l.length, 'persona', 'personas')) : 'Nada pendiente') + '</span><div class="tile-v num ' + V.cls + '">' + money(solo ? enVis : total) + '</div></section>';
-  openSheet(h + persVerCuerpo(k, l, solo, total) + '<button type="button" class="btn ' + (l.length ? 'ghost ' : '') + 'block" data-dnueva="' + V.nuevo + '">' + V.nt + '</button></div>', 'personas');
-}
-/* quiénes son y, si es plata de otros, dónde está; es la hoja que se abre desde Cuentas */
-function persVerCuerpo(k, l, solo, total){
-  const V = PERS_VER[k]; let h = '';
-  if (!l.length) h += '<div class="empty">' + V.nada + '</div>';
-  /* la plata de otros: primero dónde está (igual que Disponible tuyo) y luego de quién es */
-  const suyas = k === 'suya' && l.length;
-  if (suyas) { const m = {}, AT = ajenaTotales(); for (const x of ajenaPersonas().values()) for (const id in x.acc) if (x.acc[id]) m[id] = (m[id] || 0) + x.acc[id];
-    const vis = new Set(cuentasOrden().map(a => a.id)), ids = Object.keys(m), ocultas = ids.filter(id => !vis.has(id)).reduce((s, id) => s + m[id], 0);
-    h += cuentasDonde(ids.filter(id => vis.has(id)).map(id => [accById(id), m[id]]), PAL.gris) + (AT.fuera || ocultas ? '<div>' + (AT.fuera ? dato('Prestada a otra persona', money(AT.fuera)) : '') + (ocultas ? dato('En cuentas ocultas', money(ocultas)) : '') +
-      (solo ? dato('Es de ellos en total', money(total)) : '') + '</div>' : ''); }
-  if (l.length) h += (suyas ? '<div class="field"><span class="label">De quién es</span>' : '') + '<div>' + l.map(p => { const its = p.items.filter(it => it.falta && DEU_KIND[k](it)), desde = its.map(it => it.t.date).sort()[0];
-    return '<div class="pver"><button type="button" class="pver-t" data-persona="' + esc(p.key) + '"><span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t"><b>' + esc(p.nombre) + '</b><span>' + (its.length > 1 ? its.length + ' desde el ' : 'Desde el ') + (desde ? fmtShort(parseISO(desde)) : '') + '</span></span><b class="num">' + money(p[k]) + '</b></button>' +
-      '<button type="button" class="pill solid" data-perspagar="' + k + '|' + esc(p.key) + '">' + V.btn + '</button></div>'; }).join('') + '</div>' + (suyas ? '</div>' : '');
-  if (suyas) h += '<button type="button" class="btn ghost block" data-acomodar="">' + tipoIcono('transferencia') + 'Acomodar la plata</button>';
-  return h;
+const PERS_VER = { debes:'Le debes', suya:'De otras personas', teDebe:'Te deben' };
+/* De otras personas, desde Cuentas: la cifra es la de esa carpeta (lo que está en tus cuentas); si hay prestada o en cuentas ocultas, el total va aparte */
+function personasVerSheet(){
+  const l = personasLista().filter(p => p.suya > 0).sort((a, b) => b.suya - a.suya), total = l.reduce((s, p) => s + p.suya, 0), enVis = cuentasReparto().otros;
+  openSheet('<div class="sheet-h"><b id="sheet-title">' + PERS_VER.suya + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
+    '<section class="card glow"><span class="label">' + (l.length ? (enVis !== total ? 'En tus cuentas' : plural(l.length, 'persona', 'personas')) : 'Nada pendiente') + '</span><div class="tile-v num per">' + money(enVis) + '</div></section>' +
+    (l.length ? persResumen('suya', l, { total:enVis !== total && total }) : '<div class="empty">No tienes plata de otras personas.</div>') +
+    '<button type="button" class="btn ' + (l.length ? 'ghost ' : '') + 'block" data-dnueva="pagar">Registrar plata que te dejaron</button></div>', 'personas');
 }
 /* un solo valor: todo lo que tienes pendiente con la persona (lo que le debes más lo suyo que tienes); cuánto es de cada cosa se ve al
    abrirla. Lo que te debe es otra cosa y va aparte (pedido de Yeferson, 28 dic). Rojo si le debes algo, gris si solo tienes plata suya */
@@ -190,7 +169,7 @@ function personaSheet(key){
     '<section class="card glow" style="padding:16px"><div class="stats3"><div><span>Le debes</span><b class="num' + (p.debes ? ' gas' : '') + '">' + money(p.debes) + '</b></div><div><span>Tienes suyo</span><b class="num' + (p.suya ? ' per' : '') + '">' + money(p.suya) + '</b></div><div><span>Te debe</span><b class="num' + (p.teDebe ? ' pos' : '') + '">' + money(p.teDebe) + '</b></div></div>' +
     (personaAbierta(p) ? '' : '<p class="note" style="padding:0;margin:10px 0 0">Sin pendientes ✓</p>') +
     '</section>' + personaAgregar(p) + (donde ? '<div><span class="label">Dónde está su plata</span>' + donde + '</div>' : '') +
-    accion('debes', 'Pagarle') + (p.debes ? '<button class="btn ghost block" type="button" data-ppagar="apartar">Apartar para pagarle · ' + money(p.debes) + '</button><p class="note" style="padding:0;margin:-6px 0 0">Usa tu plata de una cuenta, pero se queda ahí: pasa a ser suya y baja lo que le debes.</p>' : '') + accion('suya', 'Devolverle su plata') + accion('teDebe', 'Registrar que te pagó') +
+    accion('debes', 'Pagarle') + (p.debes ? '<button class="btn ghost block" type="button" data-ppagar="apartar">Apartar para pagarle · ' + money(p.debes) + '</button>' : '') + accion('suya', 'Devolverle su plata') + accion('teDebe', 'Registrar que te pagó') +
     (p.key !== '_' ? '<button class="btn ghost block" type="button" data-buscar="persona:' + esc(p.key) + '">Ver todos sus movimientos</button>' : '') +
     '<div><span class="label">Historial</span>' + ev.map(x => '<details class="pdet"><summary class="set deuda"><span class="t"><b>' + esc(x.txt) + '</b><span>' + fmtShort(parseISO(x.d)) + (x.nota ? ' · ' + esc(x.nota) : '') + '</span></span><span class="num ' + x.c + '">' + (x.sube === false ? '<i class="pos">✓</i> ' : '') + money(x.v) + '</span></summary><div class="pdet-d">' + x.det + '</div></details>').join('') + '</div></div>';
   if ($('#sheet').hidden) openSheet(h, 'personas'); else hojaTono('personas').innerHTML = '<div class="grab"></div>' + h;

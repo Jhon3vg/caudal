@@ -425,6 +425,10 @@ button.cta .num{flex:none;font-size:16.5px;font-weight:600}
 .tb-pc.on small+.chev{transform:rotate(-90deg)}
 .tb-pc-c{display:flex;flex-direction:column;gap:14px;margin-top:12px;animation:ctain .22s ease-out}
 .tb-pc .pav{color:#fff}
+.pres .ctaparte{padding:5px 0 7px;border-top:0}
+.pres .ctaparte-b{margin-top:6px}
+.pres .ctaparte .l1 b{font-size:13.5px}
+.tb-pc .ctaparte small{opacity:1}
 .tb-pc .ctaparte-b{background:var(--line)}
 .tb-pc .ctaparte-b i{background:var(--on-c)!important}
 .pver{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}
@@ -1084,6 +1088,13 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-k .tile b{margin:0;padding:0;font-size:23px}
   .tb-k .tile .fn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;opacity:.85}
   .tb-k .tgo{top:calc(50% + 1px)}
+  .tb-mes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .tb-mes>*{margin:0!important}
+  .tb-mes .tb-k{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;grid-auto-rows:1fr;gap:14px 16px}
+  .tb-mes .tile{justify-content:center}
+  .tb-mes .ancha{grid-column:1/-1}
+  .tb-mes .pend{padding:20px 22px}
+  .tb-mes .pend .empty{flex:1;justify-content:center}
   button.tile{transition:transform .15s}
   button.tile:hover{transform:translateY(-2px)}
   .tb .banner{padding:8px 8px 8px 18px}
@@ -1305,6 +1316,10 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-f.n2.dias,.tb-f.n2.tres-dos{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tb-rs{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}
   .tb-k{gap:10px}
+  .tb-mes{grid-template-columns:minmax(0,4fr) minmax(0,3fr)}
+  .tb-mes .tb-k{gap:10px}
+  .tb-mes .tile .fn{font-size:12px}
+  .tb-mes .tile:not(.ancha){padding-right:22px}
   .tb-k .tile{padding:28px 28px 12px 14px}
   .tb-k .tile b{font-size:18px}
   .tb-as{grid-template-columns:minmax(0,1fr)}

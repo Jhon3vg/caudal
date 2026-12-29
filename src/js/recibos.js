@@ -88,6 +88,7 @@ const ingresosFijos = () => (S.recurring || []).filter(r => r.type === 'ingreso'
 const pagoAvisa = c => !c.cy.paid && c.dPay <= 0;
 function pendientesCard(){
   const l = billList().filter(x => pagoAvisa(x.c)), mas = l.length - 3, cab = '<section data-tono="avisos" class="card pend"><div class="card-h"><h2>Pendientes</h2>';
+  if (!l.length && isDesk()) return cab + '</div><div class="empty">Nada pendiente</div></section>';
   if (!l.length) return cab + '<span class="aside">Nada pendiente</span></div></section>';
   return cab + '</div><div class="pend-l">' + l.slice(0, 3).map(x => billRow(x.b, x.c)).join('') + '</div>' + (mas > 0 ? '<button type="button" class="pill" data-go="plan" data-sec="fijos">Ver ' + mas + ' más</button>' : '') + '</section>';
 }
