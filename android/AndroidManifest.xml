@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.caudal.avisos" android:versionCode="1" android:versionName="1.0">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="29"/>
+  <!-- Solo internet para enviar a Caudal y volver a programar los envíos tras reiniciar. No pide permiso de SMS, contactos ni archivos. -->
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <application android:label="@string/app" android:icon="@mipmap/icono" android:allowBackup="false" android:theme="@style/Tema" android:usesCleartextTraffic="false">
+    <activity android:name=".Pantalla" android:exported="true" android:screenOrientation="portrait" android:launchMode="singleTask">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+    <service android:name=".Lector" android:exported="true" android:label="@string/app" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+      <intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter>
+    </service>
+    <service android:name=".Envio" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
+  </application>
+</manifest>

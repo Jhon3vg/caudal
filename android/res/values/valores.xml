@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">Caudal Avisos</string>
+  <color name="negro">#000000</color>
+  <style name="Tema" parent="android:Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/negro</item>
+    <item name="android:statusBarColor">@color/negro</item>
+    <item name="android:navigationBarColor">@color/negro</item>
+    <item name="android:colorAccent">#FC3A2D</item>
+  </style>
+</resources>

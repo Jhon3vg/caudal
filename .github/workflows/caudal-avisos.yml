@@ -1,0 +1,34 @@
+# Compila y prueba Caudal Avisos (carpeta android/) en un Android 10 emulado. Usa una firma de usar y tirar: el instalador real se firma aparte.
+name: Probar Caudal Avisos
+on:
+  push:
+    paths: ['android/**', '.github/workflows/caudal-avisos.yml']
+permissions:
+  contents: read
+jobs:
+  probar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q aapt apksigner zipalign dalvik-exchange android-sdk-platform-23 openjdk-8-jdk-headless > /dev/null
+          keytool -genkeypair -keystore /tmp/p.jks -alias p -keyalg RSA -keysize 2048 -dname CN=prueba -storepass prueba123
+          # solo para la prueba: el servidor de mentira no tiene https
+          sed -i 's/usesCleartextTraffic="false"/usesCleartextTraffic="true"/' android/AndroidManifest.xml
+          LLAVERO=/tmp/p.jks CLAVE=prueba123 PATH=/usr/bin:$PATH android/compilar.sh avisos.apk
+      - name: Permitir el emulador
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          script: bash android/pruebas/emulador.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: capturas
