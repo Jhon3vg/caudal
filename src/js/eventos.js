@@ -26,7 +26,7 @@ function go(v, sec){
   if (v === 'ajustes') { ui.setSec = sec || null; ui.setQ = '';
     if (from !== 'ajustes') { ui.ajFrom = from; navPush('aj'); if (sec) navPush('sec'); } else navTo(Math.min(NAVH.depth, sec ? 2 : 1)); }
   else if (from === 'ajustes') navTo(0);
-  if (v === 'cuentas') ui.cta = '';
+  if (v === 'cuentas') ui.cta = ui.ctd = '';
   ui.view = v; ui.resetArm = false; render(); window.scrollTo({ top:0 });
 }
 /* ---------- volver con el gesto del celular ----------

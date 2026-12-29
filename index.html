@@ -988,7 +988,7 @@ html.pinon,html.pinon body{overflow:hidden}
 
 /* ---------- 9. Computador: barra lateral, tableros y formularios en panel ---------- */
 @media (min-width:860px){
-  .app{max-width:none;padding:0 32px 56px 272px}
+  .app{max-width:none;padding:0 32px 24px 272px}
   .nav-in{grid-template-columns:none;padding:0}
   .nav-in>button[data-v] span{font-size:13.5px;opacity:1}
   .bname{display:inline;margin:0 8px}
@@ -1076,10 +1076,12 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-f.libre{height:auto}
   .tb-f.tarjetas{grid-template-columns:repeat(auto-fit,minmax(400px,1fr))}
   /* una tarjeta manda el alto y la lista de al lado se acomoda a ella, con Ver más */
-  .tb-f.movs.n1{--h:640px}
-  .tb-f.dias,.tb-f.movs.n2:not(.abierta){height:auto}
-  .tb-f.movs.n2{min-height:560px}
-  .tb-f.movs.n2:not(.abierta)>#movs{height:0;min-height:100%}
+  .tb-f.dias{height:auto}
+  /* Inicio y Análisis › Movimientos: hasta el borde de la ventana (tbAlto); en la tabla solo se mueve la lista */
+  .tb-f>.card.xwide{height:var(--h)}
+  .xwide #xtable{flex:1;min-height:0;display:flex;flex-direction:column}
+  .xwide #xtable>*{flex:none}
+  .xwide #xtable>.xscroll{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain}
   /* lo que no cabe queda tras "Ver más" (tbAjustar); al abrirla la fila crece y sus tarjetas siguen parejas */
   .tb-no{display:none!important}
   .tb-mas{position:absolute;left:22px;right:22px;bottom:16px;height:36px;border-radius:999px;background:var(--surface-2);font-size:12.5px;font-weight:500}
@@ -1184,18 +1186,25 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-col{display:flex;flex-direction:column;gap:14px}
   .tb-par .xt td,.tb-par .xt th{padding-inline:6px}
   /* Cuentas: la pila de carpetas en grises y, al lado, la abierta con sus movimientos */
-  .tb-cc{display:grid;grid-template-columns:minmax(290px,4fr) minmax(0,8fr);gap:20px;align-items:start}
-  .tb-pila{display:flex;flex-direction:column}
-  .tb-cta{--neg:var(--rojo-c);--c:color-mix(in srgb,var(--gray2) calc(var(--i)*100%),var(--gray));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;width:100%;padding:32px 20px 38px;color:var(--ink);transition:transform .18s}
+  .tb-cc{display:flex;gap:16px;align-items:flex-start}
+  .tb-pila{flex:none;display:flex;flex-direction:column;width:100%}
+  .tb-cc.abierta .tb-pila{width:max(310px,34%)}
+  .tb-cta{--neg:var(--rojo-c);--c:color-mix(in srgb,var(--gray2) calc(var(--i)*100%),var(--gray));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(130px,auto);gap:12px;align-items:baseline;width:100%;padding:32px 20px 38px;color:var(--ink);transition:transform .18s}
   .tb-cta+.tb-cta{margin-top:-20px}
   .tb-cta:last-child{padding-bottom:22px}
   .tb-cta:hover{transform:translateY(-4px)}
-  .tb-cta[aria-pressed="true"]{--c:var(--blanco);--neg:#C01D12;color:var(--on-c);transform:none}
+  .tb-cta>.ctam{font-size:12.5px;font-weight:400;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tb-cta>b{text-align:right}
+  .tb-cc.abierta .tb-cta{grid-template-columns:minmax(0,1fr) auto}
+  .tb-cc.abierta .ctam{display:none}
+  .tb-cta[aria-expanded="true"]{--c:var(--blanco);--neg:#C01D12;color:var(--on-c);transform:none}
   .tb-cta .ctan{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600}
-  .tb-cta>.num{font-size:19px;font-weight:600}
+  .tb-cta>b.num{font-size:19px;font-weight:600}
   .tb-cta .num.neg{color:var(--neg)}
   /* el detalle entra desde la derecha al cambiar de cuenta */
-  .tb-panel{position:sticky;top:84px;display:flex;flex-direction:column;gap:18px;padding:22px 24px;overflow:hidden}
+  .tb-panel:not([hidden]){position:sticky;top:84px;flex:1;display:flex;flex-direction:column;gap:16px;padding:36px 24px 20px;overflow:hidden}
+  .tb-panel{--out:#C01D12;--move:rgba(11,11,11,.68)}
+  .tb-panel .ico{color:#fff}
   .tb-panel.entra>*{animation:ctalado .3s cubic-bezier(.2,.8,.2,1)}
   @keyframes ctalado{from{opacity:0;transform:translateX(36px)}}
   .tb-acc{display:flex;gap:8px}
@@ -1236,9 +1245,11 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-f.n3,.tb-f.n4{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;grid-auto-rows:var(--h)}
   .tb-f.n3.libre,.tb-f.n4.libre{grid-auto-rows:auto}
   .tb-f.n3>:last-child{grid-column:1/-1}
-  .tb-f.uno-dos,.tb-f.movs{grid-template-columns:minmax(0,1fr)!important}
+  .tb-f.uno-dos{grid-template-columns:minmax(0,1fr)!important}
+  .tb-f.movs.n2{grid-template-columns:minmax(0,3fr) minmax(0,2fr);height:var(--h);grid-auto-rows:auto}
+  .tb-f.movs.n2 :is(.mt-h,.trow){grid-template-columns:62px minmax(0,1fr) 92px}
+  .tb-f.movs.n2 :is(.mt-h>span,.trow>.tc):nth-child(3){display:none}
   .tb-f.n2.dias,.tb-f.n2.tres-dos{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tb-f.movs.n2:not(.abierta)>#movs{height:560px;min-height:0}
   .tb-rs{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}
   .tb-k{gap:10px}
   .tb-k .tile{padding:28px 28px 12px 14px}
@@ -1250,7 +1261,7 @@ html.pinon,html.pinon body{overflow:hidden}
 @media (min-width:1700px){.tb .cdatos{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* computador mediano o con zoom: barra lateral solo con íconos para dejarle el ancho al contenido */
 @media (min-width:860px) and (max-width:1199px){
-  .app{padding:0 24px 48px 100px}
+  .app{padding:0 24px 24px 100px}
   .top::before{inset:0 -24px}
   .top .brand{left:22px}
   .top .brand .bname{display:none}
@@ -1319,7 +1330,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229172851';
+const BUILD = '20261229184521';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -4937,7 +4948,7 @@ document.addEventListener('click', e => {
   if (d.xmtype) { ui.xmType = d.xmtype; return render(); }
   if (d.xcell) { const [k, i] = d.xcell.split('|'); return xCellSheet(k, i); }
   if (d.xsort) { if (ui.xf.sort === d.xsort) ui.xf.dir *= -1; else { ui.xf.sort = d.xsort; ui.xf.dir = d.xsort === 'note' || d.xsort === 'cat' || d.xsort === 'acc' ? 1 : -1; } return xRedraw(); }
-  if (d.xmore !== undefined) { ui.xf.limit += 150; return xRedraw(); }
+  if (d.xmore !== undefined) { const y = ($('.xlistwrap') || {}).scrollTop; ui.xf.limit += 150; xRedraw(); if (y) $('.xlistwrap').scrollTop = y; return; }
   if (d.xreset !== undefined) { ui.xf = xDefaults(); return render(); }
   if (d.xcsv !== undefined) return xCsv();
 });
@@ -9257,29 +9268,41 @@ function quedaCard(){
 }
 const tbCifra = (n, v, sub, cls) => '<div><span>' + n + '</span><b class="num' + (cls ? ' ' + cls : '') + '">' + v + '</b><small>' + sub + '</small></div>';
 
-/* ----- Cuentas: los totales, la pila de carpetas y al lado, siempre a la vista, la que está abierta ----- */
+/* ----- Cuentas: los totales y la pila de carpetas. Al entrar todas están guardadas y la pila va a lo ancho; al tocar una, la pila
+   se recoge a la izquierda y la cuenta se abre al lado, en su mismo color ----- */
 function tbCuentas(){
   const r = cuentasReparto(), aparte = r.apartado + Math.max(0, r.debe);
   return tbCab('Cuentas', '', (aiOn() ? '<button type="button" class="pill" data-foto>Cuadrar con captura</button>' : '') + (ajenaTotales().suya ? '<button type="button" class="pill" data-acomodar="">Acomodar la plata</button>' : '') + '<button type="button" class="pill" aria-pressed="true" data-newacc>+ Nueva cuenta</button>') +
     tbTiles([tbTile('rojo', 'En tus cuentas', signo(r.total), aparte > 0 ? money(aparte) + ' ' + [r.apartado ? 'apartado' : '', r.debe > 0 ? 'por pagar' : ''].filter(Boolean).join(' y ') : plural(r.tops.length, 'cuenta activa', 'cuentas activas'), 'data-ctasver="total"'),
       tbTile('blanco', 'Disponible tuyo', signo(r.disp), r.disp === r.total ? 'todo es tuyo' : 'lo que puedes usar', 'data-ctasver="disp"'), tbTile('gris', 'De otras personas', money(r.otros), r.otros ? 'está en tus cuentas' : 'no guardas plata de nadie', 'data-persver="cuentas"')]) +
-    (r.tops.length ? '<div class="tb-cc"><div class="tb-pila">' + r.tops.map((a, i) => { const x = tuyoYAjeno(r.b, r.aj, a, true);
-        return '<button type="button" class="folder tb-cta" style="--i:' + i % 2 + '" data-ctalado="' + esc(a.id) + '" aria-pressed="' + (a.id === ctaVista(r)) + '"><span class="ctan" title="' + esc(a.name) + '">' + esc(a.name) + '</span><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b></button>'; }).join('') + '</div><section class="card tb-panel" id="ctapanel">' + ctaPanel(ctaVista(r), r) + '</section></div>'
+    (r.tops.length ? '<div class="tb-cc' + (ctaVista(r) ? ' abierta' : '') + '"><div class="tb-pila">' + r.tops.map((a, i) => { const x = tuyoYAjeno(r.b, r.aj, a, true);
+        return '<button type="button" class="folder tb-cta" style="--i:' + i % 2 + '" data-ctalado="' + esc(a.id) + '" aria-expanded="' + (a.id === ctaVista(r)) + '"><span class="ctan" title="' + esc(a.name) + '">' + esc(a.name) + '</span><small class="ctam num">' + (mv => mv ? 'Este periodo ' + money(mv, true) : 'Sin movimiento este periodo')(mvCuenta([a.id].concat(subsDe(a.id).map(s => s.id)), period(0))) + '</small><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b></button>'; }).join('') + '</div><section class="folder front c-blanco tb-panel" id="ctapanel"' + (ctaVista(r) ? '>' + ctaPanel(ctaVista(r), r) : ' hidden>') + '</section></div>'
       : '<section class="card"><p class="insight">Aún no tienes cuentas. Agrega dónde guardas tu plata: efectivo, Nequi, tu banco…</p></section>') +
     tbFila([cardSummary()], 'tarjetas libre');
 }
-/* la cuenta abierta: la última que se tocó o, al comenzar, la primera */
-const ctaVista = r => r.tops.some(a => a.id === ui.ctd) ? ui.ctd : r.tops[0].id;
-/* el detalle de la elegida, en una tarjeta normal al lado de la pila. No repite el saldo, que ya está en su carpeta (en el celular se abre en su sitio, cuentaCarpeta) */
+/* la cuenta abierta; '' si están todas guardadas (go la limpia al entrar) */
+const ctaVista = r => r.tops.some(a => a.id === ui.ctd) ? ui.ctd : '';
+/* el detalle de la abierta, en una carpeta blanca como ella. No repite el saldo, que ya está en su carpeta (en el celular se abre en su sitio, cuentaCarpeta) */
 function ctaPanel(id, r){
   const a = accById(id), ids = [id].concat(subsDe(id).map(s => s.id)), x = tuyoYAjeno(r.b, r.aj, a, true), ult = S.transactions.filter(t => (ids.includes(t.accountId) || ids.includes(t.toAccountId)) && !hiddenTx(t)).slice(0, Math.max(6, Math.min(12, r.tops.length)));
   return '<div class="card-h"><h2>' + esc(a.name) + '</h2><span class="tb-acc"><button type="button" class="pill" data-accsheet="' + esc(id) + '">Cuadrar con el banco</button><button type="button" class="pill" data-accedit="' + esc(id) + '">Editar</button></span></div>' +
     '<div class="tb-det">' + cuentaDetalle(a, x, { b:r.b, aj:r.aj, p:period(0) }) + '</div>' +
     '<div class="tb-ult" data-tono="movs"><div class="card-h"><h3>Últimos movimientos</h3>' + (ult.length ? '<button type="button" class="pill" data-cqlist="' + esc(id) + '">Ver todos</button>' : '') + '</div>' + (ult.length ? '<div>' + ult.map(txRow).join('') + '</div>' : '<p class="insight">Aún no tiene movimientos.</p>') + '</div>';
 }
+/* tocar una la abre; tocar la abierta la guarda */
 document.addEventListener('click', e => { const b = e.target.closest('[data-ctalado]'), el = b && $('#ctapanel'); if (!el) return;
-  ui.ctd = b.dataset.ctalado; for (const c of document.querySelectorAll('[data-ctalado]')) c.setAttribute('aria-pressed', c === b);
-  el.innerHTML = ctaPanel(ui.ctd, cuentasReparto()); el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra'); });
+  const pila = b.parentNode, antes = pila.offsetWidth;
+  ui.ctd = b.dataset.ctalado === ui.ctd ? '' : b.dataset.ctalado; for (const c of document.querySelectorAll('[data-ctalado]')) c.setAttribute('aria-expanded', c.dataset.ctalado === ui.ctd);
+  el.parentNode.classList.toggle('abierta', !!ui.ctd); el.hidden = !ui.ctd; el.classList.remove('entra'); el.innerHTML = ui.ctd ? ctaPanel(ui.ctd, cuentasReparto()) : '';
+  ctaCabe(); el.classList.add('entra');
+  /* la pila se recoge o se extiende; se anima después de medir, ya con su ancho final */
+  if (pila.offsetWidth !== antes && !matchMedia('(prefers-reduced-motion:reduce)').matches) pila.animate([{ width:antes + 'px' }, { width:pila.offsetWidth + 'px' }], { duration:260, easing:'cubic-bezier(.2,.8,.2,1)' }); });
+/* solo los últimos movimientos que caben en la ventana o al lado de la pila (mínimo 2); el resto está en Ver todos */
+function ctaCabe(){
+  const el = $('#ctapanel'); if (!el || el.hidden) return; const l = [...el.querySelectorAll('.tb-ult>div:last-child>*')]; l.forEach(x => { x.hidden = false; });
+  const lim = Math.max(window.innerHeight - TB_PIE, document.querySelector('.tb-pila').getBoundingClientRect().bottom + window.scrollY) - parseFloat(getComputedStyle(el).paddingBottom);
+  l.forEach((x, i) => { x.hidden = i > 1 && x.getBoundingClientRect().bottom + window.scrollY > lim; });
+}
 
 /* ----- Personas: los totales y lo pendiente con cada quien ----- */
 function tbPersonas(){
@@ -9335,8 +9358,16 @@ function tbCorta(el, lim){
   }
   return n;
 }
+/* Inicio y Análisis › Movimientos miden justo la ventana: la página no se mueve (pedido de Yeferson, 29 dic). Si la ventana es muy
+   baja o hay muchos avisos, la fila guarda un alto mínimo y ahí sí se baja */
+const TB_PIE = 24;
+function tbAlto(){
+  const f = document.querySelector('#main .tb-f.movs,#main .xwide'); if (!f) return;
+  f.style.setProperty('--h', Math.max(f.matches('.movs') ? (window.innerWidth < 1100 ? 340 : 290) : 420, Math.floor(window.innerHeight - TB_PIE - f.getBoundingClientRect().top - window.scrollY)) + 'px');
+}
 function tbAjustar(){
   if (!isDesk() || !TABLERO[ui.view]) return;
+  tbAlto(); ctaCabe();
   grAjustar();
   document.querySelectorAll('.tb-no').forEach(e => e.classList.remove('tb-no')); document.querySelectorAll('.tb-mas').forEach(e => { e.parentNode.style.minHeight = ''; e.remove(); });
   document.querySelectorAll(TB_FILAS).forEach((f, i) => {
@@ -9795,7 +9826,7 @@ function go(v, sec){
   if (v === 'ajustes') { ui.setSec = sec || null; ui.setQ = '';
     if (from !== 'ajustes') { ui.ajFrom = from; navPush('aj'); if (sec) navPush('sec'); } else navTo(Math.min(NAVH.depth, sec ? 2 : 1)); }
   else if (from === 'ajustes') navTo(0);
-  if (v === 'cuentas') ui.cta = '';
+  if (v === 'cuentas') ui.cta = ui.ctd = '';
   ui.view = v; ui.resetArm = false; render(); window.scrollTo({ top:0 });
 }
 /* ---------- volver con el gesto del celular ----------

@@ -970,7 +970,7 @@ html.pinon,html.pinon body{overflow:hidden}
 
 /* ---------- 9. Computador: barra lateral, tableros y formularios en panel ---------- */
 @media (min-width:860px){
-  .app{max-width:none;padding:0 32px 56px 272px}
+  .app{max-width:none;padding:0 32px 24px 272px}
   .nav-in{grid-template-columns:none;padding:0}
   .nav-in>button[data-v] span{font-size:13.5px;opacity:1}
   .bname{display:inline;margin:0 8px}
@@ -1058,10 +1058,12 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-f.libre{height:auto}
   .tb-f.tarjetas{grid-template-columns:repeat(auto-fit,minmax(400px,1fr))}
   /* una tarjeta manda el alto y la lista de al lado se acomoda a ella, con Ver más */
-  .tb-f.movs.n1{--h:640px}
-  .tb-f.dias,.tb-f.movs.n2:not(.abierta){height:auto}
-  .tb-f.movs.n2{min-height:560px}
-  .tb-f.movs.n2:not(.abierta)>#movs{height:0;min-height:100%}
+  .tb-f.dias{height:auto}
+  /* Inicio y Análisis › Movimientos: hasta el borde de la ventana (tbAlto); en la tabla solo se mueve la lista */
+  .tb-f>.card.xwide{height:var(--h)}
+  .xwide #xtable{flex:1;min-height:0;display:flex;flex-direction:column}
+  .xwide #xtable>*{flex:none}
+  .xwide #xtable>.xscroll{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain}
   /* lo que no cabe queda tras "Ver más" (tbAjustar); al abrirla la fila crece y sus tarjetas siguen parejas */
   .tb-no{display:none!important}
   .tb-mas{position:absolute;left:22px;right:22px;bottom:16px;height:36px;border-radius:999px;background:var(--surface-2);font-size:12.5px;font-weight:500}
@@ -1166,18 +1168,25 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-col{display:flex;flex-direction:column;gap:14px}
   .tb-par .xt td,.tb-par .xt th{padding-inline:6px}
   /* Cuentas: la pila de carpetas en grises y, al lado, la abierta con sus movimientos */
-  .tb-cc{display:grid;grid-template-columns:minmax(290px,4fr) minmax(0,8fr);gap:20px;align-items:start}
-  .tb-pila{display:flex;flex-direction:column}
-  .tb-cta{--neg:var(--rojo-c);--c:color-mix(in srgb,var(--gray2) calc(var(--i)*100%),var(--gray));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;width:100%;padding:32px 20px 38px;color:var(--ink);transition:transform .18s}
+  .tb-cc{display:flex;gap:16px;align-items:flex-start}
+  .tb-pila{flex:none;display:flex;flex-direction:column;width:100%}
+  .tb-cc.abierta .tb-pila{width:max(310px,34%)}
+  .tb-cta{--neg:var(--rojo-c);--c:color-mix(in srgb,var(--gray2) calc(var(--i)*100%),var(--gray));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(130px,auto);gap:12px;align-items:baseline;width:100%;padding:32px 20px 38px;color:var(--ink);transition:transform .18s}
   .tb-cta+.tb-cta{margin-top:-20px}
   .tb-cta:last-child{padding-bottom:22px}
   .tb-cta:hover{transform:translateY(-4px)}
-  .tb-cta[aria-pressed="true"]{--c:var(--blanco);--neg:#C01D12;color:var(--on-c);transform:none}
+  .tb-cta>.ctam{font-size:12.5px;font-weight:400;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tb-cta>b{text-align:right}
+  .tb-cc.abierta .tb-cta{grid-template-columns:minmax(0,1fr) auto}
+  .tb-cc.abierta .ctam{display:none}
+  .tb-cta[aria-expanded="true"]{--c:var(--blanco);--neg:#C01D12;color:var(--on-c);transform:none}
   .tb-cta .ctan{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600}
-  .tb-cta>.num{font-size:19px;font-weight:600}
+  .tb-cta>b.num{font-size:19px;font-weight:600}
   .tb-cta .num.neg{color:var(--neg)}
   /* el detalle entra desde la derecha al cambiar de cuenta */
-  .tb-panel{position:sticky;top:84px;display:flex;flex-direction:column;gap:18px;padding:22px 24px;overflow:hidden}
+  .tb-panel:not([hidden]){position:sticky;top:84px;flex:1;display:flex;flex-direction:column;gap:16px;padding:36px 24px 20px;overflow:hidden}
+  .tb-panel{--out:#C01D12;--move:rgba(11,11,11,.68)}
+  .tb-panel .ico{color:#fff}
   .tb-panel.entra>*{animation:ctalado .3s cubic-bezier(.2,.8,.2,1)}
   @keyframes ctalado{from{opacity:0;transform:translateX(36px)}}
   .tb-acc{display:flex;gap:8px}
@@ -1218,9 +1227,11 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-f.n3,.tb-f.n4{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;grid-auto-rows:var(--h)}
   .tb-f.n3.libre,.tb-f.n4.libre{grid-auto-rows:auto}
   .tb-f.n3>:last-child{grid-column:1/-1}
-  .tb-f.uno-dos,.tb-f.movs{grid-template-columns:minmax(0,1fr)!important}
+  .tb-f.uno-dos{grid-template-columns:minmax(0,1fr)!important}
+  .tb-f.movs.n2{grid-template-columns:minmax(0,3fr) minmax(0,2fr);height:var(--h);grid-auto-rows:auto}
+  .tb-f.movs.n2 :is(.mt-h,.trow){grid-template-columns:62px minmax(0,1fr) 92px}
+  .tb-f.movs.n2 :is(.mt-h>span,.trow>.tc):nth-child(3){display:none}
   .tb-f.n2.dias,.tb-f.n2.tres-dos{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tb-f.movs.n2:not(.abierta)>#movs{height:560px;min-height:0}
   .tb-rs{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}
   .tb-k{gap:10px}
   .tb-k .tile{padding:28px 28px 12px 14px}
@@ -1232,7 +1243,7 @@ html.pinon,html.pinon body{overflow:hidden}
 @media (min-width:1700px){.tb .cdatos{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* computador mediano o con zoom: barra lateral solo con íconos para dejarle el ancho al contenido */
 @media (min-width:860px) and (max-width:1199px){
-  .app{padding:0 24px 48px 100px}
+  .app{padding:0 24px 24px 100px}
   .top::before{inset:0 -24px}
   .top .brand{left:22px}
   .top .brand .bname{display:none}
