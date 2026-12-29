@@ -1,4 +1,4 @@
-/* Eventos del registro con IA, pagos programados, bandeja y chat; arranque de pagos y bandeja. */
+/* Eventos del registro con IA, ingresos programados, bandeja y chat; arranque de pagos y bandeja. */
 document.addEventListener('click', e => {
   const el = e.target.closest('button,[data-smart]'); if (!el) return;
   const d = el.dataset;
@@ -6,9 +6,7 @@ document.addEventListener('click', e => {
   if (d.inbox !== undefined) return openInbox();
   if (d.newrec !== undefined) return recForm(null);
   if (d.rec) return recForm((S.recurring || []).find(r => r.id === d.rec));
-  if (d.sug) { const s = SUG[+d.sug]; if (s) recForm({ ...s, id:null, active:true }); return; }
-  if (d.rt && RF) { RF.type = d.rt; RF.name = $('#r-name').value; RF.amount = leerPesos($('#r-amt').value); RF.day = +$('#r-day').value; RF.accountId = $('#r-acc').value; RF.categoryId = ''; closeSheetNow(); return recForm(RF); }
-  if (el.id === 'r-del' && RF) { S.recurring = (S.recurring || []).filter(r => r.id !== RF.id); save(); closeSheet(); render(); return toast('Pago programado eliminado'); }
+  if (el.id === 'r-del' && RF) { S.recurring = (S.recurring || []).filter(r => r.id !== RF.id); save(); closeSheet(); render(); return toast('Ingreso programado eliminado'); }
   if (d.fq && F) { const q = FQ[+d.fq]; if (!q) return; syncForm(); const c = cat(q.categoryId); F.note = q.note; F.accountId = q.accountId; F.parent = c ? (c.parentId || c.id) : null; F.sub = c && c.parentId ? c.id : null; if (F.type === 'transferencia') F.toAccountId = q.toAccountId; drawForm(); setTimeout(() => { const i = $('#f-amt'); if (i) { i.focus(); try { i.select(); } catch (_) {} } }, 60); return; }
   if (el.id === 'go-smart') { closeSheetNow(); return smartOpen('texto'); }
   if (!SM) return;
@@ -48,7 +46,9 @@ document.addEventListener('submit', e => {
 }, true);
 
 completarEstado(S);
-runRecurring();
 /* después de cargar todos los módulos (deudas.js va más abajo); un error aquí nunca debe impedir que abra la app */
 setTimeout(() => { try { if (deudaNotasViejas()) { save(); render(); } } catch (_) {} }, 0);
+/* lo que se registra solo: también después de cargar todo. Antes corría aquí de una vez y, el día en que un pago programado vencía,
+   guardar fallaba y la app no abría (hallado el 29 dic) */
+setTimeout(() => { try { runRecurring(); render(); } catch (_) {} }, 0);
 setTimeout(intake, 0); /* después de cargar todos los módulos: guardar usa funciones de recibos.js */

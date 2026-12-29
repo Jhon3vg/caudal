@@ -33,12 +33,12 @@ function askVentana(){
 function chatSystem(){
   return 'Eres el asistente financiero personal de ' + (userName() || 'esta persona') + ', en Bogotá. Conversas con él sobre su plata: respondes, recomiendas y le ayudas a decidir. Español de Colombia, directo y cálido, sin la raya larga. Cifras como $1.234.567.\n' +
     'Reglas: usa solo los datos de abajo. Las sumas y promedios ya están calculados: úsalos, y al decir un promedio, una proyección o un valor por día redondéalo al mil más cercano; saldos y movimientos van exactos. Si algo no se puede saber con estos datos, dilo. Sé breve: máximo 4 frases o una lista corta, salvo que pida detalle. ' +
-    'Cuando ayude, compara con periodos anteriores, con el plan o con sus metas, y termina con una recomendación concreta. Si te pide decidir algo (comprar, mover plata, cambiar el plan), di qué harías tú y por qué, con números. Puedes usar **negrita** y viñetas con "- ".\n' +
+    'Cuando ayude, compara con periodos anteriores, con el plan, y termina con una recomendación concreta. Si te pide decidir algo (comprar, mover plata, cambiar el plan), di qué harías tú y por qué, con números. Puedes usar **negrita** y viñetas con "- ".\n' +
     'Informe: si la respuesta tiene cifras para comparar (categorías, periodos, cuentas, plan contra real), agrega al final UN bloque y nada después:\n' +
     '```informe\n{"titulo":"Gasto por categoría","series":["Este periodo","Anterior"],"filas":[{"n":"Comida","v":350000,"v2":280000}],"total":true}\n```\n' +
     'o, para pocas cifras clave sin comparar: ```informe\n{"titulo":"Tu periodo","cifras":[{"n":"Gastado","v":1200000},{"n":"Disponible","v":800000}]}\n```\n' +
     'Valores en pesos enteros, máximo 8 filas de mayor a menor; "series" y "v2" solo si comparas dos cosas; "total" solo si sumar tiene sentido. Con informe, el texto no repite las cifras: da la conclusión y la recomendación. Sin cifras que mostrar, no lo agregues.\n' +
-    APR_CHAT + perfilBlock() + metasBlock() + '\n' + askContext();
+    APR_CHAT + perfilBlock() + '\n' + askContext();
 }
 
 /* separa el texto del bloque de informe que manda la IA; si el bloque viene dañado, se ignora */

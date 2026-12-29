@@ -24,14 +24,8 @@ function tbInicio(p){
     tbTiles([tbTile('rojo', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'), tbTile('blanco', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'),
       tbTile(m.queda < 0 ? 'falta' : 'gris', m.queda < 0 ? (m.inc ? 'Gastaste de más' : 'Gastado sin ingresos') : m.actual ? 'Te queda' : 'Te quedó', money(Math.abs(m.queda)), m.actual ? 'día ' + (m.ti + 1) + ' de ' + m.N : 'periodo cerrado', 'data-mesver="queda"')]) +
     tbFila([pasosCard()], 'libre') + tbFila([semanalCard()], 'libre') + tbFila([inboxCard(), pendingCard(), movesCard()], 'libre') + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges()) +
-    tbFila([movsDesk(p, S.transactions.filter(t => inP(t, p) && !hiddenTx(t))), tbPorPagar()], 'dos-uno movs');
+    tbFila([movsDesk(p, S.transactions.filter(t => inP(t, p) && !hiddenTx(t))), pagosAviso(true)], 'dos-uno movs');
 }
-/* los recibos completos (en el celular están tras Ver todos) y los próximos pagos fijos */
-function tbPorPagar(){
-  const l = billList(), h = (l.length ? '<div>' + l.filter(x => !billDone(x.b, x.c)).concat(l.filter(x => billDone(x.b, x.c))).map(x => billRow(x.b, x.c)).join('') + '</div>' : ''), u = upcomingCard();
-  return !l.length ? u : '<section class="card" data-tono="avisos"><div class="card-h"><h2>Servicios</h2><button type="button" class="pill" data-billall>Ver todos</button></div>' + h + (u ? '<div class="tb-js">' + u + '</div>' : '') + '</section>';
-}
-
 /* ----- Análisis: Periodo lleva lo del celular en su orden; lo que compara varios meses va en Últimos 12 meses ----- */
 const TB_AN = { periodo:['Periodo', tbPeriodo], historia:['Últimos 12 meses', tbHistoria], movs:['Movimientos', () => tbFila([xExplorer()], 'libre')] };
 const tbVista = () => TB_AN[ui.anv] ? ui.anv : 'periodo';
@@ -126,18 +120,17 @@ function tbPersonas(){
     grupo('Sin pendientes', plural(paz.length, 'persona', 'personas'), paz, l.length ? 'Cuando quedes al día con alguien, lo ves aquí.' : 'Aquí ves a las personas con las que ya estás al día.') + '</div></div>';
 }
 
-/* ----- Plan: el resumen en cuatro cifras, el reparto, los rubros a lo ancho, lo que quedó por fuera y las metas ----- */
+/* ----- Plan: el resumen en cuatro cifras, el reparto, los rubros a lo ancho, los pagos fijos y lo que quedó por fuera ----- */
 function tbPlan(p){
-  if (ui.plv === 'fijos') return tbCab('Plan', 'Lo que se repite cada mes') + planTabs() + tbFila([fijosCard(p)], 'libre') + tbFila([billsAdminCard(), recCard()], 'libre');
-  const pl = planFor(p); if (!pl) return tbCab('Plan', 'Lo que planeas contra lo que pasa') + planTabs() + tbFila([planVacio(), metasCard()], 'libre') + tbFila(limitesCards(), 'libre');
+  const pl = planFor(p); if (!pl) return tbCab('Plan', 'Tu presupuesto y tus pagos fijos') + tbFila([presupuestoCard(), pagosCard(p)], 'libre') + tbFila([planVacio()], 'libre');
   const R = planReal(pl, p), hoy = iso(new Date()), cur = hoy >= p.s && hoy <= p.e, left = planQueda(pl, p, R), libre = pl.income - planTotal(pl);
   const clase = (k, col, its) => { if (!its.length) return ''; const n = its.length, c = n < 4 ? n : n % 3 === 1 ? 2 : 3;
     return '<section class="card"><div class="card-h"><h2><i class="tb-cls" style="background:' + col + '"></i>' + k + '</h2><span class="aside num">' + money(its.reduce((a, i) => a + (R.r[i.id] || 0), 0)) + ' de ' + money(its.reduce((a, i) => a + itemBudget(pl, i, p), 0)) + '</span></div><div class="tb-rs" style="--n:' + c + '">' + its.map(i => tbRubro(rubroEstado(pl, i, p, R), (isGastoItem(i) ? 'data-pbud="' : 'data-pitem="') + esc(i.id) + '"')).join('') + '</div></section>'; };
-  return tbCab('Plan', 'Lo que planeaste contra lo que pasó', (cur ? '<button type="button" class="pill" data-preac>Reacomodar</button>' : '') + '<button type="button" class="pill" data-padd>+ Rubro</button><button type="button" class="pill" aria-pressed="true" data-pedit>Editar plan</button>') + planTabs() +
+  return tbCab('Plan', 'Lo que planeaste contra lo que pasó', (cur ? '<button type="button" class="pill" data-preac>Reacomodar</button>' : '') + '<button type="button" class="pill" data-padd>+ Rubro</button><button type="button" class="pill" aria-pressed="true" data-pedit>Editar plan</button>') +
     tbTiles([tbTile(left < 0 ? 'falta' : 'gris', cur ? 'Te queda por gastar' : 'Quedó sin gastar', signo(left), cur ? 'día ' + (todayIdx(p) + 1) + ' de ' + daysIn(p) : 'periodo cerrado'), tbTile('blanco', 'Ha entrado', money(R.inc), pl.income ? pctDe(R.inc, pl.income) + '% de lo planeado' : ''),
       tbTile('humo', 'Ingreso del plan', money(pl.income), 'cada mes'), tbTile(libre < 0 ? 'falta' : 'humo', libre < 0 ? 'Asignas de más' : 'Sin asignar', money(Math.abs(libre)), libre ? (libre < 0 ? 'supera tu ingreso' : 'aún sin destino') : 'todo tiene destino')]) +
     tbFila([repartirCard(pl, p, R, cur), planMezcla(pl, R)], 'libre') + CLS.map(([k, col]) => clase(k, col, pl.items.filter(i => i.cls === k))).join('') + clase('Otros', PAL.queda, pl.items.filter(i => !CLS.some(c => c[0] === i.cls))) +
-    tbFila([excCard(pl, p, R), planFuera(R), metasCard()], 'libre');
+    tbFila([pagosCard(p), excCard(pl, p, R) + planFuera(R)], 'libre');
 }
 
 /* ----- Asistente: la conversación a la izquierda y, al lado, lo de hoy siempre a la vista ----- */
@@ -164,7 +157,7 @@ ui.tbv = ui.tbv || {}; /* fila abierta → la tarjeta donde se tocó, que lleva 
 function tbCorta(el, lim){
   const l = [...el.children].map(e => ({ e, r:e.getBoundingClientRect() })).filter(x => x.r.height && !x.e.matches('.chart,.legend,.card-h')), fuera = l.filter(x => x.r.bottom > lim); let n = 0;
   for (const { e, r } of fuera) {
-    if (r.top < lim - 40 && e.matches('div:not([class]),section,.field,.cats,.prows,.tb-js,#mtbody')) { const k = tbCorta(e, lim); n += k; if (k && [...e.children].some(x => !x.matches('.tb-no,.card-h,.label'))) continue; n -= k; }
+    if (r.top < lim - 40 && e.matches('div:not([class]),section,.field,.cats,.prows,#mtbody')) { const k = tbCorta(e, lim); n += k; if (k && [...e.children].some(x => !x.matches('.tb-no,.card-h,.label'))) continue; n -= k; }
     e.classList.add('tb-no'); n += e.querySelectorAll('.catrow,.prow,.row,.bill').length || 1;
   }
   return n;

@@ -88,7 +88,7 @@ function makeDemo(){
   if (save1) s.transactions.push({id:uid(), type:'ajuste', amount:2500000, date:iso(new Date(today.getTime() - 150*864e5)), ts:0, accountId:save1, note:'Saldo inicial'});
   const bill = (n, due, lead, est) => { const c = byName(n); if (c) (s.bills = s.bills || []).push({ id:uid(), name:n, categoryId:c.id, accountId:bank, dueDay:due, lead, estimate:est, cycles:{}, active:true }); };
   bill('Luz', 20, 2, 98000); bill('Agua', 16, 3, 64000); bill('Internet', 5, 2, 50000); bill('Gas', 22, 2, 23000);
-  const sp = byName('Suscripciones'); if (sp) s.recurring = [{ id:uid(), name:'Spotify', amount:16900, day:14, categoryId:sp.id, accountId:bank, type:'gasto', active:true, next:(() => { const x = new Date(); const d = new Date(x.getFullYear(), x.getMonth(), 14); if (d < x) d.setMonth(d.getMonth() + 1); return iso(d); })() }];
+  const sp = byName('Suscripciones'); if (sp) s.bills.push({ id:uid(), name:'Spotify', categoryId:sp.id, accountId:bank, dueDay:14, lead:0, estimate:16900, cycles:{}, active:true, auto:true, desde:(() => { const x = new Date(); const d = new Date(x.getFullYear(), x.getMonth(), 14); if (d < x) d.setMonth(d.getMonth() + 1); return iso(d); })() });
   sortTx(s);
   return s;
 }

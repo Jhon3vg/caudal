@@ -26,9 +26,9 @@ function go(v, sec){
   if (v === 'ajustes') { ui.setSec = sec || null; ui.setQ = '';
     if (from !== 'ajustes') { ui.ajFrom = from; navPush('aj'); if (sec) navPush('sec'); } else navTo(Math.min(NAVH.depth, sec ? 2 : 1)); }
   else if (from === 'ajustes') navTo(0);
-  if (v === 'plan') ui.plv = sec === 'fijos' ? 'fijos' : 'plan';
   if (v === 'cuentas') ui.cta = ui.ctd = ''; if (v === 'personas') ui.pvt = '';
   ui.view = v; render(); window.scrollTo({ top:0 });
+  if (v === 'plan' && sec === 'fijos') { const f = $('#pfijos'); if (f) f.scrollIntoView(); }
 }
 /* ---------- volver con el gesto del celular ----------
    Ajustes y sus secciones se apilan en el historial del navegador: el gesto de volver (o el botón atrás
@@ -135,7 +135,7 @@ function menuSheet(){
   const ir = (v, color, icono, nombre, que) => '<button type="button" class="folder franja c-' + color + '" data-menugo="' + v + '"><span class="fico">' + icono + '</span><span class="t"><b>' + nombre + '</b><span>' + que + '</span></span>' + CHEV + '</button>';
   openSheet('<div class="sheet-h"><b id="sheet-title">Más secciones</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="franjas">' +
     ir('asistente', 'rojo', ICO('<path d="M5 18.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5z"/>'), 'Asistente', 'Pregúntale por tu plata y te responde') +
-    ir('plan', 'gris', ICO('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'), 'Plan', 'Tus límites, recibos y pagos fijos') +
+    ir('plan', 'gris', ICO('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'), 'Plan', 'Tu presupuesto y tus pagos fijos') +
     ir('ajustes', 'blanco', ICO('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'), 'Ajustes', 'Cuentas, categorías, avisos, clave y respaldo') + '</div>');
 }
 document.addEventListener('click', e => {
