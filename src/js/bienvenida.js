@@ -84,7 +84,7 @@ function pasosLista(){
     { k:'gasto', t:'Registra tu primer gasto', s:'Toca Registrar o escribe en "Anota un gasto", por ejemplo: almuerzo 15 mil.', ok:S.transactions.some(t => t.type === 'gasto') },
     { k:'plan', t:'Ponle un límite a lo que gastas', s:'En Plan dices cuánto quieres gastar en cada cosa y Caudal te avisa si te pasas.', ok:(S.plans || []).length > 0 || Object.keys(S.budgets || {}).length > 0 },
     { k:'instalar', t:'Instala Caudal en tu celular', s:'Queda con su ícono, como cualquier app, y abre aunque no tengas internet.', ok:instalada },
-    { k:'avisos', t:'Activa los avisos', s:'Te recuerda registrar el día, los recibos por pagar y más.', ok:typeof Notification !== 'undefined' && Notification.permission === 'granted' }
+    { k:'avisos', t:'Activa los avisos', s:'Te recuerda registrar el día, los pagos fijos y más.', ok:typeof Notification !== 'undefined' && Notification.permission === 'granted' }
   ];
 }
 function pasosCard(){

@@ -4,7 +4,7 @@ const PUSH_PUB = 'BMPD71emMyCqep5i8yAxON8w_jm6lQxqmdwpDdZX4EIuladNF3TABE2ki8C-7M
    Además hay recordatorios propios con título, mensaje, hora y repetición. Todo vive en S.settings.avisos
    ({ tipos:{ k:{...} }, propios:[...] }), que se sincroniza, así es igual en el celular y en el computador. */
 const AV_KINDS = [
-  ['recibos', 'Recibos por pagar', { on:true, h:'09:00', antes:0 }],
+  ['recibos', 'Pagos fijos', { on:true, h:'09:00', antes:0 }],
   ['tarjeta', 'Pago de la tarjeta', { on:true, h:'09:00', antes:2 }],
   ['diario', 'Repaso del día', { on:true, h:'20:00', dias:[0, 1, 2, 3, 4, 5, 6], titulo:'Repaso del día', texto:'Mira lo que registraste hoy.' }],
   ['mover', 'Traslados y por confirmar', { on:true, h:'19:00' }],
@@ -76,9 +76,11 @@ function avItems(){
   const atK = (d, k) => { const [h, m] = hm(avCfg(k).h); return at(d, h, m); };
   const add = (kind, when, title, body) => { if (when.getTime() > now + 60000) out.push({ id:kind + '-' + iso(when) + '-' + avHash(title), at:when.toISOString(), kind, title, body }); };
   const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
-  if (avOn('recibos')) for (const b of (S.bills || []).filter(b => b.active !== false)) {
-    const c = billCycle(b); if (c.cy.paid) continue;
+  if (avOn('recibos')) for (const { b, c } of billList()) {
+    if (c.cy.paid) continue;
     const R = avCfg('recibos');
+    if (b.auto) { const n = Math.round((c.due - c.pay) / 864e5); /* se registra solo: un aviso, sin pedir nada */
+      add('recibos', atK(c.pay, 'recibos'), (n ? 'En ' + plural(n, 'día', 'días') : 'Hoy') + ' se paga ' + b.name, money(c.amount) + ' desde ' + accShort(b.accountId) + '. Se registra solo.'); continue; }
     if (R.antes) { const pre = new Date(c.pay); pre.setDate(pre.getDate() - R.antes); add('recibos', atK(pre, 'recibos'), 'En ' + plural(R.antes, 'día', 'días') + ' toca pagar ' + b.name, (c.amount ? 'Cerca de ' + aprox(c.amount) + '. ' : '') + 'Ve separando la plata.'); }
     add('recibos', atK(c.pay, 'recibos'), 'Hoy toca pagar ' + b.name, (c.amount ? 'Cerca de ' + aprox(c.amount) + '. ' : '') + 'Vence el ' + c.due.getDate() + ' de ' + MESL[c.due.getMonth()] + '.');
     if (iso(c.due) !== iso(c.pay)) add('recibos', atK(c.due, 'recibos'), 'Vence hoy: ' + b.name, 'Si ya lo pagaste, márcalo en Caudal.');

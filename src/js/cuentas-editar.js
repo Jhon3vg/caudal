@@ -10,7 +10,7 @@ const usoCuenta = id => S.transactions.filter(t => t.accountId === id || t.toAcc
 /* lo que impide borrar: movimientos, recibos, pagos fijos, el plan o una tarjeta que se paga desde ella */
 function cuentaEnUso(id){
   const n = usoCuenta(id); if (n) return plural(n, 'movimiento', 'movimientos');
-  if ((S.bills || []).some(b => b.accountId === id)) return 'un recibo';
+  if ((S.bills || []).some(b => b.accountId === id)) return 'un pago fijo';
   if ((S.recurring || []).some(r => r.accountId === id)) return 'un pago fijo';
   if ((S.plans || []).some(p => p.from === id || p.surplus === id || (p.items || []).some(i => i.acc === id))) return 'tu plan';
   if (S.accounts.some(a => a.card && a.card.pocket === id)) return 'una tarjeta que se paga desde ella';

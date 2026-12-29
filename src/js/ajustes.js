@@ -26,7 +26,7 @@ const SET_SECS = [
     s:() => sb ? (session ? session.user.email || 'Sesión iniciada' : 'Solo en este dispositivo') : nf.format(S.transactions.length) + ' movimientos' },
 ];
 /* lo que ahora vive en Plan (pedido de Yeferson, 29 dic): el buscador de Ajustes lleva allá */
-const SET_PLAN = [['Recibos y pagos fijos', 'fijos', 'recibos servicios luz agua gas internet vencimiento vence rendimiento pagos programados arriendo suscripciones nomina fijos'], ['Presupuesto y límites', 'plan', 'presupuesto limite meta ingresos plan rubros']];
+const SET_PLAN = [['Pagos fijos', 'fijos', 'recibos servicios luz agua gas internet vencimiento vence rendimiento pagos programados arriendo suscripciones nomina fijos'], ['Presupuesto', 'plan', 'presupuesto limite limites categoria plan rubros']];
 const setTono = id => (SET_SECS.find(x => x.id === id) || {}).tono || 'ajustes';
 const setSecs = () => SET_SECS.filter(x => !x.show || x.show());
 function setSecBody(id){
@@ -38,7 +38,7 @@ function setSecBody(id){
       (sm ? '<div class="set"><div class="t"><b>El sueldo llega a más tardar el</b><span>Mientras no llega, el periodo se planea hasta la víspera de ese día.</span></div><select id="paylast" aria-label="Día más tardío del sueldo">' + Array.from({ length:7 }, (_, i) => i + 25).map(d => '<option' + (d === (S.settings.payLast || PAY_LAST) ? ' selected' : '') + '>' + d + '</option>').join('') + '</select></div>' : '') +
       '</div></section>'; }
   if (id === 'cuentas') return cuentasAdminCard();
-  if (id === 'avisos') return sb && session ? pushCard() : '<section class="card"><div class="card-h"><h2>Avisos</h2></div><p class="insight">Entra a tu cuenta para recibir avisos en el celular: recibos por pagar, la tarjeta y el repaso del día.</p></section>';
+  if (id === 'avisos') return sb && session ? pushCard() : '<section class="card"><div class="card-h"><h2>Avisos</h2></div><p class="insight">Entra a tu cuenta para recibir avisos en el celular: pagos fijos, la tarjeta y el repaso del día.</p></section>';
   if (id === 'categorias') return catsAdminCard();
   if (id === 'asistente') return iaCard();
   if (id === 'atajos') return shortcutsCard();

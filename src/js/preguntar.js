@@ -46,7 +46,7 @@ function askContext(compact){
     for (const i of pl0.items) L.push('- ' + i.name + ' (' + i.cls + ', ' + (isGastoItem(i) ? 'gasto en ' + i.cats.map(id => (cat(id) || {}).name).join('/') : 'ahorro por transferencia a ' + accShort(i.acc)) + '): plan ' + COP(itemBudget(pl0, i, p0)) + ((i.every || 1) > 1 ? ' (se paga ' + everyTxt(i.every) + '; aparta ' + COP(i.amount) + ' al mes)' : '') + (isFijo(i) ? ' [pago fijo, se paga de una vez]' : '') + ', real ' + COP(R.r[i.id]) + ' (' + Math.round(R.r[i.id] / (i.amount || 1) * 100) + '%)');
     L.push('- Gastos fuera del plan: ' + COP(R.out) + (R.fromSaved ? '; pagado con ahorros: ' + COP(R.fromSaved) : ''));
   } else {
-    const b = Object.entries(S.budgets || {}).map(([id, v]) => ((cat(id) || {}).name || '') + ' ' + COP(v)).join('; ');
+    const b = Object.entries(S.budgets || {}).filter(([id]) => (cat(id) || {}).type === 'gasto').map(([id, v]) => ((cat(id) || {}).name || '') + ' ' + COP(v)).join('; ');
     if (b) L.push('\n## Presupuestos mensuales: ' + b);
   }
 
@@ -57,9 +57,9 @@ function askContext(compact){
 
   { const r = cuentasReparto(); L.push('- En la pantalla Cuentas: total ' + COP(r.total) + ', disponible suyo ' + COP(r.disp) + ', de otras personas ' + COP(r.otros) + (r.apartado ? ', apartado ' + COP(r.apartado) : '') + (r.debe ? ', por pagar o reponer ' + COP(r.debe) : '')); }
 
-  /* 5. recibos */
-  const bs = (S.bills || []).filter(b => b.active !== false);
-  if (bs.length) { L.push('\n## Recibos'); bs.forEach(b => { const c = billCycle(b); L.push('- ' + b.name + ': vence el día ' + b.dueDay + ', ' + (c.cy.paid ? 'pagado este mes' : 'pendiente') + ', valor ' + COP(c.amount)); }); }
+  /* 5. pagos fijos */
+  const bs = billList();
+  if (bs.length) { L.push('\n## Pagos fijos'); bs.forEach(({ b, c }) => { const u = billDone(b, c); L.push('- ' + b.name + ': ' + frecTxt(b).toLowerCase() + ', próximo el ' + iso(c.due) + (b.auto ? ' (se registra solo)' : '') + (u ? ', último pagado el ' + u.paidOn : '') + ', valor ' + COP(c.amount)); }); }
 
   /* 6. lo más repetido en notas (últimos 3 periodos) */
   const since = period(-2).s, notes = {};
