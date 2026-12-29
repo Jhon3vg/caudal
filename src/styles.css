@@ -92,6 +92,7 @@ input,select,textarea{font:inherit;color:inherit}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:14px 0 10px}
 .top::before{content:"";position:absolute;z-index:-1;left:-18px;right:-18px;bottom:0;top:calc(-1 * env(safe-area-inset-top,0px));background:var(--velo)}
 .brand{display:flex;align-items:center;gap:2px;min-width:0;font-weight:600;font-size:17px}
+.bname{margin-left:8px}
 @media (max-width:440px){.bname{display:none}}
 .mark{flex:none;width:40px;height:35px}
 .ptitle,.sidesync,.kbd-hint,.antabs{display:none}
@@ -532,10 +533,10 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .caro small span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .caro .delta{justify-self:end;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--muted)}
 .caro .cbar{grid-column:1/-1}
-.racha{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;padding-top:12px;border-top:1px solid var(--line)}
-.racha div{display:flex;flex-direction:column;align-items:center;text-align:center}
-.racha b{font-size:20px;font-weight:600}
-.racha span{font-size:10.5px;color:var(--muted)}
+.cdatos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cdatos div{display:flex;flex-direction:column;gap:1px;min-width:0;padding:11px 14px;border-radius:18px;background:var(--surface-2)}
+.cdatos span,.cdatos small{font-size:11.5px;color:var(--muted)}
+.cdatos b{font-size:17px;font-weight:600;white-space:nowrap}
 .pdonut{display:flex;align-items:center;gap:18px}
 .plegend{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px;font-size:12px}
 .plegend div{display:flex;align-items:center;gap:8px}
@@ -1103,6 +1104,7 @@ html.pinon,html.pinon body{overflow:hidden}
   /* el calendario del celular: los mismos círculos, juntos; su tarjeta toma solo el ancho que necesita */
   .tb-f.n2.dias{grid-template-columns:minmax(0,5fr) minmax(0,4fr)}
   .tb .cal{gap:8px;width:100%;max-width:660px;margin-inline:auto}
+  .tb .cdatos b{font-size:18px}
   .tb .cal .wd{font-size:12.5px}
   .tb .cal .c{font-size:14.5px}
   .tb-f.movs .bill{border-top:1px solid var(--line)}
@@ -1227,6 +1229,7 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-lado{position:static;order:-1;min-height:0}
   .tb .buds{--n:1!important}
 }
+@media (min-width:1700px){.tb .cdatos{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* computador mediano o con zoom: barra lateral solo con íconos para dejarle el ancho al contenido */
 @media (min-width:860px) and (max-width:1199px){
   .app{padding:0 24px 48px 100px}

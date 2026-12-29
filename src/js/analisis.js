@@ -131,11 +131,9 @@ function chartCalendario(p){
     for (let i = 0; i <= qi; i++) { const d = new Date(q.start); d.setDate(d.getDate() + i); wsum[d.getDay()] += dq[i]; wcnt[d.getDay()]++; } }
   const avg = wsum.map((s, i) => wcnt[i] ? s / wcnt[i] : 0), top = avg.indexOf(Math.max(...avg));
   const zero = daily.slice(0, ti + 1).filter(v => !v).length;
-  let ins = avg[top] > 0 ? 'Gastas más los <b>' + DIAL[top].toLowerCase().replace(/([^s])$/, '$1s') + '</b> (' + aprox(avg[top]) + ' en promedio).' : '';
-  if (ti >= 0) ins += ' <b>' + zero + (zero === 1 ? ' día' : ' días') + ' sin gastos</b>.';
-  return '<section class="card"><div class="card-h"><h2>Cuándo gastas</h2><span class="aside">toca un día</span></div>' + (ins ? '<p class="insight">' + ins + '</p>' : '') +
-    '<div class="chart cal" data-kind="cal">' + cells + '</div>' + constanciaResumen(p, gastos.length > 2 ? normal : 0) +
-    '<div class="scale"><span>Menos</span>' + CAL_TONOS.map(x => '<i style="background:' + x + '"></i>').join('') + '<span>Más</span></div></section>';
+  return '<section class="card"><div class="card-h"><h2>Cuándo gastas</h2><span class="aside">toca un día</span></div>' +
+    '<div class="chart cal" data-kind="cal">' + cells + '</div>' + '<div class="scale"><span>Menos</span>' + CAL_TONOS.map(x => '<i style="background:' + x + '"></i>').join('') + '<span>Más</span></div>' +
+    calDatos(p, { normal:gastos.length > 2 ? normal : 0, dia:avg[top] > 0 ? DIAL[top] : '', prom:avg[top], zero:ti < 0 ? null : zero }) + '</section>';
 }
 
 /* ----- entra y sale, periodo a periodo: seis en el celular, doce en el tablero ----- */
