@@ -113,7 +113,7 @@ input,select,textarea{font:inherit;color:inherit}
 .bname{margin-left:8px}
 @media (max-width:440px){.bname{display:none}}
 .mark{flex:none;width:40px;height:35px}
-.ptitle,.sidesync,.kbd-hint,.antabs{display:none}
+.sidesync,.kbd-hint,.antabs{display:none}
 .tright{display:flex;align-items:center;gap:6px}
 .menubtn,.eyetop{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:none;color:var(--ink)}
 .menubtn{border-radius:50%;background:var(--surface-2)}
@@ -995,8 +995,6 @@ html.pinon,html.pinon body{overflow:hidden}
   .top{max-width:1640px;height:64px;margin:0 auto 4px;padding:0;z-index:11;top:0}
   .top::before{inset:0 -32px;background:rgba(6,8,5,.9);border-bottom:1px solid var(--line);opacity:0;transition:opacity .2s}
   body.scrolled .top::before{opacity:1}
-  .ptitle{display:block;font-family:var(--font-d);font-size:14px;font-weight:600;opacity:0;transition:opacity .2s}
-  body.scrolled .ptitle{opacity:1}
   .top .brand{position:fixed;left:26px;top:15px;z-index:12}
   .menubtn{display:none}
   .antabs:not(:empty){display:flex;gap:8px;margin-right:8px}
@@ -1280,9 +1278,10 @@ html.pinon,html.pinon body{overflow:hidden}
   .kbd-hint{display:none}
   .toast{right:24px;bottom:24px}
 }
-/* con espacio, el título sube a la altura de la cabecera */
-@media (min-width:1200px){
-  .view>.hello{position:relative;z-index:12;margin-top:-74px!important;min-height:64px;padding-right:300px}
+/* el título va a la altura de la cabecera y se queda fijo ahí al bajar, siempre del mismo tamaño */
+@media (min-width:860px){
+  .tright{margin-left:auto}
+  .view>.hello{position:sticky;top:0;z-index:12;margin-top:-74px!important;min-height:64px;padding-right:230px}
   .view>.hello:not(.con){padding-top:7px}
   .v-cuentas>.hello,.v-personas>.hello,.v-asistente>.hello,.v-ajustes>.hello{padding-right:60px}
   .top{pointer-events:none}
@@ -1292,13 +1291,14 @@ html.pinon,html.pinon body{overflow:hidden}
   .view>.hello :is(button,a,input){pointer-events:auto}
   .top::before{pointer-events:none}
 }
+/* en media pantalla la cabecera solo lleva el nombre, sin la línea de abajo, para que quepan los botones */
+@media (min-width:860px) and (max-width:1199px){.view>.hello p{display:none}.view>.hello .tb-acc{gap:6px}.view>.hello .tb-acc .pill{padding-inline:13px;white-space:nowrap}}
 
 </style>
 
 <div class="app" id="app">
   <header class="top">
     <div class="brand"><button class="logost" id="cloudst" type="button" aria-label="Estado de tus datos"><svg class="mark" viewBox="18 22 64 56" aria-hidden="true"><path d="M18.5 35.5a13 13 0 0 1 13-13H41c5 0 7.5 2.2 10 5.5s5 5.5 10 5.5h7.5a13 13 0 0 1 13 13v18a13 13 0 0 1-13 13h-37a13 13 0 0 1-13-13z" fill="var(--rojo)"/><svg class="olas" x="18.5" y="30" width="63" height="50" viewBox="18.5 30 63 50"><path pathLength="2" fill="none" stroke="var(--bg)" stroke-width="6.5" stroke-linecap="round" d="M-70 55.5C-56 43-46 43-30 55.5S-4 68 10 55.5S34 43 50 55.5S76 68 90 55.5"/></svg></svg><span class="logost-s" aria-hidden="true"></span></button><span class="bname">Caudal</span></div>
-    <span class="ptitle" id="ptitle"></span>
     <div class="tright">
     <div class="antabs" id="antabs" role="group" aria-label="Vistas de Análisis"></div>
     <div class="pnav" id="pnav">
@@ -1334,7 +1334,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229185445';
+const BUILD = '20261229191643';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2030,7 +2030,6 @@ function render(){
   cloudIcon();
   { const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = syncState; } }
   if (ui.view === 'ajustes' && ui.setFocus) { const i = document.getElementById('setq'); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) {} } }
-  const pt = document.getElementById('ptitle'); if (pt) pt.textContent = { inicio:'Inicio', analisis:'Análisis', plan:'Plan', personas:'Personas', asistente:'Asistente', cuentas:'Cuentas', ajustes:'Ajustes' }[ui.view] || '';
   tbPestanas();
   if (desk) tbAjustar();
 }
@@ -6450,7 +6449,7 @@ function personasLista(){
 const personaAbierta = p => p.debes + p.suya + p.teDebe > 0;
 function personaResumen(p){
   const l = [p.debes ? 'le debes ' + money(p.debes) : '', p.suya ? 'tienes ' + money(p.suya) + ' suyos' : '', p.teDebe ? 'te debe ' + money(p.teDebe) : ''].filter(Boolean);
-  return l.length ? l.join(' · ') : 'a paz y salvo';
+  return l.length ? l.join(' · ') : 'sin pendientes';
 }
 const iniciales = n => (String(n).trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('') || '?').toUpperCase();
 const DEU_KIND = { debes:x => !x.guardo && x.k !== 'cobrar', suya:x => x.guardo, teDebe:x => x.k === 'cobrar' };
@@ -6471,11 +6470,11 @@ function vPersonas(){
     '<div class="tiles">' + carpeta('rojo', tipoIcono('gasto', 20), money(s('debes')), 'Le debes', 'data-persver="debes"') + carpeta('blanco', tipoIcono('ingreso', 20), money(s('teDebe')), 'Te deben', 'data-persver="teDebe"') +
     carpeta('gris wide', ICO_BILLETERA, money(s('suya')), 'Tienes de otras personas', 'data-persver="suya"') + '</div>' +
     ajenaDesglose(AT, enCuentas) + personasSobrantes();
-  h += '<section class="card"><div class="card-h"><h2>' + (ab.length ? 'Pendientes' : 'Personas') + '</h2>' + (ab.length ? '<span class="aside">' + deudasConteo() + '</span>' : '') + '</div>';
+  h += '<section class="card"><div class="card-h"><h2>' + (ab.length ? 'Con pendientes' : 'Personas') + '</h2>' + (ab.length ? '<span class="aside">' + deudasConteo() + '</span>' : '') + '</div>';
   if (ab.length) h += '<div class="prows">' + ab.map(personaFila).join('') + '</div>';
   else h += '<p class="insight">No tienes nada pendiente con nadie. Con <b>Nuevo</b> registras lo que le debes a alguien, la plata de otra persona que tienes en tu cuenta o lo que prestaste. Si vuelves a usar el mismo nombre, se suma a su total.</p>';
   h += '</section>';
-  if (paz.length) h += '<section class="card"><div class="card-h"><h2>A paz y salvo</h2><span class="aside">' + paz.length + '</span></div><div class="prows">' + paz.map(personaFila).join('') + '</div></section>';
+  if (paz.length) h += '<section class="card"><div class="card-h"><h2>Sin pendientes</h2><span class="aside">' + paz.length + '</span></div><div class="prows">' + paz.map(personaFila).join('') + '</div></section>';
   return h + '<p class="note">La plata de otros está en tus cuentas, pero no es tuya. Lo que te deben no suma hasta que te paguen. Cada persona aparece una sola vez: si le prestas o le debes otra vez, se suma a su total. Toca una persona para ver su historial, abonar o agregar algo nuevo.</p>';
 }
 /* detalle de Le debes, Tienes de otras personas o Te deben: quiénes son, desde cuándo y el botón para pagar, devolver o cobrar ahí mismo */
@@ -6572,7 +6571,7 @@ function personaSheet(key){
   ev.sort((a, b) => b.d.localeCompare(a.d) || b.ts - a.ts);
   const h = '<div class="sheet-h"><b id="sheet-title">' + esc(p.nombre) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form pers">' +
     '<section class="card glow" style="padding:16px"><div class="stats3"><div><span>Le debes</span><b class="num' + (p.debes ? ' gas' : '') + '">' + money(p.debes) + '</b></div><div><span>Tienes suyo</span><b class="num' + (p.suya ? ' per' : '') + '">' + money(p.suya) + '</b></div><div><span>Te debe</span><b class="num' + (p.teDebe ? ' pos' : '') + '">' + money(p.teDebe) + '</b></div></div>' +
-    (personaAbierta(p) ? '' : '<p class="note" style="padding:0;margin:10px 0 0">A paz y salvo ✓</p>') +
+    (personaAbierta(p) ? '' : '<p class="note" style="padding:0;margin:10px 0 0">Sin pendientes ✓</p>') +
     '</section>' + personaAgregar(p) + (donde ? '<div><span class="label">Dónde está su plata</span>' + donde + '</div>' : '') +
     accion('debes', 'Pagarle') + (p.debes ? '<button class="btn ghost block" type="button" data-ppagar="apartar">Apartar para pagarle · ' + money(p.debes) + '</button><p class="note" style="padding:0;margin:-6px 0 0">Usa tu plata de una cuenta, pero se queda ahí: pasa a ser suya y baja lo que le debes.</p>' : '') + accion('suya', 'Devolverle su plata') + accion('teDebe', 'Registrar que te pagó') +
     (p.key !== '_' ? '<button class="btn ghost block" type="button" data-buscar="persona:' + esc(p.key) + '">Ver todos sus movimientos</button>' : '') +
@@ -9321,8 +9320,8 @@ function tbPersonas(){
     tbTiles([tbTile('rojo', 'Le debes', money(s('debes')), s('debes') ? 'a ' + n('debes') : 'no le debes a nadie', 'data-persver="debes"'), tbTile('blanco', 'Te deben', money(s('teDebe')), s('teDebe') ? n('teDebe') : 'nadie te debe', 'data-persver="teDebe"'),
       tbTile('gris', 'Tienes de otras personas', money(s('suya')), !s('suya') ? 'no guardas plata de nadie' : enC === s('suya') ? 'está en tus cuentas' : money(enC) + ' en tus cuentas', 'data-persver="suya"')]) +
     ajenaDesglose(AT, enC) + personasSobrantes() +
-    '<div class="tb-cc"><div class="tb-gente"><section class="card"><div class="card-h"><h2>Pendientes</h2>' + (ab.length ? '<span class="aside">' + deudasConteo() + '</span>' : '') + '</div>' + (ab.length ? '<div class="prows">' + ab.map(personaFila).join('') + '</div>' : '<p class="insight">No tienes nada pendiente con nadie. Con <b>+ Nuevo</b> registras lo que debes, lo que prestaste o la plata que te dejaron.</p>') + '</section>' +
-    (paz.length ? '<section class="card"><div class="card-h"><h2>A paz y salvo</h2><span class="aside">' + paz.length + '</span></div><div class="prows">' + paz.map(personaFila).join('') + '</div></section>' : '') + '</div>' + tbConPersonas(ab.length + paz.length) + '</div>';
+    '<div class="tb-cc"><div class="tb-gente"><section class="card"><div class="card-h"><h2>' + (ab.length ? 'Con pendientes' : 'Pendientes') + '</h2>' + (ab.length ? '<span class="aside">' + deudasConteo() + '</span>' : '') + '</div>' + (ab.length ? '<div class="prows">' + ab.map(personaFila).join('') + '</div>' : '<p class="insight">No tienes nada pendiente con nadie. Con <b>+ Nuevo</b> registras lo que debes, lo que prestaste o la plata que te dejaron.</p>') + '</section>' +
+    (paz.length ? '<section class="card"><div class="card-h"><h2>Sin pendientes</h2><span class="aside">' + paz.length + '</span></div><div class="prows">' + paz.map(personaFila).join('') + '</div></section>' : '') + '</div>' + tbConPersonas(ab.length + paz.length) + '</div>';
 }
 /* lo último que pasó con todos, junto: en el celular se ve persona por persona */
 const CON_CLS = { debo:'gas', presto:'gas', guardo:'per', apartar:'per' };
