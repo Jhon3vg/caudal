@@ -4,7 +4,6 @@ document.addEventListener('click', e => {
   const d = el.dataset;
   if (d.smart) { if (d.smart === 'banco') { SM = { text:EJEMPLO_BANCO, files:[], items:null, origin:'smart' }; closeSheetNow(); drawSmart(); return; } closeSheetNow(); return smartOpen(d.smart); }
   if (d.inbox !== undefined) return openInbox();
-  if (d.askex) return ask(ASK_EX[+d.askex]);
   if (d.newrec !== undefined) return recForm(null);
   if (d.rec) return recForm((S.recurring || []).find(r => r.id === d.rec));
   if (d.sug) { const s = SUG[+d.sug]; if (s) recForm({ ...s, id:null, active:true }); return; }
