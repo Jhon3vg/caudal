@@ -317,11 +317,6 @@ const personasUsadas = () => { const v = new Map(); for (const t of S.transactio
 
 /* ----- tarjeta en Inicio, encima del saldo: revisar deudas antes del cierre del periodo.
    Sale siempre que haya deudas abiertas; sin deudas, solo en los últimos 5 días como confirmación. ----- */
-/* cuántas cuentas pendientes con personas: una por persona y por tipo (le debes, tienes suyo, te debe), no una por cada movimiento */
-function deudasConteo(){
-  const l = personasLista().filter(p => p.key !== '_'), n = l.reduce((a, p) => a + (p.debes > 0) + (p.suya > 0) + (p.teDebe > 0), 0), g = l.filter(personaAbierta).length;
-  return n + (n === 1 ? ' pendiente' : ' pendientes') + ' · ' + g + (g === 1 ? ' persona' : ' personas');
-}
 /* aviso en Personas en los últimos días del periodo: paga o cobra antes del cierre */
 function deudasCierre(){
   const p = period(0), ab = deudasAbiertas(), today = iso(new Date());

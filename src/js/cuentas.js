@@ -46,6 +46,18 @@ function cuentaDetalle(a, x, { b, aj, p }){
     '<div class="ctad">' + (x.ajeno ? dato('Tuyo', signo(x.tuyo)) + dato(de, money(x.ajeno)) : '') + dato('Este periodo', mv ? money(mv, true) : 'Sin movimiento') + (subs.length ? '' : dato('Cuadre con el banco', cuadreTxt(a.id).replace('Cuadrada h', 'H').replace('Cuadrada a', 'A'))) + '</div>' +
     (subs.length ? '<div class="ctad"><span class="label">Bolsillos</span>' + bol + ((b[a.id] || 0) ? dato('Fuera de los bolsillos', signo(b[a.id])) : '') + '</div>' : '');
 }
+/* los nombres de las carpetas van siempre en una sola línea. Si alguno no cabe, todos bajan parejo hasta un 82 %, para que la pila se vea
+   igual; si aun así no cabe, solo ese baja un poco más, y al final se corta con puntos */
+function nombresCaben(){
+  const l = [...document.querySelectorAll('#main .cta .ctan,#main .tb-cta .ctan,#main .tb-pc .ctan,#ctapanel.front>.card-h h2')]; l.forEach(e => { e.style.fontSize = ''; });
+  const abierto = e => e.matches('.cta.on .ctan,h2'), corta = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width > e.getBoundingClientRect().width + .05; }, /* con decimales: por menos de 1 px ya salen los puntos */
+    base = new Map(l.map(e => [e, parseFloat(getComputedStyle(e).fontSize)]));
+  const baja = (es, min) => { for (let k = 1; k > min && es.some(corta);) { k = Math.max(min, k - .03); es.forEach(e => { e.style.fontSize = (base.get(e) * k).toFixed(2) + 'px'; }); } };
+  baja(l.filter(e => !abierto(e)), .82);
+  l.filter(corta).forEach(e => { const k = (parseFloat(getComputedStyle(e).fontSize)); base.set(e, k); baja([e], abierto(e) ? .66 : .84); });
+}
+window.addEventListener('resize', () => { if (!isDesk()) nombresCaben(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => nombresCaben()).catch(() => {});
 /* una cuenta como carpeta: al entrar todas están guardadas, con su nombre y su saldo, y se abre una a la vez.
    Tocar una la abre; tocar la abierta la guarda (quedan todas cerradas, ui.cta = ''); deslizarla hacia los lados
    pasa a la siguiente o a la anterior. */

@@ -41,19 +41,30 @@ function personasSobrantes(){
     '<p class="insight">No corresponden a ninguna deuda abierta (la deuda se borró o el pago fue mayor). Ábrelos y corrige el valor o la persona.</p><div>' +
     sob.map(({ x, v }) => '<button class="set deuda" type="button" data-tx="' + esc(x.id) + '"><span class="t"><b>' + esc(x.note || 'Pago') + '</b><span>' + fmtShort(parseISO(x.date)) + ' · sobran ' + money(v) + '</span></span><span class="num">' + money(x.amount) + '</span></button>').join('') + '</div></section>';
 }
+/* ----- las tres carpetas montadas, en celular y computador: tocar una la abre ahí mismo con quiénes son y su botón ----- */
+/* carpetas de color siempre en el orden rojo, gris, blanco, en toda la app (pedido de Yeferson, 29 dic) */
+const PERS_PILA = [['debes', 'rojo', 'No le debes a nadie', 'a '], ['suya', 'gris', 'No guardas plata de nadie', 'de '], ['teDebe', 'blanco', 'Nadie te debe', '']];
+function persPila(){
+  const l = personasLista();
+  return PERS_PILA.map(([k, color, nada, de]) => { const ps = l.filter(p => p[k] > 0).sort((a, b) => b[k] - a[k]), tot = ps.reduce((s, p) => s + p[k], 0), on = ui.pvt === k && ps.length;
+    const cab = '<span class="ctan">' + PERS_VER[k].t + '</span><b class="num">' + money(tot) + '</b><small>' + (ps.length ? de + plural(ps.length, 'persona', 'personas') : nada) + '</small>' + (ps.length ? CHEV : ''), cls = 'folder tb-pc c-' + color;
+    if (!ps.length) return '<div class="' + cls + '">' + cab + '</div>';
+    return on ? '<section class="' + cls + ' front on"><button type="button" class="tb-pc-h" data-pvt="' + k + '" aria-expanded="true">' + cab + '</button><div class="tb-pc-c">' + persVerCuerpo(k, ps, false, tot, !isDesk()) + '</div></section>'
+      : '<button type="button" class="' + cls + '" data-pvt="' + k + '" aria-expanded="false">' + cab + '</button>'; }).join('');
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-pvt]'), el = b && $('#perspila'); if (!el) return;
+  const k = b.dataset.pvt; ui.pvt = ui.pvt === k ? '' : k; el.innerHTML = persPila(); nombresCaben(); const f = el.querySelector('[data-pvt="' + k + '"]'); if (f) f.focus({ preventScroll:true }); });
 function vPersonas(){
   const l = personasLista(), ab = l.filter(personaAbierta), paz = l.filter(p => !personaAbierta(p) && p.key !== '_');
-  const s = k => ab.reduce((a, p) => a + p[k], 0);
   const AT = ajenaTotales(), enCuentas = cuentasOrden().reduce((a, c) => a + ((ajenaPorCuenta(balances())[c.id] || {}).v || 0), 0);
   let h = '<div class="hello con"><div><h1>Personas</h1><p>Con quién tienes plata pendiente</p></div><button type="button" class="btn sm" data-dnueva>+ Nuevo</button></div>' + deudasCierre() +
-    '<div class="tiles">' + carpeta('rojo', tipoIcono('gasto', 20), money(s('debes')), 'Le debes', 'data-persver="debes"') + carpeta('blanco', tipoIcono('ingreso', 20), money(s('teDebe')), 'Te deben', 'data-persver="teDebe"') +
-    carpeta('gris wide', ICO_BILLETERA, money(s('suya')), 'De otras personas', 'data-persver="suya"') + '</div>' +
+    '<div id="perspila">' + persPila() + '</div>' +
     ajenaDesglose(AT, enCuentas) + personasSobrantes();
-  h += '<section class="card"><div class="card-h"><h2>' + (ab.length ? 'Con pendientes' : 'Personas') + '</h2>' + (ab.length ? '<span class="aside">' + deudasConteo() + '</span>' : '') + '</div>';
+  h += '<section class="card"><div class="card-h"><h2>Con pendientes</h2>' + (ab.length ? '<span class="aside">' + plural(ab.length, 'persona', 'personas') + '</span>' : '') + '</div>';
   if (ab.length) h += '<div class="prows">' + ab.map(personaFila).join('') + '</div>';
   else h += '<p class="insight">No tienes nada pendiente con nadie. Con <b>Nuevo</b> registras lo que le debes a alguien, la plata de otra persona que tienes en tu cuenta o lo que prestaste. Si vuelves a usar el mismo nombre, se suma a su total.</p>';
   h += '</section>';
-  if (paz.length) h += '<section class="card"><div class="card-h"><h2>Sin pendientes</h2><span class="aside">' + paz.length + '</span></div><div class="prows">' + paz.map(personaFila).join('') + '</div></section>';
+  if (paz.length) h += '<section class="card"><div class="card-h"><h2>Sin pendientes</h2><span class="aside">' + plural(paz.length, 'persona', 'personas') + '</span></div><div class="prows">' + paz.map(personaFila).join('') + '</div></section>';
   return h + '<p class="note">La plata de otros está en tus cuentas, pero no es tuya. Lo que te deben no suma hasta que te paguen. Cada persona aparece una sola vez: si le prestas o le debes otra vez, se suma a su total. Toca una persona para ver su historial, abonar o agregar algo nuevo.</p>';
 }
 /* detalle de Le debes, Tienes de otras personas o Te deben: quiénes son, desde cuándo y el botón para pagar, devolver o cobrar ahí mismo */
@@ -89,8 +100,10 @@ function persVerCuerpo(k, l, solo, total, acomodar){
    abrirla. Lo que te debe es otra cosa y va aparte (pedido de Yeferson, 28 dic). Rojo si le debes algo, gris si solo tienes plata suya */
 function personaFila(p){
   const abierta = personaAbierta(p), v = [['Pendiente', p.debes + p.suya, p.debes ? 'gas' : 'per'], ['Te debe', p.teDebe, 'pos']].filter(x => x[1]);
-  return '<button class="prow" data-persona="' + esc(p.key) + '"><span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t"><b>' + esc(p.nombre) + '</b>' +
-    (abierta ? v.map(([n, x, c]) => '<span class="pval"><span>' + n + '</span><em class="num ' + c + '">' + money(x) + '</em></span>').join('') : '<span>Último movimiento ' + fmtShort(parseISO(p.ult)) + '</span>') + '</span>' +
+  const val = ([n, x, c]) => '<span class="pv2"><span>' + n + '</span><em class="num ' + c + '">' + money(x) + '</em></span>', nom = '<b>' + esc(p.nombre) + '</b>', dos = v.length > 1, fila = ([n, x, c]) => '<span class="pval"><span>' + n + '</span><em class="num ' + c + '">' + money(x) + '</em></span>';
+  /* siempre dos renglones, para que todos los recuadros midan igual (pedido de Yeferson, 29 dic): si además te debe, ese valor va al lado del nombre */
+  return '<button class="prow" data-persona="' + esc(p.key) + '"><span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t">' +
+    (!abierta ? nom + '<span>Última vez, ' + fmtShort(parseISO(p.ult)) + '</span>' : (dos ? '<span class="pval uno">' + nom + val(v[1]) + '</span>' : nom) + fila(v[0])) + '</span>' +
     (abierta ? '' : '<span class="pos">✓</span>') + CHEV + '</button>';
 }
 
@@ -175,7 +188,7 @@ function personaPagoDraw(){
     '<div class="field"><span class="label">' + (ap ? 'Se queda en' : sale ? 'Sale de' : 'Llega a') + '</span><div class="cgrid">' + opts.map(a => cuentaTile(a, 'data-ppacc="' + esc(a.id) + '"', PP.acc === a.id, b, aj)).join('') + '</div></div>' +
     notaPersonaCampo('pp-note', PP.k, p.nombre, PP.note) +
     '<div class="err" id="pp-err"></div><button class="btn accent block" type="button" data-ppgo>' + (ap ? 'Apartar' : 'Registrar') + '</button></div>';
-  if ($('#sheet').hidden) return openSheet(h, 'personas'); /* desde las carpetas del computador no hay hoja abierta */
+  if ($('#sheet').hidden) return openSheet(h, 'personas'); /* desde las carpetas no hay hoja abierta */
   hojaTono('personas').innerHTML = '<div class="grab"></div>' + h;
 }
 /* aplica un pago, devolución, cobro o apartado por persona (lo usan la hoja de la persona y el registro por voz):
@@ -222,7 +235,7 @@ function personaPagar(k){
   const pl = planFor(period(0)), pref = (pl && pl.from) || lastAccount(), p = personasLista().find(x => x.key === PS.key);
   /* para devolver su plata, se propone la cuenta donde la tienes */
   const donde = k === 'suya' && p ? (p.items.find(x => x.guardo && x.falta) || {}).t : null;
-  /* suelto: se abrió desde las carpetas del computador, sin otra ventana detrás; al guardar se vuelve a ellas */
+  /* suelto: se abrió desde las carpetas, sin otra ventana detrás; al guardar se vuelve a ellas */
   PP = { key:PS.key, k, suelto:$('#sheet').hidden, acc:donde ? donde.toAccountId : accById(pref) && !esDeuda(accById(pref)) ? pref : null }; return personaPagoDraw();
 }
 document.addEventListener('click', e => {

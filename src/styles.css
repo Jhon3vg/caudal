@@ -31,9 +31,7 @@
   --muted:#ACA7A7;
   --faint:#7B7676;
   /* los tres colores. Los mismos valores viven en paleta.js */
-  --rojo:#FC3A2D;          /* rellenos: tan vivo como el naranja del Caudal original (#FC5602), en rojo */
-  --rojo-t:#FF5A4D;        /* el mismo rojo como texto sobre negro, más claro para que se lea */
-  --rojo-c:#FF7F75;        /* texto rojo sobre un gris claro (cuentas guardadas, filtros) */
+  --rojo:#FC3A2D;          /* un solo rojo en toda la app, rellenos y textos (pedido de Yeferson, 29 dic): tan vivo como el naranja del Caudal original (#FC5602) */
   --blanco:#F6F3F3;
   --gris:#A5A0A0;          /* gris intermedio */
   --humo:#3A3737;          /* gris oscuro: carpeta de apoyo, con texto blanco */
@@ -44,11 +42,11 @@
   --brand:var(--ink);      /* íconos, enlaces y lo elegido */
   --on-brand:#0B0B0B;
   --in:var(--blanco);
-  --out:var(--rojo-t);
+  --out:var(--rojo);
   --move:var(--gris);
   --adjust:var(--gris);
-  --warn:var(--rojo-t);
-  --alert:var(--rojo-t);
+  --warn:var(--rojo);
+  --alert:var(--rojo);
   --pos:var(--in);
   --neg:var(--alert);
   --on-tc:#0B0B0B;
@@ -155,8 +153,8 @@ input,select,textarea{font:inherit;color:inherit}
 /* la carpeta: cuerpo redondeado con una pestaña arriba a la izquierda que baja en curva. --c es su color */
 .c-rojo{--c:var(--rojo)} .c-blanco{--c:var(--blanco)} .c-gris{--c:var(--gris)} .c-humo,.c-falta{--c:var(--humo)} .c-pin{--c:#1A1A1A} .c-gray{--c:var(--gray)} .c-gray2{--c:var(--gray2)}
 .folder{position:relative;isolation:isolate;min-width:0;color:var(--on-c);text-align:left}
-.folder:is(.c-gray,.c-gray2,.c-humo,.c-falta){--neg:var(--rojo-c);color:var(--ink)}
-.c-falta b{color:var(--rojo-c)} /* lo que faltó: apagada, con la cifra en rojo */
+.folder:is(.c-gray,.c-gray2,.c-humo,.c-falta){--neg:var(--rojo);color:var(--ink)}
+.c-falta b{color:var(--rojo)} /* lo que faltó: carpeta oscura con la cifra en rojo */
 /* la pestaña y su bajada en curva son una sola pieza (máscara); el cuerpo va debajo */
 .folder::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:calc(56% + 36px);height:19px;border-radius:19px 0 0 0;background:var(--c);-webkit-mask:linear-gradient(#000 0 0) 0 0/calc(100% - 36px) 100% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 19' preserveAspectRatio='none'%3E%3Cpath d='M0 0C19 0 16 18 36 18V19H0Z'/%3E%3C/svg%3E") 100% 0/37px 100% no-repeat;mask:linear-gradient(#000 0 0) 0 0/calc(100% - 36px) 100% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 19' preserveAspectRatio='none'%3E%3Cpath d='M0 0C19 0 16 18 36 18V19H0Z'/%3E%3C/svg%3E") 100% 0/37px 100% no-repeat}
 .folder::after{content:"";position:absolute;z-index:-1;left:0;right:0;top:18px;bottom:0;border-radius:0 22px 22px 22px;background:var(--c)}
@@ -187,15 +185,15 @@ button.tile:active{filter:brightness(.94)}
 /* cuentas: carpetas en un cajón; una abierta y las demás asomando con su nombre y su saldo */
 .ctas{display:flex;flex-direction:column;gap:14px}
 .ctas-l{display:flex;flex-direction:column}
-.cta{width:100%;padding:28px 18px 32px}
+.cta{width:100%;padding:31px 18px 35px}
 .cta+.cta{margin-top:-18px}
-.cta:last-child{padding-bottom:18px}
+.cta:last-child{padding-bottom:20px}
 button.cta{display:flex;align-items:center;justify-content:space-between;gap:12px}
-/* el nombre es lo que se busca primero: más grande que el valor, sin cambiar el alto de la carpeta (pedido de Yeferson, 29 dic) */
-.cta .ctan{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18.5px;line-height:24px;font-weight:600}
-button.cta .num{flex:none;font-size:16px;font-weight:600}
+/* el nombre es lo que se busca primero: más grande que el valor, en una sola línea: si no cabe, nombresCaben (cuentas.js) baja un poco la letra (pedidos de Yeferson, 29 dic) */
+.cta .ctan{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:20px;line-height:26px;font-weight:600}
+button.cta .num{flex:none;font-size:16.5px;font-weight:600}
 .cta.on{display:flex;flex-direction:column;gap:12px;padding-top:26px;animation:ctain .22s ease-out}
-.cta.on .ctan{font-size:23px;line-height:30px}
+.cta.on .ctan{font-size:25px;line-height:32px}
 .cta.on{cursor:pointer}
 .ctah{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left}
 .ctah svg{flex:none;opacity:.6}
@@ -220,7 +218,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .ctaparte small{flex:1;color:var(--muted);font-size:12px}
 .ctaparte .l1 b{flex:none;font-size:14px;font-weight:600}
 .ctaparte-b{display:flex;gap:2px;height:7px;margin-top:8px;border-radius:999px;overflow:hidden;background:var(--track)}
-.front{--ink:#0B0B0B;--muted:rgba(11,11,11,.68);--faint:rgba(11,11,11,.5);--line:rgba(11,11,11,.14);--line-2:rgba(11,11,11,.3);--neg:#C01D12;--pos:var(--on-c);--in:var(--on-c);--warn:#C01D12;--brand:#0B0B0B;--surface-2:rgba(11,11,11,.08);--on-brand:#fff;color:var(--on-c)}
+.front{--ink:#0B0B0B;--muted:rgba(11,11,11,.68);--faint:rgba(11,11,11,.5);--line:rgba(11,11,11,.14);--line-2:rgba(11,11,11,.3);--neg:var(--rojo);--pos:var(--on-c);--in:var(--on-c);--warn:var(--rojo);--brand:#0B0B0B;--surface-2:rgba(11,11,11,.08);--on-brand:#fff;color:var(--on-c)}
 .front.c-rojo{--muted:rgba(11,11,11,.84);--line:rgba(11,11,11,.22);--neg:var(--on-c);--warn:var(--on-c)}
 .front .card-h{padding-bottom:4px}
 .front .btn.ghost{background:var(--on-c);color:#fff}
@@ -266,11 +264,11 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .cero{padding:16px 18px}
 .cero b{font-weight:600}
 .cero ul{display:flex;flex-direction:column;gap:7px;margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.45;color:var(--muted)}
-.cero li b{color:var(--rojo-t)}
+.cero li b{color:var(--rojo)}
 .cero-ok{display:flex;align-items:center;gap:12px;min-height:44px;font-size:14px}
 .cero-ok input{flex:none;width:22px;height:22px;accent-color:var(--rojo)}
 .btn.danger{background:var(--rojo);color:var(--on-c)}
-.lnk{padding:0;font:inherit;color:var(--rojo-t);font-weight:600}
+.lnk{padding:0;font:inherit;color:var(--rojo);font-weight:600}
 .lnk2{padding:4px 2px;font-size:12px;color:var(--muted)}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pill,.seg button,.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;font-size:12.5px;font-weight:500;white-space:nowrap;background:var(--surface-2);color:var(--ink)}
@@ -291,7 +289,6 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 /* Todos no es un tipo: va en blanco, para no confundirse con Transferencias (azul) */
 [data-txf="todos"],[data-bqtipo=""]{--dot:var(--ink)}
 [data-ft="gasto"],[data-txf="gasto"],[data-bqtipo="gasto"],[data-xmtype="gasto"]{--dot:var(--rojo)}
-[data-ft="gasto"]:not([aria-pressed="true"]),[data-txf="gasto"]:not([aria-pressed="true"]),[data-bqtipo="gasto"]:not([aria-pressed="true"]),[data-xmtype="gasto"]:not([aria-pressed="true"]){--dot:var(--rojo-c)}
 [data-ft="ingreso"],[data-txf="ingreso"],[data-bqtipo="ingreso"],[data-xmtype="ingreso"]{--dot:var(--in)}
 [data-ft="transferencia"],[data-txf="transferencia"],[data-bqtipo="transferencia"]{--dot:var(--move)}
 [data-ft="ajuste"]{--dot:var(--adjust)}
@@ -399,7 +396,37 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .prow .num{font-size:14.5px;font-weight:600;white-space:nowrap}
 .prow .pval{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:3px}
 .prow .pval em{font-style:normal}
-.prow .pval em.gas{color:var(--rojo-t)}.prow .pval em.per{color:var(--gris)}.prow .pval em.pos{color:var(--blanco)}
+.prow .pval em.gas{color:var(--rojo)}.prow .pval em.per{color:var(--gris)}.prow .pval em.pos{color:var(--blanco)}
+/* Personas: cada una en su recuadro, todos iguales, también en el celular (pedido de Yeferson, 29 dic) */
+.v-personas .prows{display:flex;flex-direction:column;gap:9px}
+.v-personas .prow{padding:11px 14px;border-top:0;border-radius:18px;background:var(--surface-2)}
+.v-personas .prow .pav{flex-basis:44px;height:44px;font-size:14.5px}
+.v-personas .prow .t b{font-size:15.5px}
+.v-personas .prow .t span{font-size:12px}
+.v-personas .prow{min-height:72px}
+.v-personas .prow .pval{margin-top:1px}
+.prow .pval>b{min-width:0;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v-personas .prow .pval.uno{margin-top:0}
+@media (max-width:859px),(min-width:1350px) and (max-width:1439px){.prow .pval.uno{gap:7px}.prow .pval.uno .pv2{gap:5px}.v-personas .prow .pval.uno em{font-size:14px}.v-personas .prow .pval.uno .pv2>span{font-size:11px}}
+.prow .pv2{display:flex;flex:none;align-items:baseline;gap:9px}
+@media (max-width:345px){.tb-pc .pav{display:none}}
+.v-personas .prow .pval em{font-size:15.5px}
+/* Le debes, De otras personas y Te deben: carpetas montadas como las cuentas, que se abren ahí mismo (persPila) */
+#perspila{display:flex;flex-direction:column}
+.tb-pc,.tb-pc-h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;align-items:center;width:100%;text-align:left}
+.tb-pc{padding:29px 18px 36px}
+.tb-pc+.tb-pc{margin-top:-18px}
+.tb-pc:last-child{padding-bottom:18px}
+.tb-pc .ctan{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:20px;line-height:27px;font-weight:600}
+.tb-pc .ctan+b{font-size:18.5px;font-weight:600;text-align:right}
+.tb-pc small{font-size:12.5px;line-height:19px;opacity:.82}
+.tb-pc small+.chev{justify-self:end;color:currentColor;opacity:.6;transform:rotate(90deg)}
+.tb-pc.on{display:block}
+.tb-pc.on small+.chev{transform:rotate(-90deg)}
+.tb-pc-c{display:flex;flex-direction:column;gap:14px;margin-top:12px;animation:ctain .22s ease-out}
+.tb-pc .pav{color:#fff}
+.tb-pc .ctaparte-b{background:var(--line)}
+.tb-pc .ctaparte-b i{background:var(--on-c)!important}
 .pver{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}
 .pver:first-child{border-top:0}
 .pver-t{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:12px 0;text-align:left}
@@ -444,7 +471,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .bullet .meta{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted)}
 .btrack{position:relative;height:9px;border-radius:999px;background:var(--track)}
 .btrack .fill{position:absolute;inset:0 auto 0 0;min-width:6px;border-radius:999px;background:var(--blanco)}
-.btrack .fill.warn{background:var(--rojo-t)}
+.btrack .fill.warn{background:var(--rojo)}
 .btrack .fill.neg{background:var(--rojo)}
 .btrack .cap{position:absolute;top:-4px;bottom:-4px;width:2px;border-radius:1px;background:var(--ink)}
 .btrack .pace{position:absolute;top:-7px;width:0;height:0;border-inline:5px solid transparent;border-top:6px solid var(--muted);transform:translateX(-5px)}
@@ -621,6 +648,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .ctile.sm{min-height:44px}
 .ctile.acct{gap:1px;padding:7px 6px}
 .ctile.acct .bal{font-family:var(--font-d);font-size:13.5px;font-weight:600;opacity:.85}
+.ctile.acct .bal.neg{opacity:1}
 .ctile.acct .bal2{font-size:10.5px;font-weight:400;opacity:.65}
 .ctile.acct[aria-pressed="true"] .bal,.ctile.acct[aria-pressed="true"] .bal2{opacity:.95}
 .ctile .em{font-size:19px;line-height:1}
@@ -825,7 +853,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .brow .r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .bst{padding:1px 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-family:var(--font-d);font-size:12px;font-weight:600;white-space:nowrap;color:var(--muted)}
 .bst.ok{border-color:var(--line-2);color:var(--pos)}
-.bst.due{border-color:rgba(252,58,45,.5);color:var(--warn)}
+.bst.due{border-color:var(--rojo);color:var(--warn)}
 /* categorías en Ajustes */
 .brow .catdet{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .catmas{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
@@ -1174,39 +1202,30 @@ html.pinon,html.pinon body{overflow:hidden}
   /* Personas: los totales en carpetas montadas y al lado la gente en dos columnas (una sobre otra si la ventana es mediana) */
   #perspila{flex:1;display:flex;flex-direction:column}
   #perspila:not(:has(.on)){position:sticky;top:84px;max-height:830px} /* con muchísimas personas, las carpetas acompañan al bajar */
-  .tb-pc,.tb-pc-h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center;width:100%;text-align:left}
-  .tb-pc{flex:1 0 auto;max-height:290px;align-content:center;padding:38px 22px 48px}
+  .tb-pc{flex:1 0 auto;max-height:250px;align-content:center;padding:32px 22px 42px}
   .tb-pc+.tb-pc{margin-top:-20px}
-  .tb-pc:last-child{padding-bottom:30px}
+  .tb-pc:last-child{padding-bottom:22px}
   .tb-pc:is(button){transition:transform .18s}
   .tb-pc:is(button):hover{transform:translateY(-4px)}
-  .tb-pc .ctan{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:22px;line-height:30px;font-weight:600}
-  .tb-pc .ctan+b{font-size:21px;font-weight:600;text-align:right}
-  .tb-pc small{font-size:14px;line-height:22px;opacity:.82}
-  .tb-pc small+.chev{justify-self:end;color:currentColor;opacity:.6;transform:rotate(90deg)}
-  .tb-pc.on{display:block;max-height:none}
-  .tb-pc.on small+.chev{transform:rotate(-90deg)}
-  .tb-pc-c{display:flex;flex-direction:column;gap:14px;margin-top:12px;animation:ctain .22s ease-out}
-  .tb-pc .pav{color:#fff}
-  .tb-pc .ctaparte-b{background:var(--line)}
-  .tb-pc .ctaparte-b i{background:var(--on-c)!important}
+  .tb-pc .ctan{font-size:22px;line-height:30px}
+  .tb-pc .ctan+b{font-size:21px}
+  .tb-pc small{font-size:14px;line-height:22px}
+  .tb-pc.on{max-height:none}
   .tb-grupos{flex:1;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
   .tb-grupos>.card{display:flex;flex-direction:column}
-  /* con un solo grupo con gente, ese ocupa todo el ancho y el otro queda en una franja */
-  .tb-grupos.solo{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto}
-  .tb-grupos.solo.abajo{grid-template-rows:auto 1fr}
-  @media (max-width:1399px){.tb-grupos{grid-template-columns:minmax(0,1fr)}}
+  .tb-grupos.solo{grid-template-columns:minmax(0,1fr)} /* un solo grupo toma todo el ancho */
+  @media (max-width:1349px){.tb-grupos{grid-template-columns:minmax(0,1fr)}.tb-grupos .prows{grid-template-rows:none!important;grid-auto-rows:72px}}
   /* carpetas angostas: letra un poco menor y sin iniciales, para que quepan el nombre, la fecha y el botón */
-  @media (max-width:1399px){.tb-pc .ctan{font-size:20px}.tb-pc .ctan+b{font-size:19px}.tb-pc .ctan{white-space:normal}.tb-pc .pav{display:none}}
+  @media (max-width:1399px){.tb-pc .ctan{font-size:20px}.tb-pc .ctan+b{font-size:19px}.tb-pc .pav{display:none}}
   .tb-reps,.tb-ult,.tb-ult [data-cabe]{flex:1;display:flex;flex-direction:column}
   .tb-reps .tb-rep{flex:1 0 auto}
-  .tb-ult [data-cabe]>*{flex:1 0 auto}
-  .tb-cta{flex:1 0 auto;align-content:center;--neg:var(--rojo-c);--c:color-mix(in srgb,var(--gray2) calc(var(--i)*100%),var(--gray));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;width:100%;padding:34px 20px 42px;color:var(--ink);transition:transform .18s}
+  .tb-ult [data-cabe]>*{flex:1 0 auto;max-height:92px}
+  .tb-cta{flex:1 0 auto;align-content:center;--neg:var(--rojo);--c:color-mix(in srgb,var(--gray2) calc(var(--i)*100%),var(--gray));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;width:100%;padding:34px 20px 42px;color:var(--ink);transition:transform .18s}
   .tb-cta+.tb-cta{margin-top:-20px}
   .tb-cta:last-child{padding-bottom:26px}
   .tb-cta:hover{transform:translateY(-4px)}
-  .tb-cta[aria-expanded="true"]{--c:var(--blanco);--neg:#C01D12;color:var(--on-c);transform:none}
-  .tb-cta .ctan{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:22px;line-height:28px;font-weight:600}
+  .tb-cta[aria-expanded="true"]{--c:var(--blanco);--neg:var(--rojo);color:var(--on-c);transform:none}
+  .tb-cta .ctan{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:22px;line-height:28px;font-weight:600}
   .tb-cta>b.num{white-space:nowrap;font-size:18.5px;font-weight:600}
   .tb-cta .num.neg{color:var(--neg)}
   /* en ventanas medianas el valor cede un poco para que el nombre no se corte */
@@ -1214,7 +1233,8 @@ html.pinon,html.pinon body{overflow:hidden}
   /* el detalle entra desde la derecha al cambiar de cuenta */
   .tb-panel{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;padding:36px 24px 20px;overflow:hidden}
   .tb-panel.card{padding:20px 22px 16px}
-  .tb-panel.front>.card-h h2{font-size:27px;line-height:34px}
+  .tb-panel.front>.card-h h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:27px;line-height:34px}
+  .tb-panel.front .tb-acc{flex:none}
   /* dónde está la plata: una fila por cuenta */
   .tb-rep{display:grid;grid-template-columns:minmax(110px,1.3fr) 82px minmax(60px,2fr) 106px;gap:12px;align-items:center;width:100%;padding:15px 6px;border-top:1px solid var(--line);text-align:left;font-size:15px}
   .tb-rep:first-child{border-top:0}
@@ -1223,7 +1243,7 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-rep b{font-weight:600;text-align:right;white-space:nowrap}
   .tb-rep small{font-size:12.5px;color:var(--muted);text-align:right;white-space:nowrap}
   .tb-panel .pav{flex:0 0 42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#000;font-size:13.5px;font-weight:600}
-  .tb-panel.front{--out:#C01D12;--move:rgba(11,11,11,.68)}
+  .tb-panel.front{--out:var(--rojo);--move:rgba(11,11,11,.68)}
   .tb-panel .ico{color:#fff}
   .tb-panel.entra>*{animation:ctalado .3s cubic-bezier(.2,.8,.2,1)}
   @keyframes ctalado{from{opacity:0;transform:translateX(36px)}}
@@ -1237,17 +1257,14 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-det .dato>b{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:16px}
   .tb-det .dato .chev{position:absolute;right:12px;top:calc(50% - 8px);margin:0}
   .tb-ult h3{font-size:14px;font-weight:600}
-  .v-personas .prows{flex:1;display:flex;flex-direction:column;gap:12px}
-  .v-personas .prows>.prow{flex:1 0 auto;max-height:132px}
-  .v-personas .prow{gap:16px;padding:16px 18px;border-top:0;border-radius:18px;background:var(--surface-2)}
+  /* las dos columnas reparten el alto en los mismos renglones: todos los recuadros miden igual */
+  .v-personas .prows{flex:1;display:grid;grid-template-rows:repeat(var(--n),minmax(72px,1fr))}
+  .v-personas .prow{max-height:104px;gap:14px;padding:11px 16px}
   .v-personas .prow:hover{background:var(--surface-3)}
-  /* un grupo a todo lo ancho lleva a la gente de a dos; el último impar ocupa el renglón completo */
-  @media (min-width:1400px){.tb-grupos.solo .prows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(92px,1fr)}.tb-grupos.solo .prows>.prow{max-height:none}.tb-grupos.solo .prow:last-child:nth-child(odd){grid-column:1/-1}}
-  @media (min-width:1200px) and (max-width:1399px){.tb-grupos .prows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(92px,1fr)}.tb-grupos .prows>.prow{max-height:none}.tb-grupos .prow:last-child:nth-child(odd){grid-column:1/-1}}
-  .tb-grupos .pav{flex-basis:50px;height:50px;font-size:16px}
-  .tb-grupos .prow .t b{font-size:17px}
-  .tb-grupos .prow .t span{font-size:13px}
-  .tb-grupos .prow .pval em{font-size:17px}
+  .tb-grupos .pav{flex-basis:46px;height:46px;font-size:15px}
+  .tb-grupos .prow .t b{font-size:16.5px}
+  .tb-grupos .prow .t span{font-size:12.5px}
+  .tb-grupos .prow .pval em{font-size:16.5px}
   /* Ajustes: lista a la izquierda y la sección abierta a la derecha */
   .setdesk{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,2fr);gap:16px;align-items:start;min-height:calc(100vh - 130px)}
   .setdesk aside{position:sticky;top:80px;display:flex;flex-direction:column;gap:12px}
