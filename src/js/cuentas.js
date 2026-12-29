@@ -104,11 +104,12 @@ function cuentasTotales(){
 }
 /* dónde está lo tuyo o lo de otros, cuenta por cuenta, con su parte del total: la usan Disponible tuyo y De otras personas.
    l = [[cuenta, valor]] */
-function cuentasDonde(l, color){
-  if (!l.length) return ''; l.sort((x, y) => y[1] - x[1]); const tot = l.reduce((s, x) => s + Math.max(0, x[1]), 0) || 1;
-  return '<div class="field"><span class="label">Dónde está</span><div>' + l.map(([a, v]) => { const pc = Math.max(0, v) / tot * 100;
-    return '<button type="button" class="ctaparte" data-accsheet="' + esc(a.id) + '"><span class="l1"><span>' + esc(accShort(a.id)) + '</span><small>' + (v > 0 ? (pc < .5 ? '<1' : Math.round(pc)) + '%' : '') + '</small><b class="num' + (v < 0 ? ' neg' : '') + '">' + signo(v) + '</b></span><span class="ctaparte-b"><i style="width:' + pc.toFixed(1) + '%;background:' + color + '"></i></span></button>'; }).join('') + '</div></div>';
+function cuentasFilas(l, color){
+  l.sort((x, y) => y[1] - x[1]); const tot = l.reduce((s, x) => s + Math.max(0, x[1]), 0) || 1;
+  return l.map(([a, v]) => { const pc = Math.max(0, v) / tot * 100;
+    return '<button type="button" class="ctaparte" data-accsheet="' + esc(a.id) + '"><span class="l1"><span>' + esc(accShort(a.id)) + (a.hidden ? ' (oculta)' : '') + '</span><small>' + (v > 0 ? (pc < .5 ? '<1' : Math.round(pc)) + '%' : '') + '</small><b class="num' + (v < 0 ? ' neg' : '') + '">' + signo(v) + '</b></span><span class="ctaparte-b"><i style="width:' + pc.toFixed(1) + '%;background:' + color + '"></i></span></button>'; }).join('');
 }
+const cuentasDonde = (l, color) => l.length ? '<div class="field"><span class="label">Dónde está</span><div>' + cuentasFilas(l, color) + '</div></div>' : '';
 /* detalle al tocar: total = en qué cuentas está y de quién es; disp = dónde está lo tuyo.
    "De otras personas" abre la hoja de Personas (personasVerSheet), que muestra lo mismo de la plata de otros */
 function cuentasVerSheet(k){
