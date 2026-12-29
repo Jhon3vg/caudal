@@ -44,7 +44,7 @@ const demoBanner = () => '<div class="banner"><span><b>Estos son datos de ejempl
 /* Inicio: registrar, el mes en tres carpetas, los avisos, los pagos que vienen y los movimientos. */
 function vInicio(p){
   const today = iso(new Date());
-  const head = '<div class="hello"><h1>Inicio</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · <span style="white-space:nowrap">solo tu plata</span></p></div>';
+  const head = '<div class="hello"><h1>Inicio</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>';
   const pasos = pasosCard();
   const demo = offlineBanner() + installBanner() + (S.demo ? demoBanner() : '');
   const notices = semanalCard() + inboxCard() + pendingCard() + movesCard() + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges());

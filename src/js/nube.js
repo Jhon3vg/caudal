@@ -89,7 +89,7 @@ async function pull(){
     else if (remote) {
       const antes = JSON.stringify(S), m = mezclar(S, remote, baseLeer(session.user.id), pending);
       if (!pending) rescatados = m.n;
-      if (JSON.stringify(m.st) !== antes) copiaPrevia(); /* lo de antes queda en Ajustes › Datos › Copias en este celular */
+      if (JSON.stringify(m.st) !== antes) copiaPrevia(); /* lo de antes queda en Ajustes › Cuenta y respaldo › Copias en este celular */
       S = m.st; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {}
     }
     lastSnap = rsnap;
@@ -208,7 +208,7 @@ function cloudIcon(){
 document.addEventListener('click', e => {
   if (!e.target.closest('#cloudst')) return;
   if (syncState === 'error' || syncState === 'offline' || syncState === 'pendiente') { reintentarSesion(); scheduleSync(200); }
-  if (syncState === 'local' || syncState === 'vacio') { go('ajustes', 'cuenta'); return toast(syncText(), 3000); }
+  if (syncState === 'local' || syncState === 'vacio') { go('ajustes', 'datos'); return toast(syncText(), 3000); }
   toast(syncText(), 2600);
 });
 function syncText(){
@@ -241,11 +241,15 @@ async function iaCall(prompt, json, images, task, extra){
 }
 
 /* llave de atajos */
+let TOKEN_YA = false; /* una sola petición a la vez: la piden dos secciones de Ajustes */
 async function loadToken(){
-  if (!sb || !session || CTOKEN) return;
+  if (!sb || !session || CTOKEN || TOKEN_YA) return; TOKEN_YA = true;
+  try { await leerToken(); } catch (_) {} TOKEN_YA = false;
+}
+async function leerToken(){
   let { data } = await sb.from('shortcut_tokens').select('token').maybeSingle();
   if (!data) { const r = await sb.from('shortcut_tokens').insert({ user_id:session.user.id }).select('token').single(); data = r.data; }
-  CTOKEN = data && data.token; if (ui.view === 'ajustes') render();
+  CTOKEN = data && data.token; if (CTOKEN && ui.view === 'ajustes') render();
 }
 
 /* pantalla de acceso */
@@ -295,8 +299,7 @@ function shortcutsCard(){
   const body = k => '<code>{"n": "' + k + '"}</code>';
   return '<section class="card"><div class="card-h"><h2>Registro automático</h2>' + SPARK + '</div>' +
     '<p class="insight">En Android, la app gratuita <b>MacroDroid</b> lee las notificaciones y los SMS del banco y los manda a <b>Por revisar</b> sin abrir Caudal. La IA descarta lo que no es un movimiento.</p>' +
-    (CTOKEN ? '<div class="set" style="border-top:0"><div class="t"><b>Dirección con tu llave</b><span>La que pegas en MacroDroid.</span></div><button class="btn sm" data-copy="' + esc(ep + '?k=' + CTOKEN) + '">Copiar</button></div>' +
-      '<div class="set"><div class="t"><b>Dirección del respaldo</b><span>Para el respaldo automático semanal (Ajustes › Datos).</span></div><button class="btn sm ghost" data-copy="' + esc(CLOUD.url + '/functions/v1/respaldo?k=' + CTOKEN) + '">Copiar</button></div>' : '') +
+    (CTOKEN ? '<div class="set" style="border-top:0"><div class="t"><b>Dirección con tu llave</b><span>La que pegas en MacroDroid.</span></div><button class="btn sm" data-copy="' + esc(ep + '?k=' + CTOKEN) + '">Copiar</button></div>' : '') +
     '<div class="set"' + (CTOKEN ? '' : ' style="border-top:0"') + '><div class="t"><b>Tu llave personal</b><span>' + (CTOKEN ? 'No la compartas: con ella se puede anotar en tu cuenta.' : 'Cargando…') + '</span></div>' + (CTOKEN ? '<button class="btn sm ghost" data-copy="' + esc(CTOKEN) + '">Copiar</button>' : '') + '</div>' +
     step('Con las notificaciones del banco', '1. Instala <b>MacroDroid</b> desde Play Store y dale el permiso de <b>acceso a notificaciones</b>.<br>2. <b>Agregar macro</b> → Disparador <b>Notificación</b> → <b>Notificación recibida</b> → elige las apps de tus bancos (Nequi, Bancolombia, Daviplata, Nu…).<br>3. Acción <b>Solicitud HTTP</b>: método <b>POST</b>, pega la <b>Dirección con tu llave</b>, contenido <b>JSON</b> con este cuerpo, poniendo el texto de la notificación con el botón de texto mágico:' + body('[título y texto de la notificación]') + '4. Guarda la macro y quita la optimización de batería de MacroDroid para que no se duerma.') +
     step('Con el SMS del banco', 'Igual que el anterior, con el disparador <b>SMS recibido</b> filtrado por el número o nombre de tu banco, y el texto del mensaje en "n".') +

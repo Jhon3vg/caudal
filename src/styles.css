@@ -116,7 +116,7 @@ input,select,textarea{font:inherit;color:inherit}
 .pnav{display:flex;align-items:center;height:40px;padding:0 2px;border-radius:999px;background:var(--surface-2)}
 .pnav button:not(#plabel){position:relative;width:34px;height:36px;border-radius:999px;display:grid;place-items:center;color:var(--ink)}
 .pnav button:not(#plabel)::after{content:"";position:absolute;inset:-5px -2px}
-#plabel{position:relative;z-index:1;align-self:stretch;white-space:nowrap;font-size:12.5px;font-weight:500}
+#plabel{min-width:104px;text-align:center;position:relative;z-index:1;align-self:stretch;white-space:nowrap;font-size:12.5px;font-weight:500}
 #plabel:active{opacity:.6}
 /* periodos al tocar las fechas: la misma píldora, desplegada; el que se mira va en blanco, como todo lo elegido */
 .permenu{position:fixed;inset:0;z-index:19;touch-action:none}
@@ -135,7 +135,8 @@ input,select,textarea{font:inherit;color:inherit}
 @keyframes navback{from{transform:translateX(-24px);opacity:.4}}
 .hello{padding:4px 0 0}
 .hello h1{margin:0;font-size:27px;font-weight:600;line-height:1.15;letter-spacing:-.01em}
-.hello p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+/* la línea bajo el título siempre en un renglón, en todas las secciones y periodos (pedido de Yeferson, 29 dic) */
+.hello p{margin:3px 0 0;font-size:clamp(12px,3.6vw,13px);color:var(--muted);white-space:nowrap}
 /* barra inferior: solo los íconos; la sección elegida lleva su nombre debajo. Al centro, registrar */
 /* flota sobre el contenido con el mismo negro de la franja de arriba (--velo); negro parejo, sin degradado, sombra ni desenfoque; el borde fino marca su forma */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:0 14px calc(12px + var(--safe-b));pointer-events:none}
@@ -261,6 +262,13 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .btn.ghost{background:var(--surface-2);color:var(--ink)}
 .sheet .card .btn.ghost,.card .btn.ghost{background:var(--surface-3)}
 .banner .btn.ghost{background:var(--surface-3)}
+/* empezar de cero: la advertencia y la casilla */
+.cero{padding:16px 18px}
+.cero b{font-weight:600}
+.cero ul{display:flex;flex-direction:column;gap:7px;margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.45;color:var(--muted)}
+.cero li b{color:var(--rojo-t)}
+.cero-ok{display:flex;align-items:center;gap:12px;min-height:44px;font-size:14px}
+.cero-ok input{flex:none;width:22px;height:22px;accent-color:var(--rojo)}
 .btn.danger{background:var(--rojo);color:var(--on-c)}
 .lnk{padding:0;font:inherit;color:var(--rojo-t);font-weight:600}
 .lnk2{padding:4px 2px;font-size:12px;color:var(--muted)}
@@ -311,6 +319,8 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .hello.con{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hello.con>div{min-width:0}
 .hello.con .btn{flex:none;height:40px}
+/* en el celular el botón va a la altura del título y la línea pasa por debajo a todo lo ancho */
+@media (max-width:859px){.hello.con{align-items:flex-start}.hello.con>div{flex:1;width:0}.hello.con>.btn{margin:-6px 0 0}}
 /* buscar, encima del historial: una sola pieza con la lupa y, al final, los filtros */
 .busca{display:flex;align-items:center;height:46px;border-radius:999px;background:var(--surface-3)}
 .busca-t{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:10px;padding:0 8px 0 16px;text-align:left;font-size:13px;color:#C9C9C9}

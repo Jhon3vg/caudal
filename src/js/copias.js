@@ -2,7 +2,7 @@
    Todo lo que se registra ya queda en el celular (localStorage) y se sube a la nube al volver la conexión.
    Además, aquí se guarda una copia completa por día en la base del navegador (IndexedDB), las últimas
    COPIAS_DIAS, y una copia antes de que la nube reemplace los datos del celular. Se pueden restaurar
-   o descargar desde Ajustes › Datos. Se pide almacenamiento persistente para que Android no las borre. */
+   o descargar desde Ajustes › Cuenta y respaldo. Se pide almacenamiento persistente para que Android no las borre. */
 const COPIAS_DIAS = 14, COPIAS_PREVIAS = 3;
 let COPIAS = null, COPIA_T = null;
 
@@ -42,7 +42,7 @@ const copiaDato = async id => { const c = await copiasTx('readonly', st => st.ge
 const _saveCopias = save;
 save = function(){ const r = _saveCopias.apply(this, arguments); clearTimeout(COPIA_T); COPIA_T = setTimeout(() => copiaGuardar(iso(new Date())), 4000); return r; };
 /* antes de que la nube reemplace lo del celular (nube.js) */
-const copiaPrevia = () => { if (!S.demo) copiaGuardar('previa-' + Date.now(), JSON.stringify(S)); };
+const copiaPrevia = async () => { if (!S.demo) await copiaGuardar('previa-' + Date.now(), JSON.stringify(S)); };
 
 /* que Android no borre los datos del celular cuando le falta espacio */
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()); } catch (_) {}
@@ -55,10 +55,10 @@ function offlineBanner(){
 window.addEventListener('offline', () => render());
 window.addEventListener('online', () => { render(); toast('Volvió la conexión: subiendo tus cambios'); });
 
-/* ----- Ajustes › Datos ----- */
+/* ----- Ajustes › Cuenta y respaldo ----- */
 function copiasRow(){
-  if (S.demo) return '';
   if (!COPIAS) { copiasLeer().then(l => { COPIAS = l; if (ui.view === 'ajustes') render(); }).catch(() => { COPIAS = []; }); COPIAS = []; }
+  if (S.demo && !COPIAS[0]) return ''; /* tras empezar de cero siguen a la mano, para poder volver */
   const ult = COPIAS[0], hace = ult ? fmtShort(new Date(ult.ts)) + ', ' + new Date(ult.ts).toLocaleTimeString('es-CO', { hour:'numeric', minute:'2-digit' }) : '';
   return '<div class="set"><div class="t"><b>Copias en este celular</b><span>' + (ult ? COPIAS.length + (COPIAS.length === 1 ? ' copia' : ' copias') + ' · la última del ' + hace + ' · funcionan sin internet' : 'Se crea una cada día que registres algo, aunque no haya internet.') + '</span></div>' +
     (ult ? '<button class="btn sm ghost" id="copias">Ver</button>' : '') + '</div>';

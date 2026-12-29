@@ -26,8 +26,9 @@ function go(v, sec){
   if (v === 'ajustes') { ui.setSec = sec || null; ui.setQ = '';
     if (from !== 'ajustes') { ui.ajFrom = from; navPush('aj'); if (sec) navPush('sec'); } else navTo(Math.min(NAVH.depth, sec ? 2 : 1)); }
   else if (from === 'ajustes') navTo(0);
+  if (v === 'plan') ui.plv = sec === 'fijos' ? 'fijos' : 'plan';
   if (v === 'cuentas') ui.cta = ui.ctd = ''; if (v === 'personas') ui.pvt = '';
-  ui.view = v; ui.resetArm = false; render(); window.scrollTo({ top:0 });
+  ui.view = v; render(); window.scrollTo({ top:0 });
 }
 /* ---------- volver con el gesto del celular ----------
    Ajustes y sus secciones se apilan en el historial del navegador: el gesto de volver (o el botón atrás
@@ -44,7 +45,7 @@ window.addEventListener('popstate', () => {
   const sh = $('#sheet'); if (sh && !sh.hidden) { closeSheet(); navPush('sheet'); return; } /* con una ventana abierta, el gesto solo la cierra */
   if (ui.view !== 'ajustes') return;
   if (ui.setSec && !isDesk()) { ui.setSec = null; ui.setQ = ''; }
-  else { ui.view = ui.ajFrom && ui.ajFrom !== 'ajustes' ? ui.ajFrom : 'inicio'; ui.resetArm = false; }
+  else { ui.view = ui.ajFrom && ui.ajFrom !== 'ajustes' ? ui.ajFrom : 'inicio'; }
   render(); window.scrollTo({ top:0 }); navAnim('navback');
 });
 (() => {
@@ -93,8 +94,6 @@ document.addEventListener('click', e => {
   if (d.close !== undefined) return closeSheet();
   if (el.id === 'copyjson') { const txt = JSON.stringify(S);
     navigator.clipboard.writeText(txt).then(() => toast('Respaldo copiado'), () => { $('#impmsg').textContent = 'Tu navegador no dejó copiar. Intenta de nuevo desde Chrome.'; }); return; }
-  if (el.id === 'reset') { if (!ui.resetArm) { ui.resetArm = true; return render(); }
-    try { localStorage.removeItem(KEY); } catch(_){} S = makeDemo(); ui = { ...ui, resetArm:false, offset:0, accFilter:null }; go('inicio'); return toast('Datos borrados'); }
   if (d.k && d.k.startsWith('rv') && (d.gp || d.gsel || d.gs || d.gopen) && SM && SM.items) { const it = SM.items[+d.k.slice(2)]; if (!it) return;
     const c = cat(it.categoryId), st = { parent:c ? (c.parentId || c.id) : null, sub:c && c.parentId ? c.id : null, open:!!it._open || !it.categoryId, expand:it._expand };
     gridTap(st, d); it.categoryId = st.sub || st.parent || it.categoryId; it._open = st.open; it._expand = st.expand; if (it.err === 'Elige una categoría.' && it.categoryId) it.err = ''; return drawReview(); }
@@ -136,8 +135,8 @@ function menuSheet(){
   const ir = (v, color, icono, nombre, que) => '<button type="button" class="folder franja c-' + color + '" data-menugo="' + v + '"><span class="fico">' + icono + '</span><span class="t"><b>' + nombre + '</b><span>' + que + '</span></span>' + CHEV + '</button>';
   openSheet('<div class="sheet-h"><b id="sheet-title">Más secciones</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="franjas">' +
     ir('asistente', 'rojo', ICO('<path d="M5 18.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5z"/>'), 'Asistente', 'Pregúntale por tu plata y te responde') +
-    ir('plan', 'gris', ICO('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'), 'Plan', 'Ponle límite a tus gastos y mira cuánto te queda') +
-    ir('ajustes', 'blanco', ICO('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'), 'Ajustes', 'Cuentas, categorías, avisos, clave y copias') + '</div>');
+    ir('plan', 'gris', ICO('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'), 'Plan', 'Tus límites, recibos y pagos fijos') +
+    ir('ajustes', 'blanco', ICO('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'), 'Ajustes', 'Cuentas, categorías, avisos, clave y respaldo') + '</div>');
 }
 document.addEventListener('click', e => {
   if (e.target.closest('#menubtn')) return menuSheet();
@@ -168,7 +167,7 @@ document.addEventListener('change', e => {
   else if (F && t.dataset.xacc !== undefined) { F.parts[+t.dataset.xacc].acc = t.value; const xr = $('#f-xres'); if (xr) xr.innerHTML = splitCuentas(); }
   if (t.id === 'paylast') { S.settings.payLast = Number(t.value); save(); render(); toast('Periodo actualizado'); }
   if (t.id === 'sday') { S.settings.startDay = Number(t.value); save(); ui.offset = 0; render(); toast('Periodo actualizado'); }
-  if (t.dataset.bud !== undefined) { const v = leerPesos(t.value); if (v) S.budgets[t.dataset.bud] = v; else delete S.budgets[t.dataset.bud]; save(); toast('Presupuesto guardado', 0, 'plan'); }
+  if (t.dataset.bud !== undefined) { const v = leerPesos(t.value); if (v) S.budgets[t.dataset.bud] = v; else delete S.budgets[t.dataset.bud]; save(); const x = $('#budtot'); if (x) x.textContent = money(expenseBudgetTotal()) + ' al mes'; toast('Presupuesto guardado', 0, 'plan'); }
 });
 document.addEventListener('submit', e => {
   e.preventDefault();

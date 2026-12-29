@@ -130,12 +130,35 @@ function planFuera(R){
     '<p class="insight">' + (R.out > 0 ? 'Gastos en categorías que ningún rubro cubre.' : 'Todo tu gasto cae dentro de algún rubro.') + (R.fromSaved > 0 ? ' Además pagaste <b>' + money(R.fromSaved) + '</b> con tus ahorros.' : '') + '</p>' +
     (rows.length ? '<div>' + rows.map(([id, v]) => { const c = cat(id); return '<div class="set"><div class="t"><b>' + esc(c ? c.emoji + ' ' + c.name : 'Sin categoría') + '</b></div><span class="num">' + money(v) + '</span></div>'; }).join('') + '</div>' : '') + '</section>';
 }
+/* ----- Recibos y pagos fijos, y límites por categoría: antes en Ajustes; todo lo del plan vive aquí (pedido de Yeferson, 29 dic) ----- */
+const planTabs = () => '<div class="pills plan-tabs">' + [['plan', 'Plan del mes'], ['fijos', 'Recibos y pagos fijos']].map(([k, t]) => '<button type="button" class="pill" data-plv="' + k + '" aria-pressed="' + ((ui.plv || 'plan') === k) + '">' + t + '</button>').join('') + '</div>';
+document.addEventListener('click', e => { const b = e.target.closest('[data-plv]'); if (b) return go('plan', b.dataset.plv);
+  if (e.target.closest('[data-planfijos]')) { closeSheet(); go('plan', 'fijos'); } });
+/* lo fijo de cada mes: recibos (estimado, repartido si llegan cada 2 o 3 meses) y pagos programados de gasto */
+function fijosMes(){
+  const rec = (S.bills || []).filter(b => b.active !== false).reduce((a, b) => a + (billCycle(b).amount || 0) / (+b.every || 1), 0), prog = (S.recurring || []).filter(r => r.active && r.type !== 'ingreso').reduce((a, r) => a + r.amount, 0);
+  return { rec, prog, total:rec + prog };
+}
+function fijosCard(p){
+  const f = fijosMes(), pl = planFor(p), d = (n, v) => '<div><span>' + n + '</span><b class="num">' + v + '</b></div>'; if (!f.total) return '';
+  return '<section class="card"><div class="card-h"><h2>Lo fijo de cada mes</h2></div><div class="stats3">' + d('Recibos', aprox(f.rec)) + d('Programados', aprox(f.prog)) + d('Total', aprox(f.total)) + '</div>' +
+    (pl && pl.income ? '<p class="insight">Es el <b>' + pctDe(f.total, pl.income) + '%</b> del ingreso de tu plan.</p>' : '') + '</section>';
+}
+/* sin plan, los límites por categoría se ponen aquí; al crear el plan pasan a ser sus rubros */
+function limitesCards(){
+  if ((S.plans || []).length) return [];
+  const cs = t => S.categories.filter(c => !c.parentId && !c.hidden && c.type === t);
+  const fila = (c, i) => '<div class="set"' + (i ? '' : ' style="border-top:0"') + '><div class="t"><b>' + esc(c.emoji + ' ' + c.name) + '</b></div><input inputmode="numeric" class="num" data-bud="' + esc(c.id) + '" value="' + (S.budgets[c.id] ? nf.format(S.budgets[c.id]) : '') + '" placeholder="Sin límite" aria-label="Presupuesto ' + esc(c.name) + '"></div>';
+  return ['<section class="card"><div class="card-h"><h2>Límites por categoría</h2><span class="aside num" id="budtot">' + money(expenseBudgetTotal()) + ' al mes</span></div><div>' + cs('gasto').map(fila).join('') + '</div></section>',
+    '<section class="card"><div class="card-h"><h2>Meta de ingresos</h2></div><div>' + cs('ingreso').map(fila).join('') + '</div></section>'];
+}
 function vPlan(p){
   const pl = planFor(p);
-  let out = '<div class="hello"><h1>Plan</h1><p>Lo que planeaste contra lo que pasó, del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>';
+  let out = '<div class="hello"><h1>Plan</h1><p>Lo que planeaste contra lo que pasó</p></div>' + planTabs();
+  if (ui.plv === 'fijos') return out + fijosCard(p) + billsAdminCard() + recCard();
   const metas = metasCard();
   if (!pl) {
-    return out + planVacio() + metas;
+    return out + planVacio() + limitesCards().join('') + metas;
   }
   const R = planReal(pl, p), N = daysIn(p), ti = todayIdx(p), today = iso(new Date());
   const isCur = today >= p.s && today <= p.e, el = isCur ? (ti + 1) / N : 1;
@@ -221,6 +244,7 @@ function planSheet(pl){
   const vs = (S.plans || []).slice().sort((a, b) => b.start.localeCompare(a.start)), varias = vs.length > 1, p0 = period(0);
   let h = '<div class="sheet-h"><b id="sheet-title">' + (varias ? esc(planNombre(pl)) : 'Tu plan') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     ajBloque() +
+    (fijosMes().total ? '<div class="set"><div class="t"><b>Recibos y pagos fijos</b><span>Tenlos en cuenta en tus rubros: ≈ ' + aprox(fijosMes().total) + ' al mes.</span></div><button type="button" class="btn sm ghost" data-planfijos>Ver</button></div>' : '') +
     '<details class="fold"><summary>Ingreso, cuentas y Excedentes<span class="num">' + money(pl.income) + '</span></summary><div class="form">' +
     '<div class="field"><label class="label" for="p-inc">Ingreso mensual</label><input class="inp num" id="p-inc" inputmode="numeric" value="' + (pl.income ? nf.format(pl.income) : '') + '" placeholder="0"></div>' +
     '<div class="field"><label class="label" for="p-from">Cuenta donde llega el sueldo</label><select class="inp" id="p-from">' + accOptions(pl.from, 'Elige una cuenta') + '</select></div>' +
