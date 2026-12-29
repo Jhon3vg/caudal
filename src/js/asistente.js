@@ -301,7 +301,7 @@ function hoyPuntos(){
       if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', go:'plan' });
       else if (el >= .2 && g / el > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> va a pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y a este ritmo cierras en ' + aprox(g / el) + '.', go:'plan' }); }
   }
-  for (const { b, c } of billList()) if (!c.cy.paid && c.dPay <= 5)
+  for (const { b, c } of billList()) if (pagoAvisa(c))
     P.push({ k:'bill:' + b.id + ':' + c.key, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? money(c.amount) : '≈ ' + aprox(c.amount)) + (b.auto ? ', se registra solo el ' : ', vence el ') + diaMes(c.due) + '.', btn:b.auto ? null : b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
   const B = balances();
   for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {

@@ -17,14 +17,14 @@ const tbVs = (v, antes) => { if (!antes) return ''; const d = Math.round((v - an
 const tbRubro = (e, attrs) => '<button type="button" class="tb-r" ' + attrs + '><span class="ico sm" aria-hidden="true">' + esc(e.ico) + '</span><span class="nm">' + esc(e.nombre) + '</span><span class="am num ' + e.cls + '">' + e.msg + '</span>' +
   '<span class="tb-rb"><span class="btrack"><span class="fill ' + (e.cls === 'pos' ? '' : e.cls) + '" style="width:' + Math.min(100, e.s / (e.b || 1) * 100).toFixed(1) + '%"></span></span><span class="num">' + (e.b ? Math.round(e.s / e.b * 100) : 0) + '%</span></span></button>';
 
-/* ----- Inicio: lo mismo del celular; los movimientos a la izquierda y lo que hay por pagar al lado ----- */
+/* ----- Inicio: lo mismo del celular; Pendientes en una franja y debajo los movimientos a todo lo ancho ----- */
 function tbInicio(p){
   const m = mesDatos(p), anota = '<div class="busca" data-tono="asistente"><button type="button" class="busca-t" data-smart="texto">' + SPARK + '<span>Anota un movimiento…</span></button><button type="button" class="busca-f" data-smart="voz" aria-label="Registrar por voz">' + MIC + '</button></div>';
   return tbCab('Inicio', 'Solo tu plata', anota) + offlineBanner() + installBanner() + (S.demo ? demoBanner() : '') +
     tbTiles([tbTile('rojo', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'), tbTile('blanco', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'),
       tbTile(m.queda < 0 ? 'falta' : 'gris', m.queda < 0 ? (m.inc ? 'Gastaste de más' : 'Gastado sin ingresos') : m.actual ? 'Te queda' : 'Te quedó', money(Math.abs(m.queda)), m.actual ? 'día ' + (m.ti + 1) + ' de ' + m.N : 'periodo cerrado', 'data-mesver="queda"')]) +
-    tbFila([pasosCard()], 'libre') + tbFila([semanalCard()], 'libre') + tbFila([inboxCard(), pendingCard(), movesCard()], 'libre') + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges()) +
-    tbFila([movsDesk(p, S.transactions.filter(t => inP(t, p) && !hiddenTx(t))), pagosAviso(true)], 'dos-uno movs');
+    tbFila([pasosCard()], 'libre') + tbFila([pendientesCard()], 'libre') + tbFila([semanalCard()], 'libre') + tbFila([inboxCard(), pendingCard(), movesCard()], 'libre') + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges()) +
+    tbFila([movsDesk(p, S.transactions.filter(t => inP(t, p) && !hiddenTx(t)))], 'movs');
 }
 /* ----- Análisis: Periodo lleva lo del celular en su orden; lo que compara varios meses va en Últimos 12 meses ----- */
 const TB_AN = { periodo:['Periodo', tbPeriodo], historia:['Últimos 12 meses', tbHistoria], movs:['Movimientos', () => tbFila([xExplorer()], 'libre')] };

@@ -841,10 +841,10 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .bill.hoy .rmain span{color:var(--warn)}
 .bill.vencida .rmain span{color:var(--neg)}
 .bill .rmain span{white-space:normal}
+.pend{gap:6px}
+.pend .bill:first-child{border-top:0}
+.pend>.pill{align-self:flex-start}
 .bill .pill{flex:none;height:30px;padding-inline:12px;font-size:12px}
-.bill.pagado .rmain span{color:var(--in)}
-.bill.pagado .ramt{color:var(--muted)}
-.pill.sello{background:transparent;border:1px solid var(--in);color:var(--in);pointer-events:none}
 /* ajustes */
 .set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
 .set .t{display:flex;flex-direction:column;min-width:0}
@@ -1059,7 +1059,6 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-f.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tb-f.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .tb-f.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .tb-f.n2.dos-uno{grid-template-columns:minmax(0,calc((200% - 16px)/3)) minmax(0,1fr)}
   .tb-f.n2.tres-dos{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
   .tb-f.n2.uno-dos{grid-template-columns:minmax(0,9fr) minmax(0,11fr)}
   .tb-f.libre{height:auto}
@@ -1094,6 +1093,8 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-rs .tb-r{padding:13px 16px;border-radius:18px;background:var(--surface-2)}
   .tb-rs .tb-r:hover{background:var(--surface-3)}
   .tb-cls{display:inline-block;width:10px;height:10px;margin-right:9px;border-radius:50%}
+  .pend-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:32px}
+  .tb .pend .bill{border-top:0}
   .tb-f.movs :is(.mt-h,.trow){grid-template-columns:70px minmax(0,1.7fr) minmax(0,1.2fr) minmax(0,1.6fr) 104px}
   /* Análisis */
   .tb .chart[data-gr]{position:relative;flex:1;min-height:200px;margin:0}
@@ -1110,10 +1111,6 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb .cdatos b{font-size:18px}
   .tb .cal .wd{font-size:12.5px}
   .tb .cal .c{font-size:14.5px}
-  .tb-f.movs .bill{border-top:1px solid var(--line)}
-  .tb-f.movs .bill .sello{display:none} /* ya lo dice su renglón */
-  .tb-f.movs .bill:first-child{border-top:0}
-  .tb-f.movs .bill .rmain span{white-space:normal;line-height:1.35}
   /* las barras toman el alto que quede: abajo van tres renglones de alto fijo */
   .mdia-k .mdia{flex:1;min-height:270px;--alto:calc(100% - 77px);gap:14px}
   .mdia-c{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 18px 23px 21px;justify-items:center;gap:5px}
@@ -1265,9 +1262,6 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-f.n3.libre,.tb-f.n4.libre{grid-auto-rows:auto}
   .tb-f.n3>:last-child{grid-column:1/-1}
   .tb-f.uno-dos{grid-template-columns:minmax(0,1fr)!important}
-  .tb-f.movs.n2{grid-template-columns:minmax(0,3fr) minmax(0,2fr);height:var(--h);grid-auto-rows:auto}
-  .tb-f.movs.n2 :is(.mt-h,.trow){grid-template-columns:62px minmax(0,1fr) 92px}
-  .tb-f.movs.n2 :is(.mt-h>span,.trow>.tc):nth-child(3){display:none}
   .tb-f.n2.dias,.tb-f.n2.tres-dos{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tb-rs{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}
   .tb-k{gap:10px}

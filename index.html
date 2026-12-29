@@ -859,10 +859,10 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .bill.hoy .rmain span{color:var(--warn)}
 .bill.vencida .rmain span{color:var(--neg)}
 .bill .rmain span{white-space:normal}
+.pend{gap:6px}
+.pend .bill:first-child{border-top:0}
+.pend>.pill{align-self:flex-start}
 .bill .pill{flex:none;height:30px;padding-inline:12px;font-size:12px}
-.bill.pagado .rmain span{color:var(--in)}
-.bill.pagado .ramt{color:var(--muted)}
-.pill.sello{background:transparent;border:1px solid var(--in);color:var(--in);pointer-events:none}
 /* ajustes */
 .set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
 .set .t{display:flex;flex-direction:column;min-width:0}
@@ -1077,7 +1077,6 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-f.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tb-f.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .tb-f.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .tb-f.n2.dos-uno{grid-template-columns:minmax(0,calc((200% - 16px)/3)) minmax(0,1fr)}
   .tb-f.n2.tres-dos{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
   .tb-f.n2.uno-dos{grid-template-columns:minmax(0,9fr) minmax(0,11fr)}
   .tb-f.libre{height:auto}
@@ -1112,6 +1111,8 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-rs .tb-r{padding:13px 16px;border-radius:18px;background:var(--surface-2)}
   .tb-rs .tb-r:hover{background:var(--surface-3)}
   .tb-cls{display:inline-block;width:10px;height:10px;margin-right:9px;border-radius:50%}
+  .pend-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:32px}
+  .tb .pend .bill{border-top:0}
   .tb-f.movs :is(.mt-h,.trow){grid-template-columns:70px minmax(0,1.7fr) minmax(0,1.2fr) minmax(0,1.6fr) 104px}
   /* Análisis */
   .tb .chart[data-gr]{position:relative;flex:1;min-height:200px;margin:0}
@@ -1128,10 +1129,6 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb .cdatos b{font-size:18px}
   .tb .cal .wd{font-size:12.5px}
   .tb .cal .c{font-size:14.5px}
-  .tb-f.movs .bill{border-top:1px solid var(--line)}
-  .tb-f.movs .bill .sello{display:none} /* ya lo dice su renglón */
-  .tb-f.movs .bill:first-child{border-top:0}
-  .tb-f.movs .bill .rmain span{white-space:normal;line-height:1.35}
   /* las barras toman el alto que quede: abajo van tres renglones de alto fijo */
   .mdia-k .mdia{flex:1;min-height:270px;--alto:calc(100% - 77px);gap:14px}
   .mdia-c{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 18px 23px 21px;justify-items:center;gap:5px}
@@ -1283,9 +1280,6 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-f.n3.libre,.tb-f.n4.libre{grid-auto-rows:auto}
   .tb-f.n3>:last-child{grid-column:1/-1}
   .tb-f.uno-dos{grid-template-columns:minmax(0,1fr)!important}
-  .tb-f.movs.n2{grid-template-columns:minmax(0,3fr) minmax(0,2fr);height:var(--h);grid-auto-rows:auto}
-  .tb-f.movs.n2 :is(.mt-h,.trow){grid-template-columns:62px minmax(0,1fr) 92px}
-  .tb-f.movs.n2 :is(.mt-h>span,.trow>.tc):nth-child(3){display:none}
   .tb-f.n2.dias,.tb-f.n2.tres-dos{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tb-rs{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}
   .tb-k{gap:10px}
@@ -1369,7 +1363,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229213658';
+const BUILD = '20261229215333';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2094,7 +2088,7 @@ function txRow(t){
 }
 
 const demoBanner = () => '<div class="banner"><span><b>Estos son datos de ejemplo</b> para que veas cómo funciona. Cuando quieras, arma tu Caudal con tus cuentas reales.</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="bienvenida">Configurar mi Caudal</button><button class="btn sm ghost" data-go="ajustes" data-sec="datos">Importar respaldo</button></span></div>';
-/* Inicio: registrar, el mes en tres carpetas, los avisos, los pagos que vienen y los movimientos. */
+/* Inicio: registrar, el mes en tres carpetas, los pendientes, los avisos y los movimientos. */
 function vInicio(p){
   const today = iso(new Date());
   const head = '<div class="hello"><h1>Inicio</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>';
@@ -2123,7 +2117,7 @@ function vInicio(p){
   out += '</div>';
   if (cut) out += '<button class="btn ghost block" data-alltx>Ver los ' + totalTx + ' movimientos</button>';
   else if (ui.allTx && totalTx > 10) out += '<button class="btn ghost block" data-alltx>Mostrar menos</button>';
-  return head.replace('<div class="hello">', '<div class="hello con"><div>').replace(/<\/div>$/, '</div><button type="button" class="btn sm" data-tono="asistente" data-smart="voz" aria-label="Registrar por voz">' + MIC + 'Por voz</button></div>') + demo + mesTiles(p) + pasos + pagosAviso() + notices + out + '</section>';
+  return head.replace('<div class="hello">', '<div class="hello con"><div>').replace(/<\/div>$/, '</div><button type="button" class="btn sm" data-tono="asistente" data-smart="voz" aria-label="Registrar por voz">' + MIC + 'Por voz</button></div>') + demo + mesTiles(p) + pasos + pendientesCard() + notices + out + '</section>';
 }
 
 /* ----- movimientos en tabla (Inicio en computador, tablero.js) ----- */
@@ -3615,30 +3609,21 @@ function billLastPaid(b){
    así el pago queda a la vista en vez de saltar de una vez al mes siguiente */
 const billDone = (b, c) => { const u = !c.cy.paid && c.dPay > 5 && billLastPaid(b); return u && u.paidOn >= iso(new Date(Date.now() - 26 * 864e5)) ? u : null; };
 
-/* una fila: qué es, cuándo toca, valor y una sola acción. Con enlace de pago, la acción es ir a pagar; si no, registrarlo cuando
-   ya toca. Los automáticos no llevan botón: se registran solos */
+/* una fila de Pendientes: qué es, cuándo vence, valor y Pagar. Los automáticos no llevan botón: se registran solos */
 function billRow(b, c){
-  const p = billDone(b, c), ico = '<div class="ico">' + esc(billEmoji(b)) + '</div>';
-  if (p) return '<div class="bill pagado"><button class="bill-main" data-bill="' + esc(b.id) + '">' + ico + '<div class="rmain"><b>' + esc(b.name) + '</b><span>' + money(p.amount || 0) + ' · el próximo, el ' + diaMes(c.due) + '</span></div></button><span class="pill sello">✓ Pagado</span></div>';
-  const st = b.auto ? '' : b.url ? '<button class="pill solid" data-billgo="' + esc(b.id) + '">Pagar ↗</button>' : c.state !== 'espera' ? '<button class="pill solid" data-billpay="' + esc(b.id) + '">Pagar</button>' : '';
-  return '<div class="bill ' + c.state + '"><button class="bill-main" data-bill="' + esc(b.id) + '">' + ico + '<div class="rmain"><b>' + esc(b.name) + '</b><span>' + pagoValor(c) + ' · ' + c.label.toLowerCase() + '</span></div></button>' + st + '</div>';
+  const st = b.auto ? '' : '<button type="button" class="pill solid" ' + (b.url ? 'data-billgo="' + esc(b.id) + '">Pagar ↗' : 'data-billpay="' + esc(b.id) + '">Pagar') + '</button>';
+  return '<div class="bill ' + c.state + '"><button type="button" class="bill-main" data-go="plan" data-sec="fijos"><div class="ico">' + esc(billEmoji(b)) + '</div><div class="rmain"><b>' + esc(b.name) + '</b><span>' + pagoValor(c) + ' · ' + c.label.toLowerCase() + '</span></div></button>' + st + '</div>';
 }
 const pagoValor = c => !c.amount ? 'Sin valor' : c.real ? money(c.amount) : '≈\u00a0' + aprox(c.amount);
 const billList = () => pagosFijos().filter(b => b.active !== false).map(b => ({ b, c:billCycle(b) })).sort((x, y) => x.c.due - y.c.due);
 const ingresosFijos = () => (S.recurring || []).filter(r => r.type === 'ingreso' && r.active !== false);
-/* aviso de Inicio: lo vencido y lo que toca en los próximos días; si no hay nada, una línea con el próximo.
-   todos: la columna del computador, que muestra la lista completa */
-function pagosAviso(todos){
-  const all = billList(), cab = '<section data-tono="avisos" class="card"><div class="card-h"><h2>Pagos fijos</h2>';
-  if (!all.length) return cab + '</div><p class="insight">Agrega lo que pagas cada cierto tiempo (arriendo, servicios, suscripciones) y aquí te aviso cuándo toca.</p><button type="button" class="btn sm ghost" data-newbill>Agregar pago fijo</button></section>';
-  const list = all.filter(x => x.c.dPay <= 5 && x.c.dDue <= 7), venc = list.filter(x => x.c.state === 'vencida').length, hoy = list.filter(x => x.c.dDue === 0).length;
-  const lim = iso(new Date(Date.now() + 5 * 864e5)), inc = ingresosFijos().filter(r => r.next <= lim);
-  const partes = [venc && plural(venc, 'vencido', 'vencidos'), hoy && plural(hoy, 'para hoy', 'para hoy'), list.length - venc - hoy && plural(list.length - venc - hoy, 'en estos días', 'en estos días')].filter(Boolean);
-  const total = list.reduce((a, x) => a + x.c.amount, 0), n = all[0];
-  const frase = list.length ? '<b' + (venc ? ' class="neg"' : '') + '>' + partes.join(', ') + '</b>' + (total ? ': ' + (list.some(x => !x.c.real) ? '≈\u00a0' + aprox(total) : money(total)) : '') + '.' : 'Nada por pagar en estos días. El próximo es <b>' + esc(n.b.name) + '</b>, el ' + diaMes(n.c.due) + '.';
-  const filas = todos ? all.filter(x => !billDone(x.b, x.c)).concat(all.filter(x => billDone(x.b, x.c))) : list;
-  return cab + '<button type="button" class="pill" data-go="plan" data-sec="fijos">Ver en Plan</button></div><p class="insight">' + frase + '</p>' +
-    (filas.length || inc.length ? '<div>' + filas.map(x => billRow(x.b, x.c)).join('') + inc.map(ingresoFila).join('') + '</div>' : '') + '</section>';
+/* Pendientes, en Inicio: solo un recordatorio (pedido de Yeferson, 29 dic). Un pago sale el día que la persona eligió que le avisen
+   y se queda hasta pagarlo; antes no se muestra. Aquí no se agrega ni se configura nada: todo se hace en Plan */
+const pagoAvisa = c => !c.cy.paid && c.dPay <= 0;
+function pendientesCard(){
+  const l = billList().filter(x => pagoAvisa(x.c)), mas = l.length - 3, cab = '<section data-tono="avisos" class="card pend"><div class="card-h"><h2>Pendientes</h2>';
+  if (!l.length) return cab + '<span class="aside">Nada pendiente</span></div></section>';
+  return cab + '</div><div class="pend-l">' + l.slice(0, 3).map(x => billRow(x.b, x.c)).join('') + '</div>' + (mas > 0 ? '<button type="button" class="pill" data-go="plan" data-sec="fijos">Ver ' + mas + ' más</button>' : '') + '</section>';
 }
 /* ir a pagar: abre el sitio, copia la cuenta y, al volver a la app, pregunta el valor para registrarlo */
 let BGO = null;
@@ -3700,7 +3685,7 @@ function billFields(){
     '<div class="field"><label class="label" for="b-fecha">Próximo pago</label><input class="inp" type="date" id="b-fecha" value="' + BF._fecha + '"></div></div>' +
     '<div class="field" id="b-day2f"' + (f === .5 ? '' : ' hidden') + '><label class="label" for="b-day2">El otro pago del mes, el día</label><select class="inp" id="b-day2">' + opciones(Array.from({ length:31 }, (_, i) => [i + 1, i + 1]), otro) + '</select></div>' +
     '<div class="field"><span class="label">Cuando llegue la fecha</span><div class="seg" role="group" aria-label="Cuando llegue la fecha"><button type="button" data-bauto="0" aria-pressed="' + !BF.auto + '">Solo avisarme</button><button type="button" data-bauto="1" aria-pressed="' + !!BF.auto + '">Registrarlo solo</button></div></div>' +
-    '<div class="two"><div class="field"><label class="label" for="b-lead">Avisarme desde</label><select class="inp" id="b-lead">' + opciones([0, 1, 2, 3, 4, 5, 7].map(d => [d, leadTxt(d)]), BF.lead) + '</select></div>' +
+    '<div class="two"><div class="field"><label class="label" for="b-lead">Avisarme</label><select class="inp" id="b-lead">' + opciones([...new Set([0, 1, 2, 3, 4, 5, 7, 10, 15, +BF.lead || 0])].sort((a, b) => a - b).map(d => [d, leadTxt(d)]), BF.lead) + '</select></div>' +
     '<div class="field"><label class="label" for="b-acc">Se paga desde</label><select class="inp" id="b-acc">' + accOptions(BF.accountId) + '</select></div></div>' +
     '<div class="field"><label class="label" for="b-cat">Categoría</label><select class="inp" id="b-cat">' + catOptions('gasto', BF.categoryId) + '</select></div>' +
     '<p class="bsum" id="b-sum"></p>' +
@@ -3709,7 +3694,7 @@ function billFields(){
     '<div class="field"><label class="label" for="b-ref">Número de cuenta o contrato</label><input class="inp" id="b-ref" value="' + esc(BF.ref || '') + '" placeholder="Lo copio al ir a pagar" autocomplete="off"></div></div></details>';
 }
 function billSheet(b){
-  BF = { id:null, name:'', categoryId:'', accountId:lastAccount(), dueDay:1, lead:0, estimate:0, cycles:{}, active:true, every:1, anchor:null, ...(b ? JSON.parse(JSON.stringify(b)) : {}) };
+  BF = { id:null, name:'', categoryId:'', accountId:lastAccount(), dueDay:1, lead:2, estimate:0, cycles:{}, active:true, every:1, anchor:null, ...(b ? JSON.parse(JSON.stringify(b)) : {}) };
   const c = BF.id ? billCycle(BF) : null, y = c && !BF.auto ? billYield(BF, c) : 0, pausa = BF.active === false;
   BF._key = c ? c.key : null; BF._auto = !!BF.auto; /* el pago que muestra la ficha: es el que se paga o se mueve */
   let h = '<div class="sheet-h"><b id="sheet-title">' + (BF.id ? esc(billEmoji(BF) + ' ' + BF.name) : 'Nuevo pago fijo') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><form class="form" id="billf" novalidate>';
@@ -3731,7 +3716,7 @@ function billLive(){
   $('#b-day2f').hidden = f !== .5; s.hidden = !v; if (!v) return;
   const d = parseISO(v), av = new Date(d); av.setDate(av.getDate() - lead);
   const cada = f === .5 ? 'los días ' + [d.getDate(), +$('#b-day2').value].sort((a, b) => a - b).join(' y ') + ' de cada mes' : f === 1 ? 'el día ' + d.getDate() + ' de cada mes' : f === 12 ? 'cada año, el ' + dm(d) : 'el día ' + d.getDate() + ', cada ' + f + ' meses';
-  s.innerHTML = (BF.auto ? 'Se registra solo como gasto el <b>' + dm(d) + '</b>. ' : 'Te aviso el <b>' + dm(av) + '</b>' + (lead ? ' y vence el ' + dm(d) : '') + '. ') + 'Se repite ' + cada + '.' +
+  s.innerHTML = (BF.auto ? 'Se registra solo como gasto el <b>' + dm(d) + '</b>' + (lead ? ' y te aviso el ' + dm(av) : '') + '. ' : 'Te aviso el <b>' + dm(av) + '</b>' + (lead ? ' y vence el ' + dm(d) : '') + '. ') + 'Se repite ' + cada + '.' +
     (AV.on || S.demo ? '' : '<br><span class="muted">Para que el aviso llegue al celular, actívalos en Ajustes › Avisos.</span>');
 }
 /* al escribir el nombre de uno nuevo se llena lo que ya se sabe de él, sin pisar lo que la persona puso */
@@ -3857,7 +3842,7 @@ function pagosCard(p){
   const fila = (b, c) => '<button class="brow" data-bill="' + esc(b.id) + '"><span class="ico">' + esc(billEmoji(b)) + '</span><span class="t"><b>' + esc(b.name) + '</b><span>' + (c ? frecTxt(b) + ' · ' + diaMes(c.due) : 'En pausa') + (c && b.auto ? ' · automático' : '') + '</span></span><span class="r"><span class="num">' + (c ? pagoValor(c) : b.estimate ? money(b.estimate) : '') + '</span>' +
     (!c ? '' : c.state !== 'espera' ? '<span class="bst due">' + c.label + '</span>' : '<span class="bst' + (billDone(b, c) ? ' ok">Pagado ✓' : '">' + (c.dDue <= 0 ? 'Hoy' : c.dDue === 1 ? 'Mañana' : 'En ' + c.dDue + ' días')) + '</span>') + '</span></button>';
   let h = '<section class="card" id="pfijos" data-tono="avisos"><div class="card-h"><h2>Pagos fijos</h2><button type="button" class="pill solid" data-newbill>+ Nuevo</button></div>';
-  if (!l.length && !off.length) h += '<p class="insight">Arriendo, servicios, suscripciones o cuotas: lo que pagas cada cierto tiempo. Eliges la fecha y cada cuánto, y te aviso en Inicio o lo registro solo.</p>';
+  if (!l.length && !off.length) h += '<p class="insight">Arriendo, servicios, suscripciones o cuotas: lo que pagas cada cierto tiempo. Eliges la fecha, cada cuánto y desde cuándo avisarte.</p>';
   else h += (l.length ? '<div class="stats3' + (pl && pl.income ? '' : ' two-col') + '">' + d('Al mes', '≈ ' + aprox(tot)) + d('Próximos 30 días', '≈ ' + aprox(pend)) + (pl && pl.income ? d('De tu ingreso', pctDe(tot, pl.income) + '%') : '') + '</div>' : '') + '<div>' + l.map(x => fila(x.b, x.c)).join('') + off.map(b => fila(b)).join('') + '</div>';
   if (inc.length) h += '<span class="label">Ingresos programados</span><div>' + inc.map(ingresoFila).join('') + '</div>';
   if (BSUG.length) h += '<div class="field"><span class="label">Parecen fijos en tu historial</span><div class="pills">' + BSUG.map((s, i) => '<button type="button" class="pill" data-bsug="' + i + '">+ ' + esc(s.name.length > 20 ? s.name.slice(0, 19) + '…' : s.name) + ' · ' + short(s.estimate) + '</button>').join('') + '</div></div>';
@@ -5444,7 +5429,7 @@ function hoyPuntos(){
       if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', go:'plan' });
       else if (el >= .2 && g / el > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> va a pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y a este ritmo cierras en ' + aprox(g / el) + '.', go:'plan' }); }
   }
-  for (const { b, c } of billList()) if (!c.cy.paid && c.dPay <= 5)
+  for (const { b, c } of billList()) if (pagoAvisa(c))
     P.push({ k:'bill:' + b.id + ':' + c.key, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? money(c.amount) : '≈ ' + aprox(c.amount)) + (b.auto ? ', se registra solo el ' : ', vence el ') + diaMes(c.due) + '.', btn:b.auto ? null : b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
   const B = balances();
   for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {
@@ -7789,7 +7774,7 @@ const PUSH_PUB = 'BMPD71emMyCqep5i8yAxON8w_jm6lQxqmdwpDdZX4EIuladNF3TABE2ki8C-7M
    Además hay recordatorios propios con título, mensaje, hora y repetición. Todo vive en S.settings.avisos
    ({ tipos:{ k:{...} }, propios:[...] }), que se sincroniza, así es igual en el celular y en el computador. */
 const AV_KINDS = [
-  ['recibos', 'Pagos fijos', { on:true, h:'09:00', antes:0 }],
+  ['recibos', 'Pagos fijos', { on:true, h:'09:00' }],
   ['tarjeta', 'Pago de la tarjeta', { on:true, h:'09:00', antes:2 }],
   ['diario', 'Repaso del día', { on:true, h:'20:00', dias:[0, 1, 2, 3, 4, 5, 6], titulo:'Repaso del día', texto:'Mira lo que registraste hoy.' }],
   ['mover', 'Traslados y por confirmar', { on:true, h:'19:00' }],
@@ -7863,11 +7848,10 @@ function avItems(){
   const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
   if (avOn('recibos')) for (const { b, c } of billList()) {
     if (c.cy.paid) continue;
-    const R = avCfg('recibos');
     if (b.auto) { const n = Math.round((c.due - c.pay) / 864e5); /* se registra solo: un aviso, sin pedir nada */
       add('recibos', atK(c.pay, 'recibos'), (n ? 'En ' + plural(n, 'día', 'días') : 'Hoy') + ' se paga ' + b.name, money(c.amount) + ' desde ' + accShort(b.accountId) + '. Se registra solo.'); continue; }
-    if (R.antes) { const pre = new Date(c.pay); pre.setDate(pre.getDate() - R.antes); add('recibos', atK(pre, 'recibos'), 'En ' + plural(R.antes, 'día', 'días') + ' toca pagar ' + b.name, (c.amount ? 'Cerca de ' + aprox(c.amount) + '. ' : '') + 'Ve separando la plata.'); }
-    add('recibos', atK(c.pay, 'recibos'), 'Hoy toca pagar ' + b.name, (c.amount ? 'Cerca de ' + aprox(c.amount) + '. ' : '') + 'Vence el ' + c.due.getDate() + ' de ' + MESL[c.due.getMonth()] + '.');
+    const n = Math.round((c.due - c.pay) / 864e5); /* el primero, el día que la persona eligió en Plan */
+    add('recibos', atK(c.pay, 'recibos'), n ? 'En ' + plural(n, 'día', 'días') + ' vence ' + b.name : 'Hoy toca pagar ' + b.name, (c.amount ? 'Cerca de ' + aprox(c.amount) + '. ' : '') + 'Vence el ' + c.due.getDate() + ' de ' + MESL[c.due.getMonth()] + '.');
     if (iso(c.due) !== iso(c.pay)) add('recibos', atK(c.due, 'recibos'), 'Vence hoy: ' + b.name, 'Si ya lo pagaste, márcalo en Caudal.');
   }
   if (avOn('tarjeta')) for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {
@@ -7922,7 +7906,7 @@ setTimeout(() => avState().then(() => avSchedule()), 4000);
 /* resumen de cada tipo, con su configuración */
 function avResumen(k){
   const c = avCfg(k), h = horaTxt(c.h);
-  if (k === 'recibos') return (c.antes ? plural(c.antes, 'día', 'días') + ' antes y el' : 'El') + ' día que toca pagar y el que vencen, ' + h;
+  if (k === 'recibos') return 'Desde cuándo se elige en cada pago, en Plan, y el día que vence, ' + h;
   if (k === 'tarjeta') return plural(c.antes || 2, 'día', 'días') + ' antes y el día del pago, ' + h;
   if (k === 'diario') { const t = diasTxt(c.dias); return t[0].toUpperCase() + t.slice(1) + ', ' + h + ': lo que registraste ese día'; }
   if (k === 'mover') return 'Al día siguiente, ' + h + ', si quedó algo pendiente';
@@ -7961,7 +7945,6 @@ function avEditDraw(){
   }
   if (k === 'semanal') h += '<p class="note" style="padding:0;margin:0">Llega los domingos a las 8:30 a. m., cuando usas el asistente. Puedes apagarlo o eliminarlo.</p>';
   else h += '<div class="field"><label class="label" for="ave-h">Hora</label><input class="inp" type="time" id="ave-h" value="' + esc(E.h || '09:00') + '"></div>';
-  if (k === 'recibos') h += '<div class="field"><span class="label">Avisarte también antes</span><div class="chips">' + [[0, 'Solo ese día'], [1, '1 día antes'], [2, '2 días antes'], [3, '3 días antes'], [5, '5 días antes']].map(([v, t]) => '<button type="button" class="chip" data-aveantes="' + v + '" aria-pressed="' + ((E.antes || 0) === v) + '">' + t + '</button>').join('') + '</div></div>';
   if (k === 'tarjeta') h += '<div class="field"><span class="label">¿Cuántos días antes del pago?</span><div class="chips">' + [1, 2, 3, 5, 7].map(v => '<button type="button" class="chip" data-aveantes="' + v + '" aria-pressed="' + ((E.antes || 2) === v) + '">' + plural(v, 'día', 'días') + '</button>').join('') + '</div></div>';
   if (k === 'diario') h += '<div class="field"><span class="label">¿Qué días?</span>' + avDiasChips(E.dias || [0, 1, 2, 3, 4, 5, 6]) + '</div>';
   if (propio) {
@@ -9276,14 +9259,14 @@ const tbVs = (v, antes) => { if (!antes) return ''; const d = Math.round((v - an
 const tbRubro = (e, attrs) => '<button type="button" class="tb-r" ' + attrs + '><span class="ico sm" aria-hidden="true">' + esc(e.ico) + '</span><span class="nm">' + esc(e.nombre) + '</span><span class="am num ' + e.cls + '">' + e.msg + '</span>' +
   '<span class="tb-rb"><span class="btrack"><span class="fill ' + (e.cls === 'pos' ? '' : e.cls) + '" style="width:' + Math.min(100, e.s / (e.b || 1) * 100).toFixed(1) + '%"></span></span><span class="num">' + (e.b ? Math.round(e.s / e.b * 100) : 0) + '%</span></span></button>';
 
-/* ----- Inicio: lo mismo del celular; los movimientos a la izquierda y lo que hay por pagar al lado ----- */
+/* ----- Inicio: lo mismo del celular; Pendientes en una franja y debajo los movimientos a todo lo ancho ----- */
 function tbInicio(p){
   const m = mesDatos(p), anota = '<div class="busca" data-tono="asistente"><button type="button" class="busca-t" data-smart="texto">' + SPARK + '<span>Anota un movimiento…</span></button><button type="button" class="busca-f" data-smart="voz" aria-label="Registrar por voz">' + MIC + '</button></div>';
   return tbCab('Inicio', 'Solo tu plata', anota) + offlineBanner() + installBanner() + (S.demo ? demoBanner() : '') +
     tbTiles([tbTile('rojo', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'), tbTile('blanco', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'),
       tbTile(m.queda < 0 ? 'falta' : 'gris', m.queda < 0 ? (m.inc ? 'Gastaste de más' : 'Gastado sin ingresos') : m.actual ? 'Te queda' : 'Te quedó', money(Math.abs(m.queda)), m.actual ? 'día ' + (m.ti + 1) + ' de ' + m.N : 'periodo cerrado', 'data-mesver="queda"')]) +
-    tbFila([pasosCard()], 'libre') + tbFila([semanalCard()], 'libre') + tbFila([inboxCard(), pendingCard(), movesCard()], 'libre') + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges()) +
-    tbFila([movsDesk(p, S.transactions.filter(t => inP(t, p) && !hiddenTx(t))), pagosAviso(true)], 'dos-uno movs');
+    tbFila([pasosCard()], 'libre') + tbFila([pendientesCard()], 'libre') + tbFila([semanalCard()], 'libre') + tbFila([inboxCard(), pendingCard(), movesCard()], 'libre') + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges()) +
+    tbFila([movsDesk(p, S.transactions.filter(t => inP(t, p) && !hiddenTx(t)))], 'movs');
 }
 /* ----- Análisis: Periodo lleva lo del celular en su orden; lo que compara varios meses va en Últimos 12 meses ----- */
 const TB_AN = { periodo:['Periodo', tbPeriodo], historia:['Últimos 12 meses', tbHistoria], movs:['Movimientos', () => tbFila([xExplorer()], 'libre')] };

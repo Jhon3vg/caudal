@@ -4,7 +4,7 @@ const PUSH_PUB = 'BMPD71emMyCqep5i8yAxON8w_jm6lQxqmdwpDdZX4EIuladNF3TABE2ki8C-7M
    Además hay recordatorios propios con título, mensaje, hora y repetición. Todo vive en S.settings.avisos
    ({ tipos:{ k:{...} }, propios:[...] }), que se sincroniza, así es igual en el celular y en el computador. */
 const AV_KINDS = [
-  ['recibos', 'Pagos fijos', { on:true, h:'09:00', antes:0 }],
+  ['recibos', 'Pagos fijos', { on:true, h:'09:00' }],
   ['tarjeta', 'Pago de la tarjeta', { on:true, h:'09:00', antes:2 }],
   ['diario', 'Repaso del día', { on:true, h:'20:00', dias:[0, 1, 2, 3, 4, 5, 6], titulo:'Repaso del día', texto:'Mira lo que registraste hoy.' }],
   ['mover', 'Traslados y por confirmar', { on:true, h:'19:00' }],
@@ -78,11 +78,10 @@ function avItems(){
   const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
   if (avOn('recibos')) for (const { b, c } of billList()) {
     if (c.cy.paid) continue;
-    const R = avCfg('recibos');
     if (b.auto) { const n = Math.round((c.due - c.pay) / 864e5); /* se registra solo: un aviso, sin pedir nada */
       add('recibos', atK(c.pay, 'recibos'), (n ? 'En ' + plural(n, 'día', 'días') : 'Hoy') + ' se paga ' + b.name, money(c.amount) + ' desde ' + accShort(b.accountId) + '. Se registra solo.'); continue; }
-    if (R.antes) { const pre = new Date(c.pay); pre.setDate(pre.getDate() - R.antes); add('recibos', atK(pre, 'recibos'), 'En ' + plural(R.antes, 'día', 'días') + ' toca pagar ' + b.name, (c.amount ? 'Cerca de ' + aprox(c.amount) + '. ' : '') + 'Ve separando la plata.'); }
-    add('recibos', atK(c.pay, 'recibos'), 'Hoy toca pagar ' + b.name, (c.amount ? 'Cerca de ' + aprox(c.amount) + '. ' : '') + 'Vence el ' + c.due.getDate() + ' de ' + MESL[c.due.getMonth()] + '.');
+    const n = Math.round((c.due - c.pay) / 864e5); /* el primero, el día que la persona eligió en Plan */
+    add('recibos', atK(c.pay, 'recibos'), n ? 'En ' + plural(n, 'día', 'días') + ' vence ' + b.name : 'Hoy toca pagar ' + b.name, (c.amount ? 'Cerca de ' + aprox(c.amount) + '. ' : '') + 'Vence el ' + c.due.getDate() + ' de ' + MESL[c.due.getMonth()] + '.');
     if (iso(c.due) !== iso(c.pay)) add('recibos', atK(c.due, 'recibos'), 'Vence hoy: ' + b.name, 'Si ya lo pagaste, márcalo en Caudal.');
   }
   if (avOn('tarjeta')) for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {
@@ -137,7 +136,7 @@ setTimeout(() => avState().then(() => avSchedule()), 4000);
 /* resumen de cada tipo, con su configuración */
 function avResumen(k){
   const c = avCfg(k), h = horaTxt(c.h);
-  if (k === 'recibos') return (c.antes ? plural(c.antes, 'día', 'días') + ' antes y el' : 'El') + ' día que toca pagar y el que vencen, ' + h;
+  if (k === 'recibos') return 'Desde cuándo se elige en cada pago, en Plan, y el día que vence, ' + h;
   if (k === 'tarjeta') return plural(c.antes || 2, 'día', 'días') + ' antes y el día del pago, ' + h;
   if (k === 'diario') { const t = diasTxt(c.dias); return t[0].toUpperCase() + t.slice(1) + ', ' + h + ': lo que registraste ese día'; }
   if (k === 'mover') return 'Al día siguiente, ' + h + ', si quedó algo pendiente';
@@ -176,7 +175,6 @@ function avEditDraw(){
   }
   if (k === 'semanal') h += '<p class="note" style="padding:0;margin:0">Llega los domingos a las 8:30 a. m., cuando usas el asistente. Puedes apagarlo o eliminarlo.</p>';
   else h += '<div class="field"><label class="label" for="ave-h">Hora</label><input class="inp" type="time" id="ave-h" value="' + esc(E.h || '09:00') + '"></div>';
-  if (k === 'recibos') h += '<div class="field"><span class="label">Avisarte también antes</span><div class="chips">' + [[0, 'Solo ese día'], [1, '1 día antes'], [2, '2 días antes'], [3, '3 días antes'], [5, '5 días antes']].map(([v, t]) => '<button type="button" class="chip" data-aveantes="' + v + '" aria-pressed="' + ((E.antes || 0) === v) + '">' + t + '</button>').join('') + '</div></div>';
   if (k === 'tarjeta') h += '<div class="field"><span class="label">¿Cuántos días antes del pago?</span><div class="chips">' + [1, 2, 3, 5, 7].map(v => '<button type="button" class="chip" data-aveantes="' + v + '" aria-pressed="' + ((E.antes || 2) === v) + '">' + plural(v, 'día', 'días') + '</button>').join('') + '</div></div>';
   if (k === 'diario') h += '<div class="field"><span class="label">¿Qué días?</span>' + avDiasChips(E.dias || [0, 1, 2, 3, 4, 5, 6]) + '</div>';
   if (propio) {
