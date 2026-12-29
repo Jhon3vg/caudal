@@ -7,7 +7,6 @@ const PAL = {
   blanco:'#F6F3F3',    // lo que entra y lo principal
   gris:'#A5A0A0',      // lo que se mueve, lo de otros y lo de referencia
   queda:'#7A7474',     // lo que queda: gris más bajo, para que al lado del rojo se separe
-  falta:'#9E1F16',     // lo que faltó: el rojo apagado, para no confundirlo con lo gastado
   tinta:'#FFFFFF',
   superficie:'#1B1A1A', // fondo de tarjeta (borde de puntos en las gráficas)
   velo: a => 'rgba(255,255,255,' + a + ')' // líneas de rejilla y referencias tenues
@@ -17,7 +16,7 @@ const PAL = {
 const CAL_TONOS = ['#292727', '#682D29', '#9D312A', '#D2362C', PAL.rojo];
 const calNivel = (v, normal) => !(v > 0) ? 0 : v < normal * .75 ? 1 : v < normal * 1.5 ? 2 : v < normal * 3 ? 3 : 4;
 /* orden fijo para series, cuentas y categorías (siempre con leyenda): de lo que más pesa a lo que menos, alternando claro y oscuro */
-const SERIE = [PAL.rojo, PAL.blanco, '#918B8B', '#CBC6C6', '#686262', PAL.falta, '#4B4646'];
+const SERIE = [PAL.rojo, PAL.blanco, '#918B8B', '#CBC6C6', '#686262', '#E3DEDE', '#4B4646'];
 const serieColor = i => SERIE[i % SERIE.length];
 
 /* de qué trata cada pantalla (data-tono en styles.css): casi todas se llaman igual */

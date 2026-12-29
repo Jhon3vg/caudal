@@ -87,37 +87,24 @@ function ctaPanel(id, r){
 /* tocar una la abre; tocar la abierta la guarda */
 document.addEventListener('click', e => { const b = e.target.closest('[data-ctalado]'), el = b && $('#ctapanel'); if (!el) return;
   ui.ctd = b.dataset.ctalado === ui.ctd ? '' : b.dataset.ctalado; for (const c of document.querySelectorAll('.tb-cta')) c.setAttribute('aria-expanded', c.dataset.ctalado === ui.ctd);
-  const r = cuentasReparto(); el.className = ctaClase(); el.innerHTML = ui.ctd ? ctaPanel(ui.ctd, r) : ctaReparto(r); tbCabe(); void el.offsetWidth; el.classList.add('entra'); });
+  const r = cuentasReparto(); el.className = ctaClase(); el.innerHTML = ui.ctd ? ctaPanel(ui.ctd, r) : ctaReparto(r); nombresCaben(); tbCabe(); void el.offsetWidth; el.classList.add('entra'); });
 /* últimos movimientos de la cuenta abierta (data-cabe): los que caben para terminar al mismo alto que las carpetas, mínimo 3 (pedido de Yeferson, 29 dic) */
 function tbCabe(){
   for (const c of document.querySelectorAll('#main [data-cabe]')) {
-    const l = [...c.children], el = c.closest('.tb-panel'); l.forEach(x => { x.hidden = false; });
-    const lim = c.closest('.tb-cc').firstElementChild.lastElementChild.getBoundingClientRect().bottom - parseFloat(getComputedStyle(el).paddingBottom);
-    l.forEach((x, i) => { x.hidden = i > 2 && x.getBoundingClientRect().bottom > lim; });
+    const l = [...c.children], cc = c.closest('.tb-cc'); l.forEach((x, i) => { x.hidden = i > 2; });
+    const alto = cc.offsetHeight; for (const x of l.slice(3)) { x.hidden = false; if (cc.offsetHeight > alto + 1) { x.hidden = true; break; } }
   }
 }
 
 /* ----- Personas: a un lado los totales, en carpetas montadas como las cuentas, y al otro la gente, con y sin pendientes
    (pedido de Yeferson, 29 dic). Tocar una carpeta la abre ahí mismo: quiénes son y el botón para pagar, devolver o cobrar ----- */
-/* carpetas de color siempre en el orden rojo, gris, blanco, en toda la app (pedido de Yeferson, 29 dic) */
-const PERS_PILA = [['debes', 'rojo', 'No le debes a nadie', 'a '], ['suya', 'gris', 'No guardas plata de nadie', 'de '], ['teDebe', 'blanco', 'Nadie te debe', '']];
-function persPila(){
-  const l = personasLista();
-  return PERS_PILA.map(([k, color, nada, de]) => { const ps = l.filter(p => p[k] > 0).sort((a, b) => b[k] - a[k]), tot = ps.reduce((s, p) => s + p[k], 0), on = ui.pvt === k && ps.length;
-    const cab = '<span class="ctan">' + PERS_VER[k].t + '</span><b class="num">' + money(tot) + '</b><small>' + (ps.length ? de + plural(ps.length, 'persona', 'personas') : nada) + '</small>' + (ps.length ? CHEV : ''), cls = 'folder tb-pc c-' + color;
-    if (!ps.length) return '<div class="' + cls + '">' + cab + '</div>';
-    return on ? '<section class="' + cls + ' front on"><button type="button" class="tb-pc-h" data-pvt="' + k + '" aria-expanded="true">' + cab + '</button><div class="tb-pc-c">' + persVerCuerpo(k, ps, false, tot) + '</div></section>'
-      : '<button type="button" class="' + cls + '" data-pvt="' + k + '" aria-expanded="false">' + cab + '</button>'; }).join('');
-}
-document.addEventListener('click', e => { const b = e.target.closest('[data-pvt]'), el = b && $('#perspila'); if (!el) return;
-  const k = b.dataset.pvt; ui.pvt = ui.pvt === k ? '' : k; el.innerHTML = persPila(); const f = el.querySelector('[data-pvt="' + k + '"]'); if (f) f.focus({ preventScroll:true }); });
 function tbPersonas(){
   const l = personasLista(), ab = l.filter(personaAbierta), paz = l.filter(x => !personaAbierta(x) && x.key !== '_'), AT = ajenaTotales();
   const grupo = (t, aside, ps, nada) => '<section class="card' + (ps.length ? '' : ' nada') + '"><div class="card-h"><h2>' + t + '</h2>' + (ps.length ? '<span class="aside">' + aside + '</span>' : '') + '</div>' + (ps.length ? '<div class="prows">' + ps.map(personaFila).join('') + '</div>' : '<p class="insight">' + nada + '</p>') + '</section>';
   return tbCab('Personas', 'Con quién tienes plata pendiente', (AT.suya ? '<button type="button" class="pill" data-acomodar="">Acomodar la plata</button>' : '') + '<button type="button" class="pill" aria-pressed="true" data-dnueva>+ Nuevo</button>') + deudasCierre() + personasSobrantes() +
-    '<div class="tb-cc"><div class="tb-gente"><div id="perspila">' + persPila() + '</div>' + ajenaDesglose(AT, cuentasReparto().otros) + '</div><div class="tb-grupos">' +
+    '<div class="tb-cc"><div class="tb-gente"><div id="perspila">' + persPila() + '</div>' + ajenaDesglose(AT, cuentasReparto().otros) + '</div><div class="tb-grupos' + (paz.length ? '' : ' solo') + '" style="--n:' + Math.max(ab.length, paz.length, 1) + '">' +
     grupo('Con pendientes', plural(ab.length, 'persona', 'personas'), ab, 'No tienes nada pendiente con nadie. Con <b>+ Nuevo</b> registras lo que debes, lo que prestaste o la plata que te dejaron.') +
-    grupo('Sin pendientes', plural(paz.length, 'persona', 'personas'), paz, l.length ? 'Cuando quedes al día con alguien, lo ves aquí.' : 'Aquí ves a las personas con las que ya estás al día.') + '</div></div>';
+    (paz.length ? grupo('Sin pendientes', plural(paz.length, 'persona', 'personas'), paz, '') : '') + '</div></div>';
 }
 
 /* ----- Plan: el resumen en cuatro cifras, el reparto, los rubros a lo ancho, los pagos fijos y lo que quedó por fuera ----- */
@@ -171,7 +158,7 @@ function tbAlto(){
 }
 function tbAjustar(){
   if (!isDesk() || !TABLERO[ui.view]) return;
-  tbAlto(); tbCabe();
+  nombresCaben(); tbAlto(); tbCabe();
   grAjustar();
   document.querySelectorAll('.tb-no').forEach(e => e.classList.remove('tb-no')); document.querySelectorAll('.tb-mas').forEach(e => { e.parentNode.style.minHeight = ''; e.remove(); });
   document.querySelectorAll(TB_FILAS).forEach((f, i) => {
