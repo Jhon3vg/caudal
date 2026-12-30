@@ -4,8 +4,6 @@
    every = cada cuántos meses (con anchor, un mes en que sí toca); day2 = segundo día, si se paga dos veces al mes;
    desde = primera fecha que cuenta. En la base, auto, day2 y desde van dentro de cycles._ (nube.js), sin columnas nuevas.
    cycles guarda cada pago por su mes ('AAAA-MM', y 'AAAA-MM-b' el segundo del mes); due mueve solo ese pago de fecha. */
-let DL = null;
-if (window.claude && claude.use) claude.use('downloads').then(d => { DL = d; }).catch(() => {});
 const ymKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1);
 const dueIn = (y, m, day) => new Date(y, m, Math.min(day, new Date(y, m + 1, 0).getDate()), 12);
 /* los pagos que tocan en un mes (k = año * 12 + mes), ya con su fecha movida si se movió */
@@ -154,7 +152,7 @@ function billSheet(b){
         '<button class="btn ' + (BF.url ? 'ghost ' : '') + 'block" type="button" id="b-pay">Ya lo pagué</button>'));
   h += BF.id ? '<details class="fold"><summary>Cambiar todos los pagos<span>' + esc(frecTxt(BF)) + '</span></summary><div class="fold-b">' + billFields() + '</div></details>' : billFields();
   h += '<div class="err" id="b-err"></div><button class="btn ' + (BF.id ? 'ghost ' : '') + 'block" type="submit">' + (BF.id ? 'Guardar cambios' : 'Crear pago fijo') + '</button>';
-  if (BF.id) h += '<button class="btn ghost block" type="button" id="b-pausa">' + (pausa ? 'Reanudar' : 'Poner en pausa') + '</button>' + (pausa ? '' : '<button class="btn ghost block" type="button" id="b-ics">Agregar al calendario del celular</button>') + '<button class="btn ghost block" type="button" id="b-del">Eliminar pago fijo</button>';
+  if (BF.id) h += '<button class="btn ghost block" type="button" id="b-pausa">' + (pausa ? 'Reanudar' : 'Poner en pausa') + '</button>' + '<button class="btn ghost block" type="button" id="b-del">Eliminar pago fijo</button>';
   openSheet(h + '</form>', 'avisos'); billLive();
 }
 /* frase de resumen y campos que dependen de lo elegido */
@@ -259,24 +257,6 @@ function payBill(b, key){
     toast(b.name + ' pagado' + (y >= 500 ? ' · rindió ≈ ' + aprox(y) : '') , 3000, 'sale');
   });
 }
-function icsFor(b){
-  const c = billCycle(b), f = d => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
-  const dias = [b.dueDay].concat(b.day2 || []).map(d => d - (b.lead || 0));
-  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Caudal//ES','CALSCALE:GREGORIAN','BEGIN:VEVENT',
-    'UID:' + b.id + '@caudal', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
-    'DTSTART;VALUE=DATE:' + f(c.pay), 'DTEND;VALUE=DATE:' + f(new Date(c.pay.getTime() + 864e5)),
-    (dias.every(d => d >= 1) && b.dueDay <= 28 && (b.day2 || 1) <= 28 ? 'RRULE:FREQ=MONTHLY;BYMONTHDAY=' + dias.join(',') : 'RRULE:FREQ=MONTHLY') + ((+b.every || 1) > 1 ? ';INTERVAL=' + b.every : ''),
-    'SUMMARY:Pagar ' + b.name + '',
-    'DESCRIPTION:Paga hoy ' + b.name + (b.estimate ? ' (≈ ' + money(b.estimate) + ')' : '') + '. Regístralo en Caudal.',
-    'BEGIN:VALARM','TRIGGER:PT9H','ACTION:DISPLAY','DESCRIPTION:Pagar ' + b.name,'END:VALARM','END:VEVENT','END:VCALENDAR'];
-  return lines.join('\r\n');
-}
-async function saveIcs(b){
-  const data = icsFor(b), filename = 'Pagar ' + b.name + '.ics';
-  if (DL) { try { await DL.save({ filename, data }); toast('Abre el archivo para agregarlo a tu calendario', 3200); } catch (e) { if (e && e.code !== 'cancelled') toast('No se pudo guardar el recordatorio'); } return; }
-  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type:'text/calendar' })); a.download = filename; a.click(); toast('Recordatorio listo para tu calendario'); }
-  catch (_) { toast('Este navegador no permite guardar el archivo'); }
-}
 let BSUG = [];
 /* ----- Plan: lista completa de pagos fijos ----- */
 /* cuánto suman al mes: lo de cada 2 o más meses, repartido */
@@ -308,7 +288,6 @@ document.addEventListener('click', e => {
   const mal = () => { const err = readBill(); if (err) $('#b-err').textContent = err; return err; };
   if (el.id === 'b-pay') { if (mal()) return; const b = storeBill(); return payBill(b, BF._key); }
   if (el.id === 'b-go') return billGo(BF);
-  if (el.id === 'b-ics') { if (!mal()) saveIcs(storeBill()); return; }
   if (el.id === 'b-pausa') { const on = BF.active === false; if (on) { BF.active = true; const hoy = iso(new Date()); if (!BF.desde || BF.desde < hoy) BF.desde = hoy; } else BF.active = false; /* al reanudar no se registra lo de la pausa */
     storeBill(); closeSheet(); render(); return toast(on ? 'Pago fijo activo otra vez' : 'Pago fijo en pausa', 0, 'avisos'); }
   if (el.id === 'b-del') { if (!BF._arm) { BF._arm = true; el.textContent = 'Toca otra vez para eliminar'; el.className = 'btn danger block'; return; }

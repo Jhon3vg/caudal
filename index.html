@@ -903,7 +903,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .ordbtns{flex:none;display:flex;gap:6px}
 .ordbtn{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:var(--r-ctl);background:var(--surface-2);border:1px solid var(--line);color:var(--brand)}
 .ordbtn[disabled]{opacity:.3}
-/* Pendientes: cada cosa en su carpeta, montadas como las cuentas (pendientes.js); lo que urge lleva el ícono en rojo */
+/* Pendientes: cada cosa en su carpeta, montadas como las cuentas (pendientes.js); lo que urge va entero en rojo y lo demás con el ícono en rojo */
 .pend.suelta{display:flex;flex-direction:column;gap:14px;margin-inline:-18px;padding-inline:18px;overflow-x:clip} /* al deslizar sale por el borde de la pantalla */
 .pend>.pill{align-self:flex-start}
 .pend .aside .lnk2{padding:0}
@@ -914,8 +914,13 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .pfol[data-quita]{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .pfol-b{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}
 .pfol-b::before{content:"";position:absolute;inset:0} /* toda la carpeta se toca */
-.pfol .fico{width:38px;height:38px}
-.pfol .fico.urge{background:var(--rojo);color:var(--on-c)}
+.folder.pfol .pfol-b .fico{width:38px;height:38px;background:var(--rojo);color:var(--on-c)}
+.folder.pfol .pfol-b .fico.entra{background:var(--blanco)}
+.folder.pfol.urge .pfol-b .fico{background:var(--on-c);color:#fff}
+/* dos rojas seguidas se separan un poco: montadas parecerían una sola */
+.pfol.urge:has(+.pfol.urge){padding-bottom:14px}
+.pfol.urge+.pfol.urge{margin-top:6px}
+.pcount{display:inline-grid;place-items:center;min-width:24px;height:24px;margin-left:9px;padding-inline:7px;border-radius:999px;background:var(--rojo);color:var(--on-c);font-size:13px;font-style:normal;font-weight:700;vertical-align:2px}
 .pfol-n{flex:1;min-width:0;line-height:1.3}
 .pfol-n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px;font-weight:600}
 .pfol-n small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;line-height:1.35;color:var(--muted)}
@@ -925,6 +930,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .pfol.mueve{transition:none;will-change:transform}
 .hueco.folder{--c:var(--surface-2);justify-content:flex-end;padding:18px 20px 0;overflow:hidden;font-size:14px;color:var(--ink);pointer-events:none}
 .hueco.entra{--c:var(--rojo);justify-content:flex-start;color:var(--on-c)}
+.hueco.entra.urge{--c:var(--blanco)}
 .hueco b{display:flex;align-items:center;gap:6px;font-weight:600;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
 .hueco.ya b{transform:scale(1.1)}
 .pfol.tono::before,.pfol.tono::after{transition:background-color .3s}
@@ -1459,7 +1465,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261230203326';
+const BUILD = '20261230205540';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* Movimiento al soltar con el dedo, traído del Caudal original: lo que se suelta sigue con la velocidad que traía y frena solo, sin
    rebotar. Solo se mueve transform, que no pide recalcular la página, y con "reducir movimiento" no hay animación. */
@@ -3642,8 +3648,6 @@ setTimeout(intake, 0); /* después de cargar todos los módulos: guardar usa fun
    every = cada cuántos meses (con anchor, un mes en que sí toca); day2 = segundo día, si se paga dos veces al mes;
    desde = primera fecha que cuenta. En la base, auto, day2 y desde van dentro de cycles._ (nube.js), sin columnas nuevas.
    cycles guarda cada pago por su mes ('AAAA-MM', y 'AAAA-MM-b' el segundo del mes); due mueve solo ese pago de fecha. */
-let DL = null;
-if (window.claude && claude.use) claude.use('downloads').then(d => { DL = d; }).catch(() => {});
 const ymKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1);
 const dueIn = (y, m, day) => new Date(y, m, Math.min(day, new Date(y, m + 1, 0).getDate()), 12);
 /* los pagos que tocan en un mes (k = año * 12 + mes), ya con su fecha movida si se movió */
@@ -3792,7 +3796,7 @@ function billSheet(b){
         '<button class="btn ' + (BF.url ? 'ghost ' : '') + 'block" type="button" id="b-pay">Ya lo pagué</button>'));
   h += BF.id ? '<details class="fold"><summary>Cambiar todos los pagos<span>' + esc(frecTxt(BF)) + '</span></summary><div class="fold-b">' + billFields() + '</div></details>' : billFields();
   h += '<div class="err" id="b-err"></div><button class="btn ' + (BF.id ? 'ghost ' : '') + 'block" type="submit">' + (BF.id ? 'Guardar cambios' : 'Crear pago fijo') + '</button>';
-  if (BF.id) h += '<button class="btn ghost block" type="button" id="b-pausa">' + (pausa ? 'Reanudar' : 'Poner en pausa') + '</button>' + (pausa ? '' : '<button class="btn ghost block" type="button" id="b-ics">Agregar al calendario del celular</button>') + '<button class="btn ghost block" type="button" id="b-del">Eliminar pago fijo</button>';
+  if (BF.id) h += '<button class="btn ghost block" type="button" id="b-pausa">' + (pausa ? 'Reanudar' : 'Poner en pausa') + '</button>' + '<button class="btn ghost block" type="button" id="b-del">Eliminar pago fijo</button>';
   openSheet(h + '</form>', 'avisos'); billLive();
 }
 /* frase de resumen y campos que dependen de lo elegido */
@@ -3897,24 +3901,6 @@ function payBill(b, key){
     toast(b.name + ' pagado' + (y >= 500 ? ' · rindió ≈ ' + aprox(y) : '') , 3000, 'sale');
   });
 }
-function icsFor(b){
-  const c = billCycle(b), f = d => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
-  const dias = [b.dueDay].concat(b.day2 || []).map(d => d - (b.lead || 0));
-  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Caudal//ES','CALSCALE:GREGORIAN','BEGIN:VEVENT',
-    'UID:' + b.id + '@caudal', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
-    'DTSTART;VALUE=DATE:' + f(c.pay), 'DTEND;VALUE=DATE:' + f(new Date(c.pay.getTime() + 864e5)),
-    (dias.every(d => d >= 1) && b.dueDay <= 28 && (b.day2 || 1) <= 28 ? 'RRULE:FREQ=MONTHLY;BYMONTHDAY=' + dias.join(',') : 'RRULE:FREQ=MONTHLY') + ((+b.every || 1) > 1 ? ';INTERVAL=' + b.every : ''),
-    'SUMMARY:Pagar ' + b.name + '',
-    'DESCRIPTION:Paga hoy ' + b.name + (b.estimate ? ' (≈ ' + money(b.estimate) + ')' : '') + '. Regístralo en Caudal.',
-    'BEGIN:VALARM','TRIGGER:PT9H','ACTION:DISPLAY','DESCRIPTION:Pagar ' + b.name,'END:VALARM','END:VEVENT','END:VCALENDAR'];
-  return lines.join('\r\n');
-}
-async function saveIcs(b){
-  const data = icsFor(b), filename = 'Pagar ' + b.name + '.ics';
-  if (DL) { try { await DL.save({ filename, data }); toast('Abre el archivo para agregarlo a tu calendario', 3200); } catch (e) { if (e && e.code !== 'cancelled') toast('No se pudo guardar el recordatorio'); } return; }
-  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type:'text/calendar' })); a.download = filename; a.click(); toast('Recordatorio listo para tu calendario'); }
-  catch (_) { toast('Este navegador no permite guardar el archivo'); }
-}
 let BSUG = [];
 /* ----- Plan: lista completa de pagos fijos ----- */
 /* cuánto suman al mes: lo de cada 2 o más meses, repartido */
@@ -3946,7 +3932,6 @@ document.addEventListener('click', e => {
   const mal = () => { const err = readBill(); if (err) $('#b-err').textContent = err; return err; };
   if (el.id === 'b-pay') { if (mal()) return; const b = storeBill(); return payBill(b, BF._key); }
   if (el.id === 'b-go') return billGo(BF);
-  if (el.id === 'b-ics') { if (!mal()) saveIcs(storeBill()); return; }
   if (el.id === 'b-pausa') { const on = BF.active === false; if (on) { BF.active = true; const hoy = iso(new Date()); if (!BF.desde || BF.desde < hoy) BF.desde = hoy; } else BF.active = false; /* al reanudar no se registra lo de la pausa */
     storeBill(); closeSheet(); render(); return toast(on ? 'Pago fijo activo otra vez' : 'Pago fijo en pausa', 0, 'avisos'); }
   if (el.id === 'b-del') { if (!BF._arm) { BF._arm = true; el.textContent = 'Toca otra vez para eliminar'; el.className = 'btn danger block'; return; }
@@ -5430,7 +5415,7 @@ let IAN = { semanal:null, guardados:[], hoyOff:{}, loaded:false };
 const hoyOffAqui = () => { try { return JSON.parse(lsGet('hoyoff') || '') || {}; } catch (_) { return {}; } };
 IAN.hoyOff = hoyOffAqui().off || {};
 async function hoyOffPoner(off){
-  IAN.hoyOff = off; lsSet('hoyoff', JSON.stringify({ off, sin:1 }));
+  IAN.hoyOff = off; lsSet('hoyoff', JSON.stringify({ off, sin:1 })); avSchedule(); /* lo quitado ya no se avisa */
   if (await iaNoteSet([{ id:'hoy-off', kind:'hoy', date:iso(new Date()), data:{ off }, status:'nueva' }]) && IAN.hoyOff === off) lsSet('hoyoff', JSON.stringify({ off }));
 }
 /* análisis que se guardan para volver a leerlos sin gastar: resumen semanal y cierre */
@@ -7952,7 +7937,7 @@ document.addEventListener('change', e => { if (IG && /^ing-(fecha|hasta|frec|day
    (pedido de Yeferson, 30 dic), puesta en su lugar de siempre en Inicio y con las carpetas de esta app.
    Reúne pagos e ingresos fijos, lo que llega del banco, traslados, valores por confirmar, la tarjeta, rubros del plan que se pasan y
    avisos. Deslizar a la izquierda quita (solo de la vista: no paga, registra ni borra nada, y vuelve si pasa algo nuevo); a la derecha, o
-   tocarla, entra a donde se resuelve. Con el mouse funciona igual, y cada una tiene su ✕. Un aviso nuevo se agrega con mete en
+   tocarla, entra a donde se resuelve. Con el mouse funciona igual, y cada una tiene su ✕. La notificación de Pendientes sale de aquí (pendAviso, avisos.js). Un aviso nuevo se agrega con mete en
    pendDatos, nunca como tarjeta suelta en Inicio. Lo quitado se comparte con Para hoy y los demás equipos (IAN.hoyOff, asistente.js). */
 const PEND_ICO = {
   aviso:SI('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>'), inbox:SI('<path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h4l1.5 3h5L16 13h4"/>'),
@@ -7963,7 +7948,7 @@ const PEND_ICO = {
 function pendDatos(){
   const G = [], V = [], limpio = h => h.replace(/<[^>]*>/g, '').trim(), mete = o => { (o.q.every(x => (IAN.hoyOff || {})[x]) ? V : G).push(o); };
   try {
-    for (const { b, c } of billList()) if (pagoAvisa(c)) mete({ k:'bill', ico:billEmoji(b), t:esc(b.name), sub:c.label, val:c.amount ? pagoValor(c) : '', alerta:c.state === 'vencida', verbo:'Ver pago', ir:'data-bill="' + esc(b.id) + '"', q:['bill:' + b.id + ':' + c.key + (c.state === 'vencida' ? ':vencida' : '')] });
+    for (const { b, c } of billList()) if (pagoAvisa(c)) mete({ k:'bill', ico:billEmoji(b), t:esc(b.name), sub:c.label, val:c.amount ? pagoValor(c) : '', alerta:c.state === 'vencida' || (!b.auto && c.dDue === 0), verbo:'Ver pago', ir:'data-bill="' + esc(b.id) + '"', q:['bill:' + b.id + ':' + c.key + (c.state === 'vencida' ? ':vencida' : '')] });
     for (const { g, c } of ingLista()) if (ingAvisa(g, c)) mete({ k:'ing', ico:ingIco(g), t:esc(g.name), sub:c.label, val:c.amount ? ingValor(c) : '', verbo:'Ver ingreso', ir:'data-ing="' + esc(g.id) + '"', q:['ing:' + g.id + ':' + c.key + (c.dFin < 0 ? ':tarde' : '')] });
     for (const { id, item:x } of S.inbox || []) mete({ k:'inbox', t:esc((x && x.note) || 'Movimiento'), sub:'Por revisar, llegó del banco', val:x && x.amount ? money(x.amount) : '', verbo:'Revisar', ir:'data-inbox', q:['in:' + id] });
     for (const t of S.transactions) if (t.pending && t.type !== 'transferencia') mete({ k:'pend', t:esc(t.note || (cat(t.categoryId) || {}).name || 'Movimiento'), sub:'Valor por confirmar', val:'≈\u00a0' + money(t.amount), verbo:'Confirmar', ir:'data-tx="' + esc(t.id) + '"', q:['pe:' + t.id] });
@@ -7977,16 +7962,25 @@ function pendDatos(){
   } catch (e) { console.warn('pendientes', e); } /* si algo falla aquí, Inicio abre igual con lo que alcanzó a reunir */
   return { G, V };
 }
+/* lo que va a estar pendiente un día (hoy o de los próximos), para la notificación: lo que espera hoy más los pagos e ingresos que tocan hasta
+   ese día. Lo que se registra solo no cuenta, y lo que la persona ya quitó de la vista tampoco */
+function pendAviso(dia){
+  const off = k => (IAN.hoyOff || {})[k], l = pendDatos().G.filter(g => g.k !== 'aviso' && !(g.k === 'bill' && (pagoFijo(g.q[0].split(':')[1]) || {}).auto)).map(g => [g.q[0].split(':').slice(0, 3).join(':'), g.t]), ya = new Set(l.map(x => x[0]));
+  for (const { b, c } of billList()) if (!b.auto && !c.cy.paid && iso(c.pay) <= dia && !ya.has('bill:' + b.id + ':' + c.key) && !(off('bill:' + b.id + ':' + c.key) && iso(c.due) >= dia)) l.push(['', esc(b.name)]);
+  for (const { g, c } of ingLista()) if (!g.auto && !ingHecho(c) && iso(c.due) <= dia && !ya.has('ing:' + g.id + ':' + c.key) && !off('ing:' + g.id + ':' + c.key)) l.push(['', esc(g.name)]);
+  const x = document.createElement('textarea'); return l.map(([, t]) => { x.innerHTML = t; return x.value; });
+}
 let PBAN = { G:[], V:[] }, PEND_MAS = false, PEND_TONO = new Map();
 /* cada carpeta conserva su gris; al quitar una, solo cambia la que quedaría pegada a otra igual */
 const pendTonos = l => l.forEach((g, i) => { const a = l[i - 1] && PEND_TONO.get(l[i - 1].q[0]), t = PEND_TONO.get(g.q[0]); if (t === undefined || t === a) PEND_TONO.set(g.q[0], a === 0 ? 1 : 0); });
-const pendCarpeta = (g, visto) => '<div class="folder pfol ' + (PEND_TONO.get(g.q[0]) ? 'c-gray2' : 'c-gray') + '" data-quita="' + esc(g.q[0]) + '"><button type="button" class="pfol-b" ' + (visto ? 'data-pendrec' : g.ir) + ' aria-keyshortcuts="Delete"><span class="fico' + (g.alerta ? ' urge' : '') + '" aria-hidden="true">' + (g.ico ? esc(g.ico) : PEND_ICO[g.k]) + '</span>' +
+/* lo vencido y lo de hoy, la carpeta entera en rojo; lo demás, oscura con el ícono en rojo (blanco si es plata que entra): que se vea que falta algo (pedido de Yeferson, 30 dic) */
+const pendCarpeta = (g, visto) => '<div class="folder pfol ' + (g.alerta ? 'c-rojo front urge' : PEND_TONO.get(g.q[0]) ? 'c-gray2' : 'c-gray') + '" data-quita="' + esc(g.q[0]) + '"><button type="button" class="pfol-b" ' + (visto ? 'data-pendrec' : g.ir) + ' aria-keyshortcuts="Delete"><span class="fico' + (g.k === 'ing' ? ' entra' : '') + '" aria-hidden="true">' + (g.ico ? esc(g.ico) : PEND_ICO[g.k]) + '</span>' +
   '<span class="pfol-n"><b>' + g.t + '</b><small>' + g.sub + '</small></span>' + (g.val ? '<b class="num">' + g.val + '</b>' : '') + '</button>' + (visto ? '' : '<button type="button" class="pfol-x" data-pendx aria-label="' + quitarTxt(g.q[0]) + '">✕</button>') + '</div>';
 function pendientesCard(){
   const { G, V } = PBAN = pendDatos(), l = PEND_MAS ? G : G.slice(0, 3), mas = G.length - 3, desk = isDesk(); pendTonos(l);
-  const vistos = V.length ? '<button type="button" class="lnk2" data-pendvistos>' + plural(V.length, 'ya visto', 'ya vistos') + '</button>' : '', cab = '<div class="card-h"><h2>Pendientes</h2>';
+  const vistos = V.length ? '<button type="button" class="lnk2" data-pendvistos>' + plural(V.length, 'ya visto', 'ya vistos') + '</button>' : '', cab = '<div class="card-h"><h2>Pendientes' + (G.length ? '<i class="pcount">' + G.length + '</i>' : '') + '</h2>';
   if (!G.length) return '<section id="pend" class="card pend">' + cab + (desk ? vistos : '<span class="aside">Nada pendiente' + (vistos ? ' · ' + vistos : '') + '</span>') + '</div>' + (desk ? '<div class="empty">Nada pendiente</div>' : '') + '</section>';
-  return '<section id="pend" class="pend' + (desk ? ' card' : ' suelta') + '">' + cab + (vistos || '<span class="aside">' + G.length + '</span>') + '</div><div class="pfols">' + l.map(g => pendCarpeta(g)).join('') + '</div>' +
+  return '<section id="pend" class="pend' + (desk ? ' card' : ' suelta') + '">' + cab + vistos + '</div><div class="pfols">' + l.map(g => pendCarpeta(g)).join('') + '</div>' +
     (mas > 0 ? '<button type="button" class="pill" data-pendmas>' + (PEND_MAS ? 'Ver menos' : 'Ver ' + mas + ' más') + '</button>' : '') + '</section>';
 }
 /* cambia solo Pendientes: repintar todo Inicio frenaría el gesto */
@@ -8024,7 +8018,7 @@ let pendSaca = () => {};
   const trazo = d => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
   let el = null, x0 = 0, y0 = 0, dx = 0, on = false, pista = [], fondo = null, lado = 0, vuelta = null, calla = 0;
   const vistos = f => !!f.closest('#pendvistos'), dato = f => PBAN[vistos(f) ? 'V' : 'G'].find(g => g.q[0] === f.dataset.quita);
-  const poner = s => { if (s === lado) return; lado = s; fondo.className = 'hueco folder pfol' + (s > 0 ? ' entra' : '');
+  const poner = s => { if (s === lado) return; lado = s; fondo.className = 'hueco folder pfol' + (el.classList.contains('urge') ? ' urge' : '') + (s > 0 ? ' entra' : '');
     fondo.innerHTML = '<b>' + (s > 0 ? esc(vistos(el) ? 'Recuperar' : (dato(el) || {}).verbo || 'Abrir') + trazo('M5 12h14M13 6l6 6-6 6') : trazo('M5 12.5l4.5 4.5L19 7.5') + quitarTxt(el.dataset.quita)) + '</b>'; };
   const quieto = () => { if (vuelta) { vuelta.onfinish = null; vuelta.cancel(); vuelta = null; } if (fondo) fondo.remove(); if (el) { el.classList.remove('mueve'); el.style.transform = el.style.marginTop = ''; } el = fondo = null; on = false; lado = 0; };
   const inicia = (f, x, y, ms) => { quieto(); el = f; x0 = x; y0 = y; dx = 0; pista = [[ms, x]]; };
@@ -8196,7 +8190,7 @@ const AV_KINDS = [
   ['ingresos', 'Ingresos fijos', { on:true, h:'09:00' }],
   ['tarjeta', 'Pago de la tarjeta', { on:true, h:'09:00', antes:2 }],
   ['diario', 'Repaso del día', { on:true, h:'20:00', dias:[0, 1, 2, 3, 4, 5, 6], titulo:'Repaso del día', texto:'Mira lo que registraste hoy.' }],
-  ['mover', 'Traslados y por confirmar', { on:true, h:'19:00' }],
+  ['pendientes', 'Pendientes', { on:true, h:'18:00', dias:[0, 1, 2, 3, 4, 5, 6] }], /* solo llega si queda algo; reemplaza el de traslados y por confirmar */
   ['cierre', 'Cierre del periodo', { on:true, h:'09:00', titulo:'Cerró tu periodo', texto:'Mira cómo te fue y qué ajustar del plan.' }],
   ['intereses', 'Intereses del mes', { on:true, h:'09:00' }],
   ['semanal', 'Resumen de la semana', { on:true, h:'08:30' }], /* lo envía el servidor (función semanal) los domingos; la hora es fija */
@@ -8208,7 +8202,7 @@ const avPrefs = () => { try { return JSON.parse(localStorage.getItem('caudal.avi
 const avConf = () => S.settings.avisos || {};
 function avCfg(k){
   const def = (AV_KINDS.find(x => x[0] === k) || [])[2] || {}, viejo = avPrefs();
-  const leg = { ...(viejo[k] === false ? { on:false } : {}), ...(k === 'diario' && viejo.hora ? { h:String(viejo.hora).padStart(2, '0') + ':00' } : {}) };
+  const leg = { ...(viejo[k] === false ? { on:false } : {}), ...(k === 'diario' && viejo.hora ? { h:String(viejo.hora).padStart(2, '0') + ':00' } : {}), ...(k === 'pendientes' ? (avConf().tipos || {}).mover || {} : {}) };
   return { ...def, ...leg, ...((avConf().tipos || {})[k] || {}) };
 }
 /* un aviso de Caudal se puede eliminar de la lista (borrado) y recuperar luego desde "+ Nuevo" */
@@ -8285,11 +8279,8 @@ function avItems(){
     }
   }
   if (avOn('diario')) { const D = avCfg('diario'); for (let n = 0; n < 7; n++) { const d = day(n); if ((D.dias || [0, 1, 2, 3, 4, 5, 6]).includes(d.getDay())) add('diario', atK(d, 'diario'), D.titulo || 'Repaso del día', D.texto || 'Mira lo que registraste hoy.'); } }
-  if (avOn('mover')) {
-    const mv = pendingMoves(), pend = S.transactions.filter(t => t.pending && t.type !== 'transferencia');
-    if (mv.length) add('mover', atK(day(1), 'mover'), 'Tienes ' + (mv.length === 1 ? 'un traslado' : mv.length + ' traslados') + ' por mover', mv.slice(0, 2).map(t => money(t.amount) + ' de ' + accShort(t.accountId) + ' a ' + accShort(t.toAccountId)).join(' · '));
-    if (pend.length) add('mover', atK(day(1), 'mover'), (pend.length === 1 ? 'Un valor' : pend.length + ' valores') + ' por confirmar', 'Corrígelos con lo que dice el banco para que tus cuentas cuadren.');
-  }
+  if (avOn('pendientes')) { const D = avCfg('pendientes').dias; for (let n = 0; n < 7; n++) { const d = day(n); if (D && !D.includes(d.getDay())) continue; const l = pendAviso(iso(d)); if (!l.length) continue;
+    add('pendientes', atK(d, 'pendientes'), l.length === 1 ? 'Tienes un pendiente' : 'Tienes ' + l.length + ' pendientes', l.slice(0, 3).join(', ') + (l.length > 3 ? ' y ' + (l.length - 3) + ' más' : '') + '.'); } }
   if (avOn('cierre')) { const p1 = period(1), C = avCfg('cierre'); add('cierre', atK(p1.start, 'cierre'), C.titulo || 'Cerró tu periodo', C.texto || 'Mira cómo te fue y qué ajustar del plan.'); }
   if (avOn('intereses') && S.settings.rate && !rendimientos().length) { const d = new Date(), m = d.getDate() > INT_DIA || intHechos().length ? 1 : 0;
     add('intereses', atK(new Date(d.getFullYear(), d.getMonth() + m, INT_DIA), 'intereses'), 'Llegaron los intereses', 'Regístralos en Caudal con una captura de tus bolsillos.'); }
@@ -8331,7 +8322,7 @@ function avResumen(k){
   if (k === 'ingresos') return 'El día en que puede llegar cada uno, ' + h;
   if (k === 'tarjeta') return plural(c.antes || 2, 'día', 'días') + ' antes y el día del pago, ' + h;
   if (k === 'diario') { const t = diasTxt(c.dias); return t[0].toUpperCase() + t.slice(1) + ', ' + h + ': lo que registraste ese día'; }
-  if (k === 'mover') return 'Al día siguiente, ' + h + ', si quedó algo pendiente';
+  if (k === 'pendientes') { const t = diasTxt(c.dias); return t[0].toUpperCase() + t.slice(1) + ', ' + h + ': lo que te falta, solo si hay algo'; }
   if (k === 'cierre') return 'El primer día del periodo nuevo, ' + h;
   if (k === 'semanal') return 'Los domingos, 8:30 a. m.: cómo te fue en la semana';
   return 'El día ' + INT_DIA + ' de cada mes, ' + h;
@@ -8368,7 +8359,7 @@ function avEditDraw(){
   if (k === 'semanal') h += '<p class="note" style="padding:0;margin:0">Llega los domingos a las 8:30 a. m., cuando usas el asistente. Puedes apagarlo o eliminarlo.</p>';
   else h += '<div class="field"><label class="label" for="ave-h">Hora</label><input class="inp" type="time" id="ave-h" value="' + esc(E.h || '09:00') + '"></div>';
   if (k === 'tarjeta') h += '<div class="field"><span class="label">¿Cuántos días antes del pago?</span><div class="chips">' + [1, 2, 3, 5, 7].map(v => '<button type="button" class="chip" data-aveantes="' + v + '" aria-pressed="' + ((E.antes || 2) === v) + '">' + plural(v, 'día', 'días') + '</button>').join('') + '</div></div>';
-  if (k === 'diario') h += '<div class="field"><span class="label">¿Qué días?</span>' + avDiasChips(E.dias || [0, 1, 2, 3, 4, 5, 6]) + '</div>';
+  if (k === 'diario' || k === 'pendientes') h += '<div class="field"><span class="label">¿Qué días?</span>' + avDiasChips(E.dias || [0, 1, 2, 3, 4, 5, 6]) + '</div>';
   if (propio) {
     h += '<div class="field"><span class="label">¿Cuándo?</span><div class="chips">' + [['una', 'Una vez'], ['diario', 'Todos los días'], ['semana', 'Algunos días'], ['mes', 'Cada mes']].map(([v, t]) => '<button type="button" class="chip" data-averep="' + v + '" aria-pressed="' + (E.rep === v) + '">' + t + '</button>').join('') + '</div></div>';
     if (E.rep === 'una') h += '<div class="field"><label class="label" for="ave-fecha">Fecha</label><input class="inp" type="date" id="ave-fecha" value="' + esc(E.fecha || iso(new Date())) + '"></div>';
@@ -8396,7 +8387,7 @@ function avEditGuardar(){
       ...(E.rep === 'una' ? { fecha:E.fecha } : {}), ...(E.rep === 'semana' ? { dias:E.dias } : {}), ...(E.rep === 'mes' ? { dia:+E.dia } : {}) };
     avGuardar(c => { const i = c.propios.findIndex(x => x.id === R.id); if (i >= 0) c.propios[i] = R; else c.propios.push(R); });
   } else {
-    if (E.k === 'diario' && !(E.dias || []).length) return err('Elige al menos un día.');
+    if ((E.k === 'diario' || E.k === 'pendientes') && !(E.dias || []).length) return err('Elige al menos un día.');
     const { modo, k, nuevo, del, borrado, ...cfg } = E;
     avGuardar(c => { c.tipos[k] = cfg; });
   }
@@ -8424,7 +8415,7 @@ document.addEventListener('click', e => {
   e.stopPropagation(); aveLeer();
   if (d.aveon !== undefined) { AVE.on = AVE.on === false; return avEditDraw(); }
   if (d.aveantes !== undefined) { AVE.antes = +d.aveantes; return avEditDraw(); }
-  if (d.aved !== undefined) { const x = +d.aved, l = (AVE.dias || (AVE.k === 'diario' ? [0, 1, 2, 3, 4, 5, 6] : [])).slice(), i = l.indexOf(x); if (i >= 0) l.splice(i, 1); else l.push(x); AVE.dias = l; return avEditDraw(); }
+  if (d.aved !== undefined) { const x = +d.aved, l = (AVE.dias || (AVE.k === 'diario' || AVE.k === 'pendientes' ? [0, 1, 2, 3, 4, 5, 6] : [])).slice(), i = l.indexOf(x); if (i >= 0) l.splice(i, 1); else l.push(x); AVE.dias = l; return avEditDraw(); }
   if (d.averep) { AVE.rep = d.averep; return avEditDraw(); }
   if (d.avereset !== undefined) { delete AVE.titulo; delete AVE.texto; return avEditDraw(); }
   if (d.avedel !== undefined) { if (!AVE.del) { AVE.del = true; return avEditDraw(); }

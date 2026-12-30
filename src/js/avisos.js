@@ -8,7 +8,7 @@ const AV_KINDS = [
   ['ingresos', 'Ingresos fijos', { on:true, h:'09:00' }],
   ['tarjeta', 'Pago de la tarjeta', { on:true, h:'09:00', antes:2 }],
   ['diario', 'Repaso del día', { on:true, h:'20:00', dias:[0, 1, 2, 3, 4, 5, 6], titulo:'Repaso del día', texto:'Mira lo que registraste hoy.' }],
-  ['mover', 'Traslados y por confirmar', { on:true, h:'19:00' }],
+  ['pendientes', 'Pendientes', { on:true, h:'18:00', dias:[0, 1, 2, 3, 4, 5, 6] }], /* solo llega si queda algo; reemplaza el de traslados y por confirmar */
   ['cierre', 'Cierre del periodo', { on:true, h:'09:00', titulo:'Cerró tu periodo', texto:'Mira cómo te fue y qué ajustar del plan.' }],
   ['intereses', 'Intereses del mes', { on:true, h:'09:00' }],
   ['semanal', 'Resumen de la semana', { on:true, h:'08:30' }], /* lo envía el servidor (función semanal) los domingos; la hora es fija */
@@ -20,7 +20,7 @@ const avPrefs = () => { try { return JSON.parse(localStorage.getItem('caudal.avi
 const avConf = () => S.settings.avisos || {};
 function avCfg(k){
   const def = (AV_KINDS.find(x => x[0] === k) || [])[2] || {}, viejo = avPrefs();
-  const leg = { ...(viejo[k] === false ? { on:false } : {}), ...(k === 'diario' && viejo.hora ? { h:String(viejo.hora).padStart(2, '0') + ':00' } : {}) };
+  const leg = { ...(viejo[k] === false ? { on:false } : {}), ...(k === 'diario' && viejo.hora ? { h:String(viejo.hora).padStart(2, '0') + ':00' } : {}), ...(k === 'pendientes' ? (avConf().tipos || {}).mover || {} : {}) };
   return { ...def, ...leg, ...((avConf().tipos || {})[k] || {}) };
 }
 /* un aviso de Caudal se puede eliminar de la lista (borrado) y recuperar luego desde "+ Nuevo" */
@@ -97,11 +97,8 @@ function avItems(){
     }
   }
   if (avOn('diario')) { const D = avCfg('diario'); for (let n = 0; n < 7; n++) { const d = day(n); if ((D.dias || [0, 1, 2, 3, 4, 5, 6]).includes(d.getDay())) add('diario', atK(d, 'diario'), D.titulo || 'Repaso del día', D.texto || 'Mira lo que registraste hoy.'); } }
-  if (avOn('mover')) {
-    const mv = pendingMoves(), pend = S.transactions.filter(t => t.pending && t.type !== 'transferencia');
-    if (mv.length) add('mover', atK(day(1), 'mover'), 'Tienes ' + (mv.length === 1 ? 'un traslado' : mv.length + ' traslados') + ' por mover', mv.slice(0, 2).map(t => money(t.amount) + ' de ' + accShort(t.accountId) + ' a ' + accShort(t.toAccountId)).join(' · '));
-    if (pend.length) add('mover', atK(day(1), 'mover'), (pend.length === 1 ? 'Un valor' : pend.length + ' valores') + ' por confirmar', 'Corrígelos con lo que dice el banco para que tus cuentas cuadren.');
-  }
+  if (avOn('pendientes')) { const D = avCfg('pendientes').dias; for (let n = 0; n < 7; n++) { const d = day(n); if (D && !D.includes(d.getDay())) continue; const l = pendAviso(iso(d)); if (!l.length) continue;
+    add('pendientes', atK(d, 'pendientes'), l.length === 1 ? 'Tienes un pendiente' : 'Tienes ' + l.length + ' pendientes', l.slice(0, 3).join(', ') + (l.length > 3 ? ' y ' + (l.length - 3) + ' más' : '') + '.'); } }
   if (avOn('cierre')) { const p1 = period(1), C = avCfg('cierre'); add('cierre', atK(p1.start, 'cierre'), C.titulo || 'Cerró tu periodo', C.texto || 'Mira cómo te fue y qué ajustar del plan.'); }
   if (avOn('intereses') && S.settings.rate && !rendimientos().length) { const d = new Date(), m = d.getDate() > INT_DIA || intHechos().length ? 1 : 0;
     add('intereses', atK(new Date(d.getFullYear(), d.getMonth() + m, INT_DIA), 'intereses'), 'Llegaron los intereses', 'Regístralos en Caudal con una captura de tus bolsillos.'); }
@@ -143,7 +140,7 @@ function avResumen(k){
   if (k === 'ingresos') return 'El día en que puede llegar cada uno, ' + h;
   if (k === 'tarjeta') return plural(c.antes || 2, 'día', 'días') + ' antes y el día del pago, ' + h;
   if (k === 'diario') { const t = diasTxt(c.dias); return t[0].toUpperCase() + t.slice(1) + ', ' + h + ': lo que registraste ese día'; }
-  if (k === 'mover') return 'Al día siguiente, ' + h + ', si quedó algo pendiente';
+  if (k === 'pendientes') { const t = diasTxt(c.dias); return t[0].toUpperCase() + t.slice(1) + ', ' + h + ': lo que te falta, solo si hay algo'; }
   if (k === 'cierre') return 'El primer día del periodo nuevo, ' + h;
   if (k === 'semanal') return 'Los domingos, 8:30 a. m.: cómo te fue en la semana';
   return 'El día ' + INT_DIA + ' de cada mes, ' + h;
@@ -180,7 +177,7 @@ function avEditDraw(){
   if (k === 'semanal') h += '<p class="note" style="padding:0;margin:0">Llega los domingos a las 8:30 a. m., cuando usas el asistente. Puedes apagarlo o eliminarlo.</p>';
   else h += '<div class="field"><label class="label" for="ave-h">Hora</label><input class="inp" type="time" id="ave-h" value="' + esc(E.h || '09:00') + '"></div>';
   if (k === 'tarjeta') h += '<div class="field"><span class="label">¿Cuántos días antes del pago?</span><div class="chips">' + [1, 2, 3, 5, 7].map(v => '<button type="button" class="chip" data-aveantes="' + v + '" aria-pressed="' + ((E.antes || 2) === v) + '">' + plural(v, 'día', 'días') + '</button>').join('') + '</div></div>';
-  if (k === 'diario') h += '<div class="field"><span class="label">¿Qué días?</span>' + avDiasChips(E.dias || [0, 1, 2, 3, 4, 5, 6]) + '</div>';
+  if (k === 'diario' || k === 'pendientes') h += '<div class="field"><span class="label">¿Qué días?</span>' + avDiasChips(E.dias || [0, 1, 2, 3, 4, 5, 6]) + '</div>';
   if (propio) {
     h += '<div class="field"><span class="label">¿Cuándo?</span><div class="chips">' + [['una', 'Una vez'], ['diario', 'Todos los días'], ['semana', 'Algunos días'], ['mes', 'Cada mes']].map(([v, t]) => '<button type="button" class="chip" data-averep="' + v + '" aria-pressed="' + (E.rep === v) + '">' + t + '</button>').join('') + '</div></div>';
     if (E.rep === 'una') h += '<div class="field"><label class="label" for="ave-fecha">Fecha</label><input class="inp" type="date" id="ave-fecha" value="' + esc(E.fecha || iso(new Date())) + '"></div>';
@@ -208,7 +205,7 @@ function avEditGuardar(){
       ...(E.rep === 'una' ? { fecha:E.fecha } : {}), ...(E.rep === 'semana' ? { dias:E.dias } : {}), ...(E.rep === 'mes' ? { dia:+E.dia } : {}) };
     avGuardar(c => { const i = c.propios.findIndex(x => x.id === R.id); if (i >= 0) c.propios[i] = R; else c.propios.push(R); });
   } else {
-    if (E.k === 'diario' && !(E.dias || []).length) return err('Elige al menos un día.');
+    if ((E.k === 'diario' || E.k === 'pendientes') && !(E.dias || []).length) return err('Elige al menos un día.');
     const { modo, k, nuevo, del, borrado, ...cfg } = E;
     avGuardar(c => { c.tipos[k] = cfg; });
   }
@@ -236,7 +233,7 @@ document.addEventListener('click', e => {
   e.stopPropagation(); aveLeer();
   if (d.aveon !== undefined) { AVE.on = AVE.on === false; return avEditDraw(); }
   if (d.aveantes !== undefined) { AVE.antes = +d.aveantes; return avEditDraw(); }
-  if (d.aved !== undefined) { const x = +d.aved, l = (AVE.dias || (AVE.k === 'diario' ? [0, 1, 2, 3, 4, 5, 6] : [])).slice(), i = l.indexOf(x); if (i >= 0) l.splice(i, 1); else l.push(x); AVE.dias = l; return avEditDraw(); }
+  if (d.aved !== undefined) { const x = +d.aved, l = (AVE.dias || (AVE.k === 'diario' || AVE.k === 'pendientes' ? [0, 1, 2, 3, 4, 5, 6] : [])).slice(), i = l.indexOf(x); if (i >= 0) l.splice(i, 1); else l.push(x); AVE.dias = l; return avEditDraw(); }
   if (d.averep) { AVE.rep = d.averep; return avEditDraw(); }
   if (d.avereset !== undefined) { delete AVE.titulo; delete AVE.texto; return avEditDraw(); }
   if (d.avedel !== undefined) { if (!AVE.del) { AVE.del = true; return avEditDraw(); }
