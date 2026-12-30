@@ -173,7 +173,7 @@ async function rtPull(){
   if (syncing || pulling || leerPend() || formAbierto()) { clearTimeout(rtT); rtT = setTimeout(rtPull, 3000); return; }
   const y = window.scrollY; try { await pull(); window.scrollTo(0, y); } catch (_) {}
 }
-const formAbierto = () => !!(SM || F || BF || IG || PF || IF);
+const formAbierto = () => !!(SM || F || BF || IG || $('#presups'));
 /* trae y mezcla lo de la nube, y sube lo pendiente. Con un formulario abierto solo sube, para no mover lo que se está escribiendo */
 async function traer(){
   if (!sb || !session || syncing || pulling || navigator.onLine === false) { if (leerPend()) scheduleSync(1500); return; }
@@ -372,11 +372,11 @@ if (sb) {
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }).then(r => r.update()).catch(() => {});
 /* versión nueva publicada: se recarga sola al abrir o volver a la app */
 async function checkVersion(){
-  if (location.protocol !== 'https:' || (SM || F || BF || IG || PF || IF)) return;
+  if (location.protocol !== 'https:' || formAbierto()) return;
   try { const v = (await (await fetch('version.json?t=' + Date.now(), { cache:'no-store' })).json()).v;
     if (v && v !== BUILD) { let last = 0; try { last = +sessionStorage.getItem('caudal.reloaded') || 0; } catch (_) {}
       if (Date.now() - last > 60000) { try { sessionStorage.setItem('caudal.reloaded', String(Date.now())); if (PIN.abierto) sessionStorage.setItem('caudal.pinpase', String(Date.now())); } catch (_) {} location.reload(); } } } catch (_) {}
 }
-setTimeout(checkVersion); /* al terminar de cargar el script: antes, los formularios (F, PF...) aún no existen */
+setTimeout(checkVersion); /* al terminar de cargar el script: antes, los formularios (F, SM...) aún no existen */
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });
 

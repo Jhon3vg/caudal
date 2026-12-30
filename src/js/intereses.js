@@ -13,7 +13,7 @@ function intCatCrear(){
   return c;
 }
 /* bolsillos que rinden: cuentas con saldo que no son tarjeta, deuda, efectivo ni de paso */
-const intCuentas = () => { const B = balances(); return S.accounts.filter(a => !a.hidden && !isCard(a) && !esDeuda(a) && !esEfectivo(a.id) && !esPaso(a) && (B[a.id] || 0) > 0); };
+const intCuentas = () => { const B = balances(); return S.accounts.filter(a => !a.hidden && !isCard(a) && !esDeuda(a) && !esEfectivo(a.id) && (B[a.id] || 0) > 0); };
 const intEstimado = bal => S.settings.rate ? Math.round(bal * (Math.pow(1 + S.settings.rate / 100, 1 / 12) - 1)) : 0;
 /* parece interés si no pasa del doble de lo esperado (o de $20.000 si no hay tasa) */
 const intCreible = (bal, v) => v > 0 && v <= Math.max(intEstimado(bal) * 2, S.settings.rate ? 1000 : 20000);

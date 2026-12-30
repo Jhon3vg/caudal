@@ -26,8 +26,7 @@ function mismoDiaSheet(){
 }
 
 /* ----- Dónde cuidarte -----
-   Con Plan mira sus rubros variables; sin Plan, las categorías con su presupuesto o, si no tienen, lo que se gasta normalmente en
-   ellas. Los recibos y pagos fijos no entran: ya tienen su valor.
+   Con Plan mira sus presupuestos de todos los días; sin Plan, lo que se gasta normalmente en cada categoría. Los recibos y pagos fijos no entran: ya tienen su valor.
    El cierre no alarga el ritmo de estos días (una compra grande al comienzo lo dispararía): es el punto medio entre a) lo que llevas
    más tu gasto normal por día en los días que faltan y b) tu total normal, o lo que llevas si ya lo pasaste. En la última semana
    manda a). Normal es la mediana de los últimos 4 periodos, para que un mes raro no la mueva. */
@@ -38,8 +37,8 @@ function cuidarDatos(p){
   const grupo = t => { if (pl) { const i = itemOfCat(pl, t.categoryId); return i && !isFijo(i) ? i.id : null; } const c = parentOf(cat(t.categoryId)); return c && !fijas.has(c.id) ? c.id : null; };
   const suma = q => { const r = {}; for (const t of S.transactions) if (t.type === 'gasto' && inP(t, q)) { const k = grupo(t); if (k) r[k] = (r[k] || 0) + t.amount; } return r; };
   const hoy = pl ? planReal(pl, p).r : suma(p), prevs = previosConDatos(4).map(q => ({ r:suma(q), n:daysIn(q) }));
-  const l = (pl ? pl.items.filter(i => isGastoItem(i) && !isFijo(i)).map(i => { const c = cat(i.cats[0]); return { id:i.id, n:partirEmoji(i.name).name, ico:(c && c.emoji) || '•', b:itemBudget(pl, i, p) }; })
-    : [...new Set(Object.keys(hoy).concat(Object.keys(S.budgets || {})))].map(cat).filter(c => c && c.type === 'gasto' && !c.parentId && !fijas.has(c.id)).map(c => ({ id:c.id, n:c.name, ico:c.emoji || '•', b:+(S.budgets || {})[c.id] || 0 }))).map(x => {
+  const l = (pl ? pl.items.filter(i => !isFijo(i)).map(i => { const c = cat(i.cats[0]); return { id:i.id, n:partirEmoji(i.name).name, ico:(c && c.emoji) || '•', b:itemBudget(pl, i, p) }; })
+    : [...new Set(Object.keys(hoy))].map(cat).filter(c => c && c.type === 'gasto' && !c.parentId && !fijas.has(c.id)).map(c => ({ id:c.id, n:c.name, ico:c.emoji || '•', b:0 }))).map(x => {
     const s = hoy[x.id] || 0, dia = medianaDe(prevs.map(q => (q.r[x.id] || 0) / q.n)), normal = dia * N, tope = x.b || normal;
     const cierre = !vivo || prevs.length < 2 ? s : Math.max(s, (1 - w) * (s + dia * falta) + w * Math.max(s, normal));
     return { ...x, s, cierre, tope, usual:!x.b, pasa:cierre - tope }; });

@@ -220,7 +220,7 @@ function personaPagoGuardar(){
 }
 /* abre el pago de la persona de PS: k es debes, suya, teDebe o apartar */
 function personaPagar(k){
-  const pl = planFor(period(0)), pref = (pl && pl.from) || lastAccount(), p = personasLista().find(x => x.key === PS.key);
+  const pref = lastAccount(), p = personasLista().find(x => x.key === PS.key);
   /* para devolver su plata, se propone la cuenta donde la tienes */
   const donde = k === 'suya' && p ? (p.items.find(x => x.guardo && x.falta) || {}).t : null;
   /* suelto: se abrió desde las carpetas, sin otra ventana detrás; al guardar se vuelve a ellas */

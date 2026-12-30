@@ -167,7 +167,6 @@ document.addEventListener('change', e => {
   else if (F && t.dataset.xacc !== undefined) { F.parts[+t.dataset.xacc].acc = t.value; const xr = $('#f-xres'); if (xr) xr.innerHTML = splitCuentas(); }
   if (t.id === 'paylast') { S.settings.payLast = Number(t.value); save(); render(); toast('Periodo actualizado'); }
   if (t.id === 'sday') { S.settings.startDay = Number(t.value); save(); ui.offset = 0; render(); toast('Periodo actualizado'); }
-  if (t.dataset.bud !== undefined) { const v = leerPesos(t.value); if (v) S.budgets[t.dataset.bud] = v; else delete S.budgets[t.dataset.bud]; save(); const x = $('#budtot'); if (x) x.textContent = money(expenseBudgetTotal()) + ' al mes'; toast('Presupuesto guardado', 0, 'plan'); }
 });
 document.addEventListener('submit', e => {
   e.preventDefault();

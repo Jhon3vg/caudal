@@ -1,50 +1,34 @@
-/* Pendientes, en Inicio: todo lo que espera algo de la persona, cada cosa en su carpeta. Es la bandeja Por atender del Caudal original
-   (pedido de Yeferson, 30 dic), puesta en su lugar de siempre en Inicio y con las carpetas de esta app.
-   Reúne pagos e ingresos fijos, lo que llega del banco, traslados, valores por confirmar, la tarjeta, rubros del plan que se pasan y
-   avisos. Deslizar a la izquierda quita (solo de la vista: no paga, registra ni borra nada, y vuelve si pasa algo nuevo); a la derecha, o
-   tocarla, entra a donde se resuelve. Con el mouse funciona igual, y cada una tiene su ✕. La notificación de Pendientes sale de aquí (pendAviso, avisos.js). Un aviso nuevo se agrega con mete en
-   pendDatos, nunca como tarjeta suelta en Inicio. Lo quitado se comparte con Para hoy y los demás equipos (IAN.hoyOff, asistente.js). */
-const PEND_ICO = {
-  aviso:SI('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>'), inbox:SI('<path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h4l1.5 3h5L16 13h4"/>'),
-  plan:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'), card:SI('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h2"/>'),
-  moves:SI('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'), pend:SI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>') };
+/* Pendientes, en Inicio: solo los pagos que faltan, los pagos fijos y la tarjeta, cada uno en su carpeta (pedido de Yeferson, 30 dic: es lo
+   más importante y lo único que se debe ver ahí). Los demás avisos (ingresos que pueden llegar, traslados, valores por confirmar, lo del banco,
+   presupuestos que se pasan) van en Asistente › Para hoy (hoyPuntos). Deslizar a la izquierda quita (solo de la vista: no paga ni borra nada, y vuelve
+   al vencerse); a la derecha, o tocarla, entra a donde se resuelve. Con el mouse funciona igual, y cada una tiene su ✕. La notificación Pagos
+   pendientes sale de aquí (pendAviso, avisos.js). Lo quitado se comparte con Para hoy y los demás equipos (IAN.hoyOff, asistente.js). */
+const PEND_ICO = { card:SI('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h2"/>') };
 /* k tipo, t nombre, sub una línea, val cifra, q llaves de lo que quita (cambian con lo que dice), ir a dónde lleva (el mismo atributo que
    usa ese botón en el resto de la app), verbo con qué palabra, alerta si urge. V: los que ya quitó y siguen vigentes */
 function pendDatos(){
-  const G = [], V = [], limpio = h => h.replace(/<[^>]*>/g, '').trim(), mete = o => { (o.q.every(x => (IAN.hoyOff || {})[x]) ? V : G).push(o); };
+  const G = [], V = [], mete = o => { (o.q.every(x => (IAN.hoyOff || {})[x]) ? V : G).push(o); };
   try {
     for (const { b, c } of billList()) if (pagoAvisa(c)) mete({ k:'bill', ico:billEmoji(b), t:esc(b.name), sub:c.label, val:c.amount ? pagoValor(c) : '', alerta:c.state === 'vencida' || (!b.auto && c.dDue === 0), verbo:'Ver pago', ir:'data-bill="' + esc(b.id) + '"', q:['bill:' + b.id + ':' + c.key + (c.state === 'vencida' ? ':vencida' : '')] });
-    for (const { g, c } of ingLista()) if (ingAvisa(g, c)) mete({ k:'ing', ico:ingIco(g), t:esc(g.name), sub:c.label, val:c.amount ? ingValor(c) : '', verbo:'Ver ingreso', ir:'data-ing="' + esc(g.id) + '"', q:['ing:' + g.id + ':' + c.key + (c.dFin < 0 ? ':tarde' : '')] });
-    for (const { id, item:x } of S.inbox || []) mete({ k:'inbox', t:esc((x && x.note) || 'Movimiento'), sub:'Por revisar, llegó del banco', val:x && x.amount ? money(x.amount) : '', verbo:'Revisar', ir:'data-inbox', q:['in:' + id] });
-    for (const t of S.transactions) if (t.pending && t.type !== 'transferencia') mete({ k:'pend', t:esc(t.note || (cat(t.categoryId) || {}).name || 'Movimiento'), sub:'Valor por confirmar', val:'≈\u00a0' + money(t.amount), verbo:'Confirmar', ir:'data-tx="' + esc(t.id) + '"', q:['pe:' + t.id] });
-    for (const t of pendingMoves()) mete({ k:'moves', t:'De ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)), sub:'Por mover', val:money(t.amount), verbo:'Mover', ir:'data-pendver="' + esc(t.id) + '"', q:['mv:' + t.id] });
-    for (const x of hoyPuntos()) if (x.sub) mete({ k:x.k.split(':')[0], t:esc(x.n), sub:x.sub, val:x.val, alerta:x.t === 'alerta', verbo:x.rub ? 'Ver gastos' : 'Pagar', ir:x.rub ? 'data-pbud="' + esc(x.rub) + '"' : 'data-cardpay="' + esc(x.card) + '"', q:[x.k] });
-    for (const b of [iaBanner(), diaPagoBanner(), interesesBanner(), aiNudges()]) { if (!b) continue;
-      const [, t, sub] = b.match(/<b>(.*?)<\/b>(.*?)<\/span>/) || [, 'Aviso', ''], ir = b.match(/data-(dpopen|dpsueldo|cierre|foto|go="[^"]*" data-sec="[^"]*")(?=>)/);
-      /* los que ofrecen "Aún no" u "Hoy no" vuelven mañana; los demás, si cambia lo que dicen o en otro periodo */
-      mete({ k:'aviso', t:t.replace(/[.:]$/, ''), sub:limpio(sub), verbo:'Abrir', ir:ir ? 'data-' + ir[1] : 'data-pendver="intereses"', q:['av:' + avHash(t.replace(/\d/g, '')) + ':' + (/luego|fotoskip/.test(b) ? iso(new Date()) : period(0).s)] }); }
+    for (const x of hoyPuntos()) if (x.card) mete({ k:'card', t:esc(x.n), sub:x.sub, val:x.val, alerta:x.hoy, verbo:'Pagar', ir:'data-cardpay="' + esc(x.card) + '"', q:[x.k] });
     G.sort((a, b) => !!b.alerta - !!a.alerta); /* lo que urge, arriba */
   } catch (e) { console.warn('pendientes', e); } /* si algo falla aquí, Inicio abre igual con lo que alcanzó a reunir */
   return { G, V };
 }
-/* lo que va a estar pendiente un día (hoy o de los próximos), para la notificación: lo que espera hoy más los pagos e ingresos que tocan hasta
-   ese día. Lo que se registra solo no cuenta, y lo que la persona ya quitó de la vista tampoco */
-function pendAviso(dia){
-  const off = k => (IAN.hoyOff || {})[k], l = pendDatos().G.filter(g => g.k !== 'aviso' && !(g.k === 'bill' && (pagoFijo(g.q[0].split(':')[1]) || {}).auto)).map(g => [g.q[0].split(':').slice(0, 3).join(':'), g.t]), ya = new Set(l.map(x => x[0]));
-  for (const { b, c } of billList()) if (!b.auto && !c.cy.paid && iso(c.pay) <= dia && !ya.has('bill:' + b.id + ':' + c.key) && !(off('bill:' + b.id + ':' + c.key) && iso(c.due) >= dia)) l.push(['', esc(b.name)]);
-  for (const { g, c } of ingLista()) if (!g.auto && !ingHecho(c) && iso(c.due) <= dia && !ya.has('ing:' + g.id + ':' + c.key) && !off('ing:' + g.id + ':' + c.key)) l.push(['', esc(g.name)]);
-  const x = document.createElement('textarea'); return l.map(([, t]) => { x.innerHTML = t; return x.value; });
-}
+/* los pagos que van a estar pendientes un día (hoy o de los próximos), para la notificación: desde el día de "Avisarme" hasta que se paguen.
+   Lo que se registra solo no cuenta, y lo que la persona ya quitó de la vista tampoco, hasta que se venza */
+const pendAviso = dia => billList().filter(({ b, c }) => { const v = iso(c.due) < dia; return !b.auto && !c.cy.paid && iso(c.pay) <= dia && !(IAN.hoyOff || {})['bill:' + b.id + ':' + c.key + (v ? ':vencida' : '')]; })
+  .map(({ b, c }) => ({ n:b.name, v:c.amount ? (c.real ? money(c.amount) : '≈ ' + aprox(c.amount)) : '', d:Math.round((parseISO(iso(c.due)) - parseISO(dia)) / 864e5) }));
 let PBAN = { G:[], V:[] }, PEND_MAS = false, PEND_TONO = new Map();
 /* cada carpeta conserva su gris; al quitar una, solo cambia la que quedaría pegada a otra igual */
 const pendTonos = l => l.forEach((g, i) => { const a = l[i - 1] && PEND_TONO.get(l[i - 1].q[0]), t = PEND_TONO.get(g.q[0]); if (t === undefined || t === a) PEND_TONO.set(g.q[0], a === 0 ? 1 : 0); });
-/* lo vencido y lo de hoy, la carpeta entera en rojo; lo demás, oscura con el ícono en rojo (blanco si es plata que entra): que se vea que falta algo (pedido de Yeferson, 30 dic) */
-const pendCarpeta = (g, visto) => '<div class="folder pfol ' + (g.alerta ? 'c-rojo front urge' : PEND_TONO.get(g.q[0]) ? 'c-gray2' : 'c-gray') + '" data-quita="' + esc(g.q[0]) + '"><button type="button" class="pfol-b" ' + (visto ? 'data-pendrec' : g.ir) + ' aria-keyshortcuts="Delete"><span class="fico' + (g.k === 'ing' ? ' entra' : '') + '" aria-hidden="true">' + (g.ico ? esc(g.ico) : PEND_ICO[g.k]) + '</span>' +
+/* lo vencido y lo de hoy, la carpeta entera en rojo; lo demás, oscura con el ícono en rojo: que se vea que falta algo (pedido de Yeferson, 30 dic) */
+const pendCarpeta = (g, visto) => '<div class="folder pfol ' + (g.alerta ? 'c-rojo front urge' : PEND_TONO.get(g.q[0]) ? 'c-gray2' : 'c-gray') + '" data-quita="' + esc(g.q[0]) + '"><button type="button" class="pfol-b" ' + (visto ? 'data-pendrec' : g.ir) + ' aria-keyshortcuts="Delete"><span class="fico" aria-hidden="true">' + (g.ico ? esc(g.ico) : PEND_ICO[g.k]) + '</span>' +
   '<span class="pfol-n"><b>' + g.t + '</b><small>' + g.sub + '</small></span>' + (g.val ? '<b class="num">' + g.val + '</b>' : '') + '</button>' + (visto ? '' : '<button type="button" class="pfol-x" data-pendx aria-label="' + quitarTxt(g.q[0]) + '">✕</button>') + '</div>';
 function pendientesCard(){
   const { G, V } = PBAN = pendDatos(), l = PEND_MAS ? G : G.slice(0, 3), mas = G.length - 3, desk = isDesk(); pendTonos(l);
   const vistos = V.length ? '<button type="button" class="lnk2" data-pendvistos>' + plural(V.length, 'ya visto', 'ya vistos') + '</button>' : '', cab = '<div class="card-h"><h2>Pendientes' + (G.length ? '<i class="pcount">' + G.length + '</i>' : '') + '</h2>';
-  if (!G.length) return '<section id="pend" class="card pend">' + cab + (desk ? vistos : '<span class="aside">Nada pendiente' + (vistos ? ' · ' + vistos : '') + '</span>') + '</div>' + (desk ? '<div class="empty">Nada pendiente</div>' : '') + '</section>';
+  if (!G.length) return '<section id="pend" class="card pend">' + cab + (desk ? vistos : '<span class="aside">Nada por pagar' + (vistos ? ' · ' + vistos : '') + '</span>') + '</div>' + (desk ? '<div class="empty">Nada por pagar</div>' : '') + '</section>';
   return '<section id="pend" class="pend' + (desk ? ' card' : ' suelta') + '">' + cab + vistos + '</div><div class="pfols">' + l.map(g => pendCarpeta(g)).join('') + '</div>' +
     (mas > 0 ? '<button type="button" class="pill" data-pendmas>' + (PEND_MAS ? 'Ver menos' : 'Ver ' + mas + ' más') + '</button>' : '') + '</section>';
 }
@@ -56,10 +40,10 @@ function pendVistosSheet(){
   const h = '<div class="sheet-h"><b id="sheet-title">Ya vistos</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form" id="pendvistos"><p class="note" style="padding:0">Toca uno o deslízalo a la derecha para recuperarlo. Aquí salen mientras sigan vigentes.</p><div class="pfols">' + V.map(g => pendCarpeta(g, true)).join('') + '</div></div>';
   if ($('#sheet').hidden) openSheet(h, 'avisos'); else hojaTono('avisos').innerHTML = '<div class="grab"></div>' + h;
 }
-/* lo que no tiene una ventana propia: un traslado por mover o los intereses del mes */
+/* un traslado por mover: lo abre Para hoy */
 function pendVer(k){
   const t = S.transactions.find(x => x.id === k), cab = n => '<div class="sheet-h"><b id="sheet-title">' + n + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
-  if (!t) return openSheet(cab('Intereses del mes') + interesesBanner() + '</div>', 'entra');
+  if (!t) return;
   openSheet(cab('Por mover') + '<section class="card glow" style="padding:16px"><span class="label">De ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)) + '</span><div class="tile-v num">' + money(t.amount) + '</div><span class="tile-s">' + esc((t.note || '').replace(/^Para la tarjeta: /, '')) + ' · ' + fmtShort(parseISO(t.date)) + '</span></section>' +
     '<button class="btn block" type="button" data-pendlisto data-movedone="' + esc(k) + '">Ya lo moví</button><button class="btn ghost block" type="button" data-tx="' + esc(k) + '">Editar</button></div>', 'movs');
 }
@@ -70,10 +54,7 @@ document.addEventListener('click', e => {
   if (d.pendver) return pendVer(d.pendver);
   if (f) pendSaca(f, d.pendx !== undefined ? -1 : 1);
 });
-window.addEventListener('click', e => {
-  if (e.target.closest('[data-pendlisto]')) setTimeout(() => { if (!$('#sheet').hidden) closeSheet(); });
-  const f = e.target.closest('#pend .pfol-b') && e.target.closest('[data-quita]'); if (f && avisoInforma(f.dataset.quita)) setTimeout(() => quitarAvisos([f.dataset.quita], true)); /* entrar a uno que solo informa ya es haberlo visto */
-}, true);
+window.addEventListener('click', e => { if (e.target.closest('[data-pendlisto]')) setTimeout(() => { if (!$('#sheet').hidden) closeSheet(); }); }, true);
 
 /* ----- deslizar, como en iOS: pasada parte del ancho, o con un gesto rápido, sale; si no, regresa a su sitio. Debajo se ve otra con la
    misma silueta (.hueco): roja al entrar y el puesto vacío al quitar; las de abajo suben y lo cierran. Solo responde a un gesto

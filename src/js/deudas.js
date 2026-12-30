@@ -27,7 +27,6 @@ const dispTotal = b => S.accounts.filter(a => !a.hidden && !a.apart).reduce((s, 
 /* plata de otros que está en las cuentas que cumplen la condición */
 const ajenaEn = f => { let s = 0; for (const p of ajenaPersonas().values()) for (const id in p.acc) if (f(accById(id))) s += p.acc[id]; return s; };
 /* lo que debes: ya está comprometido aunque la plata siga en tu cuenta */
-const debesTotal = b => { const P = deudaAcc('pagar'); return P ? Math.max(0, -(b[P.id] || 0)) : 0; };
 
 /* color de un movimiento, para su aviso: con personas, el mismo de Le debes (rojo), Te deben (blanco) y Tienes de otras personas (gris). Devolver la suya va en blanco: ni entra ni sale plata tuya */
 const TONO_CLASE = { debes:'sale', debo:'sale', presto:'sale', suya:'general', guardo:'personas', apartar:'personas', teDebe:'entra', preste:'entra' };
@@ -301,11 +300,8 @@ function prestamoEnPeriodo(t, p){
   const it = deudaItem(t.id), devuelto = it ? it.abonos.filter(x => inP(x, p)).reduce((a, x) => a + x.amount, 0) : 0;
   return Math.max(0, t.amount - devuelto);
 }
-/* cuánto cuenta un movimiento en el rubro que le corresponde: gastos (salvo los pagados con Excedentes) y préstamos */
-function enRubro(t, pl, p){
-  if (t.type === 'gasto') return pagaExc(t, pl, p) ? 0 : t.amount;
-  return prestamoEnPeriodo(t, p);
-}
+/* cuánto cuenta un movimiento en el rubro que le corresponde: gastos y préstamos */
+const enRubro = (t, p) => t.type === 'gasto' ? t.amount : prestamoEnPeriodo(t, p);
 
 /* filas de deudas abiertas con su botón de pago (Cuentas e Inicio) */
 const deudaFilas = ab => '<div>' + ab.map(it => { const { t, falta, pagado, monto } = it;
@@ -354,7 +350,7 @@ function deudaVerSheet(id){
 let DP = null;
 function deudaPagarSheet(id){
   const it = deudasAbiertas().find(x => x.t.id === id); if (!it) return toast('Esa deuda ya está saldada');
-  const pl = planFor(period(0)), pref = (pl && pl.from) || lastAccount();
+  const pref = lastAccount();
   DP = { it, acc:accById(pref) && !esDeuda(accById(pref)) ? pref : null };
   deudaPagarDraw();
 }
@@ -383,7 +379,7 @@ document.addEventListener('click', e => {
     const D = deudaAcc(it.k), pagar = it.k !== 'cobrar', cuenta = DP.acc;
     const e2 = conReglas(() => { S.transactions.push({ id:uid(), type:'transferencia', amount:v, date:iso(new Date()), ts:Date.now(), accountId:pagar ? cuenta : D.id, toAccountId:pagar ? D.id : cuenta,
         note:nota, src:'deuda', auto:it.t.id, ...(it.t.persona ? { persona:it.t.persona } : {}) }); },
-      () => { sortTx(S); save(); DP = null; closeSheet(); render(); dpVolver();
+      () => { sortTx(S); save(); DP = null; closeSheet(); render();
         toast(v === it.falta ? (it.guardo ? 'Plata devuelta' : pagar ? 'Deuda pagada' : 'Préstamo saldado') : 'Abono registrado · faltan ' + money(it.falta - v), 0, TONO_CLASE[deudaClase(it)]); },
       { libres:it.guardo ? [normP(it.t.persona)] : [] });
     if (e2) err(e2); return; }
@@ -393,10 +389,10 @@ document.addEventListener('input', e => { if (e.target.id === 'dp-amt') pesosCam
 /* en el formulario de préstamo: de qué presupuesto sale (se guarda como la categoría del rubro) */
 function deudaRubro(){
   const pl = planFor(periodFor(F.date || iso(new Date()))); if (!pl) return '';
-  const its = pl.items.filter(i => isGastoItem(i) && !isFijo(i)); if (!its.length) return '';
+  const its = pl.items.filter(i => !isFijo(i)); if (!its.length) return '';
   const sel = F.parent ? itemOfCat(pl, F.sub || F.parent) : null;
   return '<div class="field"><span class="label">¿De qué presupuesto sale?</span><div class="chips">' +
-    its.map(i => '<button type="button" class="chip" data-frub="' + esc(i.id) + '" aria-pressed="' + (sel === i) + '">' + esc(i.name) + '</button>').join('') +
+    its.map(i => '<button type="button" class="chip" data-frub="' + esc(i.id) + '" aria-pressed="' + (!!sel && sel.id === i.id) + '">' + esc(i.name) + '</button>').join('') +
     '<button type="button" class="chip" data-frub="" aria-pressed="' + (!!F.rubNo) + '">Ninguno</button></div>' +
     '<span class="tile-s">Mientras esté prestado, lo descuenta de ese presupuesto. Si te pagan en este mismo periodo, lo recupera.</span></div>';
 }
@@ -423,7 +419,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-fdeuda]'); if (!el || !F) return; e.stopPropagation(); syncForm();
   if (F.type === 'gasto') {
     if (esDeuda(accById(F.accountId))) F.accountId = F.prevAcc || lastAccount();
-    else { F.prevAcc = F.accountId; F.accountId = deudaCrear('pagar').id; F.fund = null; F.excPct = 0; }
+    else { F.prevAcc = F.accountId; F.accountId = deudaCrear('pagar').id; F.fund = null; }
   } else if (F.type === 'transferencia') {
     const on = !esDeuda(accById(F.toAccountId));
     F.toAccountId = on ? deudaCrear('cobrar').id : null; F.parent = on ? ultimoRubroPrestamo() : null; F.sub = null; F.rubNo = false;

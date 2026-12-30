@@ -80,7 +80,7 @@ function catMover(id, dir){
   save(); render(); if ($('#catf') && !$('#sheet').hidden) { const f = cat($('#catf').dataset.id); if (f) catForm(f); }
 }
 
-/* une c con otra: sus movimientos, recibos, pagos fijos y rubros del plan pasan a dest
+/* une c con otra: sus movimientos, recibos, pagos fijos y presupuesto pasan a dest
    y c se elimina. */
 function catUnir(c, dest){
   for (const t of S.transactions) if (t.categoryId === c.id) t.categoryId = dest.id;
@@ -107,10 +107,8 @@ function catForm(c){
   if (c && catUsos(c).length) h += '<p class="note" style="padding:0">Categoría de ' + c.type + '. Escribe el detalle de cada movimiento en su nota.</p>';
   else h += '<div class="field"><label class="label" for="c-parent">Tipo</label><select class="inp" id="c-parent">' + dentro + '</select></div>';
   /* al crear una categoría principal de gasto, de una vez su presupuesto en el plan (opcional) */
-  if (!c && planFor(period(0))) h += '<div class="field" id="c-planf"' + (tipo === 'gasto' ? '' : ' hidden') + '><label class="label" for="c-amt">¿Cuánto le asignas al mes? <span class="tile-s">opcional</span></label>' +
-    '<input class="inp num" id="c-amt" inputmode="numeric" placeholder="$ 0" autocomplete="off"><div class="chips" style="margin-top:8px">' +
-    ['Esenciales', 'No esenciales'].map(k => '<button type="button" class="chip" data-ccls="' + k + '" aria-pressed="' + (k === 'No esenciales') + '">' + k + '</button>').join('') +
-    '</div><span class="tile-s">Si lo escribes, queda como rubro en tu plan y sus gastos se descuentan de ahí.</span></div>';
+  if (!c && planOn()) h += '<div class="field" id="c-planf"' + (tipo === 'gasto' ? '' : ' hidden') + '><label class="label" for="c-amt">¿Cuánto le asignas al mes? <span class="tile-s">opcional</span></label>' +
+    '<input class="inp num" id="c-amt" inputmode="numeric" placeholder="$ 0" autocomplete="off"><span class="tile-s">Queda como su presupuesto en Plan.</span></div>';
   h += '<div class="err" id="c-err"></div><button class="btn accent block" type="submit">' + (c ? 'Guardar cambios' : 'Crear categoría') + '</button></form>';
 
   if (c) {
@@ -122,20 +120,19 @@ function catForm(c){
     if (!borrable) { const dests = catDestinos(c);
       if (dests.length) h += '<div class="field"><label class="label" for="c-unir">Unir con otra categoría</label><select class="inp" id="c-unir">' +
         opt('', 'Elige a cuál pasa todo', true) + dests.map(x => opt(x.id, x.emoji + ' ' + x.name, false)).join('') + '</select>' +
-        '<span class="tile-s">Sus movimientos, recibos y lugar en el plan pasan a la que elijas y ' + esc(c.name) + ' se elimina.</span>' +
+        '<span class="tile-s">Sus movimientos, recibos y presupuesto pasan a la que elijas y ' + esc(c.name) + ' se elimina.</span>' +
         '<button class="btn block ghost" data-catunir="' + esc(c.id) + '" style="margin-top:8px">Pasar todo y eliminar</button></div>'; }
     h += '</div>';
   }
   if ($('#sheet').hidden) openSheet(h, 'analisis'); else { hojaTono('analisis').innerHTML = '<div class="grab"></div>' + h; $('#sheet').scrollTop = 0; }
 }
 
-/* en qué rubro del plan vigente cuenta la categoría, o el botón para agregarla */
+/* su presupuesto del plan, o el botón para ponérselo */
 function catPlanBloque(c){
   const pl = c.type === 'gasto' && planFor(period(0)); if (!pl) return '';
   const it = itemOfCat(pl, c.id);
-  if (!it) return '<div class="field"><span class="label">En tu plan</span><p class="insight" style="margin:0 0 8px">No está en tu plan: lo que gastes aquí sale como Fuera del plan.</p><button class="btn block ghost" data-catplan="' + esc(c.id) + '">Agregar al plan</button></div>';
-  const directo = (it.cats || []).includes(c.id);
-  return '<div class="field"><span class="label">En tu plan</span><button class="brow" data-catrubro="' + esc(it.id) + '" data-catback="' + esc(c.id) + '"><span class="ico">' + esc(c.emoji || '•') + '</span><span class="t"><b>Rubro ' + esc(it.name) + '</b><span>' + money(it.amount) + ' al mes' + (directo ? '' : ' · cuenta por ' + esc(cat(c.parentId).name)) + '</span></span>' + CHEV + '</button></div>';
+  if (!it) return '<div class="field"><span class="label">En tu plan</span><p class="insight" style="margin:0 0 8px">No tiene presupuesto: lo que gastes aquí sale como Fuera del plan.</p><button class="btn block ghost" data-pedit="' + esc(c.id) + '">Ponerle presupuesto</button></div>';
+  return '<div class="field"><span class="label">En tu plan</span><button class="brow" data-pedit="' + esc(c.id) + '"><span class="ico">' + esc(c.emoji || '•') + '</span><span class="t"><b>' + esc(it.name) + '</b><span>' + money(it.amount) + ' al mes'  + '</span></span>' + CHEV + '</button></div>';
 }
 
 /* a dónde se puede unir: otra categoría del mismo tipo */
@@ -148,7 +145,7 @@ function catUsos(c){
   const n = catUso()[c.id] || 0, out = [];
   if (n) out.push(plural(n, 'movimiento', 'movimientos'));
   if ((S.bills || []).some(b => b.categoryId === c.id) || (S.recurring || []).some(r => r.categoryId === c.id)) out.push('pagos o ingresos fijos');
-  if ((S.plans || []).some(p => (p.items || []).some(i => (i.cats || []).includes(c.id)))) out.push('tu Plan');
+  if ((S.plans || []).some(p => (p.items || []).some(i => conValor(i) && i.cats.includes(c.id)))) out.push('tu Plan');
   return out;
 }
 
@@ -176,17 +173,13 @@ async function catEmojiIA(pend){
 const catRefrescar = id => { save(); render(); if (id && cat(id)) catForm(cat(id)); else closeSheet(); };
 
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-cated],[data-cattab],[data-cathide],[data-catdel],[data-catplan],[data-catrubro],[data-ccls],[data-catmove],[data-catunir]'); if (!el) return;
+  const el = e.target.closest('[data-cated],[data-cattab],[data-cathide],[data-catdel],[data-catmove],[data-catunir]'); if (!el) return;
   const d = el.dataset;
   if (d.catmove) { e.stopPropagation(); return catMover(d.catmove, +d.dir); }
   if (d.catunir) { const c = cat(d.catunir), dest = cat(($('#c-unir') || {}).value); if (!c) return;
     if (!dest) { $('#c-unir').focus(); return toast('Elige a qué categoría pasa todo'); }
     if (!el.classList.contains('danger')) { el.classList.add('danger'); el.classList.remove('ghost'); el.textContent = '¿Seguro? Pasa todo a ' + dest.name + ' y elimina ' + c.name; return; }
     catUnir(c, dest); catRefrescar(dest.id); return toast('Listo: todo quedó en ' + dest.name, 0, 'analisis'); }
-  if (d.ccls) { document.querySelectorAll('[data-ccls]').forEach(b => b.setAttribute('aria-pressed', b === el)); return; }
-  /* abre el rubro del plan y, al guardarlo, vuelve a esta categoría */
-  if (d.catplan) { const c = cat(d.catplan); PF = planFor(period(0)); if (c && PF) itemSheet(null, { name:c.name, cats:[c.id], back:c.id }); return; }
-  if (d.catrubro) { PF = planFor(period(0)); const it = PF && PF.items.find(i => i.id === d.catrubro); if (it) { itemSheet(it); IF.back = d.catback; } return; }
   if (d.cattab) { ui.catTab = d.cattab; return render(); }
   if (d.cated) { const c = cat(d.cated); if (c) catForm(c); return; }
   if (d.cathide) { const c = cat(d.cathide); if (!c) return; c.hidden = !c.hidden; catRefrescar(c.id); return toast(c.hidden ? 'Categoría oculta' : 'Categoría visible de nuevo', 0, 'analisis'); }
@@ -216,9 +209,8 @@ document.addEventListener('submit', e => {
   if (!c) {
     const nueva = { id:uid(), name, emoji: emoji || (parent ? parent.emoji : '•'), type:tipo, parentId, order:999, hidden:false };
     S.categories.push(nueva); if (!emoji) catEmojiIA({ [nueva.id]:nueva.emoji });
-    const monto = tipo === 'gasto' && $('#c-amt') ? leerPesos($('#c-amt').value) : 0, pl = monto && planFor(period(0));
-    if (pl) { const cls = ($('[data-ccls][aria-pressed="true"]') || {}).dataset.ccls || 'No esenciales';
-      pl.items.push({ id:uid(), name, amount:monto, cls, cats:[nueva.id], acc:pl.from }); }
+    const monto = tipo === 'gasto' && $('#c-amt') ? leerPesos($('#c-amt').value) : 0, pl = monto;
+    if (pl) presPoner(nueva.id, monto);
     save(); closeSheet(); render(); return toast(pl ? 'Categoría creada y agregada a tu plan' : 'Categoría creada', 0, 'analisis');
   }
   const clave = catClave(c); if (clave && !clave.ok(name)) { err.textContent = clave.msg; return; }

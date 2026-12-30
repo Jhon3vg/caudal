@@ -220,14 +220,23 @@ def pantallas(nav, puerto):
       S.bills = [{ id:'p1', name:'Pago de prueba', categoryId:cg, accountId:a, dueDay:h.getDate(), lead:0, estimate:98765432, cycles:{}, active:true, every:1, desde:hoy },
         { id:'i1', tipo:'ingreso', active:false, on:true, clase:'fijo', name:'Ingreso de prueba', categoryId:ci, accountId:a, dueDay:h.getDate(), lead:0, estimate:700000, cycles:{}, every:1, auto:true, desde:hoy }]; S.recurring = [];
       const n = S.transactions.length; runRecurring(); runRecurring(); const dos = S.transactions.length - n, tx = S.transactions.find(t => t.id.startsWith('if-i1-'));
-      go('inicio'); const antes = document.querySelectorAll('#pend [data-quita]').length, av1 = pendAviso(hoy).includes('Pago de prueba'), foto = JSON.stringify([S.transactions, S.bills]); quitarAvisos([PBAN.G[0].q[0]]);
-      const av2 = pendAviso(hoy).includes('Pago de prueba');
+      go('inicio'); const antes = document.querySelectorAll('#pend [data-quita]').length, av1 = pendAviso(hoy).some(x => x.n === 'Pago de prueba'), foto = JSON.stringify([S.transactions, S.bills]); quitarAvisos([PBAN.G[0].q[0]]);
+      const av2 = pendAviso(hoy).some(x => x.n === 'Pago de prueba');
       const s = snapshot(S), filas = [...s.bills.values()].map(x => JSON.parse(x)), R = {}; for (const t of TABLAS) R[t] = [...s[t].values()].map(x => JSON.parse(x)); const z = snapshot(fromRows(R));
       const g = { accountId:'solo', tasa:1, per:'mes', dueDay:1, every:1 }, T = S.transactions; S.transactions = [{ id:'x', type:'ingreso', amount:1e7, date:'2020-01-01', accountId:'solo' }]; const m = rendCalc(g, { k:2026 * 12 + 10, base:new Date(2026, 10, 1, 12) }); S.transactions = T;
       return { avisa:av1 && !av2, dos, tipo:tx && tx.type, antes, luego:document.querySelectorAll('#pend [data-quita]').length, igual:foto === JSON.stringify([S.transactions, S.bills]), pausa:filas.find(b => b.id === 'i1').active, nube:[...s.bills].every(([k, v]) => canon(JSON.parse(v)) === canon(JSON.parse(z.bills.get(k)))), pagos:pagosFijos().length, m }; }""")
     ok(r['dos'] == 1 and r['tipo'] == 'ingreso' and r['pagos'] == 1 and r['pausa'] is False and r['nube'], 'un ingreso fijo se registra una vez, sube bien y no se confunde con un pago', r)
-    ok(r['avisa'], 'la notificación nombra lo pendiente y calla lo que ya se quitó de la vista', r)
+    ok(r['avisa'], 'la notificación de pagos pendientes nombra lo pendiente y calla lo que ya se quitó de la vista', r)
     ok(r['antes'] >= 1 and r['luego'] == r['antes'] - 1 and r['igual'], 'quitar un pendiente no cambia ningún dato', r); ok(r['m'] == 100000, 'rendimiento mensual: 1 % de 10 millones son 100.000', r['m'])
+    # Plan: apagarlo no toca nada y un plan de los de antes se lee y se edita sin perder lo demás. Dictado: varios movimientos de una vez
+    r = e.js("""() => { const cs = S.categories.filter(c => c.type === 'gasto' && !c.parentId), a = cuentasOrden()[0].id; S.plans = []; S.budgets = { [cs[0].id]:100000 }; const p = period(0), uno = planFor(p).items.length, foto = JSON.stringify([S.budgets, S.transactions]);
+      const on = v => avGuardar(c => { c.plan = v; }); on(false); const off = planFor(p) === null && foto === JSON.stringify([S.budgets, S.transactions]); on(true);
+      S.plans = [{ id:'v', name:'Plan', income:5, start:'2020-01-01', from:a, surplus:null, items:[{ id:'x', name:'Comida', amount:70000, cls:'Esenciales', cats:[cs[0].id, cs[1].id], acc:a }, { id:'y', name:'Ahorro', amount:9, cls:'Ahorro', cats:[], acc:a }] }];
+      const viejo = planFor(p).items.map(i => i.amount); presPoner('x', 80000); presPoner(cs[2].id, 5000); const it = S.plans[0].items.map(i => i.amount), pres = JSON.stringify(S.budgets) === JSON.stringify({ [cs[0].id]:100000 }); S.plans = []; S.budgets = {};
+      const lee = t => { const r = personaParse(numerosDichos(t)); return r.items.concat(r.resto ? localParse(r.resto) : []).map(i => (i.pt || i.type) + ' ' + i.amount); };
+      return { uno, off, viejo, it, pres, voz:[lee('María me dejó cincuenta mil en Efectivo y treinta mil en ' + accById(a).name), lee('gasto almuerzo 20 mil taxi 10 mil'), lee('almuerzo, 20 mil, me pagaron 90 mil, mercado, 50 mil')] }; }""")
+    ok(r['uno'] == 1 and r['off'] and r['viejo'] == [70000] and r['it'] == [80000, 9, 5000] and r['pres'], 'apagar el plan no cambia nada y uno de los de antes se edita sin perder lo demás', r)
+    ok(r['voz'] == [['guardo 50000', 'guardo 30000'], ['gasto 20000', 'gasto 10000'], ['gasto 20000', 'ingreso 90000', 'gasto 50000']], 'el dictado separa varios movimientos', r['voz'])
     r = e.js('() => { const r = cuentasReparto(); return [r.total, r.disp + r.otros + r.apartado + r.debe] }'); ok(r[0] == r[1], 'en tus cuentas = disponible + de otros + apartado + por pagar', r)
     pct = lambda t: float(re.sub(r'[^\d.]', '', t) or 0); mal = []
     for i, s in ((1000000, 650000), (1000000, 1650000), (60000, 149900), (1000000, 1000000), (300000, 290000), (1000000, 0)):

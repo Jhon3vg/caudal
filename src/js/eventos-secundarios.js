@@ -9,7 +9,7 @@ document.addEventListener('click', e => {
   if (!SM) return;
   if (el.id === 'sm-go') return smartGo();
   if (el.id === 'sm-mic') { const t = $('#sm-text'); if (t) SM.text = t.value; return startVoice(); }
-  if (el.id === 'sm-clear') { SM.text = ''; SM.files = []; return drawSmart(); }
+  if (el.id === 'sm-clear') { const oye = !!REC; vozParar(); SM.text = ''; SM.files = []; drawSmart(); return oye && startVoice(); }
   if (d.rmph) { SM.files.splice(+d.rmph, 1); const t = $('#sm-text'); if (t) SM.text = t.value; return drawSmart(); }
   if (d.rvpend) { const it = SM.items[+d.rvpend]; if (it) it.pending = !it.pending; return drawReview(); }
   if (d.rvdel) { const it = SM.items.splice(+d.rvdel, 1)[0]; if (it && it.inboxId) { S.inbox = (S.inbox || []).filter(x => x.id !== it.inboxId); save(); } if (!SM.items.length) { const o = SM.origin; SM = null; closeSheet(); render(); return toast(o === 'inbox' ? 'Bandeja vacía' : 'Descartado'); } return drawReview(); }

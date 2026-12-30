@@ -23,14 +23,12 @@ function aprBlock(){ return APR.length ? '\n## Lo que has aprendido de él (de c
 
 /* ----- cómo tiene armada su plata: sale de su configuración en Caudal, no hay que escribirlo ----- */
 function configLista(){
-  const H = [], pl = planFor(period(0)), r = excRule();
-  if (pl && pl.from) H.push('El sueldo le llega a ' + accShort(pl.from) + ' y desde ahí reparte' + (pl.items.some(i => !isGastoItem(i) && i.acc) ? ' a sus ahorros: ' + pl.items.filter(i => !isGastoItem(i) && i.acc).map(i => accShort(i.acc) + ' ' + COP(i.amount)).join(', ') : '') + '.');
+  const H = [], pl = planFor(period(0));
   if (S.settings.periodMode === 'sueldo') H.push('Su mes empieza el día que llega el sueldo, que puede llegar hasta el día ' + (S.settings.payLast || PAY_LAST) + '.');
-  if (r && pl && pl.surplus) H.push('Lo que sobra del periodo se reparte el día que llega el sueldo, no antes: ' + r.pct + '% a ' + accShort(pl.surplus) + ' sin pasar un techo de ' + COP(r.techo) + ' y el resto a ' + accShort(r.ahorro) + '. En compras de gusto ' + accShort(pl.surplus) + ' cubre máximo la mitad; en necesidades puede cubrir todo.');
   const ap = S.accounts.filter(a => !a.hidden && a.apart && !esDeuda(a)); if (ap.length) H.push('Plata apartada para otro fin, no disponible: ' + ap.map(a => accShort(a.id)).join(', ') + '.');
-  if (pl) { const fx = pl.items.filter(i => isGastoItem(i) && isFijo(i)); if (fx.length) H.push('Pagos fijos que se hacen de una vez, no poco a poco: ' + fx.map(i => i.name + ((i.every || 1) > 1 ? ' (' + everyTxt(i.every) + ', aparta ' + COP(i.amount) + ' al mes)' : '')).join(', ') + '.'); }
+  if (pl) { const fx = pl.items.filter(isFijo); if (fx.length) H.push('Pagos fijos que se hacen de una vez, no poco a poco: ' + fx.map(i => i.name + ((i.every || 1) > 1 ? ' (' + everyTxt(i.every) + ', aparta ' + COP(i.amount) + ' al mes)' : '')).join(', ') + '.'); }
   for (const a of S.accounts.filter(x => !x.hidden && isCard(x))) H.push('Paga casi todo con la tarjeta ' + accShort(a.id) + ' y la cubre desde ' + accShort(a.card.pocket) + (a.card.cut ? '; corte el ' + a.card.cut : '') + (a.card.due ? ', pago el ' + a.card.due : '') + '.');
-  if (deudaAcc('pagar') || deudaAcc('cobrar')) H.push('Lo que debe ya está comprometido y lo que presta no cuenta como disponible; un préstamo se descuenta del rubro de donde salió. Revisa sus deudas antes del cierre.');
+  if (deudaAcc('pagar') || deudaAcc('cobrar')) H.push('Lo que debe ya está comprometido y lo que presta no cuenta como disponible; un préstamo se descuenta del presupuesto de donde salió. Revisa sus deudas antes del cierre.');
   return H;
 }
 
@@ -42,9 +40,9 @@ function habitosLista(){
   const an = salaryAnchors().slice(-6), sc = salaryCat();
   if (an.length >= 2) { const ds = an.map(d => parseISO(d).getDate()), t = sc && S.transactions.find(x => x.type === 'ingreso' && x.categoryId === sc.id);
     H.push('El sueldo le ha llegado entre el día ' + Math.min(...ds) + ' y el ' + Math.max(...ds) + ' del mes (últimos ' + an.length + ': ' + ds.join(', ') + ')' + (t ? ', a ' + accShort(t.accountId) : '') + '.'); }
-  /* rubros del plan: dónde suele pasarse o sobrarle en los 3 periodos cerrados */
+  /* presupuestos: dónde suele pasarse o sobrarle en los 3 periodos cerrados */
   const pl = planFor(period(0)), RP = [-1, -2, -3].map(period).map(p => { const q = planFor(p); return q ? { p, q, R:planReal(q, p) } : null; }).filter(Boolean);
-  if (pl) for (const i of pl.items.filter(x => isGastoItem(x) && !isFijo(x))) {
+  if (pl) for (const i of pl.items.filter(x => !isFijo(x))) {
     const r = RP.map(({ p, q, R }) => { const it = q.items.find(y => y.name === i.name); if (!it) return null; const b = itemBudget(q, it, p); return b ? { s:R.r[it.id] || 0, b } : null; }).filter(Boolean);
     if (r.length < 2) continue;
     const pasa = r.filter(x => x.s > x.b * 1.05).length, sobra = r.filter(x => x.s > 0 && x.s < x.b * 0.7).length, prom = r.reduce((a, x) => a + x.s, 0) / r.length;

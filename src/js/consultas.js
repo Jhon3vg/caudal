@@ -29,8 +29,8 @@ function balances(hasta){
 }
 function expenseBudgetTotal(p){
   const pl = planFor(p || period(ui.offset));
-  if (pl) { const pp = p || period(ui.offset); return pl.items.filter(isGastoItem).reduce((a, i) => a + itemBudget(pl, i, pp), 0); }
-  return Object.entries(S.budgets || {}).reduce((a, [id, v]) => { const c = cat(id); return a + (c && c.type === 'gasto' && !c.parentId ? v : 0); }, 0);
+  if (pl) { const pp = p || period(ui.offset); return pl.items.reduce((a, i) => a + itemBudget(pl, i, pp), 0); }
+  return 0;
 }
 function spentByParent(p, type){
   const m = {};
@@ -42,6 +42,8 @@ function spentByParent(p, type){
   }
   return m;
 }
+
+const esEfectivo = id => /efectivo/i.test((accById(id) || {}).group || '');
 
 /* ---------- utilidades de análisis ---------- */
 const daysIn = p => Math.round((p.end - p.start) / 864e5) + 1;
