@@ -11,6 +11,7 @@ root = os.path.dirname(here)
 read = lambda f: open(os.path.join(here, f), encoding='utf-8').read()
 
 ORDEN = [
+    'movimiento.js',         # resorte al soltar con el dedo
     'paleta.js',             # colores y tipos de movimiento
     'mmbak.js',              # lector del respaldo de Money Manager
     'nucleo.js',             # utilidades, estado y guardado
@@ -21,7 +22,10 @@ ORDEN = [
     'detalles.js', 'tooltips.js',
     'registro-ia.js', 'pagos.js', 'bandeja.js', 'respaldo.js', 'chat.js', 'eventos-secundarios.js',
     'recibos.js', 'categorias.js', 'teclado.js',
-    'plan.js', 'reacomodar.js', 'preguntar.js', 'explorar.js', 'cuadre.js', 'asistente.js', 'tarjeta.js', 'excedentes.js', 'deudas.js', 'personas.js', 'mes.js', 'circulo.js', 'constancia.js', 'comparar.js', 'voz-personas.js', 'voz-frase.js', 'diapago.js', 'intereses.js', 'aprendizaje.js', 'avisos.js', 'mezcla.js', 'nube.js', 'biometria.js', 'clave.js', 'empezar-cero.js',
+    'plan.js', 'reacomodar.js', 'preguntar.js', 'explorar.js', 'cuadre.js', 'asistente.js', 'tarjeta.js', 'excedentes.js', 'deudas.js', 'personas.js', 'mes.js', 'circulo.js', 'constancia.js', 'comparar.js', 'voz-personas.js', 'voz-frase.js', 'diapago.js', 'intereses.js',
+    'ingresos.js',           # ingresos fijos y rendimientos, en Plan
+    'pendientes.js',         # la bandeja de Inicio y su gesto
+    'aprendizaje.js', 'avisos.js', 'mezcla.js', 'nube.js', 'biometria.js', 'clave.js', 'empezar-cero.js',
     'registro.js', 'importacion.js',
     'bienvenida.js',         # bienvenida de 3 pasos y primeros pasos en Inicio
     'cuentas-editar.js',     # crear y editar cuentas, tarjetas de crédito y su orden

@@ -5,6 +5,7 @@ const PUSH_PUB = 'BMPD71emMyCqep5i8yAxON8w_jm6lQxqmdwpDdZX4EIuladNF3TABE2ki8C-7M
    ({ tipos:{ k:{...} }, propios:[...] }), que se sincroniza, así es igual en el celular y en el computador. */
 const AV_KINDS = [
   ['recibos', 'Pagos fijos', { on:true, h:'09:00' }],
+  ['ingresos', 'Ingresos fijos', { on:true, h:'09:00' }],
   ['tarjeta', 'Pago de la tarjeta', { on:true, h:'09:00', antes:2 }],
   ['diario', 'Repaso del día', { on:true, h:'20:00', dias:[0, 1, 2, 3, 4, 5, 6], titulo:'Repaso del día', texto:'Mira lo que registraste hoy.' }],
   ['mover', 'Traslados y por confirmar', { on:true, h:'19:00' }],
@@ -25,7 +26,7 @@ function avCfg(k){
 /* un aviso de Caudal se puede eliminar de la lista (borrado) y recuperar luego desde "+ Nuevo" */
 const avBorrado = k => avCfg(k).borrado === true;
 const avOn = k => !avBorrado(k) && avCfg(k).on !== false;
-const avDeCaudal = () => AV_KINDS.filter(([k]) => k !== 'intereses' || S.settings.rate);
+const avDeCaudal = () => AV_KINDS.filter(([k]) => k === 'intereses' ? S.settings.rate && !rendimientos().length : k !== 'ingresos' || ingresosTodos().length);
 const avPropios = () => avConf().propios || [];
 /* cambia la configuración y la guarda (save reprograma los avisos y sincroniza) */
 function avGuardar(fn){ const c = JSON.parse(JSON.stringify(avConf())); c.tipos = c.tipos || {}; c.propios = c.propios || []; fn(c); S.settings.avisos = c; save(); render(); }
@@ -84,6 +85,8 @@ function avItems(){
     add('recibos', atK(c.pay, 'recibos'), n ? 'En ' + plural(n, 'día', 'días') + ' vence ' + b.name : 'Hoy toca pagar ' + b.name, (c.amount ? 'Cerca de ' + aprox(c.amount) + '. ' : '') + 'Vence el ' + c.due.getDate() + ' de ' + MESL[c.due.getMonth()] + '.');
     if (iso(c.due) !== iso(c.pay)) add('recibos', atK(c.due, 'recibos'), 'Vence hoy: ' + b.name, 'Si ya lo pagaste, márcalo en Caudal.');
   }
+  if (avOn('ingresos')) for (const { g, c } of ingLista()) { if (g.auto || ingHecho(c)) continue; /* los que se registran solos no avisan */
+    add('ingresos', atK(c.due, 'ingresos'), g.hasta ? 'Puede llegar ' + g.name : 'Hoy llega ' + g.name, (c.amount ? 'Cerca de ' + aprox(c.amount) + '. ' : '') + (g.hasta ? 'Suele entrar ' + c.rango + '. ' : '') + 'Cuando entre, regístralo en Caudal.'); }
   if (avOn('tarjeta')) for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {
     const B = balances(), debt = Math.max(0, -(B[a.id] || 0)), pk = cardPocket(a), have = B[pk] || 0, due = nextDay(a.card.due);
     if (debt > 0) {
@@ -100,7 +103,7 @@ function avItems(){
     if (pend.length) add('mover', atK(day(1), 'mover'), (pend.length === 1 ? 'Un valor' : pend.length + ' valores') + ' por confirmar', 'Corrígelos con lo que dice el banco para que tus cuentas cuadren.');
   }
   if (avOn('cierre')) { const p1 = period(1), C = avCfg('cierre'); add('cierre', atK(p1.start, 'cierre'), C.titulo || 'Cerró tu periodo', C.texto || 'Mira cómo te fue y qué ajustar del plan.'); }
-  if (avOn('intereses') && S.settings.rate) { const d = new Date(), m = d.getDate() > INT_DIA || intHechos().length ? 1 : 0;
+  if (avOn('intereses') && S.settings.rate && !rendimientos().length) { const d = new Date(), m = d.getDate() > INT_DIA || intHechos().length ? 1 : 0;
     add('intereses', atK(new Date(d.getFullYear(), d.getMonth() + m, INT_DIA), 'intereses'), 'Llegaron los intereses', 'Regístralos en Caudal con una captura de tus bolsillos.'); }
   /* recordatorios propios: una vez en su fecha; diarios y semanales en los próximos 14 días; mensuales, el próximo */
   for (const R of avPropios().filter(x => x.on !== false)) {
@@ -137,6 +140,7 @@ setTimeout(() => avState().then(() => avSchedule()), 4000);
 function avResumen(k){
   const c = avCfg(k), h = horaTxt(c.h);
   if (k === 'recibos') return 'Desde cuándo se elige en cada pago, en Plan, y el día que vence, ' + h;
+  if (k === 'ingresos') return 'El día en que puede llegar cada uno, ' + h;
   if (k === 'tarjeta') return plural(c.antes || 2, 'día', 'días') + ' antes y el día del pago, ' + h;
   if (k === 'diario') { const t = diasTxt(c.dias); return t[0].toUpperCase() + t.slice(1) + ', ' + h + ': lo que registraste ese día'; }
   if (k === 'mover') return 'Al día siguiente, ' + h + ', si quedó algo pendiente';

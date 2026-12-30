@@ -4,9 +4,6 @@ document.addEventListener('click', e => {
   const d = el.dataset;
   if (d.smart) { if (d.smart === 'banco') { SM = { text:EJEMPLO_BANCO, files:[], items:null, origin:'smart' }; closeSheetNow(); drawSmart(); return; } closeSheetNow(); return smartOpen(d.smart); }
   if (d.inbox !== undefined) return openInbox();
-  if (d.newrec !== undefined) return recForm(null);
-  if (d.rec) return recForm((S.recurring || []).find(r => r.id === d.rec));
-  if (el.id === 'r-del' && RF) { S.recurring = (S.recurring || []).filter(r => r.id !== RF.id); save(); closeSheet(); render(); return toast('Ingreso programado eliminado'); }
   if (d.fq && F) { const q = FQ[+d.fq]; if (!q) return; syncForm(); const c = cat(q.categoryId); F.note = q.note; F.accountId = q.accountId; F.parent = c ? (c.parentId || c.id) : null; F.sub = c && c.parentId ? c.id : null; if (F.type === 'transferencia') F.toAccountId = q.toAccountId; drawForm(); setTimeout(() => { const i = $('#f-amt'); if (i) { i.focus(); try { i.select(); } catch (_) {} } }, 60); return; }
   if (el.id === 'go-smart') { closeSheetNow(); return smartOpen('texto'); }
   if (!SM) return;
@@ -41,7 +38,6 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('keydown', e => { if (e.target.id === 'sm-text' && e.key === 'Enter' && !e.shiftKey && (e.metaKey || e.ctrlKey)) { e.preventDefault(); smartGo(); } });
 document.addEventListener('submit', e => {
-  if (e.target.id === 'recf') { e.preventDefault(); recSave(); }
   if (e.target.id === 'askf') { e.preventDefault(); ask($('#ask-q').value); }
 }, true);
 

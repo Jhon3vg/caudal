@@ -1,6 +1,6 @@
 /* Vistas: render general, filas de movimientos e Inicio. */
 function render(){
-  if (billsAutoMatch()) setTimeout(save, 0);
+  { let n = billsAutoMatch(); try { n += ingAutoMatch(); } catch (_) {} if (n) setTimeout(save, 0); }
   eyeSync();
   const p = period(ui.offset);
   $('#plabel').textContent = pLabel(p);
@@ -47,7 +47,7 @@ function vInicio(p){
   const head = '<div class="hello"><h1>Inicio</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>';
   const pasos = pasosCard();
   const demo = offlineBanner() + installBanner() + (S.demo ? demoBanner() : '');
-  const notices = semanalCard() + inboxCard() + pendingCard() + movesCard() + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges());
+  const notices = semanalCard(); /* los demás avisos van en Pendientes (pendientes.js) */
   let txs = S.transactions.filter(t => inP(t, p) && !hiddenTx(t));
   const f = ui.txf || 'todos';
   let out = '<section data-tono="movs" class="card" id="movs"><div class="card-h"><h2>Movimientos</h2><span class="aside">' + txs.length + ' en el periodo</span></div>' +

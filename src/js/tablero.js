@@ -24,7 +24,7 @@ function tbInicio(p){
   return tbCab('Inicio', 'Solo tu plata', anota) + offlineBanner() + installBanner() + (S.demo ? demoBanner() : '') +
     '<div class="tb-mes"><div class="tiles tb-k">' + [tbTile('rojo', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'), tbTile('blanco', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'),
       tbTile((m.queda < 0 ? 'falta' : 'gris') + ' ancha', m.queda < 0 ? (m.inc ? 'Gastaste de más' : 'Gastado sin ingresos') : m.actual ? 'Te queda' : 'Te quedó', money(Math.abs(m.queda)), m.actual ? 'día ' + (m.ti + 1) + ' de ' + m.N : 'periodo cerrado', 'data-mesver="queda"')].join('') + '</div>' + pendientesCard() + '</div>' +
-    tbFila([pasosCard()], 'libre') + tbFila([semanalCard()], 'libre') + tbFila([inboxCard(), pendingCard(), movesCard()], 'libre') + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges()) +
+    tbFila([pasosCard()], 'libre') + tbFila([semanalCard()], 'libre') +
     tbFila([movsDesk(p, S.transactions.filter(t => inP(t, p) && !hiddenTx(t)))], 'movs');
 }
 /* ----- Análisis: Periodo lleva lo del celular en su orden; lo que compara varios meses va en Últimos 12 meses ----- */
@@ -109,7 +109,7 @@ function tbPersonas(){
 
 /* ----- Plan: el resumen en cuatro cifras, el reparto, los rubros a lo ancho, los pagos fijos y lo que quedó por fuera ----- */
 function tbPlan(p){
-  const pl = planFor(p); if (!pl) return tbCab('Plan', 'Tu presupuesto y tus pagos fijos') + tbFila([presupuestoCard(), pagosCard(p)], 'libre') + tbFila([planVacio()], 'libre');
+  const pl = planFor(p); if (!pl) return tbCab('Plan', 'Tu presupuesto, tus ingresos y tus pagos fijos') + tbFila([presupuestoCard()], 'libre') + tbFila([ingresosCard(), pagosCard(p)], 'libre') + tbFila([planVacio()], 'libre');
   const R = planReal(pl, p), hoy = iso(new Date()), cur = hoy >= p.s && hoy <= p.e, left = planQueda(pl, p, R), libre = pl.income - planTotal(pl);
   const clase = (k, col, its) => { if (!its.length) return ''; const n = its.length, c = n < 4 ? n : n % 3 === 1 ? 2 : 3;
     return '<section class="card"><div class="card-h"><h2><i class="tb-cls" style="background:' + col + '"></i>' + k + '</h2><span class="aside num">' + money(its.reduce((a, i) => a + (R.r[i.id] || 0), 0)) + ' de ' + money(its.reduce((a, i) => a + itemBudget(pl, i, p), 0)) + '</span></div><div class="tb-rs" style="--n:' + c + '">' + its.map(i => tbRubro(rubroEstado(pl, i, p, R), (isGastoItem(i) ? 'data-pbud="' : 'data-pitem="') + esc(i.id) + '"')).join('') + '</div></section>'; };
@@ -117,7 +117,7 @@ function tbPlan(p){
     tbTiles([tbTile(left < 0 ? 'falta' : 'gris', cur ? 'Te queda por gastar' : 'Quedó sin gastar', signo(left), cur ? 'día ' + (todayIdx(p) + 1) + ' de ' + daysIn(p) : 'periodo cerrado'), tbTile('blanco', 'Ha entrado', money(R.inc), pl.income ? pctDe(R.inc, pl.income) + '% de lo planeado' : ''),
       tbTile('humo', 'Ingreso del plan', money(pl.income), 'cada mes'), tbTile(libre < 0 ? 'falta' : 'humo', libre < 0 ? 'Asignas de más' : 'Sin asignar', money(Math.abs(libre)), libre ? (libre < 0 ? 'supera tu ingreso' : 'aún sin destino') : 'todo tiene destino')]) +
     tbFila([repartirCard(pl, p, R, cur), planMezcla(pl, R)], 'libre') + CLS.map(([k, col]) => clase(k, col, pl.items.filter(i => i.cls === k))).join('') + clase('Otros', PAL.queda, pl.items.filter(i => !CLS.some(c => c[0] === i.cls))) +
-    tbFila([pagosCard(p), excCard(pl, p, R) + planFuera(R)], 'libre');
+    tbFila([ingresosCard(), pagosCard(p)], 'libre') + tbFila([excCard(pl, p, R) + planFuera(R)], 'libre');
 }
 
 /* ----- Asistente: la conversación a la izquierda y, al lado, lo de hoy siempre a la vista ----- */

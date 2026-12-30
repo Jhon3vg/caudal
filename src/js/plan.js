@@ -3,7 +3,7 @@ const CLS = [['Ahorro', PAL.blanco], ['Esenciales', PAL.gris], ['No esenciales',
 const clsColor = c => (CLS.find(x => x[0] === c) || [0, PAL.queda])[1];
 const isGastoItem = i => (i.cats || []).length > 0;
 /* pago fijo: se paga de una vez (cadenas, recibos), no se reparte día a día en el mes */
-const billCats = () => new Set((S.bills || []).filter(b => { const c = cat(b.categoryId); return b.active !== false && !b.auto && c && (c === servicios() || pagoPalabras(b).includes(norm(c.name))); }).map(b => b.categoryId)); /* solo categorías que son de recibos: un pago fijo en una general no la vuelve fija */
+const billCats = () => new Set(pagosFijos().filter(b => { const c = cat(b.categoryId); return b.active !== false && !b.auto && c && (c === servicios() || pagoPalabras(b).includes(norm(c.name))); }).map(b => b.categoryId)); /* solo categorías que son de recibos: un pago fijo en una general no la vuelve fija */
 const isFijo = i => isGastoItem(i) && (i.fijo === true || (i.fijo !== false && ((i.every || 1) > 1 || (i.cats || []).some(c => billCats().has(c)))));
 function varBudget(pl, p){ return pl.items.filter(i => isGastoItem(i) && !isFijo(i)).reduce((a, i) => a + itemBudget(pl, i, p), 0); }
 /* un pago fijo (servicio, cadena) cuenta como pagado en cuanto se registra un pago que cubra al menos la mitad:
@@ -142,9 +142,9 @@ function presupuestoCard(){
 }
 function vPlan(p){
   const pl = planFor(p);
-  let out = '<div class="hello"><h1>Plan</h1><p>' + (pl ? 'Lo que planeaste contra lo que pasó' : 'Tu presupuesto y tus pagos fijos') + '</p></div>';
+  let out = '<div class="hello"><h1>Plan</h1><p>' + (pl ? 'Lo que planeaste contra lo que pasó' : 'Tu presupuesto, tus ingresos y tus pagos fijos') + '</p></div>';
   if (!pl) {
-    return out + presupuestoCard() + pagosCard(p) + planVacio();
+    return out + presupuestoCard() + ingresosCard() + pagosCard(p) + planVacio();
   }
   const R = planReal(pl, p), N = daysIn(p), ti = todayIdx(p), today = iso(new Date());
   const isCur = today >= p.s && today <= p.e, el = isCur ? (ti + 1) / N : 1;
@@ -180,7 +180,7 @@ function vPlan(p){
   }
   out += '</div></section>';
 
-  return out + pagosCard(p) + excCard(pl, p, R) + planFuera(R);
+  return out + ingresosCard() + pagosCard(p) + excCard(pl, p, R) + planFuera(R);
 }
 
 function repartirCard(pl, p, R, isCur){

@@ -16,8 +16,8 @@ try { if (window.supabase && window.supabase.createClient) sb = window.supabase.
 function cloudAI(){ return !!(sb && session); }
 
 /* filas ↔ estado */
-/* lo propio de un pago fijo (automático, segundo día, desde cuándo) va dentro de cycles._: así no hizo falta cambiar la base */
-function cyclesFila(b){ const x = {}; if (b.auto) x.auto = true; if (b.day2) x.day2 = Math.round(b.day2); if (b.desde) x.desde = b.desde; return Object.keys(x).length ? { _:x, ...(b.cycles || {}) } : b.cycles || {}; }
+/* lo propio de un pago fijo (automático, segundo día, desde cuándo) y de un ingreso fijo (ingresos.js) va dentro de cycles._: así no hizo falta cambiar la base */
+function cyclesFila(b){ const x = {}; if (b.auto) x.auto = true; if (b.day2) x.day2 = Math.round(b.day2); if (b.desde) x.desde = b.desde; if (b.tipo) for (const k of ['tipo', 'on', 'clase', 'hasta', 'tasa', 'per', 'creado']) if (b[k] !== undefined && b[k] !== null) x[k] = b[k]; return Object.keys(x).length ? { _:x, ...(b.cycles || {}) } : b.cycles || {}; }
 function cyclesLee(c){ const { _:x, ...cycles } = c || {}; return { cycles, ...(x || {}) }; }
 function snapshot(st){
   const m = {}, put = (t, k, row) => { (m[t] = m[t] || new Map()).set(k, JSON.stringify(row)); };
@@ -173,7 +173,7 @@ async function rtPull(){
   if (syncing || pulling || leerPend() || formAbierto()) { clearTimeout(rtT); rtT = setTimeout(rtPull, 3000); return; }
   const y = window.scrollY; try { await pull(); window.scrollTo(0, y); } catch (_) {}
 }
-const formAbierto = () => !!(SM || F || BF || RF || PF || IF);
+const formAbierto = () => !!(SM || F || BF || IG || PF || IF);
 /* trae y mezcla lo de la nube, y sube lo pendiente. Con un formulario abierto solo sube, para no mover lo que se está escribiendo */
 async function traer(){
   if (!sb || !session || syncing || pulling || navigator.onLine === false) { if (leerPend()) scheduleSync(1500); return; }
@@ -372,7 +372,7 @@ if (sb) {
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }).then(r => r.update()).catch(() => {});
 /* versión nueva publicada: se recarga sola al abrir o volver a la app */
 async function checkVersion(){
-  if (location.protocol !== 'https:' || (SM || F || BF || RF || PF || IF)) return;
+  if (location.protocol !== 'https:' || (SM || F || BF || IG || PF || IF)) return;
   try { const v = (await (await fetch('version.json?t=' + Date.now(), { cache:'no-store' })).json()).v;
     if (v && v !== BUILD) { let last = 0; try { last = +sessionStorage.getItem('caudal.reloaded') || 0; } catch (_) {}
       if (Date.now() - last > 60000) { try { sessionStorage.setItem('caudal.reloaded', String(Date.now())); if (PIN.abierto) sessionStorage.setItem('caudal.pinpase', String(Date.now())); } catch (_) {} location.reload(); } } } catch (_) {}

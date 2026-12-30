@@ -39,12 +39,13 @@ function billCycle(b){
 }
 /* los pagos programados de gasto de antes (S.recurring) se ven y se manejan igual; al guardar uno queda en S.bills con su mismo id */
 const deProgramado = r => ({ id:r.id, name:r.name, categoryId:r.categoryId, accountId:r.accountId, dueDay:r.day, lead:0, estimate:r.amount, cycles:{}, active:r.active !== false, every:1, anchor:null, auto:true, desde:r.next, _rec:true });
-const pagosFijos = () => { const bs = S.bills || [], ids = new Set(bs.map(b => b.id)); return bs.concat((S.recurring || []).filter(r => r.type !== 'ingreso' && !ids.has(r.id)).map(deProgramado)); };
+const esIngFijo = b => b.tipo === 'ingreso'; /* los ingresos fijos viven en la misma tabla (ingresos.js) */
+const pagosFijos = () => { const ids = new Set((S.bills || []).map(b => b.id)), bs = (S.bills || []).filter(b => !esIngFijo(b)); return bs.concat((S.recurring || []).filter(r => r.type !== 'ingreso' && !ids.has(r.id)).map(deProgramado)); };
 const pagoFijo = id => pagosFijos().find(b => b.id === id);
 /* registra los automáticos que ya tocaron. El id sale del pago y su mes: si dos aparatos lo registran, es el mismo movimiento */
 function runPagos(){
   const hoy = iso(new Date()), h = new Date(), k1 = h.getFullYear() * 12 + h.getMonth() + 1, ids = new Set(S.transactions.map(t => t.id)); let n = 0;
-  for (const b of S.bills || []) { if (!b.auto || b.active === false || !b.desde) continue;
+  for (const b of S.bills || []) { if (!b.auto || b.active === false || !b.desde || esIngFijo(b)) continue;
     const [y, m] = b.desde.split('-').map(Number);
     for (let k = Math.max(y * 12 + m - 1, k1 - 25); k <= k1; k++) for (const o of pagosDelMes(b, k)) {
       const f = iso(o.due), amount = o.cy.amount || b.estimate; if (f > hoy || pagoHecho(b, o) || !amount) continue;
@@ -53,18 +54,11 @@ function runPagos(){
       b.cycles = b.cycles || {}; b.cycles[o.key] = { ...o.cy, amount, paid:true, paidOn:f, txId:id, reg:true }; } }
   return n;
 }
-const rate = () => +(S.settings.rate || 0);
-function yieldOn(amount, days){ const r = rate() / 100; return r > 0 && days > 0 ? amount * (Math.pow(1 + r, days / 365) - 1) : 0; }
+const yieldOn = (amount, days, acc) => { const r = rate(acc) / 100; return r > 0 && days > 0 ? amount * (Math.pow(1 + r, days / 365) - 1) : 0; }; /* rate: ingresos.js */
 function billYield(b, c){
   const from = c.cy.arrived ? parseISO(c.cy.arrived) : new Date(c.due.getFullYear(), c.due.getMonth(), c.due.getDate() - 15);
-  return yieldOn(c.amount, Math.round((c.pay - from) / 864e5));
+  return yieldOn(c.amount, Math.round((c.pay - from) / 864e5), b.accountId);
 }
-function earnedThisYear(){
-  const y = String(new Date().getFullYear()); let s = 0;
-  for (const b of S.bills || []) for (const k in b.cycles || {}) { const c = b.cycles[k]; if (c.paid && c.paidOn && c.arrived && k.startsWith(y)) s += yieldOn(c.amount || 0, Math.round((parseISO(c.paidOn) - parseISO(c.arrived)) / 864e5)); }
-  return s;
-}
-
 /* el último ciclo pagado del recibo, con su mes como key */
 function billLastPaid(b){
   let r = null;
@@ -75,23 +69,10 @@ function billLastPaid(b){
    así el pago queda a la vista en vez de saltar de una vez al mes siguiente */
 const billDone = (b, c) => { const u = !c.cy.paid && c.dPay > 5 && billLastPaid(b); return u && u.paidOn >= iso(new Date(Date.now() - 26 * 864e5)) ? u : null; };
 
-/* una fila de Pendientes: qué es, cuándo vence, valor y Pagar. Los automáticos no llevan botón: se registran solos */
-function billRow(b, c){
-  const st = b.auto ? '' : '<button type="button" class="pill solid" ' + (b.url ? 'data-billgo="' + esc(b.id) + '">Pagar ↗' : 'data-billpay="' + esc(b.id) + '">Pagar') + '</button>';
-  return '<div class="bill ' + c.state + '"><button type="button" class="bill-main" data-go="plan" data-sec="fijos"><div class="ico">' + esc(billEmoji(b)) + '</div><div class="rmain"><b>' + esc(b.name) + '</b><span>' + pagoValor(c) + ' · ' + c.label.toLowerCase() + '</span></div></button>' + st + '</div>';
-}
 const pagoValor = c => !c.amount ? 'Sin valor' : c.real ? money(c.amount) : '≈\u00a0' + aprox(c.amount);
 const billList = () => pagosFijos().filter(b => b.active !== false).map(b => ({ b, c:billCycle(b) })).sort((x, y) => x.c.due - y.c.due);
-const ingresosFijos = () => (S.recurring || []).filter(r => r.type === 'ingreso' && r.active !== false);
-/* Pendientes, en Inicio: solo un recordatorio (pedido de Yeferson, 29 dic). Un pago sale el día que la persona eligió que le avisen
-   y se queda hasta pagarlo; antes no se muestra. Aquí no se agrega ni se configura nada: todo se hace en Plan */
+/* un pago sale en Pendientes (pendientes.js) el día que la persona eligió que le avisen y se queda hasta pagarlo */
 const pagoAvisa = c => !c.cy.paid && c.dPay <= 0;
-function pendientesCard(){
-  const l = billList().filter(x => pagoAvisa(x.c)), mas = l.length - 3, cab = '<section data-tono="avisos" class="card pend"><div class="card-h"><h2>Pendientes</h2>';
-  if (!l.length && isDesk()) return cab + '</div><div class="empty">Nada pendiente</div></section>';
-  if (!l.length) return cab + '<span class="aside">Nada pendiente</span></div></section>';
-  return cab + '</div><div class="pend-l">' + l.slice(0, 3).map(x => billRow(x.b, x.c)).join('') + '</div>' + (mas > 0 ? '<button type="button" class="pill" data-go="plan" data-sec="fijos">Ver ' + mas + ' más</button>' : '') + '</section>';
-}
 /* ir a pagar: abre el sitio, copia la cuenta y, al volver a la app, pregunta el valor para registrarlo */
 let BGO = null;
 function billGo(b){
@@ -274,7 +255,7 @@ function payBill(b, key){
     b.cycles = b.cycles || {}; const cy = b.cycles[c.key] = b.cycles[c.key] || {};
     Object.assign(cy, { amount, paid:true, paidOn:t.date, txId:t.id, arrived:cy.arrived || null });
     save(); closeSheet(); render();
-    const y = cy.arrived ? yieldOn(amount, Math.round((parseISO(t.date) - parseISO(cy.arrived)) / 864e5)) : 0;
+    const y = cy.arrived ? yieldOn(amount, Math.round((parseISO(t.date) - parseISO(cy.arrived)) / 864e5), t.accountId) : 0;
     toast(b.name + ' pagado' + (y >= 500 ? ' · rindió ≈ ' + aprox(y) : '') , 3000, 'sale');
   });
 }
@@ -300,21 +281,18 @@ let BSUG = [];
 /* ----- Plan: lista completa de pagos fijos ----- */
 /* cuánto suman al mes: lo de cada 2 o más meses, repartido */
 const pagosMes = () => pagosFijos().filter(b => b.active !== false).reduce((a, b) => a + (b.estimate || billCycle(b).amount || 0) * (b.day2 ? 2 : 1) / (+b.every || 1), 0);
-const ingresoFila = r => { const c = cat(r.categoryId); return '<button class="brow" data-rec="' + esc(r.id) + '"><span class="ico">' + esc((c && c.emoji) || '•') + '</span><span class="t"><b>' + esc(r.name) + '</b><span>Entra el ' + diaMes(parseISO(r.next)) + ' · se registra solo</span></span><span class="r"><span class="num pos">' + money(r.amount, true) + '</span></span></button>'; };
 /* lo que falta pagar hasta una fecha, desde el pago que toca ahora */
 function pagosHasta(b, c, lim){ let s = 0; for (let k = c.base.getFullYear() * 12 + c.base.getMonth(), z = lim.getFullYear() * 12 + lim.getMonth() + 1; k <= z; k++) for (const o of pagosDelMes(b, k)) if (o.base >= c.base && o.due <= lim && !pagoHecho(b, o)) s += o.cy.amount || b.estimate || 0; return s; }
 function pagosCard(p){
-  const l = billList(), off = pagosFijos().filter(b => b.active === false), inc = ingresosFijos(), pl = planFor(p), tot = pagosMes(), d = (n, v) => '<div><span>' + n + '</span><b class="num">' + v + '</b></div>'; BSUG = suggestRecurring();
-  const lim = new Date(); lim.setDate(lim.getDate() + 30); const pend = l.reduce((a, x) => a + pagosHasta(x.b, x.c, lim), 0), gana = earnedThisYear();
+  const l = billList(), off = pagosFijos().filter(b => b.active === false), pl = planFor(p), tot = pagosMes(), d = (n, v) => '<div><span>' + n + '</span><b class="num">' + v + '</b></div>'; BSUG = suggestRecurring();
+  const lim = new Date(); lim.setDate(lim.getDate() + 30); const pend = l.reduce((a, x) => a + pagosHasta(x.b, x.c, lim), 0);
   const fila = (b, c) => '<button class="brow" data-bill="' + esc(b.id) + '"><span class="ico">' + esc(billEmoji(b)) + '</span><span class="t"><b>' + esc(b.name) + '</b><span>' + (c ? frecTxt(b) + ' · ' + diaMes(c.due) : 'En pausa') + (c && b.auto ? ' · automático' : '') + '</span></span><span class="r"><span class="num">' + (c ? pagoValor(c) : b.estimate ? money(b.estimate) : '') + '</span>' +
     (!c ? '' : c.state !== 'espera' ? '<span class="bst due">' + c.label + '</span>' : '<span class="bst' + (billDone(b, c) ? ' ok">Pagado ✓' : '">' + (c.dDue <= 0 ? 'Hoy' : c.dDue === 1 ? 'Mañana' : 'En ' + c.dDue + ' días')) + '</span>') + '</span></button>';
   let h = '<section class="card" id="pfijos" data-tono="avisos"><div class="card-h"><h2>Pagos fijos</h2><button type="button" class="pill solid" data-newbill>+ Nuevo</button></div>';
   if (!l.length && !off.length) h += '<p class="insight">Arriendo, servicios, suscripciones o cuotas: lo que pagas cada cierto tiempo. Eliges la fecha, cada cuánto y desde cuándo avisarte.</p>';
   else h += (l.length ? '<div class="stats3' + (pl && pl.income ? '' : ' two-col') + '">' + d('Al mes', '≈ ' + aprox(tot)) + d('Próximos 30 días', '≈ ' + aprox(pend)) + (pl && pl.income ? d('De tu ingreso', pctDe(tot, pl.income) + '%') : '') + '</div>' : '') + '<div>' + l.map(x => fila(x.b, x.c)).join('') + off.map(b => fila(b)).join('') + '</div>';
-  if (inc.length) h += '<span class="label">Ingresos programados</span><div>' + inc.map(ingresoFila).join('') + '</div>';
   if (BSUG.length) h += '<div class="field"><span class="label">Parecen fijos en tu historial</span><div class="pills">' + BSUG.map((s, i) => '<button type="button" class="pill" data-bsug="' + i + '">+ ' + esc(s.name.length > 20 ? s.name.slice(0, 19) + '…' : s.name) + ' · ' + short(s.estimate) + '</button>').join('') + '</div></div>';
-  return h + '<details class="fold"><summary>Más opciones</summary><div class="fold-b"><div class="set" style="border-top:0"><div class="t"><b>Programar un ingreso</b><span>Entra solo cada mes, como la nómina.</span></div><button type="button" class="btn sm ghost" data-newrec>Agregar</button></div>' +
-    '<div class="set"><div class="t"><b>Rendimiento de tu cuenta</b><span>% efectivo anual, para calcular lo que ganas pagando el día justo.' + (gana >= 500 ? ' Este año, ≈ ' + aprox(gana) + '.' : '') + '</span></div><input inputmode="decimal" id="b-rate" value="' + (S.settings.rate || '') + '" placeholder="Ej. 9" aria-label="Rendimiento anual" style="width:90px"></div></div></details></section>';
+  return h + '</section>';
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
@@ -343,5 +321,4 @@ document.addEventListener('submit', e => {
   const nuevo = !BF.id; storeBill(); closeSheet(); runRecurring(); render(); toast(nuevo ? 'Pago fijo creado' : 'Pago fijo guardado', 0, 'avisos');
 }, true);
 document.addEventListener('input', e => { const t = e.target; if (t.id === 'b-amt' || t.id === 'b-est') { pesosCampo(t); } });
-document.addEventListener('change', e => { if (e.target.id === 'b-rate') { const v = parseFloat(String(e.target.value).replace(',', '.')); S.settings.rate = v > 0 && v < 100 ? v : 0; save(); toast('Rendimiento guardado'); } });
 S.bills = S.bills || [];
