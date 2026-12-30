@@ -187,8 +187,6 @@ input,select,textarea{font:inherit;color:inherit}
 .tile.wide .fico{grid-row:1/3}
 .tile.wide b{margin:0;padding:0;font-size:23px}
 .tile.wide .tgo{top:calc(50% + 1px)}
-.tile.ctatot{padding-top:34px;padding-bottom:20px}
-.tile.ctatot b{font-size:clamp(24px,7.6vw,30px)}
 .folder:is(.c-gray,.c-humo,.c-falta) .fico{background:#000}
 button.tile:active{filter:brightness(.94)}
 /* Más: franjas anchas con pestaña, una por sección, montadas como carpetas en un cajón */
@@ -203,10 +201,12 @@ button.tile:active{filter:brightness(.94)}
 /* cuentas: carpetas en un cajón; una abierta y las demás asomando con su nombre y su saldo */
 .ctas{display:flex;flex-direction:column;gap:14px}
 .ctas-l{display:flex;flex-direction:column}
-.cta{width:100%;padding:31px 18px 35px}
+.cta{width:100%;padding:28px 18px 31px}
 .cta+.cta{margin-top:-18px}
-.cta:last-child{padding-bottom:20px}
-button.cta{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cta:last-child{padding-bottom:14px}
+/* la flecha va debajo del valor, como en los totales: dice que la cuenta se abre ahí mismo (pedido de Yeferson, 30 dic) */
+button.cta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;align-items:center}
+:is(button.cta,.tb-cta)>.chev{grid-column:2;justify-self:end;color:currentColor;opacity:.6;transform:rotate(90deg)}
 /* el nombre es lo que se busca primero: más grande que el valor, en una sola línea: si no cabe, nombresCaben (cuentas.js) baja un poco la letra (pedidos de Yeferson, 29 dic) */
 .cta .ctan{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:20px;line-height:26px;font-weight:600}
 button.cta .num{flex:none;font-size:16.5px;font-weight:600}
@@ -429,8 +429,8 @@ button.cta .num{flex:none;font-size:16.5px;font-weight:600}
 .prow .pv2{display:flex;flex:none;align-items:baseline;gap:9px}
 @media (max-width:374px){.tb-pc .pver .pav{display:none}}
 .v-personas .prow .pval em{font-size:15.5px}
-/* Le debes, De otras personas y Te deben: carpetas montadas como las cuentas, que se abren ahí mismo (persPila) */
-#perspila{display:flex;flex-direction:column}
+/* los totales de Personas (persPila) y de Cuentas (cuentasPila): carpetas montadas que se abren ahí mismo */
+:is(#perspila,#ctapila){display:flex;flex-direction:column}
 .tb-pc,.tb-pc-h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;align-items:center;width:100%;text-align:left}
 .tb-pc{padding:29px 18px 36px}
 .tb-pc+.tb-pc{margin-top:-18px}
@@ -449,6 +449,11 @@ button.cta .num{flex:none;font-size:16.5px;font-weight:600}
 .tb-pc .ctaparte small{opacity:1}
 .tb-pc .ctaparte-b{background:var(--line)}
 .tb-pc .ctaparte-b i{background:var(--on-c)!important}
+.tb-pc .ctaparte-b i.aj{opacity:.42}
+.tb-pc .dato>span{white-space:normal}
+.tb-pc .legend{color:var(--muted)}
+.tb-pc .legend .box{background:var(--on-c)}
+.tb-pc .legend .box.aj{opacity:.42}
 .pver{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}
 .pver:first-child{border-top:0}
 .pver-t{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:12px 0;text-align:left}
@@ -1237,12 +1242,20 @@ html.pinon,html.pinon body{overflow:hidden}
   /* Cuentas: la pila de carpetas en grises y, al lado, la abierta con sus movimientos */
   /* las dos columnas terminan a la misma altura: las carpetas y las filas se reparten el alto (pedidos de Yeferson, 29 dic) */
   .tb-cc{display:flex;gap:16px;align-items:stretch}
-  .tb-cc:has(>.tb-pila){min-height:431px} /* con pocas cuentas, lo que mide una abierta: así la pila no cambia al abrirla */
-  .tb-pila,.tb-gente{flex:none;display:flex;flex-direction:column;width:max(334px,calc((100% - 32px)/3))}
+  /* Cuentas en tres columnas: los totales, las cuentas y al lado el detalle. Abrir un total solo alarga su columna: las cuentas no se mueven */
+  .tb-cc.tres{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr)}
+  .tres .tb-gente{width:auto}
+  .tb-ctas{display:flex;gap:16px;align-self:start;min-width:0;min-height:509px} /* con pocas cuentas, lo que mide una abierta: así la pila no cambia al abrirla */
+  .tb-pila{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+  .tb-ctas .tb-panel{flex:1.25 1 0}
+  .tb-gente{flex:none;display:flex;flex-direction:column;width:max(334px,calc((100% - 32px)/3))}
   .tb-gente{gap:16px}
+  .tres .tb-pc:not(.on){max-height:300px}
+  .tres .tb-det .ctad{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tres .tb-panel.front>.card-h{flex-wrap:nowrap}
   /* Personas: los totales en carpetas montadas y al lado la gente en dos columnas (una sobre otra si la ventana es mediana) */
-  #perspila{flex:1;display:flex;flex-direction:column}
-  #perspila:not(:has(.on)){position:sticky;top:84px;max-height:830px} /* con muchísimas personas, las carpetas acompañan al bajar */
+  :is(#perspila,#ctapila){flex:1}
+  :is(#perspila,#ctapila):not(:has(.on)){position:sticky;top:84px;max-height:830px} /* con muchísimas personas, las carpetas acompañan al bajar */
   .tb-pc{flex:1 0 auto;max-height:250px;align-content:center;padding:32px 22px 42px}
   .tb-pc+.tb-pc{margin-top:-20px}
   .tb-pc:last-child{padding-bottom:22px}
@@ -1261,23 +1274,24 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-reps,.tb-ult,.tb-ult [data-cabe]{flex:1;display:flex;flex-direction:column}
   .tb-reps .tb-rep{flex:1 0 auto}
   .tb-ult [data-cabe]>*{flex:1 0 auto;max-height:92px}
-  .tb-cta{flex:1 0 auto;align-content:center;--neg:var(--rojo);--c:color-mix(in srgb,var(--gray2) calc(var(--i)*100%),var(--gray));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;width:100%;padding:34px 20px 42px;color:var(--ink);transition:transform .18s}
+  .tb-cta{flex:1 0 auto;align-content:center;--neg:var(--rojo);--c:color-mix(in srgb,var(--gray2) calc(var(--i)*100%),var(--gray));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;align-items:center;width:100%;padding:29px 20px 38px;color:var(--ink);transition:transform .18s}
   .tb-cta+.tb-cta{margin-top:-20px}
-  .tb-cta:last-child{padding-bottom:26px}
+  .tb-cta:last-child{padding-bottom:20px}
+  .tb-cta[aria-expanded="true"]>.chev{transform:rotate(-90deg)}
   .tb-cta:hover{transform:translateY(-4px)}
   .tb-cta[aria-expanded="true"]{--c:var(--blanco);--neg:var(--rojo);color:var(--on-c);transform:none}
   .tb-cta .ctan{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:22px;line-height:28px;font-weight:600}
   .tb-cta>b.num{white-space:nowrap;font-size:18.5px;font-weight:600}
   .tb-cta .num.neg{color:var(--neg)}
   /* en ventanas medianas el valor cede un poco para que el nombre no se corte */
-  @media (max-width:1339px){.tb-cta{gap:8px;padding-inline:18px}.tb-cta .ctan{font-size:20px}.tb-cta>b.num{font-size:17.5px}}
+  @media (max-width:1499px){.tb-cta{column-gap:8px;padding-inline:18px}.tb-cta .ctan{font-size:20px}.tb-cta>b.num{font-size:17.5px}}
   /* el detalle entra desde la derecha al cambiar de cuenta */
   .tb-panel{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;padding:36px 24px 20px;overflow:hidden}
   .tb-panel.card{padding:20px 22px 16px}
   .tb-panel.front>.card-h h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:27px;line-height:34px}
   .tb-panel.front .tb-acc{flex:none}
   /* dónde está la plata: una fila por cuenta */
-  .tb-rep{display:grid;grid-template-columns:minmax(110px,1.3fr) 82px minmax(60px,2fr) 106px;gap:12px;align-items:center;width:100%;padding:15px 6px;border-top:1px solid var(--line);text-align:left;font-size:15px}
+  .tb-rep{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-content:center;align-items:center;width:100%;padding:15px 6px;border-top:1px solid var(--line);text-align:left;font-size:15px}
   .tb-rep:first-child{border-top:0}
   .tb-rep:hover{background:var(--surface-2);border-radius:14px}
   .tb-rep .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
@@ -1343,6 +1357,14 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-as{grid-template-columns:minmax(0,1fr)}
   .tb-lado{position:static;order:-1;min-height:0}
   .tb .buds{--n:1!important}
+}
+@media (min-width:860px) and (max-width:1339px){
+  /* Cuentas en dos columnas: los totales sobre las cuentas y al lado el detalle */
+  .tb-cc.tres{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto 1fr}
+  .tb-ctas{display:contents}
+  .tb-pila{grid-area:2/1;align-self:start}
+  .tb-ctas .tb-panel{grid-area:1/2/3/3}
+  .tb-reps .tb-rep{flex:none} /* si la columna de las carpetas es más larga, solo se alarga la tarjeta */
 }
 @media (min-width:1700px){.tb .cdatos{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* computador mediano o con zoom: barra lateral solo con íconos para dejarle el ancho al contenido */
@@ -1418,7 +1440,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261230192653';
+const BUILD = '20261230200627';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2495,7 +2517,7 @@ function cuentaCarpeta(a, on, i, { b, aj, p }){
   const x = tuyoYAjeno(b, aj, a, true);
   const cab = '<span class="ctan">' + esc(a.name) + '</span>';
   const guardar = '<button type="button" class="ctah" data-ctacierra aria-expanded="true" aria-label="Guardar ' + esc(a.name) + '">' + cab + '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>';
-  if (!on) return '<button type="button" class="folder cta ' + (i % 2 ? 'c-gray' : 'c-gray2') + '" data-ctaver="' + esc(a.id) + '" aria-expanded="false">' + cab + '<b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b></button>';
+  if (!on) return '<button type="button" class="folder cta ' + (i % 2 ? 'c-gray' : 'c-gray2') + '" data-ctaver="' + esc(a.id) + '" aria-expanded="false">' + cab + '<b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b>' + CHEV + '</button>';
   return '<section class="folder cta on front c-blanco" data-ctaon>' + guardar + '<div class="ctat num">' + signo(x.tot) + '</div>' +
     cuentaDetalle(a, x, { b, aj, p }) +
     '<div class="ctab"><button type="button" class="btn sm" data-accsheet="' + esc(a.id) + '">Movimientos y cuadre</button><button type="button" class="btn sm sec" data-accedit="' + esc(a.id) + '">Editar</button></div></section>';
@@ -2522,16 +2544,25 @@ function cuentasReparto(){
   const debe = Math.round(total - otros - apartado - disp);
   return { b, aj, vis, tops:vis.filter(a => !madreDe(a) || madreDe(a).hidden), aparts, total, otros, apartado, disp, debe };
 }
-/* el total arriba, a lo ancho, y debajo lo tuyo y lo de otras personas. Lo apartado o por pagar no lleva carpeta propia
-   (ya se ve en su cuenta y en Personas): una línea en el total dice cuánto es, y la resta completa está en Disponible tuyo.
-   Si todo es tuyo y está libre, basta el total */
-function cuentasTotales(){
-  const r = cuentasReparto(), aparte = r.apartado + Math.max(0, r.debe), l = [];
-  if (r.otros) l.push(['gris', ICO('<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0M16 5.6a3.2 3.2 0 0 1 0 5.8M17.5 13.6A6 6 0 0 1 21 19"/>'), money(r.otros), 'De otras personas', 'data-persver="cuentas"']);
-  if (r.otros || aparte) l.push(['blanco', ICO('<circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.6 2.6 4.8-5.2"/>'), signo(r.disp), 'Disponible tuyo', 'data-ctasver="disp"']);
-  return '<div class="tiles">' + carpeta('rojo wide ctatot', ICO_BILLETERA, signo(r.total), !l.length ? 'En tus cuentas, todo disponible' : 'En tus cuentas' + (aparte > 0 ? '<br>' + money(aparte) + ' ' + [r.apartado ? 'apartado' : '', r.debe > 0 ? 'por pagar' : ''].filter(Boolean).join(' y ') : ''), 'data-ctasver="total"') +
-    l.map(x => carpeta(x[0] + (l.length === 1 ? ' wide' : ''), x[1], x[2], x[3], x[4])).join('') + '</div>';
+/* una carpeta de una pila de totales (Cuentas y Personas): nombre, valor, una línea y la flecha que dice que se abre ahí mismo.
+   attr es el data- que la abre; cuerpo() es lo de adentro, o null si no hay nada que mostrar */
+function pilaCarpeta(attr, k, color, nombre, valor, sub, on, cuerpo){
+  const cab = '<span class="ctan">' + nombre + '</span><b class="num">' + valor + '</b><small>' + sub + '</small>' + (cuerpo ? CHEV : ''), cls = 'folder tb-pc c-' + color, d = attr + '="' + k + '"';
+  return !cuerpo ? '<div class="' + cls + '">' + cab + '</div>'
+    : on ? '<section class="' + cls + ' front on"><button type="button" class="tb-pc-h" ' + d + ' aria-expanded="true">' + cab + '</button><div class="tb-pc-c">' + cuerpo() + '</div></section>'
+    : '<button type="button" class="' + cls + '" ' + d + ' aria-expanded="false">' + cab + '</button>';
 }
+/* los totales, montados como en Personas y en el mismo orden de color: En tus cuentas, De otras personas y Disponible tuyo. Tocar uno lo abre
+   ahí mismo, uno a la vez (ui.ctt), en celular y computador (pedido de Yeferson, 30 dic). Lo apartado o por pagar no lleva carpeta propia
+   (ya se ve en su cuenta y en Personas): una línea en el total dice cuánto es, y la resta completa está en Disponible tuyo */
+function cuentasPila(){
+  const r = cuentasReparto(), aparte = r.apartado + Math.max(0, r.debe), n = r.otros ? personasLista().filter(p => p.suya > 0).length : 0;
+  return pilaCarpeta('data-ctasver', 'total', 'rojo', 'En tus cuentas', signo(r.total), aparte > 0 ? money(aparte) + ' ' + [r.apartado ? 'apartado' : '', r.debe > 0 ? 'por pagar' : ''].filter(Boolean).join(' y ') : 'en ' + plural(r.tops.length, 'cuenta', 'cuentas'), ui.ctt === 'total', r.tops.length ? () => cuentasTotalVer(r) : null) +
+    pilaCarpeta('data-ctasver', 'otros', 'gris', PERS_VER.suya, money(r.otros), !r.otros ? 'No guardas plata de nadie' : n ? 'de ' + plural(n, 'persona', 'personas') : 'está en tus cuentas', ui.ctt === 'otros', n ? () => cuentasOtrosVer(r) : null) +
+    pilaCarpeta('data-ctasver', 'disp', 'blanco', 'Disponible tuyo', signo(r.disp), r.disp === r.total ? 'todo es tuyo' : 'lo que puedes usar', ui.ctt === 'disp', r.tops.length ? () => cuentasDispVer(r) : null);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-ctasver]'), el = b && $('#ctapila'); if (!el) return;
+  const k = b.dataset.ctasver; ui.ctt = ui.ctt === k ? '' : k; el.innerHTML = cuentasPila(); nombresCaben(); const f = el.querySelector('[data-ctasver="' + k + '"]'); if (f) f.focus({ preventScroll:true }); });
 /* dónde está lo tuyo o lo de otros, cuenta por cuenta, con su parte del total: la usan Disponible tuyo y De otras personas.
    l = [[cuenta, valor]] */
 function cuentasFilas(l, color){
@@ -2540,39 +2571,40 @@ function cuentasFilas(l, color){
     return '<button type="button" class="ctaparte" data-accsheet="' + esc(a.id) + '"><span class="l1"><span>' + esc(accShort(a.id)) + (a.hidden ? ' (oculta)' : '') + '</span><small>' + (v > 0 ? (pc < .5 ? '<1' : Math.round(pc)) + '%' : '') + '</small><b class="num' + (v < 0 ? ' neg' : '') + '">' + signo(v) + '</b></span><span class="ctaparte-b"><i style="width:' + pc.toFixed(1) + '%;background:' + color + '"></i></span></button>'; }).join('');
 }
 const cuentasDonde = (l, color) => l.length ? '<div class="field"><span class="label">Dónde está</span><div>' + cuentasFilas(l, color) + '</div></div>' : '';
-/* detalle al tocar: total = en qué cuentas está y de quién es; disp = dónde está lo tuyo.
-   "De otras personas" abre la hoja de Personas (personasVerSheet), que muestra lo mismo de la plata de otros */
-function cuentasVerSheet(k){
-  const r = cuentasReparto(), p = period(0), { b, aj } = r;
-  const cab = (t, v, cls, x) => '<div class="sheet-h"><b id="sheet-title">' + t + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><section class="card glow"><span class="label">' + x + '</span><div class="tile-v num ' + cls + '">' + signo(v) + '</div></section>';
-  if (k === 'disp') { const l = r.vis.filter(a => !a.apart).map(a => [a, tuyoYAjeno(b, aj, a, false).tuyo]).filter(x => x[1]), hay = l.filter(x => x[1] > 0);
-    /* si algo se resta, la cuenta completa va primero: lo tuyo en tus cuentas menos cada cosa da exactamente el disponible de arriba */
-    const resta = l.filter(x => x[1] < 0).map(([a, v]) => [esc(accShort(a.id)) + (isCard(a) ? ', lo que debes' : ', en negativo'), v]), por = {};
-    for (const it of deudasAbiertas()) if (it.k === 'pagar' && !it.guardo) { const n = (it.t.persona || '').trim(); por[n] = (por[n] || 0) + it.falta; }
-    for (const n in por) resta.push(['Por pagar' + (n ? ' a ' + esc(n) : ''), -por[n]]);
-    const suma = hay.reduce((s, x) => s + x[1], 0), otro = Math.round(r.disp - suma - resta.reduce((s, x) => s + x[1], 0)); if (otro) resta.push(['Pagos por revisar en Personas', otro]);
-    const debes = deudasAbiertas().reduce((s, it) => s + (it.k === 'pausa' ? it.falta : 0), 0) + gastadoAjeno(), x = [];
-    if (r.apartado) x.push(dato('Aparte, en ' + esc(r.aparts.map(a => accShort(a.id)).join(', ')), signo(r.apartado)));
-    if (debes) x.push(dato('Si pagas lo que debes, te queda', signo(r.disp - debes)));
-    return openSheet(cab('Disponible tuyo', r.disp, 'que', 'Lo que puedes usar') +
-      (resta.length ? '<div class="field"><span class="label">De dónde sale</span><div>' + dato('Tuyo en tus cuentas', signo(suma)) + resta.map(([n, v]) => dato(n, signo(v))).join('') + '</div></div>' : '') +
-      cuentasDonde(hay, PAL.blanco) + (x.length ? '<div>' + x.join('') + '</div>' : '') +
-      (r.otros ? '<button type="button" class="btn ghost block" data-acomodar="">' + tipoIcono('transferencia') + 'Acomodar la plata</button>' : '') + '</div>', 'analisis'); }
-  /* total: lo que cambió desde que empezó el periodo y cada cuenta con su parte tuya y de otros */
-  const ayer = new Date(p.start); ayer.setDate(ayer.getDate() - 1); const b0 = balances(iso(ayer)), antes = r.vis.reduce((x, a) => x + (b0[a.id] || 0), 0), cambio = r.total - antes;
-  const l = r.tops.map(a => [a, tuyoYAjeno(b, aj, a, true)]).sort((x, y) => y[1].tot - x[1].tot), max = l.reduce((x, y) => x + Math.max(0, y[1].tot), 0) || 1, pc = v => (Math.max(0, v) / max * 100).toFixed(1) + '%';
-  openSheet(cab('En tus cuentas', r.total, '', plural(r.tops.length, 'cuenta', 'cuentas')) +
-    '<div>' + dato('Al empezar el periodo', signo(antes)) + dato('Cambio desde entonces', cambio ? money(cambio, true) : 'Sin cambio', cambio > 0 ? 'pos' : cambio < 0 ? 'gas' : '') + '</div>' +
-    '<div class="field"><span class="label">Dónde está</span>' + (r.otros ? '<div class="legend"><span><i class="box" style="background:' + PAL.blanco + '"></i>Tuyo</span><span><i class="box" style="background:' + PAL.gris + '"></i>De otras personas</span></div>' : '') +
-    '<div>' + l.map(([a, x]) => '<button type="button" class="ctaparte" data-accsheet="' + esc(a.id) + '"><span class="l1"><span>' + esc(a.name) + '</span><small>' + (x.tot > 0 ? Math.round(x.tot / max * 100) + '%' : '') + '</small><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b></span>' +
-      '<span class="ctaparte-b"><i style="width:' + pc(x.tuyo) + ';background:' + PAL.blanco + '"></i><i style="width:' + pc(x.ajeno) + ';background:' + PAL.gris + '"></i></span></button>').join('') + '</div></div></div>', 'cuentas');
+/* lo de adentro de cada total. Disponible tuyo: si algo se resta, la cuenta completa va primero: lo tuyo en tus cuentas menos cada
+   cosa da exactamente el disponible; después, dónde está */
+function cuentasDispVer(r){
+  const { b, aj } = r, l = r.vis.filter(a => !a.apart).map(a => [a, tuyoYAjeno(b, aj, a, false).tuyo]).filter(x => x[1]), hay = l.filter(x => x[1] > 0);
+  const resta = l.filter(x => x[1] < 0).map(([a, v]) => [esc(accShort(a.id)) + (isCard(a) ? ', lo que debes' : ', en negativo'), v]), por = {};
+  for (const it of deudasAbiertas()) if (it.k === 'pagar' && !it.guardo) { const n = (it.t.persona || '').trim(); por[n] = (por[n] || 0) + it.falta; }
+  for (const n in por) resta.push(['Por pagar' + (n ? ' a ' + esc(n) : ''), -por[n]]);
+  const suma = hay.reduce((s, x) => s + x[1], 0), otro = Math.round(r.disp - suma - resta.reduce((s, x) => s + x[1], 0)); if (otro) resta.push(['Pagos por revisar en Personas', otro]);
+  const debes = deudasAbiertas().reduce((s, it) => s + (it.k === 'pausa' ? it.falta : 0), 0) + gastadoAjeno(), x = [];
+  if (r.apartado) x.push(dato('Aparte, en ' + esc(r.aparts.map(a => accShort(a.id)).join(', ')), signo(r.apartado)));
+  if (debes) x.push(dato('Si pagas lo que debes, te queda', signo(r.disp - debes)));
+  return (resta.length ? '<div class="field"><span class="label">De dónde sale</span><div>' + dato('Tuyo en tus cuentas', signo(suma)) + resta.map(([n, v]) => dato(n, signo(v))).join('') + '</div></div>' : '') +
+    cuentasDonde(hay, PAL.blanco) + (x.length ? '<div>' + x.join('') + '</div>' : '') +
+    (r.otros && !isDesk() ? '<button type="button" class="btn ghost block" data-acomodar="">' + tipoIcono('transferencia') + 'Acomodar la plata</button>' : '');
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-ctasver]'); if (b) cuentasVerSheet(b.dataset.ctasver); });
+/* De otras personas: lo mismo que en Personas, con la cifra de esta carpeta (lo que está en tus cuentas); si hay prestada o en cuentas ocultas, el total va aparte */
+function cuentasOtrosVer(r){
+  const l = personasLista().filter(p => p.suya > 0).sort((a, b) => b.suya - a.suya), total = l.reduce((s, p) => s + p.suya, 0);
+  return persResumen('suya', l, r.otros !== total && total);
+}
+/* En tus cuentas: lo que cambió desde que empezó el periodo y cada cuenta con su parte tuya y de otros */
+function cuentasTotalVer(r){
+  const { b, aj } = r, ayer = new Date(period(0).start); ayer.setDate(ayer.getDate() - 1); const b0 = balances(iso(ayer)), antes = r.vis.reduce((x, a) => x + (b0[a.id] || 0), 0), cambio = r.total - antes;
+  const l = r.tops.map(a => [a, tuyoYAjeno(b, aj, a, true)]).sort((x, y) => y[1].tot - x[1].tot), max = l.reduce((x, y) => x + Math.max(0, y[1].tot), 0) || 1, pc = v => (Math.max(0, v) / max * 100).toFixed(1) + '%';
+  return '<div>' + dato('Al empezar el periodo', signo(antes)) + dato('Cambio desde entonces', cambio ? money(cambio, true) : 'Sin cambio') + '</div>' +
+    '<div class="field"><span class="label">Dónde está</span>' + (r.otros ? '<div class="legend"><span><i class="box"></i>Tuyo</span><span><i class="box aj"></i>De otras personas</span></div>' : '') +
+    '<div>' + l.map(([a, x]) => '<button type="button" class="ctaparte" data-accsheet="' + esc(a.id) + '"><span class="l1"><span>' + esc(a.name) + '</span><small>' + (x.tot > 0 ? Math.round(x.tot / max * 100) + '%' : '') + '</small><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b></span>' +
+      '<span class="ctaparte-b"><i style="width:' + pc(x.tuyo) + '"></i><i class="aj" style="width:' + pc(x.ajeno) + '"></i></span></button>').join('') + '</div></div>';
+}
 function vCuentas(){
   const p = period(0); /* Cuentas no tiene selector de periodo: siempre el actual */
   const b = balances(), aj = ajenaPorCuenta(b), vis = cuentasOrden(), tops = vis.filter(a => !madreDe(a) || madreDe(a).hidden);
   let out = '<div class="hello"><h1>Cuentas</h1><p>' + tops.length + (tops.length === 1 ? ' cuenta activa' : ' cuentas activas') + '</p></div>';
-  out += cuentasTotales();
+  out += '<div id="ctapila">' + cuentasPila() + '</div>';
   const abierta = tops.some(a => a.id === ui.cta) ? ui.cta : ''; /* al entrar, todas guardadas (go) */
   out += '<section class="ctas"><div class="card-h"><h2>Tus cuentas</h2><div class="pills">' + (ajenaTotales().suya ? '<button type="button" class="pill" data-acomodar="">Acomodar</button>' : '') + '<button class="pill solid" data-newacc>+ Nueva</button></div></div>' +
     (tops.length ? '<div class="ctas-l">' + tops.map((a, i) => cuentaCarpeta(a, a.id === abierta, i, { b, aj, p })).join('') + '</div>' : '<p class="insight">Aún no tienes cuentas. Agrega dónde guardas tu plata: efectivo, Nequi, tu banco…</p>') + '</section>';
@@ -6499,10 +6531,10 @@ function personasSobrantes(){
 /* carpetas de color siempre en el orden rojo, gris, blanco, en toda la app (pedido de Yeferson, 29 dic) */
 const PERS_PILA = [['debes', 'rojo', 'No le debes a nadie', 'a '], ['suya', 'gris', 'No guardas plata de nadie', 'de '], ['teDebe', 'blanco', 'Nadie te debe', '']];
 /* resumen de cada persona dentro de su carpeta (pedido de Yeferson, 29 dic): un dato que sirva, no lo que ya se hace al entrar a la persona.
-   Le debes: desde cuándo y cuánto te queda si le pagas. De otras personas: cada una arriba con Devolver y debajo en qué cuentas está lo suyo, con su barra y su %; es igual en la hoja que se abre desde Cuentas.
+   Le debes: desde cuándo y cuánto te queda si le pagas. De otras personas: cada una arriba con Devolver y debajo en qué cuentas está lo suyo, con su barra y su %; es igual en Cuentas.
    Te deben: desde cuándo, cuánto te ha pagado y de quién es la plata si no era tuya. Pagar y cobrar se hacen entrando a la persona */
 function desdeTxt(d, corta){ const n = daysAgo(d), m = Math.floor(n / 30); return n === 0 ? 'Desde hoy' : n === 1 ? 'Desde ayer' : 'Desde el ' + fmtShort(parseISO(d)) + (n < 0 || corta ? '' : ', hace ' + (n < 60 ? n + ' días' : m + ' meses')); }
-function persResumen(k, l, enHoja){
+function persResumen(k, l, enTotal){
   const disp = dispTotal(balances()), aj = ajenaPersonas(), suma = (its, f) => its.reduce((s, it) => s + (f(it) ? it.falta : 0), 0);
   const queda = v => v < 0 ? ['te faltan', money(-v)] : ['te quedan', money(v)], ren = (n, v) => '<span class="pren"><span>' + n + '</span>' + (v ? '<b class="num">' + v + '</b>' : '') + '</span>';
   /* lo que está en Por pagar ya se descontó del disponible; lo que te deben de plata de otros no vuelve a ser tuyo */
@@ -6514,16 +6546,13 @@ function persResumen(k, l, enHoja){
     if (k === 'suya') { const a = aj.get(p.key) || { acc:{}, fuera:0 }, don = Object.keys(a.acc).filter(id => a.acc[id] && accById(id)).map(id => [accById(id), a.acc[id]]);
       r.push(cuentasFilas(don, PAL.gris)); if (a.fuera) r.push(ren('Prestada a otra persona', money(a.fuera))); }
     return '<div class="pres"><div class="pver"><button type="button" class="pver-t" data-persona="' + esc(p.key) + '">' + cab + '</button>' + (k === 'suya' ? '<button type="button" class="pill solid" data-perspagar="suya|' + esc(p.key) + '">Devolver</button>' : '') + '</div>' + r.join('') + '</div>'; }).join('');
-  const [t, v] = queda(disp - todo), fin = k === 'debes' && l.length > 1 ? dato('Si pagas todo, ' + t, v) : k === 'teDebe' && todo ? dato(l.length > 1 ? 'Si te pagan todo, tendrás' : 'Si te paga, tendrás', signo(disp + todo)) : enHoja && enHoja.total ? dato('Es de ellos en total', money(enHoja.total)) : '';
-  return '<div>' + h + '</div>' + (fin ? '<div class="pfin">' + fin + '</div>' : '') + (k === 'suya' && (enHoja || !isDesk()) ? '<button type="button" class="btn ghost block" data-acomodar="">' + tipoIcono('transferencia') + 'Acomodar la plata</button>' : '');
+  const [t, v] = queda(disp - todo), fin = k === 'debes' && l.length > 1 ? dato('Si pagas todo, ' + t, v) : k === 'teDebe' && todo ? dato(l.length > 1 ? 'Si te pagan todo, tendrás' : 'Si te paga, tendrás', signo(disp + todo)) : enTotal ? dato('Es de ellos en total', money(enTotal)) : '';
+  return '<div>' + h + '</div>' + (fin ? '<div class="pfin">' + fin + '</div>' : '') + (k === 'suya' && !isDesk() ? '<button type="button" class="btn ghost block" data-acomodar="">' + tipoIcono('transferencia') + 'Acomodar la plata</button>' : '');
 }
 function persPila(){
   const l = personasLista();
   return PERS_PILA.map(([k, color, nada, de]) => { const ps = l.filter(p => p[k] > 0).sort((a, b) => b[k] - a[k]), tot = ps.reduce((s, p) => s + p[k], 0), on = ui.pvt === k && ps.length;
-    const cab = '<span class="ctan">' + PERS_VER[k] + '</span><b class="num">' + money(tot) + '</b><small>' + (ps.length ? de + plural(ps.length, 'persona', 'personas') : nada) + '</small>' + (ps.length ? CHEV : ''), cls = 'folder tb-pc c-' + color;
-    if (!ps.length) return '<div class="' + cls + '">' + cab + '</div>';
-    return on ? '<section class="' + cls + ' front on"><button type="button" class="tb-pc-h" data-pvt="' + k + '" aria-expanded="true">' + cab + '</button><div class="tb-pc-c">' + persResumen(k, ps) + '</div></section>'
-      : '<button type="button" class="' + cls + '" data-pvt="' + k + '" aria-expanded="false">' + cab + '</button>'; }).join('');
+    return pilaCarpeta('data-pvt', k, color, PERS_VER[k], money(tot), ps.length ? de + plural(ps.length, 'persona', 'personas') : nada, on, ps.length ? () => persResumen(k, ps) : null); }).join('');
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-pvt]'), el = b && $('#perspila'); if (!el) return;
   const k = b.dataset.pvt; ui.pvt = ui.pvt === k ? '' : k; el.innerHTML = persPila(); nombresCaben(); const f = el.querySelector('[data-pvt="' + k + '"]'); if (f) f.focus({ preventScroll:true }); });
@@ -6541,14 +6570,6 @@ function vPersonas(){
   return h + '<p class="note">La plata de otros está en tus cuentas, pero no es tuya. Lo que te deben no suma hasta que te paguen. Cada persona aparece una sola vez: si le prestas o le debes otra vez, se suma a su total. Toca una persona para ver su historial, abonar o agregar algo nuevo.</p>';
 }
 const PERS_VER = { debes:'Le debes', suya:'De otras personas', teDebe:'Te deben' };
-/* De otras personas, desde Cuentas: la cifra es la de esa carpeta (lo que está en tus cuentas); si hay prestada o en cuentas ocultas, el total va aparte */
-function personasVerSheet(){
-  const l = personasLista().filter(p => p.suya > 0).sort((a, b) => b.suya - a.suya), total = l.reduce((s, p) => s + p.suya, 0), enVis = cuentasReparto().otros;
-  openSheet('<div class="sheet-h"><b id="sheet-title">' + PERS_VER.suya + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
-    '<section class="card glow"><span class="label">' + (l.length ? (enVis !== total ? 'En tus cuentas' : plural(l.length, 'persona', 'personas')) : 'Nada pendiente') + '</span><div class="tile-v num per">' + money(enVis) + '</div></section>' +
-    (l.length ? persResumen('suya', l, { total:enVis !== total && total }) : '<div class="empty">No tienes plata de otras personas.</div>') +
-    '<button type="button" class="btn ' + (l.length ? 'ghost ' : '') + 'block" data-dnueva="pagar">Registrar plata que te dejaron</button></div>', 'personas');
-}
 /* un solo valor: todo lo que tienes pendiente con la persona (lo que le debes más lo suyo que tienes); cuánto es de cada cosa se ve al
    abrirla. Lo que te debe es otra cosa y va aparte (pedido de Yeferson, 28 dic). Rojo si le debes algo, gris si solo tienes plata suya */
 function personaFila(p){
@@ -6695,7 +6716,6 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
   if (d.persona) { e.stopPropagation(); PP = null; return personaSheet(d.persona); }
   if (d.pnueva && PS) { e.stopPropagation(); const p = personasLista().find(x => x.key === PS.key); deudaNuevaSheet(); DN.tipo = d.pnueva; DN.persona = p ? p.nombre : ''; return deudaNuevaDraw(); }
-  if (d.persver) { e.stopPropagation(); return personasVerSheet(d.persver); }
   if (d.perspagar) { e.stopPropagation(); const i = d.perspagar.indexOf('|'); PS = { key:d.perspagar.slice(i + 1) }; return personaPagar(d.perspagar.slice(0, i)); }
   if (d.ppagar && PS) { e.stopPropagation(); return personaPagar(d.ppagar); }
   if (!PP || !el.closest('.ppago')) return;
@@ -9521,16 +9541,15 @@ function quedaCard(){
 }
 const tbCifra = (n, v, sub, cls) => '<div><span>' + n + '</span><b class="num' + (cls ? ' ' + cls : '') + '">' + v + '</b><small>' + sub + '</small></div>';
 
-/* ----- Cuentas: los totales y la pila de carpetas. Al entrar todas están guardadas y al lado va cómo se
+/* ----- Cuentas: a la izquierda los totales, en su pila (cuentasPila), y después la de cuentas. Al entrar todas están guardadas y al lado va cómo se
    reparte la plata; al tocar una, ese lugar lo toma la cuenta, en su mismo color. La pila no cambia de tamaño ----- */
 function tbCuentas(){
-  const r = cuentasReparto(), aparte = r.apartado + Math.max(0, r.debe);
+  const r = cuentasReparto();
   return tbCab('Cuentas', '', (aiOn() ? '<button type="button" class="pill" data-foto>Cuadrar con captura</button>' : '') + (ajenaTotales().suya ? '<button type="button" class="pill" data-acomodar="">Acomodar la plata</button>' : '') + '<button type="button" class="pill" aria-pressed="true" data-newacc>+ Nueva cuenta</button>') +
-    tbTiles([tbTile('rojo', 'En tus cuentas', signo(r.total), aparte > 0 ? money(aparte) + ' ' + [r.apartado ? 'apartado' : '', r.debe > 0 ? 'por pagar' : ''].filter(Boolean).join(' y ') : plural(r.tops.length, 'cuenta activa', 'cuentas activas'), 'data-ctasver="total"'),
-      tbTile('gris', 'De otras personas', money(r.otros), r.otros ? 'está en tus cuentas' : 'no guardas plata de nadie', 'data-persver="cuentas"'), tbTile('blanco', 'Disponible tuyo', signo(r.disp), r.disp === r.total ? 'todo es tuyo' : 'lo que puedes usar', 'data-ctasver="disp"')]) +
-    (r.tops.length ? '<div class="tb-cc"><div class="tb-pila">' + r.tops.map((a, i) => { const x = tuyoYAjeno(r.b, r.aj, a, true);
-        return '<button type="button" class="folder tb-cta" style="--i:' + i % 2 + '" data-ctalado="' + esc(a.id) + '" aria-expanded="' + (a.id === ctaVista(r)) + '"><span class="ctan" title="' + esc(a.name) + '">' + esc(a.name) + '</span><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b></button>'; }).join('') + '</div><section class="' + ctaClase() + '" id="ctapanel">' + (ctaVista(r) ? ctaPanel(ctaVista(r), r) : ctaReparto(r)) + '</section></div>'
-      : '<section class="card"><p class="insight">Aún no tienes cuentas. Agrega dónde guardas tu plata: efectivo, Nequi, tu banco…</p></section>') +
+    '<div class="tb-cc tres"><div class="tb-gente"><div id="ctapila">' + cuentasPila() + '</div></div>' +
+    (r.tops.length ? '<div class="tb-ctas"><div class="tb-pila">' + r.tops.map((a, i) => { const x = tuyoYAjeno(r.b, r.aj, a, true);
+        return '<button type="button" class="folder tb-cta" style="--i:' + i % 2 + '" data-ctalado="' + esc(a.id) + '" aria-expanded="' + (a.id === ctaVista(r)) + '"><span class="ctan" title="' + esc(a.name) + '">' + esc(a.name) + '</span><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b>' + CHEV + '</button>'; }).join('') + '</div><section class="' + ctaClase() + '" id="ctapanel">' + (ctaVista(r) ? ctaPanel(ctaVista(r), r) : ctaReparto(r)) + '</section></div>'
+      : '<section class="card"><p class="insight">Aún no tienes cuentas. Agrega dónde guardas tu plata: efectivo, Nequi, tu banco…</p></section>') + '</div>' +
     tbFila([cardSummary()], 'tarjetas libre');
 }
 /* la cuenta abierta; '' si están todas guardadas (go la limpia al entrar) */
@@ -9545,7 +9564,7 @@ function ctaReparto(r){
 /* el detalle de la abierta, en una carpeta blanca como ella. No repite el saldo, que ya está en su carpeta (en el celular se abre en su sitio, cuentaCarpeta) */
 function ctaPanel(id, r){
   const a = accById(id), ids = [id].concat(subsDe(id).map(s => s.id)), x = tuyoYAjeno(r.b, r.aj, a, true), ult = S.transactions.filter(t => (ids.includes(t.accountId) || ids.includes(t.toAccountId)) && !hiddenTx(t)).slice(0, Math.max(5, Math.ceil(r.tops.length * 1.4)));
-  return '<div class="card-h"><h2>' + esc(a.name) + '</h2><span class="tb-acc"><button type="button" class="pill" data-accsheet="' + esc(id) + '">Cuadrar con el banco</button><button type="button" class="pill" data-accedit="' + esc(id) + '">Editar</button></span></div>' +
+  return '<div class="card-h"><h2>' + esc(a.name) + '</h2><span class="tb-acc"><button type="button" class="pill" data-accsheet="' + esc(id) + '" aria-label="Cuadrar con el banco">Cuadrar</button><button type="button" class="pill" data-accedit="' + esc(id) + '">Editar</button></span></div>' +
     '<div class="tb-det">' + cuentaDetalle(a, x, { b:r.b, aj:r.aj, p:period(0) }) + '</div>' +
     '<div class="tb-ult" data-tono="movs"><div class="card-h"><h3>Últimos movimientos</h3>' + (ult.length ? '<button type="button" class="pill" data-cqlist="' + esc(id) + '">Ver todos</button>' : '') + '</div>' + (ult.length ? '<div data-cabe>' + ult.map(txRow).join('') + '</div>' : '<p class="insight">Aún no tiene movimientos.</p>') + '</div>';
 }
@@ -9556,7 +9575,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-ctal
 /* últimos movimientos de la cuenta abierta (data-cabe): los que caben para terminar al mismo alto que las carpetas, mínimo 3 (pedido de Yeferson, 29 dic) */
 function tbCabe(){
   for (const c of document.querySelectorAll('#main [data-cabe]')) {
-    const l = [...c.children], cc = c.closest('.tb-cc'); l.forEach((x, i) => { x.hidden = i > 2; });
+    const l = [...c.children], caja = c.closest('.tb-ctas'), cc = caja.offsetHeight ? caja : c.closest('.tb-cc') /* en ventanas angostas .tb-ctas no tiene caja propia */; l.forEach((x, i) => { x.hidden = i > 2; });
     const alto = cc.offsetHeight; for (const x of l.slice(3)) { x.hidden = false; if (cc.offsetHeight > alto + 1) { x.hidden = true; break; } }
   }
 }
@@ -10036,8 +10055,8 @@ function hojaVuelve(clave, abre, estado){
 }
 const conVuelta = (nombre, f, clave, estado) => { const abre = (...a) => { const k = nombre + ':' + (clave ? clave(a) : a.join('|')); if (PILA.some(x => x.clave === k)) hojaBaja(); /* se guardó y vuelve a la de atrás */
   const r = f(...a); if (!$('#sheet').hidden) hojaVuelve(k, x => abre(...(x || a)), estado); return r; }; return abre; };
-personaSheet = conVuelta('persona', personaSheet); personasVerSheet = conVuelta('personas', personasVerSheet); deudaVerSheet = conVuelta('deuda', deudaVerSheet);
-catSheet = conVuelta('cat', catSheet); daySheet = conVuelta('dia', daySheet); catsSheet = conVuelta('cats', catsSheet); mesSheet = conVuelta('mes', mesSheet); cuentasVerSheet = conVuelta('cuentas', cuentasVerSheet);
+personaSheet = conVuelta('persona', personaSheet); deudaVerSheet = conVuelta('deuda', deudaVerSheet);
+catSheet = conVuelta('cat', catSheet); daySheet = conVuelta('dia', daySheet); catsSheet = conVuelta('cats', catsSheet); mesSheet = conVuelta('mes', mesSheet);
 accSheet = conVuelta('cuenta', accSheet, a => a[0], () => [CQ && CQ.id, CQ ? CQ.real : null]);
 buscarSheet = conVuelta('buscar', buscarSheet, () => '', () => [{ ...BQ }]);
 window.addEventListener('click', e => {
@@ -10082,7 +10101,7 @@ function go(v, sec){
   if (v === 'ajustes') { ui.setSec = sec || null; ui.setQ = '';
     if (from !== 'ajustes') { ui.ajFrom = from; navPush('aj'); if (sec) navPush('sec'); } else navTo(Math.min(NAVH.depth, sec ? 2 : 1)); }
   else if (from === 'ajustes') navTo(0);
-  if (v === 'cuentas') ui.cta = ui.ctd = ''; if (v === 'personas') ui.pvt = '';
+  if (v === 'cuentas') ui.cta = ui.ctd = ui.ctt = ''; if (v === 'personas') ui.pvt = '';
   ui.view = v; render(); window.scrollTo({ top:0 });
   if (v === 'plan' && sec === 'fijos') { const f = $('#pfijos'); if (f) f.scrollIntoView(); }
 }
