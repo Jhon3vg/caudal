@@ -268,7 +268,7 @@ function drawReview(msg){
   });
   h += '<div class="err" style="margin-top:0">' + esc(msg || '') + '</div>';
   h += '<button class="btn block" id="rv-save"' + (n ? '' : ' disabled') + '>Guardar ' + n + (n === 1 ? ' movimiento' : ' movimientos') + '</button>';
-  if (SM.origin === 'inbox') h += '<button class="btn ghost block" data-close>Dejar para después</button><p class="note" style="padding:0">Lo que dejes queda en Asistente, en <b>Para hoy</b>. Con ✕ descartas uno que no sea tuyo o esté repetido.</p>';
+  if (SM.origin === 'inbox') h += '<button class="btn ghost block" data-close>Dejar para después</button><p class="note" style="padding:0">Lo que dejes queda en <b>Pendientes</b>, en Inicio. Con ✕ descartas uno que no sea tuyo o esté repetido.</p>';
   if (SM.origin === 'smart') h += '<div class="two"><button class="btn ghost" id="rv-back">Volver</button>' + (aiOn() && SM.engine !== 'ia' ? '<button class="btn ghost" id="rv-ai"' + (SM.busy ? ' disabled' : '') + '>' + (SM.busy ? 'Leyendo…' : 'Mejorar con IA') + '</button>' : '<span></span>') + '</div>';
   h += '</div>';
   if ($('#sheet').hidden) openSheet(h, 'asistente'); else { const sc = $('#sheet').scrollTop; hojaTono('asistente').innerHTML = '<div class="grab"></div>' + h; $('#sheet').scrollTop = sc; }

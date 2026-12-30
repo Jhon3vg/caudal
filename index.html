@@ -888,6 +888,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .pfol-b{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}
 .pfol-b::before{content:"";position:absolute;inset:0} /* toda la carpeta se toca */
 .folder.pfol .pfol-b .fico{width:38px;height:38px;background:var(--rojo);color:var(--on-c)}
+.folder.pfol .pfol-b .fico.entra{background:var(--blanco)}
 .folder.pfol.urge .pfol-b .fico{background:var(--on-c);color:#fff}
 /* dos rojas seguidas se separan un poco: montadas parecerían una sola */
 .pfol.urge:has(+.pfol.urge){padding-bottom:14px}
@@ -1437,7 +1438,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261230221927';
+const BUILD = '20261230222700';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* Movimiento al soltar con el dedo, traído del Caudal original: lo que se suelta sigue con la velocidad que traía y frena solo, sin
    rebotar. Solo se mueve transform, que no pide recalcular la página, y con "reducir movimiento" no hay animación. */
@@ -3156,7 +3157,7 @@ function drawReview(msg){
   });
   h += '<div class="err" style="margin-top:0">' + esc(msg || '') + '</div>';
   h += '<button class="btn block" id="rv-save"' + (n ? '' : ' disabled') + '>Guardar ' + n + (n === 1 ? ' movimiento' : ' movimientos') + '</button>';
-  if (SM.origin === 'inbox') h += '<button class="btn ghost block" data-close>Dejar para después</button><p class="note" style="padding:0">Lo que dejes queda en Asistente, en <b>Para hoy</b>. Con ✕ descartas uno que no sea tuyo o esté repetido.</p>';
+  if (SM.origin === 'inbox') h += '<button class="btn ghost block" data-close>Dejar para después</button><p class="note" style="padding:0">Lo que dejes queda en <b>Pendientes</b>, en Inicio. Con ✕ descartas uno que no sea tuyo o esté repetido.</p>';
   if (SM.origin === 'smart') h += '<div class="two"><button class="btn ghost" id="rv-back">Volver</button>' + (aiOn() && SM.engine !== 'ia' ? '<button class="btn ghost" id="rv-ai"' + (SM.busy ? ' disabled' : '') + '>' + (SM.busy ? 'Leyendo…' : 'Mejorar con IA') + '</button>' : '<span></span>') + '</div>';
   h += '</div>';
   if ($('#sheet').hidden) openSheet(h, 'asistente'); else { const sc = $('#sheet').scrollTop; hojaTono('asistente').innerHTML = '<div class="grab"></div>' + h; $('#sheet').scrollTop = sc; }
@@ -5019,10 +5020,9 @@ function hoyPuntos(){
     const debt = Math.max(0, -(B[a.id] || 0)), due = nextDay(a.card.due), dias = Math.round((due - new Date()) / 864e5); if (!debt || dias > 6) continue;
     const pk = cardPocket(a), falta = debt - (B[pk] || 0);
     P.push({ k:'card:' + a.id + ':' + iso(due), hoy:dias <= 0, t:'aviso', card:a.id, n:a.name, sub:'Se paga el ' + diaMes(due) + (falta > 0 ? ', te faltan ' + money(falta) : ''), val:money(debt), txt:'<b>' + esc(a.name) + '</b>: debes ' + money(debt) + ', se paga el ' + diaMes(due) + '.' + (falta > 0 ? ' En ' + esc(accShort(pk)) + ' te faltan ' + money(falta) + '.' : ''), btn:['data-cardpay', a.id, 'Pagar tarjeta'] }); }
-  for (const { g, c } of ingLista()) if (ingAvisa(g, c)) P.push({ k:'ing:' + g.id + ':' + c.key + (c.dFin < 0 ? ':tarde' : ''), t:'pendiente', txt:'<b>' + esc(g.name) + '</b>: ' + c.label[0].toLowerCase() + c.label.slice(1) + '.', btn:['data-ing', g.id, 'Ver ingreso'] });
-  const box = (S.inbox || []).length; if (box) P.push({ k:'in:' + S.inbox[box - 1].id, t:'pendiente', txt:plural(box, 'movimiento', 'movimientos') + ' del banco por revisar.', btn:['data-inbox', '', 'Revisar'] });
-  for (const t of pendingMoves()) P.push({ k:'mv:' + t.id, t:'pendiente', txt:'Por mover: <b>' + money(t.amount) + '</b> de ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)) + '.', btn:['data-pendver', t.id, 'Mover'] });
-  for (const t of S.transactions) if (t.pending && t.type !== 'transferencia') P.push({ k:'pe:' + t.id, t:'pendiente', txt:'<b>' + esc(t.note || (cat(t.categoryId) || {}).name || 'Movimiento') + '</b>: ≈ ' + money(t.amount) + ', valor por confirmar.', btn:['data-tx', t.id, 'Confirmar'] });
+  const mv = pendingMoves(); if (mv.length) P.push({ k:'moves', t:'pendiente', txt:(mv.length === 1 ? 'Tienes 1 traslado' : 'Tienes ' + mv.length + ' traslados') + ' por mover a tus bolsillos (' + money(mv.reduce((a, t) => a + t.amount, 0)) + ').', go:'inicio' });
+  const pend = S.transactions.filter(t => t.pending && t.type !== 'transferencia').length;
+  if (pend) P.push({ k:'pend', t:'pendiente', txt:(pend === 1 ? '1 valor' : pend + ' valores') + ' por confirmar.', go:'inicio' });
   return P;
 }
 function paraHoyCard(){
@@ -5030,8 +5030,8 @@ function paraHoyCard(){
   const p = period(0), pl = planFor(p), off = IAN.hoyOff || {}, todos = hoyPuntos(), P = todos.filter(x => !off[x.k]);
   let titular = '';
   if (pl) { const c = planCifras(pl, p, planReal(pl, p)); titular = c.left < 0 ? 'Te pasaste <b>' + money(-c.left) + '</b> del plan.' : 'Te quedan <b>' + money(c.left) + '</b> del plan para ' + plural(c.dias, 'día', 'días') + '.'; }
-  const ico = { alerta:['!', 'var(--neg)'], aviso:['!', 'var(--warn)'], pendiente:['○', 'var(--muted)'] }, ver = { plan:'Ver plan' };
-  let h = '<section class="card"><div class="card-h"><h2>Para hoy</h2></div>' + (titular ? '<p class="insight" style="margin:0 0 6px">' + titular + '</p>' : '') + [iaBanner(), interesesBanner(), aiNudges()].join('');
+  const ico = { alerta:['!', 'var(--neg)'], aviso:['!', 'var(--warn)'], pendiente:['○', 'var(--muted)'] }, ver = { plan:'Ver plan', inicio:'Ver en Inicio' };
+  let h = '<section class="card"><div class="card-h"><h2>Para hoy</h2></div>' + (titular ? '<p class="insight" style="margin:0 0 6px">' + titular + '</p>' : '');
   if (!P.length) return h + '<div class="ase-p"><span class="ase-i" style="color:var(--pos)">✓</span><div class="ase-t"><span>Nada por ahora.</span></div></div></section>';
   h += P.map(x => { const [i, col] = ico[x.t];
     return '<div class="ase-p"><span class="ase-i" style="color:' + col + '">' + i + '</span><div class="ase-t"><span>' + x.txt + '</span><div class="ase-a">' +
@@ -7244,20 +7244,33 @@ document.addEventListener('submit', e => { if (e.target.id !== 'ingf') return; e
 document.addEventListener('input', e => { if (e.target.id === 'ing-est' || e.target.id === 'ing-amt') pesosCampo(e.target); else if (e.target.id === 'ing-tasa') ingResumen(); });
 document.addEventListener('change', e => { if (IG && /^ing-(fecha|hasta|frec|day2|acc)$/.test(e.target.id)) ingResumen(); });
 
-/* Pendientes, en Inicio: solo los pagos que faltan, los pagos fijos y la tarjeta, cada uno en su carpeta (pedido de Yeferson, 30 dic: es lo
-   más importante y lo único que se debe ver ahí). Los demás avisos (ingresos que pueden llegar, traslados, valores por confirmar, lo del banco,
-   presupuestos que se pasan) van en Asistente › Para hoy (hoyPuntos). Deslizar a la izquierda quita (solo de la vista: no paga ni borra nada, y vuelve
-   al vencerse); a la derecha, o tocarla, entra a donde se resuelve. Con el mouse funciona igual, y cada una tiene su ✕. La notificación Pagos
-   pendientes sale de aquí (pendAviso, avisos.js). Lo quitado se comparte con Para hoy y los demás equipos (IAN.hoyOff, asistente.js). */
-const PEND_ICO = { card:SI('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h2"/>') };
+/* Pendientes, en Inicio: todo lo que espera algo de la persona, cada cosa en su carpeta. Es la bandeja Por atender del Caudal original
+   (pedido de Yeferson, 30 dic), puesta en su lugar de siempre en Inicio y con las carpetas de esta app.
+   Reúne pagos e ingresos fijos, lo que llega del banco, traslados, valores por confirmar, la tarjeta, rubros del plan que se pasan y
+   avisos. Deslizar a la izquierda quita (solo de la vista: no paga, registra ni borra nada, y vuelve si pasa algo nuevo); a la derecha, o
+   tocarla, entra a donde se resuelve. Con el mouse funciona igual, y cada una tiene su ✕. La notificación Pagos pendientes sale de aquí (pendAviso, avisos.js). Un aviso nuevo se agrega con mete en
+   pendDatos, nunca como tarjeta suelta en Inicio. Lo quitado se comparte con Para hoy y los demás equipos (IAN.hoyOff, asistente.js). */
+const PEND_ICO = {
+  aviso:SI('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>'), inbox:SI('<path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h4l1.5 3h5L16 13h4"/>'),
+  plan:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'), card:SI('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h2"/>'),
+  moves:SI('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'), pend:SI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>') };
 /* k tipo, t nombre, sub una línea, val cifra, q llaves de lo que quita (cambian con lo que dice), ir a dónde lleva (el mismo atributo que
    usa ese botón en el resto de la app), verbo con qué palabra, alerta si urge. V: los que ya quitó y siguen vigentes */
 function pendDatos(){
-  const G = [], V = [], mete = o => { (o.q.every(x => (IAN.hoyOff || {})[x]) ? V : G).push(o); };
+  const G = [], V = [], limpio = h => h.replace(/<[^>]*>/g, '').trim(), mete = o => { (o.q.every(x => (IAN.hoyOff || {})[x]) ? V : G).push(o); };
   try {
     for (const { b, c } of billList()) if (pagoAvisa(c)) mete({ k:'bill', ico:billEmoji(b), t:esc(b.name), sub:c.label, val:c.amount ? pagoValor(c) : '', alerta:c.state === 'vencida' || (!b.auto && c.dDue === 0), verbo:'Ver pago', ir:'data-bill="' + esc(b.id) + '"', q:['bill:' + b.id + ':' + c.key + (c.state === 'vencida' ? ':vencida' : '')] });
-    for (const x of hoyPuntos()) if (x.card) mete({ k:'card', t:esc(x.n), sub:x.sub, val:x.val, alerta:x.hoy, verbo:'Pagar', ir:'data-cardpay="' + esc(x.card) + '"', q:[x.k] });
-    G.sort((a, b) => !!b.alerta - !!a.alerta); /* lo que urge, arriba */
+    for (const { g, c } of ingLista()) if (ingAvisa(g, c)) mete({ k:'ing', ico:ingIco(g), t:esc(g.name), sub:c.label, val:c.amount ? ingValor(c) : '', verbo:'Ver ingreso', ir:'data-ing="' + esc(g.id) + '"', q:['ing:' + g.id + ':' + c.key + (c.dFin < 0 ? ':tarde' : '')] });
+    for (const { id, item:x } of S.inbox || []) mete({ k:'inbox', t:esc((x && x.note) || 'Movimiento'), sub:'Por revisar, llegó del banco', val:x && x.amount ? money(x.amount) : '', verbo:'Revisar', ir:'data-inbox', q:['in:' + id] });
+    for (const t of S.transactions) if (t.pending && t.type !== 'transferencia') mete({ k:'pend', t:esc(t.note || (cat(t.categoryId) || {}).name || 'Movimiento'), sub:'Valor por confirmar', val:'≈\u00a0' + money(t.amount), verbo:'Confirmar', ir:'data-tx="' + esc(t.id) + '"', q:['pe:' + t.id] });
+    for (const t of pendingMoves()) mete({ k:'moves', t:'De ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)), sub:'Por mover', val:money(t.amount), verbo:'Mover', ir:'data-pendver="' + esc(t.id) + '"', q:['mv:' + t.id] });
+    for (const x of hoyPuntos()) if (x.sub) mete({ k:x.k.split(':')[0], t:esc(x.n), sub:x.sub, val:x.val, alerta:x.t === 'alerta', verbo:x.rub ? 'Ver gastos' : 'Pagar', ir:x.rub ? 'data-pbud="' + esc(x.rub) + '"' : 'data-cardpay="' + esc(x.card) + '"', q:[x.k] });
+    for (const b of [iaBanner(), interesesBanner(), aiNudges()]) { if (!b) continue;
+      const [, t, sub] = b.match(/<b>(.*?)<\/b>(.*?)<\/span>/) || [, 'Aviso', ''], ir = b.match(/data-(cierre|foto|go="[^"]*" data-sec="[^"]*")(?=>)/);
+      /* los que ofrecen "Aún no" u "Hoy no" vuelven mañana; los demás, si cambia lo que dicen o en otro periodo */
+      mete({ k:'aviso', t:t.replace(/[.:]$/, ''), sub:limpio(sub), verbo:'Abrir', ir:ir ? 'data-' + ir[1] : 'data-pendver="intereses"', q:['av:' + avHash(t.replace(/\d/g, '')) + ':' + (/luego|fotoskip/.test(b) ? iso(new Date()) : period(0).s)] }); }
+    const turno = g => (g.k === 'bill' || g.k === 'card' ? 0 : g.k === 'ing' ? 2 : 4) + (g.alerta ? 0 : 1);
+    G.sort((a, b) => turno(a) - turno(b)); /* primero los pagos, luego los ingresos fijos y después lo demás (pedido de Yeferson, 30 dic); en cada grupo, lo que urge arriba */
   } catch (e) { console.warn('pendientes', e); } /* si algo falla aquí, Inicio abre igual con lo que alcanzó a reunir */
   return { G, V };
 }
@@ -7268,13 +7281,13 @@ const pendAviso = dia => billList().filter(({ b, c }) => { const v = iso(c.due) 
 let PBAN = { G:[], V:[] }, PEND_MAS = false, PEND_TONO = new Map();
 /* cada carpeta conserva su gris; al quitar una, solo cambia la que quedaría pegada a otra igual */
 const pendTonos = l => l.forEach((g, i) => { const a = l[i - 1] && PEND_TONO.get(l[i - 1].q[0]), t = PEND_TONO.get(g.q[0]); if (t === undefined || t === a) PEND_TONO.set(g.q[0], a === 0 ? 1 : 0); });
-/* lo vencido y lo de hoy, la carpeta entera en rojo; lo demás, oscura con el ícono en rojo: que se vea que falta algo (pedido de Yeferson, 30 dic) */
-const pendCarpeta = (g, visto) => '<div class="folder pfol ' + (g.alerta ? 'c-rojo front urge' : PEND_TONO.get(g.q[0]) ? 'c-gray2' : 'c-gray') + '" data-quita="' + esc(g.q[0]) + '"><button type="button" class="pfol-b" ' + (visto ? 'data-pendrec' : g.ir) + ' aria-keyshortcuts="Delete"><span class="fico" aria-hidden="true">' + (g.ico ? esc(g.ico) : PEND_ICO[g.k]) + '</span>' +
+/* lo vencido y lo de hoy, la carpeta entera en rojo; lo demás, oscura con el ícono en rojo (blanco si es plata que entra): que se vea que falta algo (pedido de Yeferson, 30 dic) */
+const pendCarpeta = (g, visto) => '<div class="folder pfol ' + (g.alerta ? 'c-rojo front urge' : PEND_TONO.get(g.q[0]) ? 'c-gray2' : 'c-gray') + '" data-quita="' + esc(g.q[0]) + '"><button type="button" class="pfol-b" ' + (visto ? 'data-pendrec' : g.ir) + ' aria-keyshortcuts="Delete"><span class="fico' + (g.k === 'ing' ? ' entra' : '') + '" aria-hidden="true">' + (g.ico ? esc(g.ico) : PEND_ICO[g.k]) + '</span>' +
   '<span class="pfol-n"><b>' + g.t + '</b><small>' + g.sub + '</small></span>' + (g.val ? '<b class="num">' + g.val + '</b>' : '') + '</button>' + (visto ? '' : '<button type="button" class="pfol-x" data-pendx aria-label="' + quitarTxt(g.q[0]) + '">✕</button>') + '</div>';
 function pendientesCard(){
   const { G, V } = PBAN = pendDatos(), l = PEND_MAS ? G : G.slice(0, 3), mas = G.length - 3, desk = isDesk(); pendTonos(l);
   const vistos = V.length ? '<button type="button" class="lnk2" data-pendvistos>' + plural(V.length, 'ya visto', 'ya vistos') + '</button>' : '', cab = '<div class="card-h"><h2>Pendientes' + (G.length ? '<i class="pcount">' + G.length + '</i>' : '') + '</h2>';
-  if (!G.length) return '<section id="pend" class="card pend">' + cab + (desk ? vistos : '<span class="aside">Nada por pagar' + (vistos ? ' · ' + vistos : '') + '</span>') + '</div>' + (desk ? '<div class="empty">Nada por pagar</div>' : '') + '</section>';
+  if (!G.length) return '<section id="pend" class="card pend">' + cab + (desk ? vistos : '<span class="aside">Nada pendiente' + (vistos ? ' · ' + vistos : '') + '</span>') + '</div>' + (desk ? '<div class="empty">Nada pendiente</div>' : '') + '</section>';
   return '<section id="pend" class="pend' + (desk ? ' card' : ' suelta') + '">' + cab + vistos + '</div><div class="pfols">' + l.map(g => pendCarpeta(g)).join('') + '</div>' +
     (mas > 0 ? '<button type="button" class="pill" data-pendmas>' + (PEND_MAS ? 'Ver menos' : 'Ver ' + mas + ' más') + '</button>' : '') + '</section>';
 }
@@ -7286,10 +7299,10 @@ function pendVistosSheet(){
   const h = '<div class="sheet-h"><b id="sheet-title">Ya vistos</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form" id="pendvistos"><p class="note" style="padding:0">Toca uno o deslízalo a la derecha para recuperarlo. Aquí salen mientras sigan vigentes.</p><div class="pfols">' + V.map(g => pendCarpeta(g, true)).join('') + '</div></div>';
   if ($('#sheet').hidden) openSheet(h, 'avisos'); else hojaTono('avisos').innerHTML = '<div class="grab"></div>' + h;
 }
-/* un traslado por mover: lo abre Para hoy */
+/* lo que no tiene una ventana propia: un traslado por mover o los intereses del mes */
 function pendVer(k){
   const t = S.transactions.find(x => x.id === k), cab = n => '<div class="sheet-h"><b id="sheet-title">' + n + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
-  if (!t) return;
+  if (!t) return openSheet(cab('Intereses del mes') + interesesBanner() + '</div>', 'entra');
   openSheet(cab('Por mover') + '<section class="card glow" style="padding:16px"><span class="label">De ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)) + '</span><div class="tile-v num">' + money(t.amount) + '</div><span class="tile-s">' + esc((t.note || '').replace(/^Para la tarjeta: /, '')) + ' · ' + fmtShort(parseISO(t.date)) + '</span></section>' +
     '<button class="btn block" type="button" data-pendlisto data-movedone="' + esc(k) + '">Ya lo moví</button><button class="btn ghost block" type="button" data-tx="' + esc(k) + '">Editar</button></div>', 'movs');
 }
@@ -7300,7 +7313,10 @@ document.addEventListener('click', e => {
   if (d.pendver) return pendVer(d.pendver);
   if (f) pendSaca(f, d.pendx !== undefined ? -1 : 1);
 });
-window.addEventListener('click', e => { if (e.target.closest('[data-pendlisto]')) setTimeout(() => { if (!$('#sheet').hidden) closeSheet(); }); }, true);
+window.addEventListener('click', e => {
+  if (e.target.closest('[data-pendlisto]')) setTimeout(() => { if (!$('#sheet').hidden) closeSheet(); });
+  const f = e.target.closest('#pend .pfol-b') && e.target.closest('[data-quita]'); if (f && avisoInforma(f.dataset.quita)) setTimeout(() => quitarAvisos([f.dataset.quita], true)); /* entrar a uno que solo informa ya es haberlo visto */
+}, true);
 
 /* ----- deslizar, como en iOS: pasada parte del ancho, o con un gesto rápido, sale; si no, regresa a su sitio. Debajo se ve otra con la
    misma silueta (.hueco): roja al entrar y el puesto vacío al quitar; las de abajo suben y lo cierran. Solo responde a un gesto

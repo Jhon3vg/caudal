@@ -870,6 +870,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .pfol-b{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}
 .pfol-b::before{content:"";position:absolute;inset:0} /* toda la carpeta se toca */
 .folder.pfol .pfol-b .fico{width:38px;height:38px;background:var(--rojo);color:var(--on-c)}
+.folder.pfol .pfol-b .fico.entra{background:var(--blanco)}
 .folder.pfol.urge .pfol-b .fico{background:var(--on-c);color:#fff}
 /* dos rojas seguidas se separan un poco: montadas parecerían una sola */
 .pfol.urge:has(+.pfol.urge){padding-bottom:14px}

@@ -301,10 +301,9 @@ function hoyPuntos(){
     const debt = Math.max(0, -(B[a.id] || 0)), due = nextDay(a.card.due), dias = Math.round((due - new Date()) / 864e5); if (!debt || dias > 6) continue;
     const pk = cardPocket(a), falta = debt - (B[pk] || 0);
     P.push({ k:'card:' + a.id + ':' + iso(due), hoy:dias <= 0, t:'aviso', card:a.id, n:a.name, sub:'Se paga el ' + diaMes(due) + (falta > 0 ? ', te faltan ' + money(falta) : ''), val:money(debt), txt:'<b>' + esc(a.name) + '</b>: debes ' + money(debt) + ', se paga el ' + diaMes(due) + '.' + (falta > 0 ? ' En ' + esc(accShort(pk)) + ' te faltan ' + money(falta) + '.' : ''), btn:['data-cardpay', a.id, 'Pagar tarjeta'] }); }
-  for (const { g, c } of ingLista()) if (ingAvisa(g, c)) P.push({ k:'ing:' + g.id + ':' + c.key + (c.dFin < 0 ? ':tarde' : ''), t:'pendiente', txt:'<b>' + esc(g.name) + '</b>: ' + c.label[0].toLowerCase() + c.label.slice(1) + '.', btn:['data-ing', g.id, 'Ver ingreso'] });
-  const box = (S.inbox || []).length; if (box) P.push({ k:'in:' + S.inbox[box - 1].id, t:'pendiente', txt:plural(box, 'movimiento', 'movimientos') + ' del banco por revisar.', btn:['data-inbox', '', 'Revisar'] });
-  for (const t of pendingMoves()) P.push({ k:'mv:' + t.id, t:'pendiente', txt:'Por mover: <b>' + money(t.amount) + '</b> de ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)) + '.', btn:['data-pendver', t.id, 'Mover'] });
-  for (const t of S.transactions) if (t.pending && t.type !== 'transferencia') P.push({ k:'pe:' + t.id, t:'pendiente', txt:'<b>' + esc(t.note || (cat(t.categoryId) || {}).name || 'Movimiento') + '</b>: ≈ ' + money(t.amount) + ', valor por confirmar.', btn:['data-tx', t.id, 'Confirmar'] });
+  const mv = pendingMoves(); if (mv.length) P.push({ k:'moves', t:'pendiente', txt:(mv.length === 1 ? 'Tienes 1 traslado' : 'Tienes ' + mv.length + ' traslados') + ' por mover a tus bolsillos (' + money(mv.reduce((a, t) => a + t.amount, 0)) + ').', go:'inicio' });
+  const pend = S.transactions.filter(t => t.pending && t.type !== 'transferencia').length;
+  if (pend) P.push({ k:'pend', t:'pendiente', txt:(pend === 1 ? '1 valor' : pend + ' valores') + ' por confirmar.', go:'inicio' });
   return P;
 }
 function paraHoyCard(){
@@ -312,8 +311,8 @@ function paraHoyCard(){
   const p = period(0), pl = planFor(p), off = IAN.hoyOff || {}, todos = hoyPuntos(), P = todos.filter(x => !off[x.k]);
   let titular = '';
   if (pl) { const c = planCifras(pl, p, planReal(pl, p)); titular = c.left < 0 ? 'Te pasaste <b>' + money(-c.left) + '</b> del plan.' : 'Te quedan <b>' + money(c.left) + '</b> del plan para ' + plural(c.dias, 'día', 'días') + '.'; }
-  const ico = { alerta:['!', 'var(--neg)'], aviso:['!', 'var(--warn)'], pendiente:['○', 'var(--muted)'] }, ver = { plan:'Ver plan' };
-  let h = '<section class="card"><div class="card-h"><h2>Para hoy</h2></div>' + (titular ? '<p class="insight" style="margin:0 0 6px">' + titular + '</p>' : '') + [iaBanner(), interesesBanner(), aiNudges()].join('');
+  const ico = { alerta:['!', 'var(--neg)'], aviso:['!', 'var(--warn)'], pendiente:['○', 'var(--muted)'] }, ver = { plan:'Ver plan', inicio:'Ver en Inicio' };
+  let h = '<section class="card"><div class="card-h"><h2>Para hoy</h2></div>' + (titular ? '<p class="insight" style="margin:0 0 6px">' + titular + '</p>' : '');
   if (!P.length) return h + '<div class="ase-p"><span class="ase-i" style="color:var(--pos)">✓</span><div class="ase-t"><span>Nada por ahora.</span></div></div></section>';
   h += P.map(x => { const [i, col] = ico[x.t];
     return '<div class="ase-p"><span class="ase-i" style="color:' + col + '">' + i + '</span><div class="ase-t"><span>' + x.txt + '</span><div class="ase-a">' +
