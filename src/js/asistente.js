@@ -231,7 +231,7 @@ let IAN = { semanal:null, guardados:[], hoyOff:{}, loaded:false };
 const hoyOffAqui = () => { try { return JSON.parse(lsGet('hoyoff') || '') || {}; } catch (_) { return {}; } };
 IAN.hoyOff = hoyOffAqui().off || {};
 async function hoyOffPoner(off){
-  IAN.hoyOff = off; lsSet('hoyoff', JSON.stringify({ off, sin:1 }));
+  IAN.hoyOff = off; lsSet('hoyoff', JSON.stringify({ off, sin:1 })); avSchedule(); /* lo quitado ya no se avisa */
   if (await iaNoteSet([{ id:'hoy-off', kind:'hoy', date:iso(new Date()), data:{ off }, status:'nueva' }]) && IAN.hoyOff === off) lsSet('hoyoff', JSON.stringify({ off }));
 }
 /* análisis que se guardan para volver a leerlos sin gastar: resumen semanal y cierre */

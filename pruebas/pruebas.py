@@ -220,11 +220,13 @@ def pantallas(nav, puerto):
       S.bills = [{ id:'p1', name:'Pago de prueba', categoryId:cg, accountId:a, dueDay:h.getDate(), lead:0, estimate:98765432, cycles:{}, active:true, every:1, desde:hoy },
         { id:'i1', tipo:'ingreso', active:false, on:true, clase:'fijo', name:'Ingreso de prueba', categoryId:ci, accountId:a, dueDay:h.getDate(), lead:0, estimate:700000, cycles:{}, every:1, auto:true, desde:hoy }]; S.recurring = [];
       const n = S.transactions.length; runRecurring(); runRecurring(); const dos = S.transactions.length - n, tx = S.transactions.find(t => t.id.startsWith('if-i1-'));
-      go('inicio'); const antes = document.querySelectorAll('#pend [data-quita]').length, foto = JSON.stringify([S.transactions, S.bills]); quitarAvisos([PBAN.G[0].q[0]]);
+      go('inicio'); const antes = document.querySelectorAll('#pend [data-quita]').length, av1 = pendAviso(hoy).includes('Pago de prueba'), foto = JSON.stringify([S.transactions, S.bills]); quitarAvisos([PBAN.G[0].q[0]]);
+      const av2 = pendAviso(hoy).includes('Pago de prueba');
       const s = snapshot(S), filas = [...s.bills.values()].map(x => JSON.parse(x)), R = {}; for (const t of TABLAS) R[t] = [...s[t].values()].map(x => JSON.parse(x)); const z = snapshot(fromRows(R));
       const g = { accountId:'solo', tasa:1, per:'mes', dueDay:1, every:1 }, T = S.transactions; S.transactions = [{ id:'x', type:'ingreso', amount:1e7, date:'2020-01-01', accountId:'solo' }]; const m = rendCalc(g, { k:2026 * 12 + 10, base:new Date(2026, 10, 1, 12) }); S.transactions = T;
-      return { dos, tipo:tx && tx.type, antes, luego:document.querySelectorAll('#pend [data-quita]').length, igual:foto === JSON.stringify([S.transactions, S.bills]), pausa:filas.find(b => b.id === 'i1').active, nube:[...s.bills].every(([k, v]) => canon(JSON.parse(v)) === canon(JSON.parse(z.bills.get(k)))), pagos:pagosFijos().length, m }; }""")
+      return { avisa:av1 && !av2, dos, tipo:tx && tx.type, antes, luego:document.querySelectorAll('#pend [data-quita]').length, igual:foto === JSON.stringify([S.transactions, S.bills]), pausa:filas.find(b => b.id === 'i1').active, nube:[...s.bills].every(([k, v]) => canon(JSON.parse(v)) === canon(JSON.parse(z.bills.get(k)))), pagos:pagosFijos().length, m }; }""")
     ok(r['dos'] == 1 and r['tipo'] == 'ingreso' and r['pagos'] == 1 and r['pausa'] is False and r['nube'], 'un ingreso fijo se registra una vez, sube bien y no se confunde con un pago', r)
+    ok(r['avisa'], 'la notificación nombra lo pendiente y calla lo que ya se quitó de la vista', r)
     ok(r['antes'] >= 1 and r['luego'] == r['antes'] - 1 and r['igual'], 'quitar un pendiente no cambia ningún dato', r); ok(r['m'] == 100000, 'rendimiento mensual: 1 % de 10 millones son 100.000', r['m'])
     r = e.js('() => { const r = cuentasReparto(); return [r.total, r.disp + r.otros + r.apartado + r.debe] }'); ok(r[0] == r[1], 'en tus cuentas = disponible + de otros + apartado + por pagar', r)
     pct = lambda t: float(re.sub(r'[^\d.]', '', t) or 0); mal = []

@@ -2,7 +2,7 @@
    (pedido de Yeferson, 30 dic), puesta en su lugar de siempre en Inicio y con las carpetas de esta app.
    Reúne pagos e ingresos fijos, lo que llega del banco, traslados, valores por confirmar, la tarjeta, rubros del plan que se pasan y
    avisos. Deslizar a la izquierda quita (solo de la vista: no paga, registra ni borra nada, y vuelve si pasa algo nuevo); a la derecha, o
-   tocarla, entra a donde se resuelve. Con el mouse funciona igual, y cada una tiene su ✕. Un aviso nuevo se agrega con mete en
+   tocarla, entra a donde se resuelve. Con el mouse funciona igual, y cada una tiene su ✕. La notificación de Pendientes sale de aquí (pendAviso, avisos.js). Un aviso nuevo se agrega con mete en
    pendDatos, nunca como tarjeta suelta en Inicio. Lo quitado se comparte con Para hoy y los demás equipos (IAN.hoyOff, asistente.js). */
 const PEND_ICO = {
   aviso:SI('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>'), inbox:SI('<path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h4l1.5 3h5L16 13h4"/>'),
@@ -13,7 +13,7 @@ const PEND_ICO = {
 function pendDatos(){
   const G = [], V = [], limpio = h => h.replace(/<[^>]*>/g, '').trim(), mete = o => { (o.q.every(x => (IAN.hoyOff || {})[x]) ? V : G).push(o); };
   try {
-    for (const { b, c } of billList()) if (pagoAvisa(c)) mete({ k:'bill', ico:billEmoji(b), t:esc(b.name), sub:c.label, val:c.amount ? pagoValor(c) : '', alerta:c.state === 'vencida', verbo:'Ver pago', ir:'data-bill="' + esc(b.id) + '"', q:['bill:' + b.id + ':' + c.key + (c.state === 'vencida' ? ':vencida' : '')] });
+    for (const { b, c } of billList()) if (pagoAvisa(c)) mete({ k:'bill', ico:billEmoji(b), t:esc(b.name), sub:c.label, val:c.amount ? pagoValor(c) : '', alerta:c.state === 'vencida' || (!b.auto && c.dDue === 0), verbo:'Ver pago', ir:'data-bill="' + esc(b.id) + '"', q:['bill:' + b.id + ':' + c.key + (c.state === 'vencida' ? ':vencida' : '')] });
     for (const { g, c } of ingLista()) if (ingAvisa(g, c)) mete({ k:'ing', ico:ingIco(g), t:esc(g.name), sub:c.label, val:c.amount ? ingValor(c) : '', verbo:'Ver ingreso', ir:'data-ing="' + esc(g.id) + '"', q:['ing:' + g.id + ':' + c.key + (c.dFin < 0 ? ':tarde' : '')] });
     for (const { id, item:x } of S.inbox || []) mete({ k:'inbox', t:esc((x && x.note) || 'Movimiento'), sub:'Por revisar, llegó del banco', val:x && x.amount ? money(x.amount) : '', verbo:'Revisar', ir:'data-inbox', q:['in:' + id] });
     for (const t of S.transactions) if (t.pending && t.type !== 'transferencia') mete({ k:'pend', t:esc(t.note || (cat(t.categoryId) || {}).name || 'Movimiento'), sub:'Valor por confirmar', val:'≈\u00a0' + money(t.amount), verbo:'Confirmar', ir:'data-tx="' + esc(t.id) + '"', q:['pe:' + t.id] });
@@ -27,16 +27,25 @@ function pendDatos(){
   } catch (e) { console.warn('pendientes', e); } /* si algo falla aquí, Inicio abre igual con lo que alcanzó a reunir */
   return { G, V };
 }
+/* lo que va a estar pendiente un día (hoy o de los próximos), para la notificación: lo que espera hoy más los pagos e ingresos que tocan hasta
+   ese día. Lo que se registra solo no cuenta, y lo que la persona ya quitó de la vista tampoco */
+function pendAviso(dia){
+  const off = k => (IAN.hoyOff || {})[k], l = pendDatos().G.filter(g => g.k !== 'aviso' && !(g.k === 'bill' && (pagoFijo(g.q[0].split(':')[1]) || {}).auto)).map(g => [g.q[0].split(':').slice(0, 3).join(':'), g.t]), ya = new Set(l.map(x => x[0]));
+  for (const { b, c } of billList()) if (!b.auto && !c.cy.paid && iso(c.pay) <= dia && !ya.has('bill:' + b.id + ':' + c.key) && !(off('bill:' + b.id + ':' + c.key) && iso(c.due) >= dia)) l.push(['', esc(b.name)]);
+  for (const { g, c } of ingLista()) if (!g.auto && !ingHecho(c) && iso(c.due) <= dia && !ya.has('ing:' + g.id + ':' + c.key) && !off('ing:' + g.id + ':' + c.key)) l.push(['', esc(g.name)]);
+  const x = document.createElement('textarea'); return l.map(([, t]) => { x.innerHTML = t; return x.value; });
+}
 let PBAN = { G:[], V:[] }, PEND_MAS = false, PEND_TONO = new Map();
 /* cada carpeta conserva su gris; al quitar una, solo cambia la que quedaría pegada a otra igual */
 const pendTonos = l => l.forEach((g, i) => { const a = l[i - 1] && PEND_TONO.get(l[i - 1].q[0]), t = PEND_TONO.get(g.q[0]); if (t === undefined || t === a) PEND_TONO.set(g.q[0], a === 0 ? 1 : 0); });
-const pendCarpeta = (g, visto) => '<div class="folder pfol ' + (PEND_TONO.get(g.q[0]) ? 'c-gray2' : 'c-gray') + '" data-quita="' + esc(g.q[0]) + '"><button type="button" class="pfol-b" ' + (visto ? 'data-pendrec' : g.ir) + ' aria-keyshortcuts="Delete"><span class="fico' + (g.alerta ? ' urge' : '') + '" aria-hidden="true">' + (g.ico ? esc(g.ico) : PEND_ICO[g.k]) + '</span>' +
+/* lo vencido y lo de hoy, la carpeta entera en rojo; lo demás, oscura con el ícono en rojo (blanco si es plata que entra): que se vea que falta algo (pedido de Yeferson, 30 dic) */
+const pendCarpeta = (g, visto) => '<div class="folder pfol ' + (g.alerta ? 'c-rojo front urge' : PEND_TONO.get(g.q[0]) ? 'c-gray2' : 'c-gray') + '" data-quita="' + esc(g.q[0]) + '"><button type="button" class="pfol-b" ' + (visto ? 'data-pendrec' : g.ir) + ' aria-keyshortcuts="Delete"><span class="fico' + (g.k === 'ing' ? ' entra' : '') + '" aria-hidden="true">' + (g.ico ? esc(g.ico) : PEND_ICO[g.k]) + '</span>' +
   '<span class="pfol-n"><b>' + g.t + '</b><small>' + g.sub + '</small></span>' + (g.val ? '<b class="num">' + g.val + '</b>' : '') + '</button>' + (visto ? '' : '<button type="button" class="pfol-x" data-pendx aria-label="' + quitarTxt(g.q[0]) + '">✕</button>') + '</div>';
 function pendientesCard(){
   const { G, V } = PBAN = pendDatos(), l = PEND_MAS ? G : G.slice(0, 3), mas = G.length - 3, desk = isDesk(); pendTonos(l);
-  const vistos = V.length ? '<button type="button" class="lnk2" data-pendvistos>' + plural(V.length, 'ya visto', 'ya vistos') + '</button>' : '', cab = '<div class="card-h"><h2>Pendientes</h2>';
+  const vistos = V.length ? '<button type="button" class="lnk2" data-pendvistos>' + plural(V.length, 'ya visto', 'ya vistos') + '</button>' : '', cab = '<div class="card-h"><h2>Pendientes' + (G.length ? '<i class="pcount">' + G.length + '</i>' : '') + '</h2>';
   if (!G.length) return '<section id="pend" class="card pend">' + cab + (desk ? vistos : '<span class="aside">Nada pendiente' + (vistos ? ' · ' + vistos : '') + '</span>') + '</div>' + (desk ? '<div class="empty">Nada pendiente</div>' : '') + '</section>';
-  return '<section id="pend" class="pend' + (desk ? ' card' : ' suelta') + '">' + cab + (vistos || '<span class="aside">' + G.length + '</span>') + '</div><div class="pfols">' + l.map(g => pendCarpeta(g)).join('') + '</div>' +
+  return '<section id="pend" class="pend' + (desk ? ' card' : ' suelta') + '">' + cab + vistos + '</div><div class="pfols">' + l.map(g => pendCarpeta(g)).join('') + '</div>' +
     (mas > 0 ? '<button type="button" class="pill" data-pendmas>' + (PEND_MAS ? 'Ver menos' : 'Ver ' + mas + ' más') + '</button>' : '') + '</section>';
 }
 /* cambia solo Pendientes: repintar todo Inicio frenaría el gesto */
@@ -74,7 +83,7 @@ let pendSaca = () => {};
   const trazo = d => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
   let el = null, x0 = 0, y0 = 0, dx = 0, on = false, pista = [], fondo = null, lado = 0, vuelta = null, calla = 0;
   const vistos = f => !!f.closest('#pendvistos'), dato = f => PBAN[vistos(f) ? 'V' : 'G'].find(g => g.q[0] === f.dataset.quita);
-  const poner = s => { if (s === lado) return; lado = s; fondo.className = 'hueco folder pfol' + (s > 0 ? ' entra' : '');
+  const poner = s => { if (s === lado) return; lado = s; fondo.className = 'hueco folder pfol' + (el.classList.contains('urge') ? ' urge' : '') + (s > 0 ? ' entra' : '');
     fondo.innerHTML = '<b>' + (s > 0 ? esc(vistos(el) ? 'Recuperar' : (dato(el) || {}).verbo || 'Abrir') + trazo('M5 12h14M13 6l6 6-6 6') : trazo('M5 12.5l4.5 4.5L19 7.5') + quitarTxt(el.dataset.quita)) + '</b>'; };
   const quieto = () => { if (vuelta) { vuelta.onfinish = null; vuelta.cancel(); vuelta = null; } if (fondo) fondo.remove(); if (el) { el.classList.remove('mueve'); el.style.transform = el.style.marginTop = ''; } el = fondo = null; on = false; lado = 0; };
   const inicia = (f, x, y, ms) => { quieto(); el = f; x0 = x; y0 = y; dx = 0; pista = [[ms, x]]; };
