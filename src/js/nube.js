@@ -1,10 +1,18 @@
 /* ---------- nube: Supabase (cuenta, sincronización, IA y atajos) ---------- */
 /* conexión al proyecto de Supabase de esta instalación: URL y publishable key (la publishable sí puede ir en el código) */
 const CLOUD = { url:'https://nsjhlribblnlasdqywgt.supabase.co', key:'sb_publishable_MDEzoyM1UcL-AmiqIcoppg_Lc_GqESl' };
+/* una petición de datos nunca se queda esperando para siempre: colgada, dejaba la sincronización detenida hasta cerrar la app.
+   Subir tiene más tiempo, por si la señal es mala; repetir una subida no duplica nada */
+function fetchTope(url, op){
+  if (!String(url && url.url || url).includes('/rest/v1/') || !window.AbortController) return fetch(url, op);
+  const c = new AbortController(), s = op && op.signal, corta = () => c.abort(), t = setTimeout(corta, op && op.method && op.method !== 'GET' ? 90000 : 45000);
+  if (s) { if (s.aborted) c.abort(); else s.addEventListener('abort', corta); }
+  return fetch(url, { ...op, signal:c.signal }).finally(() => clearTimeout(t));
+}
 const PEND = 'caudal.pending';
 let cerrandoSesion = false;
 let sb = null, session = null, lastSnap = null, syncT = null, syncing = false, syncState = 'local', syncedAt = 0, CTOKEN = null;
-try { if (window.supabase && window.supabase.createClient) sb = window.supabase.createClient(CLOUD.url, CLOUD.key, { auth:{ persistSession:true, autoRefreshToken:true, storageKey:'caudal.auth' } }); } catch (_) { sb = null; }
+try { if (window.supabase && window.supabase.createClient) sb = window.supabase.createClient(CLOUD.url, CLOUD.key, { auth:{ persistSession:true, autoRefreshToken:true, storageKey:'caudal.auth' }, global:{ fetch:fetchTope } }); } catch (_) { sb = null; }
 function cloudAI(){ return !!(sb && session); }
 
 /* filas ↔ estado */
@@ -25,10 +33,15 @@ function snapshot(st){
   const seen = new Set(); for (const x of st.inbox || []) { const rid = x.rowId || x.id; if (seen.has(rid)) continue; seen.add(rid); put('inbox', rid, { id:rid, raw:x.raw || null, item:x.src || x.item }); }
   return m;
 }
+/* la fila de ajustes como se usa en la app, y qué campos de S.settings vienen de ahí */
+const AJUSTES_NUBE = ['startDay','periodMode','payLast','name','rate','perfil','iaSaldo','metas','backupAt','exc','cierres','pin','avisos'];
+function ajustesDe(s){
+  return { settings:{ startDay:s.start_day || 1, ...(s.period_mode ? { periodMode:s.period_mode } : {}), ...(s.pay_last ? { payLast:s.pay_last } : {}), name:s.name || undefined, rate:+s.rate || 0, ...(s.perfil ? { perfil:s.perfil } : {}), ...(s.ia_saldo ? { iaSaldo:s.ia_saldo } : {}), ...(Array.isArray(s.metas) ? { metas:s.metas } : {}), ...(s.backup_at ? { backupAt:s.backup_at } : {}), ...(s.exc ? { exc:s.exc } : {}), ...(s.cierres ? { cierres:s.cierres } : {}), ...(s.pin ? { pin:s.pin } : {}), ...(s.avisos ? { avisos:s.avisos } : {}) }, lastAccount:s.last_account || undefined, cardMap:s.card_map || {} };
+}
 function fromRows(R){
   const st = { version:1, source:'cloud', settings:{ startDay:1 }, accounts:[], categories:[], transactions:[], budgets:{}, bills:[], recurring:[], inbox:[], cardMap:{}, plans:[] };
   const s = R.settings[0];
-  if (s) { st.settings = { startDay:s.start_day || 1, ...(s.period_mode ? { periodMode:s.period_mode } : {}), ...(s.pay_last ? { payLast:s.pay_last } : {}), name:s.name || undefined, rate:+s.rate || 0, ...(s.perfil ? { perfil:s.perfil } : {}), ...(s.ia_saldo ? { iaSaldo:s.ia_saldo } : {}), ...(Array.isArray(s.metas) ? { metas:s.metas } : {}), ...(s.backup_at ? { backupAt:s.backup_at } : {}), ...(s.exc ? { exc:s.exc } : {}), ...(s.cierres ? { cierres:s.cierres } : {}), ...(s.pin ? { pin:s.pin } : {}), ...(s.avisos ? { avisos:s.avisos } : {}) }; st.lastAccount = s.last_account || undefined; st.cardMap = s.card_map || {}; }
+  if (s) Object.assign(st, ajustesDe(s));
   st.accounts = R.accounts.map(r => ({ id:r.id, name:r.name, group:r.grp, order:r.sort, hidden:r.hidden, ...(r.card ? { card:r.card } : {}), ...(r.apart ? { apart:true } : {}), ...(r.debt ? { debt:r.debt } : {}), ...(r.parent_id ? { parentAcc:r.parent_id } : {}) })).sort((a, b) => a.order - b.order);
   st.categories = R.categories.map(r => ({ id:r.id, name:r.name, emoji:r.emoji || '', type:r.type, parentId:r.parent_id || null, order:r.sort, hidden:r.hidden })).sort((a, b) => a.order - b.order);
   st.transactions = R.transactions.map(r => { const t = { id:r.id, type:r.type, amount:+r.amount, date:r.date, ts:+r.ts || 0, accountId:r.account_id, note:r.note || '' };
@@ -50,45 +63,21 @@ async function fetchAll(table){
   }
   return out;
 }
-/* Sin internet la app trabaja sobre lo guardado en el celular. Al volver la conexión se MEZCLA con la nube, nunca se reemplaza a ciegas:
-   'caudal.base' guarda qué filas había en la última sincronización buena. Con eso se sabe, fila por fila,
-   qué es nuevo en el celular (se sube), qué es nuevo en la nube (se trae) y qué se borró en cada lado.
-   Si falta la base, se suma todo: es preferible que reaparezca algo borrado a perder un movimiento. */
-const TABLAS = ['settings','accounts','categories','transactions','budgets','bills','recurring','inbox','plans'], BASE = 'caudal.base';
+/* Sin internet la app trabaja sobre lo guardado en el celular. Al volver la conexión se MEZCLA con la nube, nunca se reemplaza a ciegas (mezcla.js) */
 let pulling = false, offlineHubo = false;
 const leerPend = () => { try { return localStorage.getItem(PEND) === '1'; } catch (_) { return false; } };
-function baseLeer(uid){ try { const b = JSON.parse(localStorage.getItem(BASE) || 'null'); return b && b.u === uid ? b.t : null; } catch (_) { return null; } }
-function baseGuardar(snap){ if (!session) return; const t = {}; for (const k of Object.keys(snap)) t[k] = [...snap[k].keys()]; try { localStorage.setItem(BASE, JSON.stringify({ u:session.user.id, t })); } catch (_) {} }
-const llaveFila = (t, x) => t === 'inbox' ? (x.rowId || x.id) : x.id;
-function copiarFilas(dst, src, t, keys){
-  const ks = new Set(keys);
-  if (t === 'budgets') { dst.budgets = dst.budgets || {}; for (const k of ks) if (src.budgets && k in src.budgets) dst.budgets[k] = src.budgets[k]; return; }
-  dst[t] = dst[t] || []; for (const x of src[t] || []) if (ks.has(llaveFila(t, x))) dst[t].push(JSON.parse(JSON.stringify(x)));
-}
-/* pendiente: manda el celular y se le suma lo nuevo de la nube. Sin pendiente: manda la nube y se le suma lo que solo está en el celular. */
-function mezclar(local, remote, base, pending){
-  const lsnap = snapshot(local), rsnap = snapshot(remote);
-  const dst = pending ? local : remote, src = pending ? remote : local, dsnap = pending ? lsnap : rsnap, ssnap = pending ? rsnap : lsnap;
-  let n = 0;
-  for (const t of TABLAS) { if (t === 'settings') continue;
-    const b = base && base[t] ? new Set(base[t]) : null;
-    const faltan = [...ssnap[t].keys()].filter(k => !dsnap[t].has(k) && !(b && b.has(k)));
-    if (!faltan.length) continue;
-    copiarFilas(dst, src, t, faltan); if (t === 'transactions') n += faltan.length; }
-  dst.accounts.sort((a, b) => (a.order || 0) - (b.order || 0)); dst.categories.sort((a, b) => (a.order || 0) - (b.order || 0)); sortTx(dst);
-  return { st:dst, n };
-}
-function snapIgual(a, b){ for (const t of TABLAS) { const x = a[t], y = b[t]; if (x.size !== y.size) return false; for (const [k, v] of x) if (y.get(k) !== v) return false; } return true; }
 async function pull(){
   if (!sb || !session) return;
   if (pulling) return; pulling = true;
+  const primera = S.demo;
   try {
     const R = {}, res = await Promise.all(TABLAS.map(fetchAll)); TABLAS.forEach((t, i) => R[t] = res[i]);
     const empty = !R.settings.length && !R.accounts.length && !R.transactions.length;
     const remote = empty ? null : fromRows(R), rsnap = remote ? snapshot(remote) : emptySnap();
     const pending = leerPend();
     let rescatados = 0;
-    if (remote && S.demo) S = remote;
+    /* equipo nuevo: los datos de la nube toman el lugar de los de ejemplo y quedan guardados aquí de una vez, para abrir sin internet */
+    if (remote && S.demo) { S = remote; if (!$('#sheet').hidden) closeSheet(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} }
     else if (remote) {
       const antes = JSON.stringify(S), m = mezclar(S, remote, baseLeer(session.user.id), pending);
       if (!pending) rescatados = m.n;
@@ -98,18 +87,21 @@ async function pull(){
     lastSnap = rsnap;
     completarEstado(S); try { deudaNotasViejas(); } catch (_) {}
     runRecurring();
+    try { if (S.demo && !remote) localStorage.setItem('caudal.vacia', '1'); else localStorage.removeItem('caudal.vacia'); } catch (_) {}
     if (S.demo && !remote) setSync('vacio');
     else if (!remote || !snapIgual(snapshot(S), rsnap)) { try { localStorage.setItem(PEND, '1'); } catch (_) {} if (rescatados) offlineHubo = true; await pushNow(true); }
     else { try { localStorage.removeItem(PEND); } catch (_) {} baseGuardar(rsnap); syncedAt = Date.now(); setSync('ok'); }
     if (billsAutoMatch()) save();
-    render();
+    render(); if (primera) cargaQuitar();
     setTimeout(autoInbox, 350);
   } finally { pulling = false; }
 }
-function emptySnap(){ const m = {}; ['settings','accounts','categories','transactions','budgets','bills','recurring','inbox','plans'].forEach(t => m[t] = new Map()); return m; }
+function emptySnap(){ const m = {}; TABLAS.forEach(t => m[t] = new Map()); return m; }
 const PK = { settings:null, budgets:'category_id' };
 async function pushNow(desdePull){
+  if (sb && session && S.demo && !lastSnap && document.getElementById('carga')) return void traer(); /* equipo nuevo: la primera descarga falló, se intenta otra vez */
   if (!sb || S.demo) return;
+  if (pulling && !desdePull) return scheduleSync(800); /* está llegando una descarga: ella mezcla y sube lo pendiente. Subir a la vez hacía que lo recién anotado desapareciera hasta la siguiente */
   if (!session) { reintentarSesion(); return; }
   if (navigator.onLine === false) { setSync('offline'); return; }
   /* si la primera descarga falló (abrió sin internet), primero se trae y se mezcla; pull sube lo que falte */
@@ -124,10 +116,10 @@ async function pushNow(desdePull){
     const hecho = { ...lastSnap }, fallas = [];
     for (const t of Object.keys(snap)) {
       const cur = snap[t], old = lastSnap[t] || new Map(), up = [], del = [];
-      for (const [k, v] of cur) if (old.get(k) !== v) up.push({ ...JSON.parse(v), user_id:uidv });
+      for (const [k, v] of cur) if (old.get(k) !== v) up.push({ ...(t === 'settings' ? ajustesCambiados(old.get(k), v) : JSON.parse(v)), user_id:uidv });
       for (const k of old.keys()) if (!cur.has(k)) del.push(k);
       const conflict = t === 'settings' ? 'user_id' : t === 'budgets' ? 'user_id,category_id' : 'user_id,id';
-      let ok = true;
+      let ok = true; anotarPropios(t, up, del);
       for (let i = 0; i < up.length; i += 500) {
         const lote = up.slice(i, i + 500), { error } = await sb.from(t).upsert(lote, { onConflict:conflict });
         if (!error) continue;
@@ -138,7 +130,7 @@ async function pushNow(desdePull){
       for (let i = 0; i < del.length; i += 200) { if (t === 'settings') break; const { error } = await sb.from(t).delete().eq('user_id', uidv).in(col, del.slice(i, i + 200)); if (error) { ok = false; fallas.push(error); } }
       if (ok) hecho[t] = cur;
     }
-    lastSnap = hecho; pushedAt = Date.now(); baseGuardar(hecho);
+    lastSnap = hecho; baseGuardar(hecho);
     if (fallas.length) throw fallas[0];
     if (snapIgual(snapshot(S), snap)) { try { localStorage.removeItem(PEND); } catch (_) {} } else scheduleSync(300); /* se registró algo mientras subía */
     syncedAt = Date.now(); setSync('ok');
@@ -146,21 +138,48 @@ async function pushNow(desdePull){
   } catch (e) { setSync(navigator.onLine === false ? 'offline' : 'error', e && e.message); scheduleSync(30000); }
   finally { syncing = false; }
 }
+/* de los ajustes solo se suben los campos que cambiaron aquí: así registrar un gasto (cambia la última cuenta) no pisa el nombre o los avisos que cambió otro equipo */
+function ajustesCambiados(antes, ahora){
+  const a = antes ? JSON.parse(antes) : null, b = JSON.parse(ahora); if (!a) return b;
+  return Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].filter(c => canon(a[c] === undefined ? null : a[c]) !== canon(b[c] === undefined ? null : b[c])).map(c => [c, b[c] === undefined ? null : b[c]]));
+}
 /* tiempo real: cuando otro dispositivo cambia algo, Supabase avisa y se traen los datos.
-   Se ignoran los ecos de lo que este mismo dispositivo acaba de subir, y se espera si hay un formulario abierto. */
+   Lo que subió este mismo equipo se reconoce por su contenido (antes se ignoraba todo lo que llegara durante 4 segundos, también lo del
+   otro equipo), y se espera si hay un formulario abierto. */
 const RT_TABLES = ['transactions','accounts','categories','budgets','bills','recurring','plans','settings','inbox'];
-let RT = null, rtT = null, pushedAt = 0;
+let RT = null, rtT = null, rtCorte = false;
+const PROPIOS = new Map(); /* tabla|llave → lo último que subió este equipo (null = lo borró), con la hora */
+const llaveNube = (t, r) => t + '|' + (t === 'settings' ? 'me' : t === 'budgets' ? r.category_id : r.id);
+function anotarPropios(t, up, del){
+  const ya = Date.now(), pon = (k, f) => { const l = (PROPIOS.get(k) || []).filter(x => ya - x.ts < 60000); l.push({ ts:ya, f }); PROPIOS.set(k, l.slice(-6)); };
+  for (const [k, l] of PROPIOS) if (!l.some(x => ya - x.ts < 60000)) PROPIOS.delete(k);
+  for (const f of up) pon(llaveNube(t, f), f); for (const k of del) pon(t + '|' + k, null);
+}
+function esEco(m){
+  if (!m || !m.table) return false; const borrado = m.eventType === 'DELETE', r = borrado ? m.old : m.new; if (!r) return false;
+  const igual = (a, b) => canon(a === undefined ? null : a) === canon(b === undefined ? null : b) || (a !== null && b !== null && typeof a !== 'object' && String(a) === String(b));
+  return (PROPIOS.get(llaveNube(m.table, r)) || []).some(x => Date.now() - x.ts < 60000 && (borrado ? !x.f : x.f && Object.keys(x.f).every(c => igual(x.f[c], r[c]))));
+}
 function rtStart(){
   if (RT || !sb || !session) return;
   const uidv = session.user.id; RT = sb.channel('caudal-' + uidv);
   for (const t of RT_TABLES) RT.on('postgres_changes', { event:'*', schema:'public', table:t, filter:'user_id=eq.' + uidv }, rtHit);
-  RT.subscribe(st => { if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { try { sb.removeChannel(RT); } catch (_) {} RT = null; setTimeout(rtStart, 15000); } });
+  RT.subscribe(st => { if (st === 'SUBSCRIBED' && rtCorte) { rtCorte = false; traer(); } /* lo que pasó mientras estuvo cortado no lo avisa */
+    if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { try { sb.removeChannel(RT); } catch (_) {} RT = null; rtCorte = true; setTimeout(rtStart, 15000); } });
 }
 function rtStop(){ if (RT) { try { sb.removeChannel(RT); } catch (_) {} RT = null; } }
-function rtHit(){ if (syncing || Date.now() - pushedAt < 4000) return; clearTimeout(rtT); rtT = setTimeout(rtPull, 1200); }
+function rtHit(m){ if (esEco(m)) return; clearTimeout(rtT); rtT = setTimeout(rtPull, 1200); }
 async function rtPull(){
-  if (syncing || leerPend() || (SM || F || BF || RF || PF || IF)) { clearTimeout(rtT); rtT = setTimeout(rtPull, 3000); return; }
+  if (syncing || pulling || leerPend() || formAbierto()) { clearTimeout(rtT); rtT = setTimeout(rtPull, 3000); return; }
   const y = window.scrollY; try { await pull(); window.scrollTo(0, y); } catch (_) {}
+}
+const formAbierto = () => !!(SM || F || BF || RF || PF || IF);
+/* trae y mezcla lo de la nube, y sube lo pendiente. Con un formulario abierto solo sube, para no mover lo que se está escribiendo */
+async function traer(){
+  if (!sb || !session || syncing || pulling || navigator.onLine === false) { if (leerPend()) scheduleSync(1500); return; }
+  if (formAbierto()) { if (leerPend()) scheduleSync(300); else { clearTimeout(rtT); rtT = setTimeout(rtPull, 3000); } return; }
+  const y = window.scrollY;
+  try { await pull(); window.scrollTo(0, y); } catch (e) { if (S.demo || leerPend()) { setSync(navigator.onLine === false ? 'offline' : 'error', e && e.message); scheduleSync(30000); } }
 }
 function scheduleSync(ms){ clearTimeout(syncT); syncT = setTimeout(pushNow, ms || 900); }
 /* todo lo que se guarda queda marcado como pendiente, haya o no sesión: así nunca se pisa al sincronizar */
@@ -183,7 +202,8 @@ function entrar(s){
   const had = !!session; session = s;
   try { localStorage.setItem('caudal.cuenta', s.user.email || '1'); } catch (_) {}
   const a = document.getElementById('auth'); if (a) a.remove();
-  if (!had) pull().then(() => { rtStart(); iaNotesLoad(); }).catch(e => { setSync(navigator.onLine === false ? 'offline' : 'error', e && e.message); scheduleSync(30000); render(); });
+  if (S.demo) cargaMostrar();
+  if (!had) pull().then(() => { rtStart(); iaNotesLoad(); }).catch(e => { setSync(navigator.onLine === false ? 'offline' : 'error', e && e.message); if (S.demo) cargaMostrar(true); scheduleSync(30000); render(); });
 }
 let syncMsg = '';
 function setSync(st, msg){
@@ -217,15 +237,21 @@ document.addEventListener('click', e => {
 function syncText(){
   return { ok:'Sincronizado' + (syncedAt ? ' · ' + new Date(syncedAt).toLocaleTimeString('es-CO', { hour:'numeric', minute:'2-digit' }) : ''), subiendo:'Guardando en tu nube…', pendiente:'Cambios por guardar…', offline:'Sin internet: todo queda guardado en ' + (isDesk() ? 'este computador' : 'el celular') + ' y se sube solo al volver', error:'No se pudo guardar. Reintentando…', vacio:'Tu nube está vacía: importa tu respaldo', local:'Solo en este dispositivo' }[syncState] || '';
 }
-window.addEventListener('online', () => { if (session) scheduleSync(500); else reintentarSesion(); });
+window.addEventListener('online', () => { if (session) setTimeout(traer, 500); else reintentarSesion(); });
 window.addEventListener('offline', () => { if (session || cuentaGuardada()) setSync('offline'); });
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState !== 'visible' || !sb) return;
   if (!session) { reintentarSesion(); return; }
-  if (syncing) return;
-  if (leerPend()) scheduleSync(300); else if (!(SM || F || BF || RF || PF || IF)) { try { await pull(); } catch (_) {} }
+  await traer();
   rtStart();
 });
+/* volver a la ventana sin haberla ocultado (dos ventanas a la vista): se trae si pasó más de un minuto */
+let traidoEn = Date.now();
+window.addEventListener('focus', () => { if (Date.now() - Math.max(traidoEn, syncedAt) < 60000) return; traidoEn = Date.now(); traer(); });
+/* al salir de la app se sube de una vez lo pendiente, sin esperar el segundo de siempre */
+const subirAlSalir = () => { if (session && lastSnap && leerPend() && !syncing && !pulling && navigator.onLine !== false) { clearTimeout(syncT); pushNow(); } };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') subirAlSalir(); });
+window.addEventListener('pagehide', subirAlSalir);
 
 /* IA en el servidor (Gemini) */
 async function blobToB64(b){ const buf = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000)); return { mime:b.type || 'image/jpeg', data:btoa(s) }; }
@@ -255,8 +281,23 @@ async function leerToken(){
   CTOKEN = data && data.token; if (CTOKEN && ui.view === 'ajustes') render();
 }
 
+/* con la cuenta iniciada y sin datos en este equipo: se espera a que lleguen los de la nube, sin mostrar los de ejemplo ni dejar anotar
+   sobre ellos (eso se perdía al llegar los reales). Si la nube está vacía (caudal.vacia) no hay nada que esperar */
+let cargaT = null;
+function cargaMostrar(fallo){
+  try { if (localStorage.getItem('caudal.vacia')) return; } catch (_) {}
+  let el = document.getElementById('carga'); if (!el) { el = document.createElement('div'); el.id = 'carga'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  const red = navigator.onLine !== false, aviso = fallo || !red; clearTimeout(cargaT);
+  el.innerHTML = '<div class="auth-in"><div class="brand" style="justify-content:center;gap:10px">' + LOGO + 'Caudal</div><h1 style="margin:20px 0 4px;font-weight:600;font-size:26px;text-align:center">' + (aviso ? (red ? 'Está tardando' : 'Sin internet') : 'Trayendo tus datos') + '</h1>' +
+    '<p class="insight" style="text-align:center;margin-bottom:18px">' + (aviso ? 'Tus datos están a salvo en tu nube. ' + (red ? 'Se sigue intentando.' : 'Aparecen aquí apenas vuelva la conexión.') : 'Un momento.') + '</p>' + (aviso ? '<button class="btn block" type="button" id="carga-re">Reintentar</button>' : '') + '</div>';
+  if (!aviso) cargaT = setTimeout(() => { if (document.getElementById('carga')) cargaMostrar(true); }, 8000);
+}
+function cargaQuitar(){ clearTimeout(cargaT); const el = document.getElementById('carga'); if (el) el.remove(); }
+document.addEventListener('click', e => { if (!e.target.closest('#carga-re')) return; cargaMostrar(); if (session) traer(); else reintentarSesion(); });
+
 /* pantalla de acceso */
 function authScreen(msg){
+  cargaQuitar();
   let el = document.getElementById('auth');
   if (!el) { el = document.createElement('div'); el.id = 'auth'; document.body.appendChild(el); }
   el.innerHTML = '<div class="auth-in"><div class="brand" style="justify-content:center;gap:10px">' + LOGO + 'Caudal</div>' +
@@ -319,6 +360,7 @@ if (sb) {
     if (had && cerrandoSesion) { cerrandoSesion = false; setSync('local'); authScreen('Cerraste sesión.'); }
     else if (!cuentaGuardada()) { setSync('local'); authScreen('Tu sesión venció. Entra de nuevo: lo que anotaste está guardado en este celular y se sube al entrar.'); }
   });
+  try { if (cuentaGuardada() && S.demo) cargaMostrar(); } catch (_) {}
   if (cuentaGuardada()) setSync('offline'); /* mientras se renueva la sesión, se trabaja con lo del celular */
   sb.auth.getSession().then(({ data }) => {
     if (data.session) return;

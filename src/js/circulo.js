@@ -1,5 +1,7 @@
 /* El círculo del periodo (Análisis): dos anillos a la misma escala. Afuera lo que entró (blanco); adentro lo que salió
-   (rojo) y lo que queda (gris). Si salió más de lo que entró, al de afuera le falta un pedazo: lo que faltó (rojo apagado).
+   (rojo) y lo que queda (gris). Si salió más de lo que entró, al de afuera le falta un pedazo: lo que faltó (rojo).
+   Los porcentajes son siempre del círculo completo, así cada tramo ocupa justo lo que dice (pedido de Yeferson, 29 dic): si alcanzó,
+   el círculo es lo que entró; si salió más, es lo que salió. Antes Faltó decía 65% de lo que entró y ocupaba 39% del dibujo.
    Interacción (pedido de Yeferson, 27 dic):
    1. Un toque en un anillo lo activa. Sin activarlo no se mueve nada, así no estorba al bajar por la pantalla.
    2. Activado gira entero, con su mismo dibujo (también lo que queda o faltó): solo aparecen cortes finos entre categorías y un
@@ -42,31 +44,37 @@ function mesCirculo(p){
     const h = l.map(t => { const w = t.v / tope * 360, i = a, f = a + w; a = f; const q = Math.min(cap, w * .3); /* un tramo mínimo no desaparece */
       const x = t.k === 'queda' ? ' data-resto' : ' data-tramo'; return l.length > 1 ? aroTrazo(aroArco(r, i + q, f - q), g, t.c, x) : aroCirc(r, g, t.c, x); }).join('');
     return '<g data-arog="' + k + '">' + aroCirc(r, g, PAL.velo(.07)) + '<g class="aro-q">' + h + '</g></g>' + aroCirc(zona, hasta - de, 'transparent', ' pointer-events="stroke" data-aro="' + k + '"'); }; /* todo el anillo es una sola zona de toque, también lo que queda o faltó */
-  const dat = (k, cls, n, v, x) => '<button type="button" class="c-' + cls + '" data-circ="' + k + '"><span>' + n + '</span><b class="num">' + v + '</b><small>' + x + '</small></button>', pc = v => m.inc ? pctDe(v, m.inc) + '%' : '–';
+  const dat = (k, cls, n, v, x) => '<button type="button" class="c-' + cls + '" data-circ="' + k + '"><span>' + n + '</span><b class="num">' + v + '</b><small>' + x + '</small></button>', P = circPct(m);
   return '<section class="card circ"><div class="card-h"><h2>Cómo va el periodo</h2><em class="est ' + e.k + '">' + e.t + '</em></div>' +
-    '<div class="circ-g"><svg viewBox="-4 -4 208 208" role="img" aria-label="' + (m.inc ? 'Salió el ' + m.pct + '% de lo que entró' : 'Sin ingresos en el periodo') + '">' +
+    '<div class="circ-g"><svg viewBox="-4 -4 208 208" role="img" aria-label="' + (!m.inc ? 'Sin ingresos en el periodo' : sobra ? 'Salió el ' + P.exp + ' de lo que entró' : 'Faltó el ' + P.resto + ' de lo que salió') + '">' +
     '<circle cx="100" cy="100" r="50" fill="transparent"/>' +
     anillo('ingreso', [{ v:m.inc, c:PAL.blanco }, { v:sobra ? 0 : -m.queda, c:PAL.rojo, k:'queda' }]) + anillo('gasto', [{ v:m.exp, c:PAL.rojo }, { v:sobra ? m.queda : 0, c:PAL.queda, k:'queda' }]) +
     '</svg><div class="circ-c" aria-live="polite">' + circCentro(m) + '</div></div>' +
     (m.inc || m.exp ? '<p class="circ-t">' + CIRC_T + '</p>' : '') +
-    '<div class="circ-l">' + dat('ingreso', 'blanco', 'Entró', money(m.inc), m.inc ? '100%' : '–') + dat('gasto', 'rojo', 'Salió', money(m.exp), pc(m.exp)) + dat('queda', sobra ? 'gris' : 'rojo', sobra ? 'Queda' : 'Faltó', money(Math.abs(m.queda)), pc(Math.abs(m.queda))) + '</div>' +
+    '<div class="circ-l">' + dat('ingreso', 'blanco', 'Entró', money(m.inc), P.inc) + dat('gasto', 'rojo', 'Salió', money(m.exp), P.exp) + dat('queda', sobra ? 'gris' : 'rojo', sobra ? 'Queda' : 'Faltó', money(Math.abs(m.queda)), P.resto) + '</div>' +
     '<p class="insight"><span>' + e.d + '</span>' + (vs ? ' <span>' + (m.actual ? 'Gasto a hoy: ' + vs.replace('periodo ', '') : 'Gasto: ' + vs) + '.</span>' : '') + '</p></section>';
 }
 const CIRC_T = 'Toca un anillo para girarlo';
-const circCentro = m => '<b class="cp">' + (m.inc ? m.pct + '%' : '–') + '</b>' + (m.inc ? '<small>gastado</small>' : '');
+/* qué parte del círculo es cada cosa. Lo que queda o faltó es lo que completa el 100%, para que siempre sumen */
+function circPct(m){
+  if (!m.inc) return { inc:'–', exp:'–', resto:'–' };
+  const sobra = m.queda >= 0, tope = sobra ? m.inc : m.exp, v = sobra ? m.exp : m.inc, x = v / tope * 100, r = Math.round(x), txt = (n, real) => (n < 1 && real > 0 ? '<1' : n > 99 && real < 100 ? '>99' : n) + '%', a = txt(r, x), b = txt(100 - r, 100 - x);
+  return sobra ? { inc:'100%', exp:a, resto:b } : { inc:a, exp:'100%', resto:b };
+}
+const circCentro = m => { const P = circPct(m); return '<b class="cp">' + (m.queda >= 0 ? P.exp : P.resto) + '</b>' + (m.inc ? '<small>' + (m.queda >= 0 ? 'gastado' : 'faltó') + '</small>' : ''); };
 
 /* ----- la rueda ----- */
 /* paradas, en el orden del dibujo: el total (arriba), las categorías y lo que queda o faltó. v = centro en el dibujo; f = centro
    para el dedo. El dedo reparte la vuelta mitad pareja y mitad según el dibujo, para poder caer también en lo pequeño.
-   Dentro de su tramo las categorías no van del todo proporcionales: ninguna queda invisible. El % exacto va en el centro */
+   Cada categoría ocupa justo su porcentaje de lo que salió o entró; solo una de menos de 1% se ve un poco más grande, para no perderse */
 function aroParadas(k){
   const p = period(ui.offset), m = mesDatos(p), resto = k === 'gasto' ? Math.max(0, m.queda) : Math.max(0, -m.queda), tope = Math.max(m.inc, m.exp);
   let l = catsDe(p, k); const total = l.reduce((s, x) => s + x[1], 0); if (!total && !resto) return null; /* solo con lo que queda o faltó también gira */
   if (l.length > ARO_MAX) l = l.slice(0, ARO_MAX - 1).concat([['*', l.slice(ARO_MAX - 1).reduce((s, x) => s + x[1], 0)]]);
-  const arco = total / tope * 360; let a = 0;
-  const P = [{ total:true, v:0 }].concat(l.map(([id, v]) => { const w = arco * (.3 / l.length + .7 * v / total), i = a; a += w; const c = cat(id);
+  const arco = total / tope * 360, min = Math.min(3.6, arco / l.length * .4), chicas = l.filter(x => x[1] / total * arco < min), resta = arco - chicas.length * min, tg = total - chicas.reduce((s, x) => s + x[1], 0); let a = 0;
+  const P = [{ total:true, v:0 }].concat(l.map(([id, v]) => { const w = v / total * arco < min ? min : resta * v / tg, i = a; a += w; const c = cat(id);
     return { i, w, v:i + w / 2, n:id === '*' ? 'Otras' : c ? c.name : 'Sin categoría', pc:v / total * 100, m:v }; }));
-  if (resto) P.push({ resto:true, i:arco, w:360 - arco, v:arco + (360 - arco) / 2, n:k === 'gasto' ? (m.actual ? 'Queda' : 'Quedó') : 'Faltó', pc:m.inc ? resto / m.inc * 100 : null, m:resto });
+  if (resto) P.push({ resto:true, i:arco, w:360 - arco, v:arco + (360 - arco) / 2, n:k === 'gasto' ? (m.actual ? 'Queda' : 'Quedó') : 'Faltó', pc:m.inc ? resto / tope * 100 : null, m:resto });
   let f = 0; P.forEach((x, i) => { x.f = f; f += 180 / P.length + ((i + 1 < P.length ? P[i + 1].v : 360) - x.v) / 2; });
   return P;
 }
@@ -119,7 +127,7 @@ function giroSoltar(ya){
 const giroPintar = (G, s) => G.q.querySelectorAll('[data-tr]').forEach(x => { x.style.opacity = !s || +x.dataset.tr === s ? 1 : .32; });
 function giroCentro(){
   const G = GIRO, x = G.P[G.sel], c = G.sv.parentNode.querySelector('.circ-c');
-  c.innerHTML = x.total ? (G.k === 'gasto' ? circCentro(mesDatos(period(ui.offset))) : G.P[1].resto ? '<b class="cp">–</b><small>sin ingresos</small>' : '<b class="cp">100%</b><small>entró</small>')
+  c.innerHTML = x.total ? (G.k === 'gasto' ? circCentro(mesDatos(period(ui.offset))) : G.P[1].resto ? '<b class="cp">–</b><small>sin ingresos</small>' : '<b class="cp">' + circPct(mesDatos(period(ui.offset))).inc + '</b><small>entró</small>')
     : '<span>' + esc(x.n) + '</span><b class="cp">' + (x.pc === null ? '–' : (x.pc < .5 ? '<1' : Math.round(x.pc)) + '%') + '</b><small class="num">' + money(x.m) + '</small>';
 }
 /* pone el anillo en un giro del dedo: hacia la derecha sale primero la categoría más grande */
