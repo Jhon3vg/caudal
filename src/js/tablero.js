@@ -9,7 +9,7 @@ function tbTile(color, nombre, valor, sub, attrs){
   const tag = attrs ? 'button' : 'div';
   return '<' + tag + (attrs ? ' type="button" ' + attrs : '') + ' class="folder tile c-' + color + '"><span class="fn">' + nombre + '</span><b class="num">' + valor + '</b><span class="fn num">' + (sub || '&nbsp;') + '</span>' + (attrs ? '<span class="tgo">' + CHEV + '</span>' : '') + '</' + tag + '>';
 }
-const tbTiles = l => '<div class="tiles tb-k">' + l.join('') + '</div>';
+const tbTiles = (l, cls) => '<div class="tiles tb-k' + (cls || '') + '">' + l.join('') + '</div>';
 /* las vacías no ocupan lugar. cls: 'dos-uno' (la primera al doble), 'libre' (el alto de la más alta) o el nombre de un alto fijo */
 const tbFila = (l, cls) => { l = l.filter(Boolean); return l.length ? '<div class="tb-f n' + l.length + (cls ? ' ' + cls : '') + '">' + l.join('') + '</div>' : ''; };
 const tbVs = (v, antes) => { if (!antes) return ''; const d = Math.round((v - antes) / antes * 100); return d ? Math.abs(d) + '% ' + (d > 0 ? 'más' : 'menos') + ' que el anterior' : 'igual que el anterior'; };
@@ -22,7 +22,7 @@ const tbRubro = (e, attrs) => '<button type="button" class="tb-r" ' + attrs + '>
 function tbInicio(p){
   const m = mesDatos(p), anota = '<div class="busca" data-tono="asistente"><button type="button" class="busca-t" data-smart="texto">' + SPARK + '<span>Anota un movimiento…</span></button><button type="button" class="busca-f" data-smart="voz" aria-label="Registrar por voz">' + MIC + '</button></div>';
   return tbCab('Inicio', 'Solo tu plata', anota) + offlineBanner() + installBanner() + (S.demo ? demoBanner() : '') +
-    '<div class="tb-mes"><div class="tiles tb-k">' + [tbTile('rojo', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'), tbTile('blanco', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'),
+    '<div class="tb-mes"><div class="tiles tb-k monta">' + [tbTile('rojo izq bajo', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'), tbTile('blanco bajo', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'),
       tbTile((m.queda < 0 ? 'falta' : 'gris') + ' ancha', m.queda < 0 ? (m.inc ? 'Gastaste de más' : 'Gastado sin ingresos') : m.actual ? 'Te queda' : 'Te quedó', money(Math.abs(m.queda)), m.actual ? 'día ' + (m.ti + 1) + ' de ' + m.N : 'periodo cerrado', 'data-mesver="queda"')].join('') + '</div>' + pendientesCard() + '</div>' +
     tbFila([pasosCard()], 'libre') + tbFila([semanalCard()], 'libre') + tbFila([inboxCard(), pendingCard(), movesCard()], 'libre') + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges()) +
     tbFila([movsDesk(p, S.transactions.filter(t => inP(t, p) && !hiddenTx(t)))], 'movs');
@@ -62,8 +62,8 @@ const tbCifra = (n, v, sub, cls) => '<div><span>' + n + '</span><b class="num' +
 function tbCuentas(){
   const r = cuentasReparto(), aparte = r.apartado + Math.max(0, r.debe);
   return tbCab('Cuentas', '', (aiOn() ? '<button type="button" class="pill" data-foto>Cuadrar con captura</button>' : '') + (ajenaTotales().suya ? '<button type="button" class="pill" data-acomodar="">Acomodar la plata</button>' : '') + '<button type="button" class="pill" aria-pressed="true" data-newacc>+ Nueva cuenta</button>') +
-    tbTiles([tbTile('rojo', 'En tus cuentas', signo(r.total), aparte > 0 ? money(aparte) + ' ' + [r.apartado ? 'apartado' : '', r.debe > 0 ? 'por pagar' : ''].filter(Boolean).join(' y ') : plural(r.tops.length, 'cuenta activa', 'cuentas activas'), 'data-ctasver="total"'),
-      tbTile('gris', 'De otras personas', money(r.otros), r.otros ? 'está en tus cuentas' : 'no guardas plata de nadie', 'data-persver="cuentas"'), tbTile('blanco', 'Disponible tuyo', signo(r.disp), r.disp === r.total ? 'todo es tuyo' : 'lo que puedes usar', 'data-ctasver="disp"')]) +
+    tbTiles([tbTile('rojo izq', 'En tus cuentas', signo(r.total), aparte > 0 ? money(aparte) + ' ' + [r.apartado ? 'apartado' : '', r.debe > 0 ? 'por pagar' : ''].filter(Boolean).join(' y ') : plural(r.tops.length, 'cuenta activa', 'cuentas activas'), 'data-ctasver="total"'),
+      tbTile('gris izq', 'De otras personas', money(r.otros), r.otros ? 'está en tus cuentas' : 'no guardas plata de nadie', 'data-persver="cuentas"'), tbTile('blanco', 'Disponible tuyo', signo(r.disp), r.disp === r.total ? 'todo es tuyo' : 'lo que puedes usar', 'data-ctasver="disp"')], ' monta') +
     (r.tops.length ? '<div class="tb-cc"><div class="tb-pila">' + r.tops.map((a, i) => { const x = tuyoYAjeno(r.b, r.aj, a, true);
         return '<button type="button" class="folder tb-cta" style="--i:' + i % 2 + '" data-ctalado="' + esc(a.id) + '" aria-expanded="' + (a.id === ctaVista(r)) + '"><span class="ctan" title="' + esc(a.name) + '">' + esc(a.name) + '</span><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b></button>'; }).join('') + '</div><section class="' + ctaClase() + '" id="ctapanel">' + (ctaVista(r) ? ctaPanel(ctaVista(r), r) : ctaReparto(r)) + '</section></div>'
       : '<section class="card"><p class="insight">Aún no tienes cuentas. Agrega dónde guardas tu plata: efectivo, Nequi, tu banco…</p></section>') +

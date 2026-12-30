@@ -11,7 +11,15 @@
    El primer toque siempre es solo para girar, en cualquier parte del anillo (28 dic). El centro solo muestra el valor: tocarlo no hace nada.
    La separación más ancha marca el inicio, donde se ve el total. Tocar fuera o bajar por la pantalla lo desactiva. Solo lee. */
 const ARO = { ingreso:{ r:89, g:11, de:77, a:104 }, gasto:{ r:65, g:20, de:50, a:77 } }; /* radio, grosor y zona de toque */
-const ARO_MAX = 6; /* categorías antes de juntar en Otras */
+/* categorías que van aparte en el círculo; las demás se juntan en Otras y se ven completas en la lista del segundo toque (pedido de
+   Yeferson, 30 dic): solo las que llegan al 10%, máximo 4. Los ingresos con 4 o menos se dejan todos, así sean pequeños.
+   Si ninguna llega al 10%, van las 3 mayores. Otras nunca es una sola categoría */
+const ARO_MAX = 4, ARO_MIN = 10;
+function aroJuntar(l, total, k){
+  if (k === 'ingreso' && l.length <= ARO_MAX) return l;
+  const n = Math.min(ARO_MAX, l.filter(x => Math.round(x[1] / total * 100) >= ARO_MIN).length || 3), resto = l.slice(n);
+  return resto.length < 2 ? l : l.slice(0, n).concat([['*', resto.reduce((s, x) => s + x[1], 0)]]);
+}
 let GIRO = null; /* el anillo activo */
 
 /* por categoría principal en un periodo, solo tu plata, de mayor a menor: [[id, valor]] */
@@ -70,7 +78,7 @@ const circCentro = m => { const P = circPct(m); return '<b class="cp">' + (m.que
 function aroParadas(k){
   const p = period(ui.offset), m = mesDatos(p), resto = k === 'gasto' ? Math.max(0, m.queda) : Math.max(0, -m.queda), tope = Math.max(m.inc, m.exp);
   let l = catsDe(p, k); const total = l.reduce((s, x) => s + x[1], 0); if (!total && !resto) return null; /* solo con lo que queda o faltó también gira */
-  if (l.length > ARO_MAX) l = l.slice(0, ARO_MAX - 1).concat([['*', l.slice(ARO_MAX - 1).reduce((s, x) => s + x[1], 0)]]);
+  l = aroJuntar(l, total, k);
   const arco = total / tope * 360, min = Math.min(3.6, arco / l.length * .4), chicas = l.filter(x => x[1] / total * arco < min), resta = arco - chicas.length * min, tg = total - chicas.reduce((s, x) => s + x[1], 0); let a = 0;
   const P = [{ total:true, v:0 }].concat(l.map(([id, v]) => { const w = v / total * arco < min ? min : resta * v / tg, i = a; a += w; const c = cat(id);
     return { i, w, v:i + w / 2, n:id === '*' ? 'Otras' : c ? c.name : 'Sin categoría', pc:v / total * 100, m:v }; }));

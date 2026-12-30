@@ -32,9 +32,9 @@ const vsAntes = (v, antes, actual) => { if (!antes) return ''; const d = Math.ro
   return (Math.abs(d) < 1 ? 'igual que' : Math.abs(d) + '% ' + (d > 0 ? 'más' : 'menos') + ' que') + ' el periodo anterior' + (actual ? ' a hoy' : ''); };
 function mesTiles(p){
   const m = mesDatos(p);
-  return '<section class="mes"><div class="tiles">' +
-    carpeta('rojo', tipoIcono('gasto', 20), money(m.exp), 'Salió', 'data-mesver="gasto"') +
-    carpeta('blanco', tipoIcono('ingreso', 20), money(m.inc), 'Entró', 'data-mesver="ingreso"') +
+  return '<section class="mes"><div class="tiles monta">' +
+    carpeta('rojo izq bajo', tipoIcono('gasto', 20), money(m.exp), 'Salió', 'data-mesver="gasto"') +
+    carpeta('blanco bajo', tipoIcono('ingreso', 20), money(m.inc), 'Entró', 'data-mesver="ingreso"') +
     carpeta((m.queda >= 0 ? 'gris' : 'falta') + ' wide', ICO_BILLETERA, money(Math.abs(m.queda)), m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : m.inc ? 'Gastaste de más' : 'Gastado sin ingresos registrados', 'data-mesver="queda"') +
     '</div></section>';
 }
