@@ -218,12 +218,12 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ----- notas guardadas en Supabase (tabla ia_notas): lo aprendido, el resumen semanal, los cierres
    y lo que marcaste como "no aplica" en Para hoy (se comparte entre dispositivos) ----- */
 let IAN = { semanal:null, guardados:[], hoyOff:{}, loaded:false };
-/* lo que ya viste y quitaste en Pendientes y Para hoy: vive en la nube y se guarda también aquí, para que no reaparezca al abrir ni sin
+/* lo que ya viste y quitaste en Para hoy, y lo que mandaste al final en Pendientes: vive en la nube y se guarda también aquí, para que no reaparezca al abrir ni sin
    internet. sin: todavía no subió, así que se suma a lo que traiga la nube */
 const hoyOffAqui = () => { try { return JSON.parse(lsGet('hoyoff') || '') || {}; } catch (_) { return {}; } };
 IAN.hoyOff = hoyOffAqui().off || {};
 async function hoyOffPoner(off){
-  IAN.hoyOff = off; lsSet('hoyoff', JSON.stringify({ off, sin:1 })); avSchedule(); /* lo quitado ya no se avisa */
+  IAN.hoyOff = off; lsSet('hoyoff', JSON.stringify({ off, sin:1 }));
   if (await iaNoteSet([{ id:'hoy-off', kind:'hoy', date:iso(new Date()), data:{ off }, status:'nueva' }]) && IAN.hoyOff === off) lsSet('hoyoff', JSON.stringify({ off }));
 }
 /* análisis que se guardan para volver a leerlos sin gastar: resumen semanal y cierre */
@@ -308,7 +308,7 @@ function hoyPuntos(){
 }
 function paraHoyCard(){
   ctxDiario();
-  const p = period(0), pl = planFor(p), off = IAN.hoyOff || {}, todos = hoyPuntos(), P = todos.filter(x => !off[x.k]);
+  const p = period(0), pl = planFor(p), off = IAN.hoyOff || {}, todos = hoyPuntos(), P = todos.filter(x => !off[x.k] || /^(bill|card):/.test(x.k));
   let titular = '';
   if (pl) { const c = planCifras(pl, p, planReal(pl, p)); titular = c.left < 0 ? 'Te pasaste <b>' + money(-c.left) + '</b> del plan.' : 'Te quedan <b>' + money(c.left) + '</b> del plan para ' + plural(c.dias, 'día', 'días') + '.'; }
   const ico = { alerta:['!', 'var(--neg)'], aviso:['!', 'var(--warn)'], pendiente:['○', 'var(--muted)'] }, ver = { plan:'Ver plan', inicio:'Ver en Inicio' };
@@ -317,20 +317,21 @@ function paraHoyCard(){
   h += P.map(x => { const [i, col] = ico[x.t];
     return '<div class="ase-p"><span class="ase-i" style="color:' + col + '">' + i + '</span><div class="ase-t"><span>' + x.txt + '</span><div class="ase-a">' +
       (x.btn ? '<button class="pill solid" ' + x.btn[0] + '="' + esc(x.btn[1]) + '">' + x.btn[2] + '</button>' : '') + (x.go ? '<button class="pill" data-go="' + x.go + '">' + ver[x.go] + '</button>' : '') +
-      '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">' + quitarTxt(x.k) + '</button></div></div></div>'; }).join('');
+      (/^(bill|card):/.test(x.k) ? '' : '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">' + quitarTxt(x.k) + '</button>') + '</div></div></div>'; }).join('');
   return h + '</section>';
 }
-/* lo que solo informa se marca Visto; lo que sigue esperando algo de ti (un pago, un ingreso, la tarjeta) se quita de la vista */
+/* en Para hoy, lo que solo informa se marca Visto y lo demás se quita de esa lista; los pagos no se pueden quitar. En Pendientes sigue todo (pedido de Yeferson, 30 dic) */
 const avisoInforma = k => /^plan:/.test(k), quitarTxt = k => avisoInforma(k) ? 'Visto' : 'Quitar';
 /* se guardan con su fecha y se olvidan a los 60 días, no apenas dejan de aplicar: una proyección que sube y baja volvería a avisar lo mismo */
-function quitarAvisos(ks, callado){
+function quitarAvisos(ks){
   const hoy = iso(new Date()), off = {}; if (!ks.length) return;
-  for (const [k, v] of Object.entries(IAN.hoyOff || {})) { const f = typeof v === 'string' ? v : hoy; if (daysAgo(f) < 60) off[k] = f; }
+  for (const [k, v] of Object.entries(IAN.hoyOff || {})) { if (k.startsWith('fin:')) { off[k] = v; continue; } const f = typeof v === 'string' ? v : hoy; if (daysAgo(f) < 60) off[k] = f; }
   for (const k of ks) off[k] = hoy;
-  hoyOffPoner(off); if (ui.view === 'inicio') pendRepinta(); else render(); if (callado) return;
-  toast(ks.every(avisoInforma) ? 'Visto. Vuelve si hay algo nuevo' : ks.every(x => /^(bill|card):/.test(x)) ? 'Quitado. Sigue por pagar' : 'Quitado de aquí. Nada se borró', 2600);
+  hoyOffPoner(off); render(); toast(ks.every(avisoInforma) ? 'Visto. Vuelve si hay algo nuevo' : 'Quitado de aquí. Nada se borró', 2600);
 }
-function recuperarAvisos(ks){ const off = { ...IAN.hoyOff }; for (const k of ks) delete off[k]; hoyOffPoner(off); if (ui.view === 'inicio') pendRepinta(); else render(); toast('De vuelta en Pendientes'); }
+/* Pendientes, en Inicio: mandar algo al final de la fila. Vale por hoy (mañana vuelve a su lugar) y va con lo demás, así llega a los otros equipos */
+const alFinal = k => { const v = (IAN.hoyOff || {})['fin:' + k]; return v && iso(new Date(v)) === iso(new Date()) ? v : ''; };
+function mandarAlFinal(k){ const off = {}; for (const [x, v] of Object.entries(IAN.hoyOff || {})) if (!x.startsWith('fin:') || alFinal(x.slice(4))) off[x] = v; off['fin:' + k] = new Date().toISOString(); hoyOffPoner(off); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-hoyoff]'); if (!b) return; e.stopPropagation(); quitarAvisos([b.dataset.hoyoff]); }, true);
 
 /* ----- resumen semanal (lo arma el servidor el domingo y llega por notificación) ----- */

@@ -876,10 +876,9 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .ordbtns{flex:none;display:flex;gap:6px}
 .ordbtn{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:var(--r-ctl);background:var(--surface-2);border:1px solid var(--line);color:var(--brand)}
 .ordbtn[disabled]{opacity:.3}
-/* Pendientes: cada cosa en su carpeta, montadas como las cuentas (pendientes.js); lo que urge va entero en rojo y lo demás con el ícono en rojo */
-.pend.suelta{display:flex;flex-direction:column;gap:14px;margin-inline:-18px;padding-inline:18px;overflow-x:clip} /* al deslizar sale por el borde de la pantalla */
+/* Pendientes: cada cosa en su carpeta, montadas como las cuentas, y todas dentro de una tarjeta con su título (pendientes.js); lo que urge va entero en rojo */
+.pend{overflow:clip} /* al deslizar, la carpeta no se sale de la tarjeta */
 .pend>.pill{align-self:flex-start}
-.pend .aside .lnk2{padding:0}
 .pfols{position:relative;display:flex;flex-direction:column}
 .pfol{display:flex;align-items:center;padding:26px 16px 31px}
 .pfol+.pfol{margin-top:-18px}
@@ -887,9 +886,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .pfol[data-quita]{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .pfol-b{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}
 .pfol-b::before{content:"";position:absolute;inset:0} /* toda la carpeta se toca */
-.folder.pfol .pfol-b .fico{width:38px;height:38px;background:var(--rojo);color:var(--on-c)}
-.folder.pfol .pfol-b .fico.entra{background:var(--blanco)}
-.folder.pfol.urge .pfol-b .fico{background:var(--on-c);color:#fff}
+.pfol .fico{width:38px;height:38px}
 /* dos rojas seguidas se separan un poco: montadas parecerían una sola */
 .pfol.urge:has(+.pfol.urge){padding-bottom:14px}
 .pfol.urge+.pfol.urge{margin-top:6px}
@@ -897,6 +894,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 @media (max-width:374px){.pl-r{gap:8px}.pl-r b{font-size:13px;letter-spacing:-.02em}}
 .vozon{padding:0;margin:0;color:var(--ink)}
 .pcount{display:inline-grid;place-items:center;min-width:24px;height:24px;margin-left:9px;padding-inline:7px;border-radius:999px;background:var(--rojo);color:var(--on-c);font-size:13px;font-style:normal;font-weight:700;vertical-align:2px}
+@media (max-width:374px),(min-width:860px) and (max-width:960px){.pend .pfol-b{gap:8px}.pend .pfol .fico{width:32px;height:32px}.pend .pfol-n b,.pend .pfol-b>.num{font-size:14px}}
 .pfol-n{flex:1;min-width:0;line-height:1.3}
 .pfol-n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px;font-weight:600}
 .pfol-n small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;line-height:1.35;color:var(--muted)}
@@ -1119,7 +1117,8 @@ html.pinon,html.pinon body{overflow:hidden}
   .pfol{padding:23px 14px 28px}
   .pfol:last-child,.pfol.ult{padding-bottom:11px}
   .pfol[data-quita]{cursor:pointer}
-  .pfol-x{position:relative;display:grid;place-items:center;flex:none;width:28px;height:28px;margin-left:8px;border-radius:50%;font-size:11px;color:var(--muted)}
+  .pfol-x{position:relative;display:grid;place-items:center;flex:none;width:28px;height:28px;margin-left:8px;border-radius:50%;color:var(--muted)}
+  .pfol-x svg{width:16px;height:16px}
   .pfol-x:hover{background:var(--surface-3);color:var(--ink)}
   button.tile{transition:transform .15s}
   button.tile:hover{transform:translateY(-2px)}
@@ -1438,7 +1437,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261230222700';
+const BUILD = '20261230235727';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* Movimiento al soltar con el dedo, traído del Caudal original: lo que se suelta sigue con la velocidad que traía y frena solo, sin
    rebotar. Solo se mueve transform, que no pide recalcular la página, y con "reducir movimiento" no hay animación. */
@@ -1833,8 +1832,9 @@ const DEFS = '<defs><linearGradient id="gSale" x1="0" y1="0" x2="0" y2="1"><stop
 /* De quién es la plata al sacarla, y cómo acomodarla entre cuentas.
    Dos reglas en todo lo que se registra con un botón (conReglas):
      1. No se puede sacar de una cuenta más de lo que tiene.
-     2. Primero se gasta lo tuyo. Si el movimiento tocaría plata de otra persona, Caudal pregunta: cambiar de dueño
+     2. Primero se gasta lo tuyo. Si con el movimiento se gastaría plata de otra persona, toda o una parte, Caudal pregunta: cambiar de dueño
         (usas tu plata de otra cuenta) o usar la suya a sabiendas (queda en Personas, en Le debes).
+        Pasar plata entre tus cuentas nunca pregunta (pedido de Yeferson, 30 dic): la suya se mueve con ella y sigue siendo suya en la otra cuenta.
    Para saber si se tocó plata de otros se recalcula toda la historia en orden (ajenaPersonas) y se compara cuánto tenía
    cada persona en cada cuenta antes y después: así también cuenta lo que se edita o se anota con fecha pasada.
    Acomodar no mueve plata en el banco: es un movimiento oculto src 'dueno' de una cuenta a ella misma (el saldo no cambia),
@@ -1874,9 +1874,11 @@ function problema(f, libres, permitidas){
   const b = balances(), propias = S.accounts.filter(esPropia);
   for (const a of propias) { const antes = f.bal[a.id] || 0, ahora = b[a.id] || 0; if (ahora < 0 && ahora < antes) return { tipo:'fondos', acc:a.id, hay:Math.max(0, antes), saca:antes - ahora }; }
   const aj = plataAjena(); let peor = null;
+  /* solo cuenta lo que esa persona dejó de tener en total: lo que salió de una cuenta y llegó a otra tuya no se gastó */
+  const suma = (x, k) => Object.values(x).reduce((s, c) => s + (c[k] || 0), 0), gasto = k => suma(f.aj, k) - suma(aj, k);
   for (const a of propias) {
     if (permitidas.includes(a.id)) continue;
-    const de = Object.entries(f.aj[a.id] || {}).filter(([k]) => !libres.includes(k)).map(([k, v]) => [k, v - ((aj[a.id] || {})[k] || 0)]).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1]);
+    const de = Object.entries(f.aj[a.id] || {}).filter(([k]) => !libres.includes(k)).map(([k, v]) => [k, Math.min(v - ((aj[a.id] || {})[k] || 0), gasto(k))]).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1]);
     const falta = de.reduce((s, [, v]) => s + v, 0);
     if (falta > 0 && (!peor || falta > peor.falta)) peor = { tipo:'ajena', acc:a.id, falta, de };
   }
@@ -1910,12 +1912,12 @@ function conReglas(aplica, listo, o){
     const p = problema(antes, libres, permitidas);
     if (p && p.tipo === 'fondos') { volver(inicio); return sinFondosTxt(p); }
     if (p) {
-      const hechos = cambiados(antes), moviendo = hechos.some(t => t.type === 'transferencia' && t.src !== 'dueno' && t.accountId === p.acc && esPropia(accById(t.toAccountId)));
-      const comp = compensar(antes, p, hechos, moviendo);
+      const hechos = cambiados(antes);
+      const comp = compensar(p, hechos);
       const elegir = cupos => { const causa = hechos.find(t => t.accountId === p.acc) || hechos[0], l = comp(cupos).map(x => ({ ...x, lig:x.lig || llave(causa, hechos) }));
-        extra.push(...l); libres.push(...l.filter(x => x.gastada).map(x => normP(x.persona))); seguir(p, cupos.reduce((s, c) => s + c[1], 0), cupos, moviendo); };
+        extra.push(...l); libres.push(...l.filter(x => x.gastada).map(x => normP(x.persona))); seguir(p, cupos.reduce((s, c) => s + c[1], 0), cupos); };
       volver(antes);
-      duenoPreguntar(p, moviendo, {
+      duenoPreguntar(p, {
         cambiar:cupos => elegir(cupos), usar:() => elegir([]),
         cancelar:() => volver(inicio)
       });
@@ -1926,31 +1928,27 @@ function conReglas(aplica, listo, o){
   /* con lo elegido se guarda todo junto (el pago y de quién queda cada plata) y se dice cómo quedó: nada queda por confirmar */
   const hecho = []; let tono = 'movs'; /* gris si su plata solo cambió de cuenta; rojo si la gastaste y se la debes */
   let permitidas = [];
-  const seguir = (p, mio, cupos, moviendo) => {
+  const seguir = (p, mio, cupos) => {
     const quien = p.de.map(([k]) => nombreP(k)).join(' y '), debe = p.falta - mio;
     if (mio) hecho.push('Registrado. ' + money(mio) + ' de ' + quien + ' ' + (cupos.length > 1 ? 'quedaron en tus otras cuentas.' : 'quedaron en ' + accShort(cupos[0][0]) + '.'));
-    if (debe > 0 && !moviendo) tono = 'sale';
-    if (debe > 0) hecho.push(moviendo ? money(debe) + ' de ' + quien + ' pasaron a la otra cuenta.' : (mio ? 'Los otros ' + money(debe) + ' quedaron en lo que le debes.' : 'Registrado. ' + money(debe) + ' quedaron en lo que le debes a ' + quien + '.'));
+    if (debe > 0) tono = 'sale';
+    if (debe > 0) hecho.push(mio ? 'Los otros ' + money(debe) + ' quedaron en lo que le debes.' : 'Registrado. ' + money(debe) + ' quedaron en lo que le debes a ' + quien + '.');
     permitidas = permitidas.concat(p.acc); const e = intento(permitidas); if (e) toast(e, 6000, 'avisos');
   };
   return intento([]);
 }
 /* lo que hace falta para que la plata usada de la otra persona quede repuesta con tu plata de otras cuentas (se calcula con el
-   movimiento ya aplicado): lo que gastaste de la suya se repone y lo que se fue con una transferencia pasa allá.
+   movimiento ya aplicado): lo que gastaste de la suya se repone.
    cupos = [[cuenta, valor]]: cuánto pone cada una; lo que no alcancen a cubrir queda como deuda en pausa (gastadaTx) */
-function compensar(f, p, hechos, moviendo){
-  const aj = plataAjena(), hoy = iso(new Date()), fecha = hechos.reduce((d, t) => t.date > d ? t.date : d, hoy);
+function compensar(p, hechos){
+  const hoy = iso(new Date()), fecha = hechos.reduce((d, t) => t.date > d ? t.date : d, hoy);
   /* con cuál de los movimientos recién hechos se gastó cada parte: si van varios juntos (dividido, por voz), cada uno queda con lo suyo */
-  const de = new Map(p.de.map(([k]) => [k, ((ajenaPersonas().get(k) || {}).usos || []).filter(u => u.acc === p.acc).map(u => [hechos.find(t => t.id === u.id), u.v]).filter(u => u[0]).map(([t, v]) => [llave(t, hechos), v])]));
+  const de = new Map(p.de.map(([k]) => [k, ((ajenaPersonas().get(k) || {}).usos || []).filter(u => hechos.some(t => t.id === u.id)).filter((u, i, l) => u.acc === p.acc || !l.some(x => x.acc === p.acc)).map(u => [llave(hechos.find(t => t.id === u.id), hechos), u.v])]));
   return cupos => { const l = [], c = cupos.map(x => x.slice());
     const tomar = (v, fn) => { for (const x of c) { const q = Math.min(v, x[1]); if (q > 0) { fn(x[0], q); x[1] -= q; v -= q; } } return v; };
     for (const [k, dec] of p.de) { const nombre = nombreP(k), us = (de.get(k) || []).map(x => x.slice()); let falta = dec;
       const porGasto = (v, fn) => { for (const u of us) { const q = Math.min(v, u[1]); if (q > 0) { fn(q, { lig:u[0] }); u[1] -= q; v -= q; } } if (v > 0) fn(v, {}); };
-      /* en una transferencia propia, lo que llegó a la otra cuenta sigue siendo suyo. En cualquier otro movimiento, todo lo que faltó se gastó:
-         no se resta nada más, para que Le debes suba siempre lo que decía la pregunta */
-      if (moviendo) for (const id of Object.keys(aj)) { if (falta <= 0) break; if (id === p.acc) continue;
-        const v = Math.min(falta, ((aj[id] || {})[k] || 0) - ((f.aj[id] || {})[k] || 0)); if (v <= 0) continue; falta -= v;
-        tomar(v, (otra, q) => { if (id !== otra) l.push(acomodo(id, otra, nombre, q, fecha)); }); }
+      /* todo lo que faltó se gastó: Le debes sube siempre lo que decía la pregunta */
       const debe = tomar(falta, (id, q) => porGasto(q, (z, lig) => l.push({ ...acomodo(id, id, nombre, z, fecha), src:'repone', ...lig })));
       if (debe > 0) porGasto(debe, (z, lig) => l.push({ gastada:true, persona:nombre, v:z, ...lig })); /* se guarda como deuda en pausa */
     }
@@ -1969,7 +1967,7 @@ window.addEventListener('popstate', e => {
   e.stopImmediatePropagation(); const q = DQ; duenoCerrar(); q.cancelar();
   try { history.pushState({ cau:'dueno' }, ''); } catch (_) {} /* repone la entrada que gastó el atrás */
 });
-function duenoPreguntar(p, moviendo, acciones){
+function duenoPreguntar(p, acciones){
   duenoCerrar(); DQ = acciones;
   const b = balances(), aj = plataAjena(), quien = p.de.map(([k]) => nombreP(k)).join(' y ');
   const mias = S.accounts.filter(a => !a.hidden && esPropia(a) && a.id !== p.acc).map(a => [a.id, miaEn(a.id, b, aj)]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]);
@@ -1983,8 +1981,8 @@ function duenoPreguntar(p, moviendo, acciones){
   d.innerHTML = '<div class="dueno-card" role="alertdialog" aria-labelledby="dq-t"><b id="dq-t">Te faltan ' + money(p.falta) + ' en ' + esc(accShort(p.acc)) + '</b>' +
     '<p class="insight">El resto ahí es de ' + esc(quien) + '.</p>' +
     ops.map((l, i) => boton('movs', 'data-dqc="' + i + '"', 'Usar mi plata de ' + l.map(([id]) => esc(accShort(id))).join(' y '),
-      resto ? 'Pones ' + money(pone) + (moviendo ? ' y se mueven ' + money(resto) + ' de ' + esc(quien) : ' y le quedas debiendo ' + money(resto)) : 'La de ' + esc(quien) + ' queda completa')).join('') +
-    (moviendo ? boton('movs', 'data-dqu', 'Mover la de ' + esc(quien), 'Sigue siendo suya en la otra cuenta') : boton('sale', 'data-dqu', 'Usar la de ' + esc(quien), 'Le quedas debiendo ' + money(p.falta))) +
+      resto ? 'Pones ' + money(pone) + ' y le quedas debiendo ' + money(resto) : 'La de ' + esc(quien) + ' queda completa')).join('') +
+    boton('sale', 'data-dqu', 'Usar la de ' + esc(quien), 'Le quedas debiendo ' + money(p.falta)) +
     '<button type="button" class="btn ghost block" data-dqx>Cancelar</button></div>';
   document.body.appendChild(d);
 }
@@ -4937,12 +4935,12 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ----- notas guardadas en Supabase (tabla ia_notas): lo aprendido, el resumen semanal, los cierres
    y lo que marcaste como "no aplica" en Para hoy (se comparte entre dispositivos) ----- */
 let IAN = { semanal:null, guardados:[], hoyOff:{}, loaded:false };
-/* lo que ya viste y quitaste en Pendientes y Para hoy: vive en la nube y se guarda también aquí, para que no reaparezca al abrir ni sin
+/* lo que ya viste y quitaste en Para hoy, y lo que mandaste al final en Pendientes: vive en la nube y se guarda también aquí, para que no reaparezca al abrir ni sin
    internet. sin: todavía no subió, así que se suma a lo que traiga la nube */
 const hoyOffAqui = () => { try { return JSON.parse(lsGet('hoyoff') || '') || {}; } catch (_) { return {}; } };
 IAN.hoyOff = hoyOffAqui().off || {};
 async function hoyOffPoner(off){
-  IAN.hoyOff = off; lsSet('hoyoff', JSON.stringify({ off, sin:1 })); avSchedule(); /* lo quitado ya no se avisa */
+  IAN.hoyOff = off; lsSet('hoyoff', JSON.stringify({ off, sin:1 }));
   if (await iaNoteSet([{ id:'hoy-off', kind:'hoy', date:iso(new Date()), data:{ off }, status:'nueva' }]) && IAN.hoyOff === off) lsSet('hoyoff', JSON.stringify({ off }));
 }
 /* análisis que se guardan para volver a leerlos sin gastar: resumen semanal y cierre */
@@ -5027,7 +5025,7 @@ function hoyPuntos(){
 }
 function paraHoyCard(){
   ctxDiario();
-  const p = period(0), pl = planFor(p), off = IAN.hoyOff || {}, todos = hoyPuntos(), P = todos.filter(x => !off[x.k]);
+  const p = period(0), pl = planFor(p), off = IAN.hoyOff || {}, todos = hoyPuntos(), P = todos.filter(x => !off[x.k] || /^(bill|card):/.test(x.k));
   let titular = '';
   if (pl) { const c = planCifras(pl, p, planReal(pl, p)); titular = c.left < 0 ? 'Te pasaste <b>' + money(-c.left) + '</b> del plan.' : 'Te quedan <b>' + money(c.left) + '</b> del plan para ' + plural(c.dias, 'día', 'días') + '.'; }
   const ico = { alerta:['!', 'var(--neg)'], aviso:['!', 'var(--warn)'], pendiente:['○', 'var(--muted)'] }, ver = { plan:'Ver plan', inicio:'Ver en Inicio' };
@@ -5036,20 +5034,21 @@ function paraHoyCard(){
   h += P.map(x => { const [i, col] = ico[x.t];
     return '<div class="ase-p"><span class="ase-i" style="color:' + col + '">' + i + '</span><div class="ase-t"><span>' + x.txt + '</span><div class="ase-a">' +
       (x.btn ? '<button class="pill solid" ' + x.btn[0] + '="' + esc(x.btn[1]) + '">' + x.btn[2] + '</button>' : '') + (x.go ? '<button class="pill" data-go="' + x.go + '">' + ver[x.go] + '</button>' : '') +
-      '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">' + quitarTxt(x.k) + '</button></div></div></div>'; }).join('');
+      (/^(bill|card):/.test(x.k) ? '' : '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">' + quitarTxt(x.k) + '</button>') + '</div></div></div>'; }).join('');
   return h + '</section>';
 }
-/* lo que solo informa se marca Visto; lo que sigue esperando algo de ti (un pago, un ingreso, la tarjeta) se quita de la vista */
+/* en Para hoy, lo que solo informa se marca Visto y lo demás se quita de esa lista; los pagos no se pueden quitar. En Pendientes sigue todo (pedido de Yeferson, 30 dic) */
 const avisoInforma = k => /^plan:/.test(k), quitarTxt = k => avisoInforma(k) ? 'Visto' : 'Quitar';
 /* se guardan con su fecha y se olvidan a los 60 días, no apenas dejan de aplicar: una proyección que sube y baja volvería a avisar lo mismo */
-function quitarAvisos(ks, callado){
+function quitarAvisos(ks){
   const hoy = iso(new Date()), off = {}; if (!ks.length) return;
-  for (const [k, v] of Object.entries(IAN.hoyOff || {})) { const f = typeof v === 'string' ? v : hoy; if (daysAgo(f) < 60) off[k] = f; }
+  for (const [k, v] of Object.entries(IAN.hoyOff || {})) { if (k.startsWith('fin:')) { off[k] = v; continue; } const f = typeof v === 'string' ? v : hoy; if (daysAgo(f) < 60) off[k] = f; }
   for (const k of ks) off[k] = hoy;
-  hoyOffPoner(off); if (ui.view === 'inicio') pendRepinta(); else render(); if (callado) return;
-  toast(ks.every(avisoInforma) ? 'Visto. Vuelve si hay algo nuevo' : ks.every(x => /^(bill|card):/.test(x)) ? 'Quitado. Sigue por pagar' : 'Quitado de aquí. Nada se borró', 2600);
+  hoyOffPoner(off); render(); toast(ks.every(avisoInforma) ? 'Visto. Vuelve si hay algo nuevo' : 'Quitado de aquí. Nada se borró', 2600);
 }
-function recuperarAvisos(ks){ const off = { ...IAN.hoyOff }; for (const k of ks) delete off[k]; hoyOffPoner(off); if (ui.view === 'inicio') pendRepinta(); else render(); toast('De vuelta en Pendientes'); }
+/* Pendientes, en Inicio: mandar algo al final de la fila. Vale por hoy (mañana vuelve a su lugar) y va con lo demás, así llega a los otros equipos */
+const alFinal = k => { const v = (IAN.hoyOff || {})['fin:' + k]; return v && iso(new Date(v)) === iso(new Date()) ? v : ''; };
+function mandarAlFinal(k){ const off = {}; for (const [x, v] of Object.entries(IAN.hoyOff || {})) if (!x.startsWith('fin:') || alFinal(x.slice(4))) off[x] = v; off['fin:' + k] = new Date().toISOString(); hoyOffPoner(off); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-hoyoff]'); if (!b) return; e.stopPropagation(); quitarAvisos([b.dataset.hoyoff]); }, true);
 
 /* ----- resumen semanal (lo arma el servidor el domingo y llega por notificación) ----- */
@@ -7244,20 +7243,19 @@ document.addEventListener('submit', e => { if (e.target.id !== 'ingf') return; e
 document.addEventListener('input', e => { if (e.target.id === 'ing-est' || e.target.id === 'ing-amt') pesosCampo(e.target); else if (e.target.id === 'ing-tasa') ingResumen(); });
 document.addEventListener('change', e => { if (IG && /^ing-(fecha|hasta|frec|day2|acc)$/.test(e.target.id)) ingResumen(); });
 
-/* Pendientes, en Inicio: todo lo que espera algo de la persona, cada cosa en su carpeta. Es la bandeja Por atender del Caudal original
-   (pedido de Yeferson, 30 dic), puesta en su lugar de siempre en Inicio y con las carpetas de esta app.
-   Reúne pagos e ingresos fijos, lo que llega del banco, traslados, valores por confirmar, la tarjeta, rubros del plan que se pasan y
-   avisos. Deslizar a la izquierda quita (solo de la vista: no paga, registra ni borra nada, y vuelve si pasa algo nuevo); a la derecha, o
-   tocarla, entra a donde se resuelve. Con el mouse funciona igual, y cada una tiene su ✕. La notificación Pagos pendientes sale de aquí (pendAviso, avisos.js). Un aviso nuevo se agrega con mete en
-   pendDatos, nunca como tarjeta suelta en Inicio. Lo quitado se comparte con Para hoy y los demás equipos (IAN.hoyOff, asistente.js). */
+/* Pendientes, en Inicio: todo lo que espera algo de la persona, cada cosa en su carpeta y todas dentro de una sola tarjeta con su título.
+   Reúne pagos e ingresos fijos, lo que llega del banco, traslados, valores por confirmar, la tarjeta, presupuestos que se pasan y avisos.
+   Nada se quita de aquí hasta que se resuelve (pedido de Yeferson, 30 dic): deslizar a la izquierda, o la flecha en el computador, lo manda al
+   final de la fila por hoy; a la derecha, o tocarlo, entra a donde se resuelve o se pospone. La notificación Pagos pendientes sale de aquí
+   (pendAviso, avisos.js). Un aviso nuevo se agrega con mete en pendDatos, nunca como tarjeta suelta en Inicio. */
 const PEND_ICO = {
   aviso:SI('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>'), inbox:SI('<path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h4l1.5 3h5L16 13h4"/>'),
   plan:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'), card:SI('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h2"/>'),
   moves:SI('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'), pend:SI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>') };
-/* k tipo, t nombre, sub una línea, val cifra, q llaves de lo que quita (cambian con lo que dice), ir a dónde lleva (el mismo atributo que
-   usa ese botón en el resto de la app), verbo con qué palabra, alerta si urge. V: los que ya quitó y siguen vigentes */
+/* k tipo, t nombre, sub una línea, val cifra, q su llave (cambia con lo que dice), ir a dónde lleva (el mismo atributo que
+   usa ese botón en el resto de la app), verbo con qué palabra, alerta si urge. */
 function pendDatos(){
-  const G = [], V = [], limpio = h => h.replace(/<[^>]*>/g, '').trim(), mete = o => { (o.q.every(x => (IAN.hoyOff || {})[x]) ? V : G).push(o); };
+  const G = [], limpio = h => h.replace(/<[^>]*>/g, '').trim(), mete = o => G.push(o);
   try {
     for (const { b, c } of billList()) if (pagoAvisa(c)) mete({ k:'bill', ico:billEmoji(b), t:esc(b.name), sub:c.label, val:c.amount ? pagoValor(c) : '', alerta:c.state === 'vencida' || (!b.auto && c.dDue === 0), verbo:'Ver pago', ir:'data-bill="' + esc(b.id) + '"', q:['bill:' + b.id + ':' + c.key + (c.state === 'vencida' ? ':vencida' : '')] });
     for (const { g, c } of ingLista()) if (ingAvisa(g, c)) mete({ k:'ing', ico:ingIco(g), t:esc(g.name), sub:c.label, val:c.amount ? ingValor(c) : '', verbo:'Ver ingreso', ir:'data-ing="' + esc(g.id) + '"', q:['ing:' + g.id + ':' + c.key + (c.dFin < 0 ? ':tarde' : '')] });
@@ -7270,35 +7268,30 @@ function pendDatos(){
       /* los que ofrecen "Aún no" u "Hoy no" vuelven mañana; los demás, si cambia lo que dicen o en otro periodo */
       mete({ k:'aviso', t:t.replace(/[.:]$/, ''), sub:limpio(sub), verbo:'Abrir', ir:ir ? 'data-' + ir[1] : 'data-pendver="intereses"', q:['av:' + avHash(t.replace(/\d/g, '')) + ':' + (/luego|fotoskip/.test(b) ? iso(new Date()) : period(0).s)] }); }
     const turno = g => (g.k === 'bill' || g.k === 'card' ? 0 : g.k === 'ing' ? 2 : 4) + (g.alerta ? 0 : 1);
-    G.sort((a, b) => turno(a) - turno(b)); /* primero los pagos, luego los ingresos fijos y después lo demás (pedido de Yeferson, 30 dic); en cada grupo, lo que urge arriba */
+    G.sort((a, b) => alFinal(a.q[0]).localeCompare(alFinal(b.q[0])) || turno(a) - turno(b)); /* primero los pagos, luego los ingresos fijos y después lo demás; en cada grupo, lo que urge arriba. Lo que mandó al final, de último */
   } catch (e) { console.warn('pendientes', e); } /* si algo falla aquí, Inicio abre igual con lo que alcanzó a reunir */
-  return { G, V };
+  return G;
 }
 /* los pagos que van a estar pendientes un día (hoy o de los próximos), para la notificación: desde el día de "Avisarme" hasta que se paguen.
-   Lo que se registra solo no cuenta, y lo que la persona ya quitó de la vista tampoco, hasta que se venza */
-const pendAviso = dia => billList().filter(({ b, c }) => { const v = iso(c.due) < dia; return !b.auto && !c.cy.paid && iso(c.pay) <= dia && !(IAN.hoyOff || {})['bill:' + b.id + ':' + c.key + (v ? ':vencida' : '')]; })
+   Lo que se registra solo no cuenta */
+const pendAviso = dia => billList().filter(({ b, c }) => !b.auto && !c.cy.paid && iso(c.pay) <= dia)
   .map(({ b, c }) => ({ n:b.name, v:c.amount ? (c.real ? money(c.amount) : '≈ ' + aprox(c.amount)) : '', d:Math.round((parseISO(iso(c.due)) - parseISO(dia)) / 864e5) }));
-let PBAN = { G:[], V:[] }, PEND_MAS = false, PEND_TONO = new Map();
-/* cada carpeta conserva su gris; al quitar una, solo cambia la que quedaría pegada a otra igual */
+let PBAN = [], PEND_MAS = false, PEND_TONO = new Map();
+/* cada carpeta conserva su gris; al mover una, solo cambia la que quedaría pegada a otra igual */
 const pendTonos = l => l.forEach((g, i) => { const a = l[i - 1] && PEND_TONO.get(l[i - 1].q[0]), t = PEND_TONO.get(g.q[0]); if (t === undefined || t === a) PEND_TONO.set(g.q[0], a === 0 ? 1 : 0); });
-/* lo vencido y lo de hoy, la carpeta entera en rojo; lo demás, oscura con el ícono en rojo (blanco si es plata que entra): que se vea que falta algo (pedido de Yeferson, 30 dic) */
-const pendCarpeta = (g, visto) => '<div class="folder pfol ' + (g.alerta ? 'c-rojo front urge' : PEND_TONO.get(g.q[0]) ? 'c-gray2' : 'c-gray') + '" data-quita="' + esc(g.q[0]) + '"><button type="button" class="pfol-b" ' + (visto ? 'data-pendrec' : g.ir) + ' aria-keyshortcuts="Delete"><span class="fico' + (g.k === 'ing' ? ' entra' : '') + '" aria-hidden="true">' + (g.ico ? esc(g.ico) : PEND_ICO[g.k]) + '</span>' +
-  '<span class="pfol-n"><b>' + g.t + '</b><small>' + g.sub + '</small></span>' + (g.val ? '<b class="num">' + g.val + '</b>' : '') + '</button>' + (visto ? '' : '<button type="button" class="pfol-x" data-pendx aria-label="' + quitarTxt(g.q[0]) + '">✕</button>') + '</div>';
+/* lo vencido y lo de hoy, la carpeta entera en rojo; lo demás, oscura. El círculo del ícono siempre en negro, como en las demás carpetas (pedido de Yeferson, 30 dic) */
+const PEND_FIN = SI('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>');
+const pendCarpeta = (g, sola) => '<div class="folder pfol ' + (g.alerta ? 'c-rojo front urge' : PEND_TONO.get(g.q[0]) ? 'c-gray2' : 'c-gray') + '" data-quita="' + esc(g.q[0]) + '"><button type="button" class="pfol-b" ' + g.ir + '><span class="fico" aria-hidden="true">' + (g.ico ? esc(g.ico) : PEND_ICO[g.k]) + '</span>' +
+  '<span class="pfol-n"><b>' + g.t + '</b><small>' + g.sub + '</small></span>' + (g.val ? '<b class="num">' + g.val + '</b>' : '') + '</button>' + (sola ? '' : '<button type="button" class="pfol-x" data-pendx aria-label="Mandar al final" title="Mandar al final">' + PEND_FIN + '</button>') + '</div>';
 function pendientesCard(){
-  const { G, V } = PBAN = pendDatos(), l = PEND_MAS ? G : G.slice(0, 3), mas = G.length - 3, desk = isDesk(); pendTonos(l);
-  const vistos = V.length ? '<button type="button" class="lnk2" data-pendvistos>' + plural(V.length, 'ya visto', 'ya vistos') + '</button>' : '', cab = '<div class="card-h"><h2>Pendientes' + (G.length ? '<i class="pcount">' + G.length + '</i>' : '') + '</h2>';
-  if (!G.length) return '<section id="pend" class="card pend">' + cab + (desk ? vistos : '<span class="aside">Nada pendiente' + (vistos ? ' · ' + vistos : '') + '</span>') + '</div>' + (desk ? '<div class="empty">Nada pendiente</div>' : '') + '</section>';
-  return '<section id="pend" class="pend' + (desk ? ' card' : ' suelta') + '">' + cab + vistos + '</div><div class="pfols">' + l.map(g => pendCarpeta(g)).join('') + '</div>' +
+  const G = PBAN = pendDatos(), l = PEND_MAS ? G : G.slice(0, 3), mas = G.length - 3; pendTonos(l);
+  const cab = '<div class="card-h"><h2>Pendientes' + (G.length ? '<i class="pcount">' + G.length + '</i>' : '') + '</h2>';
+  if (!G.length) return '<section id="pend" class="card pend">' + cab + (isDesk() ? '' : '<span class="aside">Nada pendiente</span>') + '</div>' + (isDesk() ? '<div class="empty">Nada pendiente</div>' : '') + '</section>';
+  return '<section id="pend" class="card pend">' + cab + '</div><div class="pfols">' + l.map(g => pendCarpeta(g, G.length < 2)).join('') + '</div>' +
     (mas > 0 ? '<button type="button" class="pill" data-pendmas>' + (PEND_MAS ? 'Ver menos' : 'Ver ' + mas + ' más') + '</button>' : '') + '</section>';
 }
 /* cambia solo Pendientes: repintar todo Inicio frenaría el gesto */
 function pendRepinta(){ const s = $('#pend'); if (!s) return ui.view === 'inicio' && render(); s.outerHTML = pendientesCard(); if (isDesk()) tbAjustar(); }
-/* los que ya quitó, para recuperar el que quiera */
-function pendVistosSheet(){
-  const { V } = PBAN = pendDatos(); if (!V.length) return closeSheet(); pendTonos(V);
-  const h = '<div class="sheet-h"><b id="sheet-title">Ya vistos</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form" id="pendvistos"><p class="note" style="padding:0">Toca uno o deslízalo a la derecha para recuperarlo. Aquí salen mientras sigan vigentes.</p><div class="pfols">' + V.map(g => pendCarpeta(g, true)).join('') + '</div></div>';
-  if ($('#sheet').hidden) openSheet(h, 'avisos'); else hojaTono('avisos').innerHTML = '<div class="grab"></div>' + h;
-}
 /* lo que no tiene una ventana propia: un traslado por mover o los intereses del mes */
 function pendVer(k){
   const t = S.transactions.find(x => x.id === k), cab = n => '<div class="sheet-h"><b id="sheet-title">' + n + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
@@ -7307,27 +7300,25 @@ function pendVer(k){
     '<button class="btn block" type="button" data-pendlisto data-movedone="' + esc(k) + '">Ya lo moví</button><button class="btn ghost block" type="button" data-tx="' + esc(k) + '">Editar</button></div>', 'movs');
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-pendmas],[data-pendvistos],[data-pendver],[data-pendx],[data-pendrec]'); if (!b) return; const d = b.dataset, f = b.closest('[data-quita]'); e.stopPropagation();
+  const b = e.target.closest('[data-pendmas],[data-pendver],[data-pendx]'); if (!b) return; const d = b.dataset, f = b.closest('[data-quita]'); e.stopPropagation();
   if (d.pendmas !== undefined) { PEND_MAS = !PEND_MAS; return pendRepinta(); }
-  if (d.pendvistos !== undefined) return pendVistosSheet();
   if (d.pendver) return pendVer(d.pendver);
-  if (f) pendSaca(f, d.pendx !== undefined ? -1 : 1);
+  if (f) pendSaca(f);
 });
 window.addEventListener('click', e => {
   if (e.target.closest('[data-pendlisto]')) setTimeout(() => { if (!$('#sheet').hidden) closeSheet(); });
-  const f = e.target.closest('#pend .pfol-b') && e.target.closest('[data-quita]'); if (f && avisoInforma(f.dataset.quita)) setTimeout(() => quitarAvisos([f.dataset.quita], true)); /* entrar a uno que solo informa ya es haberlo visto */
 }, true);
 
 /* ----- deslizar, como en iOS: pasada parte del ancho, o con un gesto rápido, sale; si no, regresa a su sitio. Debajo se ve otra con la
-   misma silueta (.hueco): roja al entrar y el puesto vacío al quitar; las de abajo suben y lo cierran. Solo responde a un gesto
-   claramente de lado, para no estorbar al bajar por la pantalla ----- */
+   misma silueta (.hueco): roja al entrar y el puesto vacío al mandarla al final; las de abajo suben y ella aparece de última. Solo responde a
+   un gesto claramente de lado, para no estorbar al bajar por la pantalla ----- */
 let pendSaca = () => {};
 (() => {
   const trazo = d => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
   let el = null, x0 = 0, y0 = 0, dx = 0, on = false, pista = [], fondo = null, lado = 0, vuelta = null, calla = 0;
-  const vistos = f => !!f.closest('#pendvistos'), dato = f => PBAN[vistos(f) ? 'V' : 'G'].find(g => g.q[0] === f.dataset.quita);
+  const dato = f => PBAN.find(g => g.q[0] === f.dataset.quita);
   const poner = s => { if (s === lado) return; lado = s; fondo.className = 'hueco folder pfol' + (el.classList.contains('urge') ? ' urge' : '') + (s > 0 ? ' entra' : '');
-    fondo.innerHTML = '<b>' + (s > 0 ? esc(vistos(el) ? 'Recuperar' : (dato(el) || {}).verbo || 'Abrir') + trazo('M5 12h14M13 6l6 6-6 6') : trazo('M5 12.5l4.5 4.5L19 7.5') + quitarTxt(el.dataset.quita)) + '</b>'; };
+    fondo.innerHTML = '<b>' + (s > 0 ? esc((dato(el) || {}).verbo || 'Abrir') + trazo('M5 12h14M13 6l6 6-6 6') : trazo('M12 4v11M7 10.5l5 5 5-5M5 20h14') + 'Al final') + '</b>'; };
   const quieto = () => { if (vuelta) { vuelta.onfinish = null; vuelta.cancel(); vuelta = null; } if (fondo) fondo.remove(); if (el) { el.classList.remove('mueve'); el.style.transform = el.style.marginTop = ''; } el = fondo = null; on = false; lado = 0; };
   const inicia = (f, x, y, ms) => { quieto(); el = f; x0 = x; y0 = y; dx = 0; pista = [[ms, x]]; };
   /* devuelve true cuando el gesto ya es de la carpeta */
@@ -7335,38 +7326,39 @@ let pendSaca = () => {};
     if (!el) return false; dx = x - x0; const dy = y - y0;
     if (!on) {
       if (Math.abs(dy) > 6 && Math.abs(dy) * 1.3 >= Math.abs(dx)) { el = null; return false; }
-      if (Math.abs(dx) < 10) return false; if (dx < 0 && vistos(el)) { el = null; return false; }
+      if (Math.abs(dx) < 10) return false; if (dx < 0 && PBAN.length < 2) { el = null; return false; } /* sola, no hay a dónde mandarla */
       const s = Math.sign(dx); on = true; x0 += s * 10; dx -= s * 10; el.style.marginTop = getComputedStyle(el).marginTop; el.classList.add('mueve');
       fondo = document.createElement('span'); fondo.setAttribute('aria-hidden', 'true'); poner(s); fondo.style.cssText = 'position:absolute;left:0;right:0;margin-top:0;top:' + el.offsetTop + 'px;height:' + el.offsetHeight + 'px'; el.before(fondo);
     }
-    if (vistos(el)) dx = Math.max(0, dx); el.style.transform = 'translateX(' + dx + 'px)'; if (dx) poner(Math.sign(dx)); fondo.classList.toggle('ya', Math.abs(dx) > el.offsetWidth * .4);
+    if (PBAN.length < 2) dx = Math.max(0, dx); el.style.transform = 'translateX(' + dx + 'px)'; if (dx) poner(Math.sign(dx)); fondo.classList.toggle('ya', Math.abs(dx) > el.offsetWidth * .4);
     pista.push([ms, x]); if (pista.length > 5) pista.shift(); return true;
   };
   /* la carpeta sigue de largo con la velocidad del dedo (en una copia fija) mientras lo demás cierra su lugar */
-  const quitar = (f, v, s) => {
-    const caja = f.closest('.pfols'), hoja = vistos(f), g = dato(f), r = f.getBoundingClientRect(), de = new Map(), alto = n => n.getBoundingClientRect().top, sec = f.closest('#pend');
-    const otros = () => sec || $('#pend') ? [...$('#main .view').querySelectorAll(':scope>*,.tb-mes>*')].filter(n => n.id !== 'pend' && !n.contains($('#pend'))) : [];
-    const mide = m => { for (const n of (hoja ? $('#pendvistos') : $('#pend') || document.createElement('i')).querySelectorAll('[data-quita]')) if (n !== f) m.set(n.dataset.quita, alto(n)); if (!hoja) for (const n of otros()) m.set(n, alto(n)); return m; };
+  const alFondo = (f, v) => {
+    const caja = f.closest('.pfols'), r = f.getBoundingClientRect(), de = new Map(), alto = n => n.getBoundingClientRect().top, sec = f.closest('#pend');
+    const otros = () => $('#pend') ? [...$('#main .view').querySelectorAll(':scope>*,.tb-mes>*')].filter(n => n.id !== 'pend' && !n.contains($('#pend'))) : [];
+    const mide = m => { for (const n of ($('#pend') || document.createElement('i')).querySelectorAll('[data-quita]')) if (n !== f) m.set(n.dataset.quita, alto(n)); for (const n of otros()) m.set(n, alto(n)); return m; };
     const tono = new Map([...caja.querySelectorAll('[data-quita]')].map(n => [n.dataset.quita, n.className])); mide(de);
     const cop = f.cloneNode(true); cop.removeAttribute('data-quita'); cop.inert = true; cop.classList.add('mueve'); cop.classList.toggle('ult', f === caja.lastElementChild);
-    cop.style.cssText = 'position:fixed;z-index:' + (hoja ? 22 : 4) + ';margin:0;left:' + (r.left - (on ? dx : 0)) + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;transform:none;pointer-events:none';
-    const ini = on ? dx : 0; quieto(); const ks = g ? g.q : [f.dataset.quita]; if (s > 0) recuperarAvisos(ks); else quitarAvisos(ks);
-    if (hoja) pendVistosSheet();
-    if (!puedeMover(document.body)) return; document.body.append(cop); const a = resorte(cop, ini, s * (r.width + 60), s * Math.max(.6, Math.min(s * v, 3)), { eje:'X', queda:true }); if (a) a.onfinish = () => cop.remove(); else cop.remove();
-    const n1 = hoja ? $('#pendvistos') : $('#pend'); if (!n1) return;
+    cop.style.cssText = 'position:absolute;margin:0;left:' + (r.left - (on ? dx : 0) - sec.getBoundingClientRect().left) + 'px;top:' + (r.top - sec.getBoundingClientRect().top) + 'px;width:' + r.width + 'px;height:' + r.height + 'px;transform:none;pointer-events:none';
+    const cr = sec.getBoundingClientRect(), marco = document.createElement('div'); marco.setAttribute('aria-hidden', 'true'); /* no se sale de la tarjeta, igual que al arrastrarla */
+    marco.style.cssText = 'position:fixed;z-index:4;overflow:hidden;pointer-events:none;border-radius:26px;left:' + cr.left + 'px;top:' + cr.top + 'px;width:' + cr.width + 'px;height:' + cr.height + 'px';
+    const ini = on ? dx : 0; quieto(); mandarAlFinal(f.dataset.quita); pendRepinta(); toast('Al final por hoy. Sigue pendiente', 2200);
+    if (!puedeMover(document.body)) return; marco.append(cop); document.body.append(marco); const a = resorte(cop, ini, -(r.width + 60), -Math.max(.6, Math.min(-v, 3)), { eje:'X', queda:true }); if (a) a.onfinish = () => marco.remove(); else marco.remove();
+    const n1 = $('#pend'); if (!n1) return;
     for (const n of n1.querySelectorAll('[data-quita]')) { const t = de.get(n.dataset.quita), z = tono.get(n.dataset.quita); if (t === undefined) { n.animate([{ opacity:0 }, { opacity:1 }], { duration:260 }); continue; }
       if (Math.abs(t - alto(n)) > .5) resorte(n, t - alto(n), 0); if (z && z !== n.className) { const ya = n.className; n.className = z; void n.offsetWidth; n.className = ya + ' tono'; } }
-    if (!hoja) for (const n of otros()) { const t = de.get(n); if (t !== undefined && Math.abs(t - alto(n)) > .5) resorte(n, t - alto(n), 0); }
+    for (const n of otros()) { const t = de.get(n); if (t !== undefined && Math.abs(t - alto(n)) > .5) resorte(n, t - alto(n), 0); }
   };
   const fin = (ms, vale) => {
     if (!on) { el = null; return; } const f = el, s = Math.sign(dx), v = velocidad(pista, ms), w = f.offsetWidth, d = Math.abs(dx), sale = vale && s && (d > w * .4 && s * v > -.25 || (d > 36 && s * v > .25));
     calla = Date.now(); if (!f.isConnected) { el = fondo = null; on = false; lado = 0; return; } /* se repintó a mitad del gesto */
-    if (sale && (s < 0 || vistos(f))) return quitar(f, v, s);
+    if (sale && s < 0) return alFondo(f, v);
     on = false; fondo.classList.toggle('ya', !!sale); f.style.transform = ''; vuelta = resorte(f, dx, sale ? w + 40 : 0, sale ? Math.max(.6, Math.min(v, 3)) : v, { eje:'X', queda:sale });
     if (sale) { const entra = () => { calla = 0; const b = f.querySelector('.pfol-b'); if (el === f) quieto(); if (f.isConnected) b.click(); }; return vuelta ? setTimeout(entra, 170) : entra(); }
     if (vuelta) vuelta.onfinish = quieto; else quieto();
   };
-  pendSaca = (f, s) => { quieto(); quitar(f, 0, s); };
+  pendSaca = f => { quieto(); alFondo(f, 0); };
   document.addEventListener('touchstart', e => { const f = e.touches.length === 1 && e.target.closest && e.target.closest('[data-quita]'); if (!f) { if (el) quieto(); return; }
     inicia(f, e.touches[0].clientX, e.touches[0].clientY, e.timeStamp);
     const mv = m => { if (m.touches.length === 1 && el === f && sigue(m.touches[0].clientX, m.touches[0].clientY, m.timeStamp) && m.cancelable) m.preventDefault(); }, ya = m => { f.removeEventListener('touchmove', mv); f.removeEventListener('touchend', ya); f.removeEventListener('touchcancel', ya); if (el === f) fin(m.timeStamp, m.type === 'touchend'); };
@@ -7377,7 +7369,6 @@ let pendSaca = () => {};
   document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('[data-quita]')) e.preventDefault(); });
   /* el clic que llega justo después de deslizar no abre nada */
   window.addEventListener('click', e => { if (Date.now() - calla < 120 && e.target.closest('[data-quita]')) { e.stopPropagation(); e.preventDefault(); } }, true);
-  document.addEventListener('keydown', e => { const f = (e.key === 'Delete' || e.key === 'Backspace') && e.target.closest && e.target.closest('#pend [data-quita]'); if (f) { e.preventDefault(); quitar(f, 0, -1); } });
 })();
 
 /* Aprendizaje del asistente: conoce tus hábitos sin que tengas que escribirlos.
