@@ -934,7 +934,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .setback{display:inline-flex;align-items:center;gap:2px;align-self:flex-start;height:32px;margin-left:-6px;padding:0 10px 0 4px;border-radius:var(--r-ctl);font-family:var(--font-d);font-size:13px;font-weight:600;color:var(--brand)}
 .sech{display:flex;align-items:center;gap:12px;margin:0 0 4px;font-family:var(--font-d);font-size:20px;font-weight:600}
 /* entrada a la cuenta */
-#auth{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;overflow:auto;background:var(--bg)}
+#auth,#carga{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;overflow:auto;background:var(--bg)}
 .auth-in{width:100%;max-width:380px;padding-bottom:40px}
 /* clave de acceso: pantalla de bloqueo con teclado numérico, por encima de todo */
 html.pinon,html.pinon body{overflow:hidden}

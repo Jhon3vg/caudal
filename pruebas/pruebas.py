@@ -1,0 +1,229 @@
+"""Pruebas de Caudal: python3 pruebas/pruebas.py (desde la raíz del repo; necesita playwright con chromium).
+
+Abren la app publicada (index.html) en un navegador real, contra una nube simulada en este mismo archivo. Nunca tocan la base de
+verdad y solo usan datos inventados. Cuidan lo que no puede fallar: que dos equipos no se pisen, que nada se pierda sin internet,
+que los totales cuadren, que las gráficas ocupen lo que dicen y que toda sección abra. Corren en cada PR (.github/workflows/pruebas.yml).
+"""
+import functools, http.server, json, os, random, re, sys, threading, time, urllib.parse
+from playwright.sync_api import sync_playwright
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UID = '00000000-0000-4000-8000-000000000001'
+TABLAS = ['settings', 'accounts', 'categories', 'transactions', 'budgets', 'bills', 'recurring', 'inbox', 'plans']
+LLAVE = {'settings': 'user_id', 'budgets': 'category_id'}
+fallas = []
+
+
+def ok(cond, nombre, detalle=''):
+    print(('  bien  ' if cond else '  FALLA ') + nombre + ('' if cond else '  → ' + str(detalle)[:300]), flush=True)
+    if not cond: fallas.append(nombre)
+
+
+class Quieto(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+
+def servir():
+    s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quieto, directory=RAIZ))
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    return s.server_port
+
+
+def jsonb(v):
+    """Postgres guarda los campos compuestos con las llaves en otro orden: por largo y luego alfabético."""
+    if isinstance(v, dict): return {k: jsonb(v[k]) for k in sorted(v, key=lambda k: (len(k), k))}
+    return [jsonb(x) for x in v] if isinstance(v, list) else v
+
+
+class Nube:
+    """La parte de Supabase que usa la app: leer por páginas, subir (insertar o cambiar solo lo que llega) y borrar."""
+    def __init__(self): self.t = {t: {} for t in TABLAS}; self.espera = 0; self.cuelga = False; self.colgadas = []
+
+    def atender(self, ruta):
+        q = ruta.request; u = urllib.parse.urlparse(q.url); p = dict(urllib.parse.parse_qsl(u.query)); h = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'content-type': 'application/json'}
+        if q.method == 'OPTIONS': return ruta.fulfill(status=200, headers=h)
+        if self.cuelga: return self.colgadas.append(ruta)  # no responde
+        t = u.path.rsplit('/', 1)[-1]
+        if '/rest/v1/' not in u.path or t not in self.t: return ruta.fulfill(status=200, headers=h, body='[]' if '/rest/' in u.path else '{}')
+        k, filas = LLAVE.get(t, 'id'), self.t[t]
+        if q.method == 'GET':
+            a, n = int(p.get('offset', 0)), int(p.get('limit', 1000)); cuerpo = json.dumps(list(filas.values())[a:a + n])
+            if self.espera: time.sleep(self.espera)
+            return ruta.fulfill(status=200, headers=h, body=cuerpo)
+        if q.method == 'POST':
+            for f in json.loads(q.post_data): filas[f[k]] = {**filas.get(f[k], {'start_day': 1, 'card_map': {}} if t == 'settings' else {}), **{c: jsonb(v) for c, v in f.items()}}
+            return ruta.fulfill(status=201, headers=h, body='')
+        if q.method == 'DELETE':
+            for x in re.findall(r'"([^"]*)"|([^,()"]+)', p.get(k, 'in.()')[3:]): filas.pop(x[0] or x[1], None)
+            return ruta.fulfill(status=204, headers=h, body='')
+        ruta.fulfill(status=200, headers=h, body='[]')
+
+
+SESION = json.dumps({'access_token': 'a.b.c', 'refresh_token': 'r', 'token_type': 'bearer', 'expires_in': 9999999, 'expires_at': 4102444800, 'user': {'id': UID, 'email': 'prueba@ejemplo.co', 'aud': 'authenticated'}})
+# datos inventados: los de ejemplo, más personas con deuda, plata suya, un préstamo y un apartado
+DATOS = """()=>{ S = completarEstado(makeDemo()); S.demo = false; const d = iso(new Date()), c = cuentasOrden().filter(a => !a.apart && !a.card).sort((a, b) => balances()[b.id] - balances()[a.id])[0].id;
+  S.transactions.push({ id:'fondo', type:'ajuste', amount:9000000, date:d, ts:1, accountId:c, note:'Saldo' }); sortTx(S);
+  const nd = x => { const r = deudaNuevaAplicar({ acc:c, date:d, note:'Prueba', ...x }); sortTx(S); if (r && r.err) throw r.err; };
+  nd({ tipo:'debo', persona:'Ana', amt:300000 }); nd({ tipo:'guardo', persona:'Beto', amt:150000 }); nd({ tipo:'preste', persona:'Caro', amt:90000 });
+  const r = personaPagoAplicar(normP('Ana'), 'apartar', 40000, c, d, 'Aparte'); if (r.err) throw r.err; sortTx(S);
+  for (let i = 0; i < 6; i++) S.transactions.push({ id:'g' + i, type:'gasto', amount:10000 + i, date:d, ts:100 + i, accountId:c, categoryId:S.categories.find(x => x.type === 'gasto').id, note:'Gasto ' + i });
+  sortTx(S); save(); render(); }"""
+LISTO = "() => !syncing && !pulling && !leerPend() && syncState === 'ok'"
+
+
+class Equipo:
+    def __init__(self, nav, nube, puerto, ancho=390, alto=844, sesion=True, previo=None):
+        self.c = nav.new_context(viewport={'width': ancho, 'height': alto}, service_workers='block'); self.errores = []; self.puerto = puerto
+        if sesion: self.c.add_init_script("if (!localStorage.getItem('caudal.auth')) localStorage.setItem('caudal.auth', " + json.dumps(SESION) + ")")
+        self.c.route_web_socket(re.compile('supabase'), lambda ws: None); self.c.route('**/*supabase.co/**', nube.atender); self.c.route('**/version.json*', lambda r: r.abort()); self.abrir()
+
+    def abrir(self):
+        self.p = self.c.new_page(); self.p.on('pageerror', lambda e: self.errores.append(str(e))); self.p.goto(f'http://127.0.0.1:{self.puerto}/index.html'); self.p.wait_for_function("() => typeof S !== 'undefined' && document.querySelector('#main .view')")
+
+    def js(self, s, a=None): return self.p.evaluate(s, a)
+    def listo(self): self.p.wait_for_function(LISTO, timeout=20000)
+    def red(self, si): self.c.set_offline(not si)
+    def cambia(self, s): self.js('() => { ' + s + '; sortTx(S); save(); }')
+    def traer(self): self.js('() => traer()'); self.listo()
+    def mov(self, i): return self.js('i => { const t = S.transactions.find(t => t.id === i); return t ? { amount:t.amount, note:t.note } : null }', i)
+    def estado(self): return self.js('() => { const s = snapshot(S), o = {}; for (const t of TABLAS) o[t] = [...s[t]].map(([k, v]) => k + canon(JSON.parse(v))).sort(); return o; }')
+
+
+QUITA = "S.transactions = S.transactions.filter(t => t.id !== '%s')"
+PON = "S.transactions.push({ ...S.transactions.find(t => t.id === 'g0'), id:'%s', amount:%d, note:'Nuevo' })"
+EDITA = "S.transactions.find(t => t.id === '%s').%s = %s"
+
+
+def pareja(nav, puerto):
+    """Celular y computador con los mismos datos, ya sincronizados."""
+    n = Nube(); a = Equipo(nav, n, puerto); a.p.wait_for_function('() => session && lastSnap'); a.js(DATOS); a.listo(); b = Equipo(nav, n, puerto, 1366, 768); b.listo(); return n, a, b
+
+
+def sincronizacion(nav, puerto):
+    print('Sincronización entre dos equipos')
+    n, a, b = pareja(nav, puerto)
+    ok(len(a.js('() => S.transactions.map(t => t.id)')) == len(n.t['transactions']) == b.js('() => S.transactions.length'), 'los dos equipos quedan con lo mismo')
+    a.red(False); b.cambia(QUITA % 'g1'); b.listo(); a.cambia(PON % ('n1', 111)); a.red(True); a.listo()
+    ok(not a.mov('g1') and 'g1' not in n.t['transactions'] and a.mov('n1'), 'borrado en uno, otro cambio en el otro: sigue borrado')
+    a.red(False); b.traer(); b.cambia(EDITA % ('g2', 'amount', 4321)); b.listo(); a.cambia(PON % ('n2', 222)); a.red(True); a.listo()
+    ok(a.mov('g2')['amount'] == 4321 == n.t['transactions']['g2']['amount'], 'corregido en uno, otro cambio en el otro: queda la corrección', a.mov('g2'))
+    a.red(False); b.traer(); b.cambia(EDITA % ('g3', 'amount', 999)); b.listo(); a.cambia(QUITA % 'g3'); a.red(True); a.listo()
+    ok((a.mov('g3') or {}).get('amount') == 999 and 'g3' in n.t['transactions'], 'borrado en uno y corregido en el otro: queda la corrección')
+    a.red(False); b.traer(); b.cambia(EDITA % ('g4', 'amount', 1)); b.listo(); a.cambia(EDITA % ('g4', 'amount', 2)); a.red(True); a.listo(); b.traer()
+    ok(a.mov('g4')['amount'] == b.mov('g4')['amount'] == 2, 'el mismo movimiento cambiado en los dos: queda uno solo, igual en ambos')
+    a.red(False); b.cambia("S.settings.name = 'Otro nombre'; S.settings.avisos = { hora:'07:00' }"); b.listo(); a.cambia(PON % ('n3', 333) + "; S.lastAccount = 'xx'"); a.red(True); a.listo()
+    ok(a.js('() => S.settings.name') == 'Otro nombre' and n.t['settings'][UID]['name'] == 'Otro nombre' and n.t['settings'][UID]['avisos'] == {'hora': '07:00'} and n.t['settings'][UID]['last_account'] == 'xx', 'registrar un gasto no pisa los ajustes que cambió el otro equipo', n.t['settings'])
+    # apartado: dos movimientos enlazados
+    par = a.js("() => { const v = S.transactions.find(t => t.note === 'Aparte' && t.lig && !hiddenTx(t)); return S.transactions.filter(t => t.lig === v.lig).map(t => t.id).sort((x, y) => (y === v.id) - (x === v.id)) }"); quita = "S.transactions = S.transactions.filter(t => !%s.includes(t.id))" % json.dumps(par)
+    a.red(False); b.traer(); b.cambia(EDITA % (par[0], 'note', "'Otro comentario'")); b.listo(); a.cambia(quita); a.red(True); a.listo()
+    ok(all(a.mov(i) for i in par) and all(i in n.t['transactions'] for i in par), 'apartado editado en uno y borrado en el otro: vuelve completo', [a.mov(i) for i in par])
+    b.traer(); a.red(False); a.cambia(quita); b.cambia(PON % ('n4', 444)); b.listo(); a.red(True); a.listo()
+    ok(not any(a.mov(i) for i in par) and a.mov('n4'), 'apartado borrado en uno: se borran sus dos partes')
+    # gasto dividido: sus partes van juntas
+    b.traer(); a.cambia("for (const i of ['p1', 'p2']) S.transactions.push({ ...S.transactions.find(t => t.id === 'g0'), id:i, grp:'div', note:'Parte' })"); a.listo(); b.traer()
+    a.red(False); b.cambia(EDITA % ('p1', 'amount', 77)); b.listo(); a.cambia("S.transactions = S.transactions.filter(t => t.grp !== 'div')"); a.red(True); a.listo()
+    ok(a.mov('p1') and a.mov('p2') and a.mov('p1')['amount'] == 77, 'gasto dividido corregido en uno y borrado en el otro: vuelve completo')
+    # pago fijo: la nube devuelve sus campos en otro orden
+    b.traer(); a.cambia("S.bills.push({ id:'luz', name:'Luz', categoryId:S.categories[0].id, dueDay:5, lead:2, estimate:1, active:true, every:1, auto:true, cycles:{ '2026-12':{ status:'paid', amount:5, due:'2026-12-05' } } })"); a.listo()
+    a.red(False); a.cambia("S.bills = S.bills.filter(x => x.id !== 'luz')"); b.traer(); b.cambia(PON % ('n5', 555)); b.listo(); a.red(True); a.listo()
+    ok(not a.js("() => S.bills.some(x => x.id === 'luz')") and 'luz' not in n.t['bills'], 'pago fijo borrado sin internet: no reaparece')
+    # cuenta borrada en uno y usada en el otro
+    b.traer(); a.cambia("S.accounts.push({ id:'extra', name:'Extra', group:'Otros', order:99 })"); a.listo(); b.traer()
+    a.red(False); b.cambia("S.accounts = S.accounts.filter(x => x.id !== 'extra')"); b.listo(); a.cambia(PON % ('n6', 666) + "; S.transactions.find(t => t.id === 'n6').accountId = 'extra'"); a.red(True); a.listo()
+    ok(a.js("() => S.accounts.some(x => x.id === 'extra')") and 'extra' in n.t['accounts'], 'cuenta borrada en uno y usada en el otro: vuelve con su movimiento')
+    b.traer(); ok(a.estado() == b.estado(), 'al final los dos equipos tienen exactamente lo mismo')
+    ok(not a.errores + b.errores, 'sin errores', a.errores + b.errores)
+
+
+def cuidados(nav, puerto):
+    print('Descargas, base anterior y equipo nuevo')
+    n, a, b = pareja(nav, puerto)
+    n.espera = .25; a.js("() => { window.fin = traer(); setTimeout(() => { S.transactions.push({ ...S.transactions.find(t => t.id === 'g0'), id:'rapido', amount:7 }); sortTx(S); save(); }, 80); }"); a.p.wait_for_timeout(900)
+    visto = a.js("async () => { let falto = 0; for (let i = 0; i < 60; i++) { if (!S.transactions.some(t => t.id === 'rapido')) falto++; await new Promise(r => setTimeout(r, 50)); } return falto; }"); n.espera = 0; a.listo()
+    ok(visto == 0 and 'rapido' in n.t['transactions'], 'lo anotado mientras llega una descarga nunca desaparece', visto)
+    # base de la versión anterior: solo la lista de filas
+    a.js("() => localStorage.removeItem(BASE2)"); a.red(False); a.cambia(QUITA % 'g1' + '; ' + PON % ('v1', 1)); a.red(True); a.listo()
+    ok(not a.mov('g1') and a.mov('v1') and 'g1' not in n.t['transactions'], 'con la base de la versión anterior, un borrado pendiente no reaparece')
+    ok(a.js("() => { const b = JSON.parse(localStorage.getItem('caudal.base')); return Array.isArray(b.t.transactions) && !!baseLeer('" + UID + "').h }"), 'la base sigue sirviendo a la versión anterior y ya tiene huellas')
+    a.js("() => { const b = JSON.parse(localStorage.getItem('caudal.base')); delete b.k; localStorage.setItem('caudal.base', JSON.stringify(b)); }"); ok(a.js("() => baseLeer('" + UID + "').h") is None, 'si una versión anterior guardó después, no se usan huellas viejas')
+    a.js("() => localStorage.setItem('caudal.base', '{roto')"); a.p.reload(); a.p.wait_for_function('() => session && lastSnap'); a.listo(); ok(a.mov('v1'), 'una base dañada no impide abrir')
+    # equipo nuevo
+    c = Equipo(nav, n, puerto); c.listo(); ok(c.js("() => JSON.parse(localStorage.getItem(KEY) || '{}').transactions?.length") == len(n.t['transactions']), 'equipo nuevo: la primera descarga queda guardada'); ok(not c.p.locator('#carga').count(), 'equipo nuevo: la pantalla de espera se quita')
+    c.red(False); c.p.close(); c.red(True); n.cuelga = True; c.abrir(); ok(c.mov('v1') and not c.p.locator('#carga').count(), 'y abre con sus datos aunque la nube no responda')
+    d = Equipo(nav, n, puerto); d.p.wait_for_timeout(500); ok('Trayendo tus datos' in d.p.locator('#carga').inner_text(), 'equipo nuevo sin datos: espera, no muestra los de ejemplo'); d.p.wait_for_timeout(8200); ok('a salvo' in d.p.locator('#carga').inner_text(), 'a los 8 segundos dice que están a salvo')
+    n.cuelga = False
+    for r in n.colgadas:
+        try: r.abort()
+        except Exception: pass
+    d.p.click('#carga-re'); d.listo(); ok(not d.p.locator('#carga').count() and d.mov('v1'), 'al volver la nube, Reintentar trae los datos')
+    f = Equipo(nav, Nube(), puerto); f.p.wait_for_function("() => syncState === 'vacio'"); ok(not f.p.locator('#carga').count() and f.js('() => S.demo'), 'con la nube vacía siguen los datos de ejemplo'); f.p.reload(); f.p.wait_for_timeout(300); ok(not f.p.locator('#carga').count(), 'y no vuelve a pedir que espere')
+    g = Equipo(nav, Nube(), puerto, sesion=False); g.p.wait_for_selector('#auth'); ok(not g.p.locator('#carga').count(), 'sin cuenta sale la pantalla de entrar')
+    ok(not a.errores + b.errores + c.errores + d.errores + f.errores + g.errores, 'sin errores', a.errores + b.errores + c.errores + d.errores + f.errores + g.errores)
+
+
+def avisos(nav, puerto):
+    print('Avisos del otro equipo')
+    n, a, b = pareja(nav, puerto)
+    r = a.js("""async () => { let q = 0; rtPull = async () => { q++; }; const ev = (t, x, tipo) => ({ table:t, eventType:tipo || 'UPDATE', new:tipo === 'DELETE' ? {} : x, old:tipo === 'DELETE' ? x : {} }), esp = () => new Promise(r => setTimeout(r, 1400)), out = [];
+      S.transactions.find(t => t.id === 'g0').amount = 55; save(); clearTimeout(syncT); await pushNow(); const fila = JSON.parse(snapshot(S).transactions.get('g0'));
+      rtHit(ev('transactions', { ...fila, user_id:session.user.id, updated_at:'x' })); await esp(); out.push(q); rtHit(ev('transactions', { ...fila, user_id:session.user.id, amount:56 })); await esp(); out.push(q);
+      S.transactions = S.transactions.filter(t => t.id !== 'g5'); save(); clearTimeout(syncT); await pushNow(); rtHit(ev('transactions', { id:'g5' }, 'DELETE')); await esp(); out.push(q); rtHit(ev('transactions', { id:'g4' }, 'DELETE')); await esp(); out.push(q); return out; }""")
+    ok(r == [0, 1, 1, 2], 'reconoce lo suyo y atiende lo del otro, aunque acabe de subir', r)
+
+
+def azar(nav, puerto, rondas):
+    print('Historias al azar en dos equipos')
+    R = random.Random(20261229); n, a, b = pareja(nav, puerto); mal = []; k = 0
+    for ronda in range(rondas):
+        a.red(False); b.red(False); hechos = {}
+        for e, x in ((a, 'A'), (b, 'B')):
+            for _ in range(R.randint(1, 4)):
+                ids = e.js("() => S.transactions.filter(t => t.type === 'gasto' && !t.lig && !t.persona && !S.transactions.some(y => y.lig === t.id)).map(t => t.id)"); que = R.choice(['pon', 'pon', 'edita', 'edita', 'quita']); i = R.choice(ids)
+                if que == 'pon': k += 1; i = f'z{k}'; e.cambia(PON % (i, k))
+                elif que == 'edita': k += 1; e.cambia(EDITA % (i, 'amount', k))
+                elif len(ids) > 8 and i != 'g0': e.cambia(QUITA % i)
+                else: continue
+                hechos.setdefault(i, {})[x] = None if que == 'quita' else k
+        for e in R.sample([a, b], 2): e.red(True); e.p.wait_for_timeout(700); e.listo()
+        a.traer(); b.traer(); a.traer()
+        for i, h in hechos.items():
+            fin = (a.mov(i) or {}).get('amount'); vale = set(h.values()); vale = vale - {None} or {None}
+            if fin not in vale: mal.append((ronda, i, h, fin))
+        if a.estado() != b.estado(): mal.append((ronda, 'distintos'))
+    ok(not mal, f'{rondas} rondas: ninguna edición ni registro se pierde y los dos quedan iguales', mal[:3]); ok(not a.errores + b.errores, 'sin errores', a.errores + b.errores)
+
+
+CIRCULO = """([i, e]) => { const p = period(0), c = S.accounts[0].id, g = S.categories.filter(x => x.type === 'gasto' && !x.parentId), en = S.categories.find(x => x.type === 'ingreso'); S.transactions = S.transactions.filter(t => !inP(t, p));
+  [.55, .3, .15].forEach((x, k) => e && S.transactions.push({ id:'c' + k, type:'gasto', amount:e * x, date:p.s, ts:k, accountId:c, categoryId:g[k % g.length].id, note:'g' })); if (i) S.transactions.push({ id:'ci', type:'ingreso', amount:i, date:p.s, ts:9, accountId:c, categoryId:en.id, note:'i' }); sortTx(S); go('analisis');
+  const ang = x => { if (x.nodeName === 'circle') return 100; const r = +x.getAttribute('d').match(/A([\\d.]+)/)[1]; return x.getTotalLength() / (2 * Math.PI * r) * 100; }, l = [...document.querySelectorAll('.circ-l small')].map(x => x.textContent);
+  const an = k => [...document.querySelectorAll('[data-arog="' + k + '"] .aro-q>*')].map(ang), P = aroParadas('gasto').filter(x => !x.total && !x.resto), tot = P.reduce((s, x) => s + x.w, 0); return { l, ent:an('ingreso'), sal:an('gasto'), cats:P.map(x => [x.pc, x.w / tot * 100]) }; }"""
+
+
+def pantallas(nav, puerto):
+    print('Pantallas, totales y gráficas')
+    for ancho, alto in ((360, 740), (390, 844), (1366, 768)):
+        e = Equipo(nav, Nube(), puerto, ancho, alto, sesion=False); e.p.click('#au-skip'); e.js(DATOS); mal = []
+        for v in ('inicio', 'cuentas', 'personas', 'analisis', 'plan', 'asistente', 'ajustes'):
+            e.js('v => go(v)', v); e.p.wait_for_timeout(200); x = e.js('() => [document.documentElement.scrollWidth - innerWidth, document.querySelector("#main").innerText.length]')
+            if x[0] > 0 or x[1] < 20: mal.append((v, x))
+        ok(not mal and not e.errores, f'{ancho} px: las siete secciones abren y nada se sale', (mal, e.errores))
+    r = e.js('() => { const r = cuentasReparto(); return [r.total, r.disp + r.otros + r.apartado + r.debe] }'); ok(r[0] == r[1], 'en tus cuentas = disponible + de otros + apartado + por pagar', r)
+    pct = lambda t: float(re.sub(r'[^\d.]', '', t) or 0); mal = []
+    for i, s in ((1000000, 650000), (1000000, 1650000), (60000, 149900), (1000000, 1000000), (300000, 290000), (1000000, 0)):
+        c = e.js(CIRCULO, [i, s]); ent, sal, falta = map(pct, c['l']); dib = lambda l, k: l[k] if len(l) > k else 0
+        # el corte entre tramos se come hasta 1 punto por tramo
+        if s <= i: bien = ent == 100 and sal + falta == 100 and abs(dib(c['sal'], 0) - (sal or 100)) < 2
+        else: bien = sal == 100 and ent + falta == 100 and abs(dib(c['ent'], 0) - ent) < 2 and abs(dib(c['ent'], 1) - falta) < 2
+        if not bien or any(abs(a - b) > 1 for a, b in c['cats']): mal.append((i, s, c))
+    ok(not mal, 'el círculo ocupa justo los porcentajes que dice, y cada categoría también', mal[:1])
+
+
+if __name__ == '__main__':
+    puerto = servir()
+    with sync_playwright() as pw:
+        nav = pw.chromium.launch(args=['--host-resolver-rules=MAP *.supabase.co 127.0.0.1'])  # ni por error se llega a la base de verdad
+        for f in (sincronizacion, cuidados, avisos, lambda n, p: azar(n, p, int(os.environ.get('RONDAS', 12))), pantallas):
+            try: f(nav, puerto)
+            except Exception as x: ok(False, getattr(f, '__name__', '') + ' se detuvo', str(x).replace('\n', ' '))
+        nav.close()
+    print('\nTodo bien' if not fallas else f'\n{len(fallas)} fallas'); sys.exit(1 if fallas else 0)
