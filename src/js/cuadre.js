@@ -84,7 +84,7 @@ function cqCompare(){
 
 function cqMark(amount, msg, nota){
   S.transactions.push({ id:uid(), type:'ajuste', amount, date:iso(new Date()), ts:Date.now(), accountId:CQ.id, note:nota || 'Cuadre de cuenta', src:'cuadre' });
-  sortTx(S); save(); closeSheet(); render(); toast(msg); dpVolver();
+  sortTx(S); save(); closeSheet(); render(); toast(msg);
 }
 
 

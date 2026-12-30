@@ -22,7 +22,7 @@ ORDEN = [
     'detalles.js', 'tooltips.js',
     'registro-ia.js', 'pagos.js', 'bandeja.js', 'respaldo.js', 'chat.js', 'eventos-secundarios.js',
     'recibos.js', 'categorias.js', 'teclado.js',
-    'plan.js', 'reacomodar.js', 'preguntar.js', 'explorar.js', 'cuadre.js', 'asistente.js', 'tarjeta.js', 'excedentes.js', 'deudas.js', 'personas.js', 'mes.js', 'circulo.js', 'constancia.js', 'comparar.js', 'voz-personas.js', 'voz-frase.js', 'diapago.js', 'intereses.js',
+    'plan.js', 'preguntar.js', 'explorar.js', 'cuadre.js', 'asistente.js', 'tarjeta.js', 'deudas.js', 'personas.js', 'mes.js', 'circulo.js', 'constancia.js', 'comparar.js', 'voz-personas.js', 'voz-frase.js', 'intereses.js',
     'ingresos.js',           # ingresos fijos y rendimientos, en Plan
     'pendientes.js',         # la bandeja de Inicio y su gesto
     'aprendizaje.js', 'avisos.js', 'mezcla.js', 'nube.js', 'biometria.js', 'clave.js', 'empezar-cero.js',

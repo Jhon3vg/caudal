@@ -142,7 +142,7 @@ function cuentasOtrosVer(r){
 /* En tus cuentas: lo que cambió desde que empezó el periodo y cada cuenta con su parte tuya y de otros */
 function cuentasTotalVer(r){
   const { b, aj } = r, ayer = new Date(period(0).start); ayer.setDate(ayer.getDate() - 1); const b0 = balances(iso(ayer)), antes = r.vis.reduce((x, a) => x + (b0[a.id] || 0), 0), cambio = r.total - antes;
-  const l = r.tops.map(a => [a, tuyoYAjeno(b, aj, a, true)]).sort((x, y) => y[1].tot - x[1].tot), max = l.reduce((x, y) => x + Math.max(0, y[1].tot), 0) || 1, pc = v => (Math.max(0, v) / max * 100).toFixed(1) + '%';
+  const l = r.tops.map(a => [a, tuyoYAjeno(b, aj, a, true)]).filter(x => Math.round(x[1].tot)).sort((x, y) => y[1].tot - x[1].tot) /* las vacías ya se ven en la lista de cuentas (pedido del 30 dic) */, max = l.reduce((x, y) => x + Math.max(0, y[1].tot), 0) || 1, pc = v => (Math.max(0, v) / max * 100).toFixed(1) + '%';
   return '<div>' + dato('Al empezar el periodo', signo(antes)) + dato('Cambio desde entonces', cambio ? money(cambio, true) : 'Sin cambio') + '</div>' +
     '<div class="field"><span class="label">Dónde está</span>' + (r.otros ? '<div class="legend"><span><i class="box"></i>Tuyo</span><span><i class="box aj"></i>De otras personas</span></div>' : '') +
     '<div>' + l.map(([a, x]) => '<button type="button" class="ctaparte" data-accsheet="' + esc(a.id) + '"><span class="l1"><span>' + esc(a.name) + '</span><small>' + (x.tot > 0 ? Math.round(x.tot / max * 100) + '%' : '') + '</small><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b></span>' +

@@ -148,12 +148,12 @@ async function aiParse(text, files, conPersonas){
 const aiErr = e => ({ no_credits:'Se acabaron los créditos de la IA. Recárgalos en console.anthropic.com (Billing) y vuelve a intentar.', not_granted:'Para usar la IA acepta el permiso cuando aparezca. Si lo rechazaste, recarga la página.', rate_limited:'Llegaste al límite de la IA gratuita por ahora. Espera un rato y vuelve a intentar.', invalid_json:'No pude leer la respuesta de la IA. Intenta de nuevo.', images_unavailable:'Aquí no puedo enviar fotos a la IA.', image_rejected:'No pude abrir esa imagen. Prueba con una foto JPG o PNG.', cancelled:'Cancelado.', network:'No pude llegar a la IA: revisa tu conexión a internet e intenta de nuevo.' }[e && e.code] || 'No pude conectar con la IA (' + ((e && e.code) || 'error') + ').');
 
 /* ----- hoja de registro con IA ----- */
-let SM = null, REC = null;
+let SM = null, REC = null; /* REC: se está escuchando ({ r, calla }) */
 const MIC = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const SPARK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>';
 const EJEMPLO_BANCO = 'Bancolombia: Compraste $45.900 en EXITO CALLE 80 con tu T.Deb *1234, el 11/10/2026 a las 13:20.';
 /* qué se puede pedir, a grandes rasgos y sin ejemplos (pedido de Yeferson, 27 dic) */
-const smartGuia = () => '<div class="field"><span class="label">Qué puedes registrar</span><p class="note" style="padding:0;margin:0">Gastos, ingresos, transferencias entre tus cuentas y movimientos con personas. Di el valor y, si quieres, el comentario, la cuenta y la fecha. Siempre revisas antes de guardar.</p></div>';
+const smartGuia = () => '<div class="field"><span class="label">Qué puedes registrar</span><p class="note" style="padding:0;margin:0">Uno o varios a la vez: gastos, ingresos, transferencias entre tus cuentas y movimientos con personas. Di el valor y, si quieres, el comentario, la cuenta y la fecha. Siempre revisas antes de guardar.</p></div>';
 
 function smartOpen(mode){
   SM = { text:SM && !SM.items ? SM.text : '', files:[], items:null, busy:false, origin:'smart' };
@@ -166,31 +166,49 @@ function drawSmart(msg){
   const thumbs = SM.files.map((f, i) => '<span class="thumb"><img alt="Foto ' + (i + 1) + '" src="' + (f._url || (f._url = URL.createObjectURL(f))) + '"><button data-rmph="' + i + '" aria-label="Quitar foto">✕</button></span>').join('');
   const h = '<div class="sheet-h"><b id="sheet-title">Registrar con IA</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     '<div class="smart"><textarea id="sm-text" rows="3" placeholder="Escribe, dicta o pega la notificación del banco">' + esc(SM.text) + '</textarea>' +
-    '<div class="smart-tools"><button class="tool' + (REC ? ' rec' : '') + '" id="sm-mic" aria-label="Dictar por voz">' + MIC + '<span>' + (REC ? 'Escuchando…' : 'Voz') + '</span></button>' +
+    '<div class="smart-tools"><button class="tool' + (REC ? ' rec' : '') + '" id="sm-mic" aria-label="' + (REC ? 'Pausar el dictado' : 'Dictar por voz') + '">' + MIC + '<span>' + (REC ? 'Pausar' : 'Voz') + '</span></button>' +
     '<button class="tool" id="sm-clear" aria-label="Borrar texto">Borrar</button></div></div>' +
+    (REC ? '<p class="note vozon" role="status">Te escucho. Di todos los movimientos que quieras, con calma, y toca Analizar al terminar.</p>' : '') +
     (thumbs ? '<div class="thumbs">' + thumbs + '</div>' : '') +
     '<div class="err" id="sm-err" style="margin-top:0">' + esc(msg || '') + '</div>' +
     '<button class="btn block" id="sm-go"' + (SM.busy ? ' disabled' : '') + '>' + (SM.busy ? 'Leyendo…' : 'Analizar') + '</button>' +
     smartGuia() + '</div>';
   if ($('#sheet').hidden) openSheet(h, 'asistente'); else { hojaTono('asistente').innerHTML = '<div class="grab"></div>' + h; $('#sheet').classList.remove('t-gasto', 't-ingreso', 't-transferencia', 't-ajuste'); }
 }
+/* Dictado sin afán (pedido de Yeferson, 30 dic): escucha hasta que la persona toque Analizar o Pausar. El celular corta cada vez que hay un
+   silencio; aquí se vuelve a abrir sola y lo dicho se va sumando, así que se puede pensar entre un movimiento y otro. Nunca analiza por su cuenta */
+const vozParar = () => { const v = REC; REC = null; if (v) { clearTimeout(v.t); try { v.r.stop(); } catch (_) {} } };
 function startVoice(){
+  if (REC) { vozParar(); return drawSmart(); }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const ta = $('#sm-text');
-  const fallback = () => { REC = null; drawSmart('El dictado directo no está disponible aquí. Toca el micrófono de tu teclado y dicta en la caja de texto.'); const t = $('#sm-text'); if (t) t.focus(); };
-  if (REC) { try { REC.stop(); } catch (_) {} return; }
-  if (!SR || !ta) return fallback();
-  try {
-    const r = new SR(); r.lang = 'es-CO'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 4;
-    const base = ta.value ? ta.value.trim() + ', ' : ''; let heard = '';
-    r.onresult = e => { const l = Array.from(e.results); heard = l.map(x => x[0].transcript).join(' ');
-      /* si lo primero que entendió el celular no trae valor, sirve otra de sus opciones que sí */
-      if (l.length === 1 && l[0].isFinal && !montoEn(numerosDichos(heard))) { const o = Array.from(l[0]).find(x => montoEn(numerosDichos(x.transcript))); if (o) heard = o.transcript; }
-      const t = $('#sm-text'); if (t) t.value = base + heard; SM.text = base + heard; };
-    r.onerror = e => { REC = null; if (e.error === 'no-speech') drawSmart('No te escuché. Intenta de nuevo.'); else fallback(); };
-    r.onend = () => { const had = REC; REC = null; if (had && heard) { SM.text = base + heard; smartGo(); } else if (SM && !SM.items) drawSmart(); };
-    REC = r; r.start(); drawSmart();
-  } catch (_) { fallback(); }
+  const fallback = m => { vozParar(); if (!SM || SM.items) return; drawSmart(m || 'El dictado directo no está disponible aquí. Toca el micrófono de tu teclado y dicta en la caja de texto.'); const t = $('#sm-text'); if (t) t.focus(); };
+  if (!SR || !$('#sm-text')) return fallback();
+  const v = REC = { r:null, t:null, calla:Date.now(), seguidos:0 };
+  const viva = () => REC === v && SM && !SM.items && !$('#sheet').hidden && !!$('#sm-text');
+  const abre = () => {
+    if (!viva()) { if (REC === v) REC = null; return; }
+    const r = v.r = new SR(); r.lang = 'es-CO'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 4;
+    const ta = $('#sm-text'), base = ta.value.trim(); let puesto = base; const inicio = Date.now();
+    r.onresult = e => { if (!viva() || v.r !== r) return; const t = $('#sm-text'); if (t.value.trim() !== puesto) { v.r = null; try { r.abort(); } catch (_) {} SM.text = t.value; return abre(); } /* la persona corrigió a mano: no se le pisa, y sigue desde ahí */
+      const oido = vozJunta(Array.from(e.results)); if (!oido) return; v.calla = Date.now(); v.seguidos = 0;
+      puesto = (base ? base.replace(/[\s,]+$/, '') + ', ' : '') + oido; t.value = puesto; SM.text = puesto; t.scrollTop = t.scrollHeight; };
+    r.onerror = e => { if (/not-allowed|service-not-allowed/.test(e.error)) fallback('Caudal no tiene permiso para usar el micrófono. Actívalo en los permisos de la app, o dicta con el micrófono de tu teclado.'); else if (/audio-capture|language-not-supported/.test(e.error)) fallback(); else if (e.error === 'network') fallback('Se cortó el dictado por la conexión. Lo que ya dijiste sigue aquí.'); };
+    /* se cerró por un silencio: sigue escuchando. Se detiene sola si pasan 2 minutos sin decir nada o si el celular la cierra una y otra vez */
+    r.onend = () => { if (REC !== v || v.r !== r) return; if (Date.now() - inicio < 400) v.seguidos++;
+      if (!viva()) { REC = null; return; } if (Date.now() - v.calla > 12e4 || v.seguidos > 5) { REC = null; return drawSmart(SM.text.trim() ? '' : 'No te escuché. Toca Voz para intentarlo de nuevo.'); }
+      v.t = setTimeout(abre, 120); };
+    try { r.start(); } catch (_) { fallback(); }
+  };
+  drawSmart(); abre();
+}
+/* une lo que va entendiendo. Algunos Android repiten cada avance como si fuera una frase nueva ("gasto", "gasto 20", "gasto 20 mil"): queda la última */
+function vozJunta(l){
+  const out = [];
+  for (const x of l) { let t = x[0].transcript.trim(); if (!t) continue;
+    /* si lo primero que entendió no trae valor, sirve otra de sus opciones que sí */
+    if (x.isFinal && l.length === 1 && !montoEn(numerosDichos(t))) { const o = Array.from(x).find(y => montoEn(numerosDichos(y.transcript))); if (o) t = o.transcript.trim(); }
+    const a = out[out.length - 1]; if (a && plano(t).startsWith(plano(a)) && (t.length > a.length || x[0].confidence === 0)) out[out.length - 1] = t; else out.push(t); }
+  return out.join(', ');
 }
 /* si la IA lo dejó como gasto o ingreso, pero su concepto es uno que ya usas con una persona, se registra como antes */
 function habitualIA(it, dicho){
@@ -200,13 +218,13 @@ function habitualIA(it, dicho){
 }
 async function smartGo(force){
   if (!SM || SM.busy) return;
-  const ta = $('#sm-text'); if (ta) SM.text = ta.value;
+  const ta = $('#sm-text'); if (ta) SM.text = ta.value; vozParar();
   const text = numerosDichos(SM.text.trim());
   if (!text && !SM.files.length) return drawSmart('Escribe algo, dicta o adjunta una foto.');
   /* lo de personas que ya se entendió aquí se queda como está; a la IA solo va lo demás */
   let items = [], engine = 'local', fijos = [], resto = text;
   if (!SM.files.length && !force) { const pr = personaParse(text); fijos = pr.items; resto = pr.resto; items = fijos.concat(resto ? localParse(resto) : []); }
-  const need = force || SM.files.length || !items.length || items.some(i => i.type !== 'transferencia' && i.type !== 'persona' && !i.categoryId);
+  const need = force || SM.files.length || !items.length || valoresEn(text).length > items.length || items.some(i => i.type !== 'transferencia' && i.type !== 'persona' && !i.categoryId);
   if (need && aiOn()) {
     SM.busy = true; if (!SM.items) drawSmart(); else drawReview();
     try { const r = await aiParse(resto, SM.files, true); if (r.length) { items = fijos.concat(juntarIA(items.filter(i => !fijos.includes(i)), r, resto).map(x => habitualIA(x, resto))); engine = 'ia'; } }
@@ -231,7 +249,7 @@ function isDup(it){
 }
 function drawReview(msg){
   const n = SM.items.length;
-  const src = SM.origin === 'inbox' ? 'Llegaron desde tus atajos' : SM.engine === 'ia' ? 'Leído con IA' : 'Leído con tu historial';
+  const src = SM.origin === 'inbox' ? 'Llegaron del banco' : SM.engine === 'ia' ? 'Leído con IA' : 'Leído con tu historial';
   let h = '<div class="sheet-h"><b id="sheet-title">Revisa y guarda</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     '<p class="insight" style="margin-top:-6px">' + n + (n === 1 ? ' movimiento' : ' movimientos') + ' · ' + src + '. Corrige lo que haga falta.</p>';
   SM.items.forEach((it, i) => {
@@ -250,7 +268,7 @@ function drawReview(msg){
   });
   h += '<div class="err" style="margin-top:0">' + esc(msg || '') + '</div>';
   h += '<button class="btn block" id="rv-save"' + (n ? '' : ' disabled') + '>Guardar ' + n + (n === 1 ? ' movimiento' : ' movimientos') + '</button>';
-  if (SM.origin === 'inbox') h += '<button class="btn ghost block" data-close>Dejar para después</button><p class="note" style="padding:0">Lo que dejes queda en <b>Por revisar</b> en Inicio. Con ✕ descartas uno que no sea tuyo o esté repetido.</p>';
+  if (SM.origin === 'inbox') h += '<button class="btn ghost block" data-close>Dejar para después</button><p class="note" style="padding:0">Lo que dejes queda en <b>Pendientes</b>, en Inicio. Con ✕ descartas uno que no sea tuyo o esté repetido.</p>';
   if (SM.origin === 'smart') h += '<div class="two"><button class="btn ghost" id="rv-back">Volver</button>' + (aiOn() && SM.engine !== 'ia' ? '<button class="btn ghost" id="rv-ai"' + (SM.busy ? ' disabled' : '') + '>' + (SM.busy ? 'Leyendo…' : 'Mejorar con IA') + '</button>' : '<span></span>') + '</div>';
   h += '</div>';
   if ($('#sheet').hidden) openSheet(h, 'asistente'); else { const sc = $('#sheet').scrollTop; hojaTono('asistente').innerHTML = '<div class="grab"></div>' + h; $('#sheet').scrollTop = sc; }
@@ -347,18 +365,7 @@ function periodFor(ds){
 }
 function budgetMsg(t){
   if (!t || t.type !== 'gasto') return '';
-  { const pp = periodFor(t.date), pl = planFor(pp);
-    if (pl) { const it = itemOfCat(pl, t.categoryId); if (!it || (quietItem(it))) return '';
-      const spent = planReal(pl, pp).r[it.id], b = itemBudget(pl, it, pp), before = spent - t.amount;
-      if (spent > b) return it.name + ': te pasaste ' + money(spent - b) + ' del plan';
-      if (spent / b >= .85 && before / b < .85) return it.name + ': ya usaste el ' + Math.round(spent / b * 100) + '% del plan';
-      return ''; } }
-  const pc = parentOf(cat(t.categoryId)); if (!pc) return '';
-  const b = (S.budgets || {})[pc.id]; if (!b) return '';
-  const p = periodFor(t.date);
-  const spent = S.transactions.filter(x => x.type === 'gasto' && x.date >= p.s && x.date <= p.e && (parentOf(cat(x.categoryId)) || {}).id === pc.id).reduce((a, x) => a + x.amount, 0);
-  const before = spent - t.amount;
-  if (spent > b) return pc.name + ': te pasaste ' + money(spent - b) + ' del presupuesto';
-  if (spent / b >= .85 && before / b < .85) return pc.name + ': ya usaste el ' + Math.round(spent / b * 100) + '% del presupuesto';
-  return '';
+  const p = periodFor(t.date), pl = planFor(p), it = itemOfCat(pl, t.categoryId); if (!it || quietItem(it)) return '';
+  const s = planReal(pl, p).r[it.id], b = itemBudget(pl, it, p);
+  return s > b ? it.name + ': te pasaste ' + money(s - b) + ' del plan' : s / b >= .85 && (s - t.amount) / b < .85 ? it.name + ': ya usaste el ' + Math.round(s / b * 100) + '% del plan' : '';
 }

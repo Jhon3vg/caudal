@@ -32,14 +32,63 @@ function montoEn(p){
   const con = l.filter(a => a.unit || a.money), gr = l.filter(a => a.v >= 1000), a = (con.length ? con : gr.length ? gr : l).slice(-1)[0];
   return { v:!a.unit && !a.money && a.v < 1000 ? a.v * 1000 : a.v, i:a.i, len:a.len };
 }
-/* separa la frase en movimientos: cada parte termina con su valor; lo que no trae valor se queda con su vecino */
-function partesDe(text){
-  const t = String(text).normalize('NFC').replace(/\n+/g, ' , ').split(/(\s*(?:(?<!\d),|,(?!\d)|;|\+|\.\s|\s(?:y|e|además|ademas|luego|también|tambien)\s)\s*)/i), out = [];
-  for (let k = 0; k < t.length; k += 2) { const x = t[k].trim(); if (!x) continue;
-    const u = k && /^\s*[ye]\s*$/i.test(t[k - 1]) ? ' ' + t[k - 1].trim() + ' ' : ' ';
-    if (!out.length || (montoEn(x) && montoEn(out[out.length - 1]))) out.push(x); else out[out.length - 1] += u + x; }
-  return out;
+/* separa la frase en movimientos: cada parte termina con su valor; lo que no trae valor se queda con su vecino. Dictando no hay comas, así que
+   también se corta donde empieza otro valor ("almuerzo 20 mil taxi 10 mil") o donde se dice qué pasó ("… me dejó mamá 50 mil") */
+const VALE = a => a.v > 0 && (a.unit || a.money || a.v >= 1000), DE_COMPLEMENTO = /^\s*(?:en|de|del|desde|con|a|al|para|por|hacia|hoy|ayer|anoche|anteayer|antier|el)\b/;
+const QUE_PASO = /\b(?:gaste|compre|pague|recibi|cobre|vendi|gane|transferi|pase|retire|consigne|deposite|ahorre|(?:le|les)\s+(?:debo|preste|pague|devolvi|abone)|preste|aparte|me\s+(?:dejo|dejaron|dio|dieron|entrego|entregaron|presto|prestaron|pago|pagaron|abono|abonaron|devolvio|devolvieron|consigno|consignaron|transfirio|transfirieron|paso|pasaron|mando|mandaron|envio|enviaron|giro|giraron|llego|llegaron|entro|entraron|regalo|regalaron)|gastos?|ingresos?|transferencias?)\b/g;
+function valoresEn(p){ const s = sinFechas(p).replace(/(?<![\p{L}\d])\p{L}+\d+\b/gu, x => /^cop/i.test(x) ? x : ' '.repeat(x.length)); return amountsIn(s).filter(VALE).sort((a, b) => a.i - b.i); }
+/* corta un trozo que trae varios valores */
+function porValores(x){
+  const l = valoresEn(x); if (l.length < 2) return [x];
+  const n = plano(x), primero = !conceptoSuelto(x.slice(0, l[0].i)), out = []; let ini = 0;
+  for (let k = 0; k < l.length - 1; k++) { const a = l[k].i + l[k].len, b = l[k + 1].i, medio = n.slice(a, b); let c = -1;
+    if (/^\s*(?:de|del)\b.*\bde\s*\$?$/.test(medio) || /\b(?:eran|era|son|es)\s*\$?$/.test(medio)) continue; /* "50 mil de una deuda de 200 mil" es uno solo */
+    const v = [...medio.matchAll(QUE_PASO)].filter(m => !/\b(?:de|del|el|la|un|mi)\s+$/.test(medio.slice(0, m.index)))[0];
+    if (v) { const q = nombreAntes(x, a + v.index), w = q && plano(x.slice(a, a + v.index)).lastIndexOf(plano(q)); c = a + (q && w >= 0 ? w : v.index); } /* "… y mamá me dejó": el nombre va con lo que hizo */
+    else if (primero) c = b;
+    else { const cs = cuentasEn(x.slice(a, b)); let f = 0; /* lo que sigue pegado al valor ("en Nequi", "ayer") es suyo; lo demás ya es otro */
+      for (const z of cs) if (/^\s*(?:(?:en|de|desde|con|a|al|la|el|mi|cuenta)\s+)*$/.test(medio.slice(f, z.i)) && /\S/.test(medio.slice(f, z.i))) f = z.i + z.len;
+      const h = /^\s*(?:hoy|ayer|anoche|anteayer|antier)\b/.exec(medio.slice(f)); if (h) f += h[0].length;
+      c = !f && DE_COMPLEMENTO.test(medio) ? b : a + f; }
+    out.push(x.slice(ini, c)); ini = c; }
+  out.push(x.slice(ini)); return out.map(y => y.replace(/^[\s,]+|[\s,]+$/g, '').replace(/^(?:y|e)\s+|\s+(?:y|e)$/gi, '')).filter(Boolean);
 }
+/* si un trozo dice algo más que verbos, nexos y cuentas */
+const conceptoSuelto = t => { let s = t; for (const c of cuentasEn(t)) s = tapar(s, c.i, c.len); return (s.match(/[\p{L}]+/gu) || []).some(w => { const k = plano(w); return !VF_RUIDO.has(k) && !PV_UNE.has(k) && !PV_VERBOS.has(k); }); };
+function partesDe(text){
+  const t = String(text).normalize('NFC').replace(/\n+/g, ' , ').split(/(\s*(?:(?<!\d),|,(?!\d)|;|\+|\.\s|\s(?:y|e|además|ademas|luego|también|tambien|después|despues)\s)\s*)/i), out = []; let suelto = [];
+  const pega = () => { out[out.length - 1] += suelto.join(''); suelto = []; };
+  for (let k = 0; k < t.length; k += 2) for (const x of porValores(t[k].trim())) { if (!x) continue;
+    const u = k && /^\s*[ye]\s*$/i.test(t[k - 1]) ? ' ' + t[k - 1].trim() + ' ' : ' ';
+    if (!out.length) { out.push(x); continue; }
+    if (!montoEn(out[out.length - 1])) { out[out.length - 1] += u + x; continue; }
+    const m = montoEn(x); if (!m) { suelto.push(u + x); continue; }
+    /* "taxi 10 mil, mercado, 50 mil": lo que quedó suelto es de este valor si el valor llega solo */
+    if (suelto.length && !conceptoSuelto(x) && !tipoDicho(x)) { while (suelto.length && DE_COMPLEMENTO.test(plano(suelto[0]))) out[out.length - 1] += suelto.shift(); out.push((suelto.join('').trim().replace(/^[ye]\s+/i, '') + ' ' + x).trim()); suelto = []; }
+    else { const q = suelto[suelto.length - 1]; /* "…20 mil, queso y jamón 30 mil": va con lo que sigue */
+      if (q && u !== ' ' && !/^ [ye] /i.test(q) && !DE_COMPLEMENTO.test(plano(q)) && m.i > 0) { suelto.pop(); pega(); out.push(q.trim() + u + x); } else { pega(); out.push(x); } } }
+  pega(); return seguidas(out);
+}
+/* "me dejó mamá 50 mil en Nequi y 30 mil en Lulo", "gasté 20 mil en almuerzo y 10 mil en taxi", "pasé 50 mil de Nequi a Lulo y 20 mil a efectivo":
+   la parte que empieza por el valor y no dice qué pasó sigue a la anterior. Se le pone lo que le falta, con las palabras que ya dijo */
+function seguidas(l){
+  for (let k = 1; k < l.length; k++) { const p = l[k], a = l[k - 1], n = plano(p), na = plano(a), m = montoEn(p);
+    if (!m || conceptoSuelto(p.slice(0, m.i)) || tipoDicho(p) || PERSONA_V.test(n) || ENTRA_V.test(n) || MUEVE_V.test(n)) continue;
+    const cs = cuentasEn(p), propio = p.replace(/^\s*(?:y|e|otros?|otras?|más|mas)\s+/i, ''), v = PERSONA_V.exec(na), ma = montoEn(a);
+    if (v && tipoDicho(a) !== 'gasto') { /* con una persona: el nombre puede venir en cualquiera de las dos */
+      const q = personaDicha(a) || nombreAntes(a, v.index) || nombreTras(a, v.index + v[0].length) || (/^(?:le|les|debo|preste|devolvi|adeudo)/.test(v[0]) && (/\ba\s+(?!\d)/.exec(na) ? nombreTras(a, /\ba\s+(?!\d)/.exec(na).index + 2) : '')) || '', q2 = personaDicha(p);
+      if (!q && q2) { l[k - 1] = a + ' de ' + q2; }
+      const quien = q2 || q; if (!quien) { l[k] = v[0] + ' ' + propio; continue; }
+      const c = conceptoLimpio(p, ''), dicho = c && !vfPal(c).every(w => vfPal(quien).includes(w)), nota = dicho || cs.length === 0 ? '' : conceptoDicho(a, quien, (cuentasEn(a)[0] || {}).id);
+      l[k] = (/^me\b/.test(v[0]) ? quien + ' ' + v[0] : v[0] + ' a ' + quien) + ' ' + propio + (nota ? ' de ' + nota : '') + (cs.length ? '' : ctaTxt(a)); continue; }
+    const tr = transferenciaDe(a);
+    if (tr) { const de = cs.some(c => c.rol === 'de'), aa = cs.some(c => c.rol !== 'de'); if (!cs.length) continue;
+      l[k] = 'transferencia ' + propio + (!de && tr.accountId ? ' desde ' + accById(tr.accountId).name : '') + (!aa && tr.toAccountId ? ' a ' + accById(tr.toAccountId).name : ''); continue; }
+    const tipo = tipoDicho(a) || (ENTRA_V.test(na) ? 'ingreso' : null); if (tipo && tipo !== 'transferencia') l[k] = tipo + ' ' + propio + (conceptoLimpio(p, tipo) ? '' : ' de ' + conceptoLimpio(a, tipo)); }
+  return l;
+}
+/* la cuenta que se dijo antes, para repetirla */
+const ctaTxt = a => { const c = cuentasEn(a)[0]; return c ? ' en ' + accById(c.id).name : ''; };
 
 /* ----- qué tipo dijo ----- */
 const VF_INICIO = /^(?:(?:registra(?:r|me|re)?|registre|anota(?:r|me)?|agrega(?:r|me)?|apunta(?:r|me)?|pon(?:er|me)?|guarda(?:r|me)?|crea(?:r|me)?|haz(?:me)?|hacer|quiero|necesito|por favor|nuev[oa]|un|una|otr[oa]|hoy|ayer|anoche|anteayer|antier|tuve|hice|fue|como|el|la)\s+)*/;
@@ -195,7 +244,7 @@ function localParse(text){
     const dicho = tipoDicho(p), tr = !(hereda && hereda !== 'transferencia' && !dicho) && transferenciaDe(p); hereda = dicho || hereda;
     if (tr) { items.push({ ...tr, date }); continue; }
     const pers = nombrePropio(p), manda = pers && /\b(transferencia|transferi|envie|mande|consigne|pase|gire)\b/.test(plano(p));
-    let type = dicho === 'transferencia' ? (manda ? 'gasto' : 'transferencia') : dicho || (hereda !== 'transferencia' && hereda) || (ENTRA_V.test(plano(p)) ? 'ingreso' : null);
+    let type = dicho === 'transferencia' ? (manda ? 'gasto' : 'transferencia') : dicho || (ENTRA_V.test(plano(p)) ? 'ingreso' : hereda !== 'transferencia' && hereda) || null;
     if (type === 'transferencia') { items.push({ type, amount:am.v, date, note:conceptoLimpio(p, type), categoryId:null, accountId:lastAccount(), toAccountId:null, src:'texto', _t:1 }); continue; }
     if (!type) { const k = notaClave(conceptoLimpio(p, 'ingreso')), usa = ty => S.transactions.some(t => t.type === ty && !t.persona && notaClave(t.note) === k); type = k && usa('ingreso') && !usa('gasto') ? 'ingreso' : 'gasto'; }
     let note = conceptoLimpio(p, type); if (manda && type === 'gasto' && vfPal(note).length <= 1) note = 'Transferencia a ' + pers;

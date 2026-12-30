@@ -7,14 +7,14 @@ function askContext(compact){
   L.push('Hoy: ' + iso(new Date()) + '. Periodo actual: ' + p0.s + ' a ' + p0.e + ' (día ' + (ti + 1) + ' de ' + N + '). ' + (S.settings.periodMode === 'sueldo' ? 'Cada periodo empieza el día en que llega el sueldo; el actual sigue abierto hasta el próximo sueldo.' : 'Los periodos van del día ' + S.settings.startDay + ' al día anterior del mes siguiente.'));
 
   /* 1. resumen por periodo, últimos 12 */
-  const pl0 = planFor(p0), saved = pl0 ? savedAccs(pl0) : new Set();
+  const pl0 = planFor(p0), ahorro = new Set(S.accounts.filter(a => /ahorro/i.test(a.group || '')).map(a => a.id));
   L.push('\n## Resumen por periodo (ingresos, gastos, guardado en cuentas de ahorro, balance)');
   const per = [];
   for (let k = 0; k >= (compact ? -5 : -11); k--) {
     const p = period(k); let inc = 0, exp = 0, sv = 0, n = 0;
     for (const t of S.transactions) if (inP(t, p)) {
       if (t.type === 'ingreso') inc += t.amount; else if (t.type === 'gasto') { exp += t.amount; n++; }
-      else if (t.type === 'transferencia' && saved.has(t.toAccountId) && !saved.has(t.accountId)) sv += t.amount;
+      else if (t.type === 'transferencia' && ahorro.has(t.toAccountId) && !ahorro.has(t.accountId)) sv += t.amount;
     }
     if (!inc && !exp && k < 0) continue;
     per.push({ p, exp });
@@ -42,13 +42,10 @@ function askContext(compact){
   /* 3. plan del periodo */
   if (pl0) {
     const R = planReal(pl0, p0);
-    L.push('\n## Plan vigente "' + (pl0.name || 'Plan') + '": ingreso planeado ' + COP(pl0.income) + ', ha entrado ' + COP(R.inc) + '. Ritmo esperado hoy: ' + Math.round((ti + 1) / N * 100) + '% del periodo.');
-    for (const i of pl0.items) L.push('- ' + i.name + ' (' + i.cls + ', ' + (isGastoItem(i) ? 'gasto en ' + i.cats.map(id => (cat(id) || {}).name).join('/') : 'ahorro por transferencia a ' + accShort(i.acc)) + '): plan ' + COP(itemBudget(pl0, i, p0)) + ((i.every || 1) > 1 ? ' (se paga ' + everyTxt(i.every) + '; aparta ' + COP(i.amount) + ' al mes)' : '') + (isFijo(i) ? ' [pago fijo, se paga de una vez]' : '') + ', real ' + COP(R.r[i.id]) + ' (' + Math.round(R.r[i.id] / (i.amount || 1) * 100) + '%)');
-    L.push('- Gastos fuera del plan: ' + COP(R.out) + (R.fromSaved ? '; pagado con ahorros: ' + COP(R.fromSaved) : ''));
-  } else {
-    const b = Object.entries(S.budgets || {}).filter(([id]) => (cat(id) || {}).type === 'gasto').map(([id, v]) => ((cat(id) || {}).name || '') + ' ' + COP(v)).join('; ');
-    if (b) L.push('\n## Presupuestos mensuales: ' + b);
-  }
+    L.push('\n## Plan (presupuesto al mes por categoría). Ritmo esperado hoy: ' + Math.round((ti + 1) / N * 100) + '% del periodo.');
+    for (const i of pl0.items) L.push('- ' + i.name + ' (' + i.cats.map(id => (cat(id) || {}).name).join('/') + '): plan ' + COP(itemBudget(pl0, i, p0)) + ((i.every || 1) > 1 ? ' (se paga ' + everyTxt(i.every) + '; aparta ' + COP(i.amount) + ' al mes)' : '') + (isFijo(i) ? ' [pago fijo, se paga de una vez]' : '') + ', real ' + COP(R.r[i.id]) + ' (' + Math.round(R.r[i.id] / (i.amount || 1) * 100) + '%)');
+    L.push('- Gastos fuera del plan: ' + COP(R.out));
+  } else L.push('\n## Plan: ' + (planOn() ? 'no tiene presupuestos' : 'lo tiene apagado, no lo compares con presupuestos'));
 
   /* 4. saldos */
   const bal = balances();

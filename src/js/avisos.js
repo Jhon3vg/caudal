@@ -4,12 +4,11 @@ const PUSH_PUB = 'BMPD71emMyCqep5i8yAxON8w_jm6lQxqmdwpDdZX4EIuladNF3TABE2ki8C-7M
    Además hay recordatorios propios con título, mensaje, hora y repetición. Todo vive en S.settings.avisos
    ({ tipos:{ k:{...} }, propios:[...] }), que se sincroniza, así es igual en el celular y en el computador. */
 const AV_KINDS = [
-  ['recibos', 'Pagos fijos', { on:true, h:'09:00' }],
+  ['pendientes', 'Pagos pendientes', { on:true, h:'09:00', dias:[0, 1, 2, 3, 4, 5, 6] }], /* el más importante, de primero: solo llega si falta algo por pagar. Reemplaza el de pagos fijos */
   ['ingresos', 'Ingresos fijos', { on:true, h:'09:00' }],
   ['tarjeta', 'Pago de la tarjeta', { on:true, h:'09:00', antes:2 }],
   ['diario', 'Repaso del día', { on:true, h:'20:00', dias:[0, 1, 2, 3, 4, 5, 6], titulo:'Repaso del día', texto:'Mira lo que registraste hoy.' }],
-  ['pendientes', 'Pendientes', { on:true, h:'18:00', dias:[0, 1, 2, 3, 4, 5, 6] }], /* solo llega si queda algo; reemplaza el de traslados y por confirmar */
-  ['cierre', 'Cierre del periodo', { on:true, h:'09:00', titulo:'Cerró tu periodo', texto:'Mira cómo te fue y qué ajustar del plan.' }],
+  ['cierre', 'Cierre del periodo', { on:true, h:'09:00', titulo:'Cerró tu periodo', texto:'Mira cómo te fue.' }],
   ['intereses', 'Intereses del mes', { on:true, h:'09:00' }],
   ['semanal', 'Resumen de la semana', { on:true, h:'08:30' }], /* lo envía el servidor (función semanal) los domingos; la hora es fija */
 ];
@@ -20,7 +19,7 @@ const avPrefs = () => { try { return JSON.parse(localStorage.getItem('caudal.avi
 const avConf = () => S.settings.avisos || {};
 function avCfg(k){
   const def = (AV_KINDS.find(x => x[0] === k) || [])[2] || {}, viejo = avPrefs();
-  const leg = { ...(viejo[k] === false ? { on:false } : {}), ...(k === 'diario' && viejo.hora ? { h:String(viejo.hora).padStart(2, '0') + ':00' } : {}), ...(k === 'pendientes' ? (avConf().tipos || {}).mover || {} : {}) };
+  const leg = { ...(viejo[k] === false ? { on:false } : {}), ...(k === 'diario' && viejo.hora ? { h:String(viejo.hora).padStart(2, '0') + ':00' } : {}), ...(k === 'pendientes' && ((avConf().tipos || {}).recibos || {}).h ? { h:avConf().tipos.recibos.h } : {}) }; /* de lo anterior solo toma la hora: si lo había eliminado, este sale igual */
   return { ...def, ...leg, ...((avConf().tipos || {})[k] || {}) };
 }
 /* un aviso de Caudal se puede eliminar de la lista (borrado) y recuperar luego desde "+ Nuevo" */
@@ -77,14 +76,12 @@ function avItems(){
   const atK = (d, k) => { const [h, m] = hm(avCfg(k).h); return at(d, h, m); };
   const add = (kind, when, title, body) => { if (when.getTime() > now + 60000) out.push({ id:kind + '-' + iso(when) + '-' + avHash(title), at:when.toISOString(), kind, title, body }); };
   const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
-  if (avOn('recibos')) for (const { b, c } of billList()) {
-    if (c.cy.paid) continue;
-    if (b.auto) { const n = Math.round((c.due - c.pay) / 864e5); /* se registra solo: un aviso, sin pedir nada */
-      add('recibos', atK(c.pay, 'recibos'), (n ? 'En ' + plural(n, 'día', 'días') : 'Hoy') + ' se paga ' + b.name, money(c.amount) + ' desde ' + accShort(b.accountId) + '. Se registra solo.'); continue; }
-    const n = Math.round((c.due - c.pay) / 864e5); /* el primero, el día que la persona eligió en Plan */
-    add('recibos', atK(c.pay, 'recibos'), n ? 'En ' + plural(n, 'día', 'días') + ' vence ' + b.name : 'Hoy toca pagar ' + b.name, (c.amount ? 'Cerca de ' + aprox(c.amount) + '. ' : '') + 'Vence el ' + c.due.getDate() + ' de ' + MESL[c.due.getMonth()] + '.');
-    if (iso(c.due) !== iso(c.pay)) add('recibos', atK(c.due, 'recibos'), 'Vence hoy: ' + b.name, 'Si ya lo pagaste, márcalo en Caudal.');
-  }
+  if (avOn('pendientes')) { const D = avCfg('pendientes').dias, cuando = x => x.d < 0 ? 'vencido' : x.d === 0 ? 'vence hoy' : x.d === 1 ? 'vence mañana' : 'vence en ' + x.d + ' días';
+    for (let n = 0; n < 7; n++) { const d = day(n); if (D && !D.includes(d.getDay())) continue; const l = pendAviso(iso(d)).sort((a, b) => a.d - b.d); if (!l.length) continue;
+      if (l.length === 1) add('pendientes', atK(d, 'pendientes'), 'Falta pagar ' + l[0].n, [cuando(l[0]), l[0].v].filter(Boolean).join(', ').replace(/^v/, 'V') + '. Al pagarlo, márcalo en Caudal.');
+      else add('pendientes', atK(d, 'pendientes'), 'Tienes ' + l.length + ' pagos pendientes', l.slice(0, 3).map(x => x.n + ' (' + cuando(x) + ')').join(', ') + (l.length > 3 ? ' y ' + (l.length - 3) + ' más' : '') + '.'); }
+    for (const { b, c } of billList()) if (b.auto && !c.cy.paid) { const n = Math.round((c.due - c.pay) / 864e5); /* se registra solo: un aviso, sin pedir nada */
+      add('pendientes', atK(c.pay, 'pendientes'), (n ? 'En ' + plural(n, 'día', 'días') : 'Hoy') + ' se paga ' + b.name, money(c.amount) + ' desde ' + accShort(b.accountId) + '. Se registra solo.'); } }
   if (avOn('ingresos')) for (const { g, c } of ingLista()) { if (g.auto || ingHecho(c)) continue; /* los que se registran solos no avisan */
     add('ingresos', atK(c.due, 'ingresos'), g.hasta ? 'Puede llegar ' + g.name : 'Hoy llega ' + g.name, (c.amount ? 'Cerca de ' + aprox(c.amount) + '. ' : '') + (g.hasta ? 'Suele entrar ' + c.rango + '. ' : '') + 'Cuando entre, regístralo en Caudal.'); }
   if (avOn('tarjeta')) for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {
@@ -97,9 +94,7 @@ function avItems(){
     }
   }
   if (avOn('diario')) { const D = avCfg('diario'); for (let n = 0; n < 7; n++) { const d = day(n); if ((D.dias || [0, 1, 2, 3, 4, 5, 6]).includes(d.getDay())) add('diario', atK(d, 'diario'), D.titulo || 'Repaso del día', D.texto || 'Mira lo que registraste hoy.'); } }
-  if (avOn('pendientes')) { const D = avCfg('pendientes').dias; for (let n = 0; n < 7; n++) { const d = day(n); if (D && !D.includes(d.getDay())) continue; const l = pendAviso(iso(d)); if (!l.length) continue;
-    add('pendientes', atK(d, 'pendientes'), l.length === 1 ? 'Tienes un pendiente' : 'Tienes ' + l.length + ' pendientes', l.slice(0, 3).join(', ') + (l.length > 3 ? ' y ' + (l.length - 3) + ' más' : '') + '.'); } }
-  if (avOn('cierre')) { const p1 = period(1), C = avCfg('cierre'); add('cierre', atK(p1.start, 'cierre'), C.titulo || 'Cerró tu periodo', C.texto || 'Mira cómo te fue y qué ajustar del plan.'); }
+  if (avOn('cierre')) { const p1 = period(1), C = avCfg('cierre'); add('cierre', atK(p1.start, 'cierre'), C.titulo || 'Cerró tu periodo', C.texto || 'Mira cómo te fue.'); }
   if (avOn('intereses') && S.settings.rate && !rendimientos().length) { const d = new Date(), m = d.getDate() > INT_DIA || intHechos().length ? 1 : 0;
     add('intereses', atK(new Date(d.getFullYear(), d.getMonth() + m, INT_DIA), 'intereses'), 'Llegaron los intereses', 'Regístralos en Caudal con una captura de tus bolsillos.'); }
   /* recordatorios propios: una vez en su fecha; diarios y semanales en los próximos 14 días; mensuales, el próximo */
@@ -136,11 +131,10 @@ setTimeout(() => avState().then(() => avSchedule()), 4000);
 /* resumen de cada tipo, con su configuración */
 function avResumen(k){
   const c = avCfg(k), h = horaTxt(c.h);
-  if (k === 'recibos') return 'Desde cuándo se elige en cada pago, en Plan, y el día que vence, ' + h;
   if (k === 'ingresos') return 'El día en que puede llegar cada uno, ' + h;
   if (k === 'tarjeta') return plural(c.antes || 2, 'día', 'días') + ' antes y el día del pago, ' + h;
   if (k === 'diario') { const t = diasTxt(c.dias); return t[0].toUpperCase() + t.slice(1) + ', ' + h + ': lo que registraste ese día'; }
-  if (k === 'pendientes') { const t = diasTxt(c.dias); return t[0].toUpperCase() + t.slice(1) + ', ' + h + ': lo que te falta, solo si hay algo'; }
+  if (k === 'pendientes') { const t = diasTxt(c.dias); return t[0].toUpperCase() + t.slice(1) + ', ' + h + ', mientras falte algo por pagar'; }
   if (k === 'cierre') return 'El primer día del periodo nuevo, ' + h;
   if (k === 'semanal') return 'Los domingos, 8:30 a. m.: cómo te fue en la semana';
   return 'El día ' + INT_DIA + ' de cada mes, ' + h;
@@ -176,6 +170,7 @@ function avEditDraw(){
   }
   if (k === 'semanal') h += '<p class="note" style="padding:0;margin:0">Llega los domingos a las 8:30 a. m., cuando usas el asistente. Puedes apagarlo o eliminarlo.</p>';
   else h += '<div class="field"><label class="label" for="ave-h">Hora</label><input class="inp" type="time" id="ave-h" value="' + esc(E.h || '09:00') + '"></div>';
+  if (k === 'pendientes') h += '<p class="note" style="padding:0;margin:0">Cada pago empieza a salir el día que elegiste en Avisarme, en Plan, y deja de salir al pagarlo.</p>';
   if (k === 'tarjeta') h += '<div class="field"><span class="label">¿Cuántos días antes del pago?</span><div class="chips">' + [1, 2, 3, 5, 7].map(v => '<button type="button" class="chip" data-aveantes="' + v + '" aria-pressed="' + ((E.antes || 2) === v) + '">' + plural(v, 'día', 'días') + '</button>').join('') + '</div></div>';
   if (k === 'diario' || k === 'pendientes') h += '<div class="field"><span class="label">¿Qué días?</span>' + avDiasChips(E.dias || [0, 1, 2, 3, 4, 5, 6]) + '</div>';
   if (propio) {

@@ -2,7 +2,7 @@
    (pedido de Yeferson, 30 dic), puesta en su lugar de siempre en Inicio y con las carpetas de esta app.
    Reúne pagos e ingresos fijos, lo que llega del banco, traslados, valores por confirmar, la tarjeta, rubros del plan que se pasan y
    avisos. Deslizar a la izquierda quita (solo de la vista: no paga, registra ni borra nada, y vuelve si pasa algo nuevo); a la derecha, o
-   tocarla, entra a donde se resuelve. Con el mouse funciona igual, y cada una tiene su ✕. La notificación de Pendientes sale de aquí (pendAviso, avisos.js). Un aviso nuevo se agrega con mete en
+   tocarla, entra a donde se resuelve. Con el mouse funciona igual, y cada una tiene su ✕. La notificación Pagos pendientes sale de aquí (pendAviso, avisos.js). Un aviso nuevo se agrega con mete en
    pendDatos, nunca como tarjeta suelta en Inicio. Lo quitado se comparte con Para hoy y los demás equipos (IAN.hoyOff, asistente.js). */
 const PEND_ICO = {
   aviso:SI('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>'), inbox:SI('<path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h4l1.5 3h5L16 13h4"/>'),
@@ -19,22 +19,19 @@ function pendDatos(){
     for (const t of S.transactions) if (t.pending && t.type !== 'transferencia') mete({ k:'pend', t:esc(t.note || (cat(t.categoryId) || {}).name || 'Movimiento'), sub:'Valor por confirmar', val:'≈\u00a0' + money(t.amount), verbo:'Confirmar', ir:'data-tx="' + esc(t.id) + '"', q:['pe:' + t.id] });
     for (const t of pendingMoves()) mete({ k:'moves', t:'De ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)), sub:'Por mover', val:money(t.amount), verbo:'Mover', ir:'data-pendver="' + esc(t.id) + '"', q:['mv:' + t.id] });
     for (const x of hoyPuntos()) if (x.sub) mete({ k:x.k.split(':')[0], t:esc(x.n), sub:x.sub, val:x.val, alerta:x.t === 'alerta', verbo:x.rub ? 'Ver gastos' : 'Pagar', ir:x.rub ? 'data-pbud="' + esc(x.rub) + '"' : 'data-cardpay="' + esc(x.card) + '"', q:[x.k] });
-    for (const b of [iaBanner(), diaPagoBanner(), interesesBanner(), aiNudges()]) { if (!b) continue;
-      const [, t, sub] = b.match(/<b>(.*?)<\/b>(.*?)<\/span>/) || [, 'Aviso', ''], ir = b.match(/data-(dpopen|dpsueldo|cierre|foto|go="[^"]*" data-sec="[^"]*")(?=>)/);
+    for (const b of [iaBanner(), interesesBanner(), aiNudges()]) { if (!b) continue;
+      const [, t, sub] = b.match(/<b>(.*?)<\/b>(.*?)<\/span>/) || [, 'Aviso', ''], ir = b.match(/data-(cierre|foto|go="[^"]*" data-sec="[^"]*")(?=>)/);
       /* los que ofrecen "Aún no" u "Hoy no" vuelven mañana; los demás, si cambia lo que dicen o en otro periodo */
       mete({ k:'aviso', t:t.replace(/[.:]$/, ''), sub:limpio(sub), verbo:'Abrir', ir:ir ? 'data-' + ir[1] : 'data-pendver="intereses"', q:['av:' + avHash(t.replace(/\d/g, '')) + ':' + (/luego|fotoskip/.test(b) ? iso(new Date()) : period(0).s)] }); }
-    G.sort((a, b) => !!b.alerta - !!a.alerta); /* lo que urge, arriba */
+    const turno = g => (g.k === 'bill' || g.k === 'card' ? 0 : g.k === 'ing' ? 2 : 4) + (g.alerta ? 0 : 1);
+    G.sort((a, b) => turno(a) - turno(b)); /* primero los pagos, luego los ingresos fijos y después lo demás (pedido de Yeferson, 30 dic); en cada grupo, lo que urge arriba */
   } catch (e) { console.warn('pendientes', e); } /* si algo falla aquí, Inicio abre igual con lo que alcanzó a reunir */
   return { G, V };
 }
-/* lo que va a estar pendiente un día (hoy o de los próximos), para la notificación: lo que espera hoy más los pagos e ingresos que tocan hasta
-   ese día. Lo que se registra solo no cuenta, y lo que la persona ya quitó de la vista tampoco */
-function pendAviso(dia){
-  const off = k => (IAN.hoyOff || {})[k], l = pendDatos().G.filter(g => g.k !== 'aviso' && !(g.k === 'bill' && (pagoFijo(g.q[0].split(':')[1]) || {}).auto)).map(g => [g.q[0].split(':').slice(0, 3).join(':'), g.t]), ya = new Set(l.map(x => x[0]));
-  for (const { b, c } of billList()) if (!b.auto && !c.cy.paid && iso(c.pay) <= dia && !ya.has('bill:' + b.id + ':' + c.key) && !(off('bill:' + b.id + ':' + c.key) && iso(c.due) >= dia)) l.push(['', esc(b.name)]);
-  for (const { g, c } of ingLista()) if (!g.auto && !ingHecho(c) && iso(c.due) <= dia && !ya.has('ing:' + g.id + ':' + c.key) && !off('ing:' + g.id + ':' + c.key)) l.push(['', esc(g.name)]);
-  const x = document.createElement('textarea'); return l.map(([, t]) => { x.innerHTML = t; return x.value; });
-}
+/* los pagos que van a estar pendientes un día (hoy o de los próximos), para la notificación: desde el día de "Avisarme" hasta que se paguen.
+   Lo que se registra solo no cuenta, y lo que la persona ya quitó de la vista tampoco, hasta que se venza */
+const pendAviso = dia => billList().filter(({ b, c }) => { const v = iso(c.due) < dia; return !b.auto && !c.cy.paid && iso(c.pay) <= dia && !(IAN.hoyOff || {})['bill:' + b.id + ':' + c.key + (v ? ':vencida' : '')]; })
+  .map(({ b, c }) => ({ n:b.name, v:c.amount ? (c.real ? money(c.amount) : '≈ ' + aprox(c.amount)) : '', d:Math.round((parseISO(iso(c.due)) - parseISO(dia)) / 864e5) }));
 let PBAN = { G:[], V:[] }, PEND_MAS = false, PEND_TONO = new Map();
 /* cada carpeta conserva su gris; al quitar una, solo cambia la que quedaría pegada a otra igual */
 const pendTonos = l => l.forEach((g, i) => { const a = l[i - 1] && PEND_TONO.get(l[i - 1].q[0]), t = PEND_TONO.get(g.q[0]); if (t === undefined || t === a) PEND_TONO.set(g.q[0], a === 0 ? 1 : 0); });

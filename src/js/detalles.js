@@ -23,7 +23,7 @@ function catSheet(id, sub){
     '<div><span>Periodo anterior</span><b class="num">' + money(prevT) + '</b><span class="' + (x.total > prevT ? 'gas' : 'muted') + '" style="font-size:11.5px">' + dl(x.total, prevT) + '</span></div>' +
     '<div><span>Promedio 3 meses</span><b class="num">' + aprox(avg3) + '</b><span class="' + (x.total > avg3 ? 'gas' : 'muted') + '" style="font-size:11.5px">' + dl(x.total, avg3) + '</span></div></div>';
   if (it) { const b = itemBudget(pl, it, p), s0 = planReal(pl, p).r[it.id], s = quietItem(it) ? Math.min(s0, b) : s0;
-    h += '<div class="bullet" data-tono="plan" style="border-top:0;padding-bottom:0"><div class="catline"><span class="nm">Rubro del plan: ' + esc(it.name) + '</span><span class="am num ' + (s > b ? 'neg' : '') + '">' + (s > b ? 'Te pasaste ' + money(s - b) : 'Quedan ' + money(b - s)) + '</span></div><div class="btrack"><div class="fill ' + (s > b ? 'neg' : '') + '" style="width:' + Math.min(100, s / Math.max(b, 1) * 100).toFixed(1) + '%"></div></div></div>'; }
+    h += '<div class="bullet" data-tono="plan" style="border-top:0;padding-bottom:0"><div class="catline"><span class="nm">Presupuesto: ' + esc(it.name) + '</span><span class="am num ' + (s > b ? 'neg' : '') + '">' + (s > b ? 'Te pasaste ' + money(s - b) : 'Quedan ' + money(b - s)) + '</span></div><div class="btrack"><div class="fill ' + (s > b ? 'neg' : '') + '" style="width:' + Math.min(100, s / Math.max(b, 1) * 100).toFixed(1) + '%"></div></div></div>'; }
   h += '</section>';
   const subs = Object.entries(x.subs).sort((a, b) => b[1] - a[1]);
   if (subs.length > 1 || (subs.length === 1 && subs[0][0] !== '_self')) {

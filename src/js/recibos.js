@@ -264,13 +264,13 @@ const pagosMes = () => pagosFijos().filter(b => b.active !== false).reduce((a, b
 /* lo que falta pagar hasta una fecha, desde el pago que toca ahora */
 function pagosHasta(b, c, lim){ let s = 0; for (let k = c.base.getFullYear() * 12 + c.base.getMonth(), z = lim.getFullYear() * 12 + lim.getMonth() + 1; k <= z; k++) for (const o of pagosDelMes(b, k)) if (o.base >= c.base && o.due <= lim && !pagoHecho(b, o)) s += o.cy.amount || b.estimate || 0; return s; }
 function pagosCard(p){
-  const l = billList(), off = pagosFijos().filter(b => b.active === false), pl = planFor(p), tot = pagosMes(), d = (n, v) => '<div><span>' + n + '</span><b class="num">' + v + '</b></div>'; BSUG = suggestRecurring();
+  const l = billList(), off = pagosFijos().filter(b => b.active === false), tot = pagosMes(), d = (n, v) => '<div><span>' + n + '</span><b class="num">' + v + '</b></div>'; BSUG = suggestRecurring();
   const lim = new Date(); lim.setDate(lim.getDate() + 30); const pend = l.reduce((a, x) => a + pagosHasta(x.b, x.c, lim), 0);
   const fila = (b, c) => '<button class="brow" data-bill="' + esc(b.id) + '"><span class="ico">' + esc(billEmoji(b)) + '</span><span class="t"><b>' + esc(b.name) + '</b><span>' + (c ? frecTxt(b) + ' · ' + diaMes(c.due) : 'En pausa') + (c && b.auto ? ' · automático' : '') + '</span></span><span class="r"><span class="num">' + (c ? pagoValor(c) : b.estimate ? money(b.estimate) : '') + '</span>' +
     (!c ? '' : c.state !== 'espera' ? '<span class="bst due">' + c.label + '</span>' : '<span class="bst' + (billDone(b, c) ? ' ok">Pagado ✓' : '">' + (c.dDue <= 0 ? 'Hoy' : c.dDue === 1 ? 'Mañana' : 'En ' + c.dDue + ' días')) + '</span>') + '</span></button>';
   let h = '<section class="card" id="pfijos" data-tono="avisos"><div class="card-h"><h2>Pagos fijos</h2><button type="button" class="pill solid" data-newbill>+ Nuevo</button></div>';
   if (!l.length && !off.length) h += '<p class="insight">Arriendo, servicios, suscripciones o cuotas: lo que pagas cada cierto tiempo. Eliges la fecha, cada cuánto y desde cuándo avisarte.</p>';
-  else h += (l.length ? '<div class="stats3' + (pl && pl.income ? '' : ' two-col') + '">' + d('Al mes', '≈ ' + aprox(tot)) + d('Próximos 30 días', '≈ ' + aprox(pend)) + (pl && pl.income ? d('De tu ingreso', pctDe(tot, pl.income) + '%') : '') + '</div>' : '') + '<div>' + l.map(x => fila(x.b, x.c)).join('') + off.map(b => fila(b)).join('') + '</div>';
+  else h += (l.length ? '<div class="stats3 two-col">' + d('Al mes', '≈ ' + aprox(tot)) + d('Próximos 30 días', '≈ ' + aprox(pend)) + '</div>' : '') + '<div>' + l.map(x => fila(x.b, x.c)).join('') + off.map(b => fila(b)).join('') + '</div>';
   if (BSUG.length) h += '<div class="field"><span class="label">Parecen fijos en tu historial</span><div class="pills">' + BSUG.map((s, i) => '<button type="button" class="pill" data-bsug="' + i + '">+ ' + esc(s.name.length > 20 ? s.name.slice(0, 19) + '…' : s.name) + ' · ' + short(s.estimate) + '</button>').join('') + '</div></div>';
   return h + '</section>';
 }

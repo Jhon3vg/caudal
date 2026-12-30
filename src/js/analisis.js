@@ -4,7 +4,7 @@
    sin plan, lo que entró) en blanco y el cierre si sigues así, en rojo si te pasas o en blanco si alcanza.
    Si va bien o mal lo dice solo el círculo de arriba (mesCirculo, mes.js): aquí van las cifras. */
 function ritmoTope(p){
-  const B = paceBudget(p), bud = B > 0 && !!planFor(p);
+  const B = paceBudget(p), bud = B > 0;
   if (B > 0) return { B, bud, nombre:'Presupuesto', de:'tu presupuesto' };
   const inc = totalsTuyo(p).inc; if (inc > 0) return { B:inc, bud:false, nombre:'Lo que entró', de:'lo que entró' };
   return { B:0, bud:false, nombre:'', de:'' };
@@ -82,33 +82,6 @@ function chartRitmo(p){
   return caja + head + cifras + '<div class="legend">' + legend.join('') + '</div>' +
     '<div class="chart" data-kind="ritmo"' + (desk ? ' data-gr="ritmo"' : '') + '><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ritmo del gasto del periodo">' + g + '</svg></div>' + foot +
     '<button class="pill" data-ritprev aria-pressed="' + showPrev + '" style="align-self:flex-start">' + (showPrev ? 'Ocultar mes pasado' : 'Comparar con el mes pasado') + '</button></section>';
-}
-
-/* ----- presupuestos con ritmo ----- */
-function chartPresupuestos(p){
-  const pl = planFor(p);
-  let buds = Object.entries(S.budgets || {}).filter(([id]) => { const c = cat(id); return c && c.type === 'gasto' && !c.parentId; });
-  let PR = null;
-  if (pl) { PR = planReal(pl, p); buds = pl.items.filter(isGastoItem).map(i => [i.id, itemBudget(pl, i, p)]); }
-  if (!buds.length) return '<section data-tono="plan" class="card"><div class="card-h"><h2>Presupuestos</h2><button class="pill" data-go="plan">Definir</button></div><div class="empty">Aún no tienes presupuestos por categoría.</div></section>';
-  const m = spentByParent(p, 'gasto'), N = daysIn(p), ti = todayIdx(p);
-  const today = iso(new Date()), isCurrent = today >= p.s && today <= p.e, el = isCurrent ? (ti + 1) / N : 1;
-  const list = buds.map(([id, b]) => ({ id, b, s:PR ? PR.r[id] : (m[id] && m[id].total) || 0 })).sort((a, c) => c.s / c.b - a.s / a.b);
-  let out = '<section data-tono="plan" class="card"><div class="card-h"><h2>Presupuestos</h2><button class="pill" data-go="plan">Editar</button></div>';
-  out += '<div class="legend"><span><i class="box" style="background:var(--blanco)"></i>Gastado</span><span><i style="width:2px;height:12px;border:0;background:var(--ink)"></i>Límite</span>' + (isCurrent ? '<span><span style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--muted)"></span>Dónde deberías ir hoy</span>' : '') + '</div><div class="buds" style="--n:@n">';
-  for (const { id, b, s } of list) {
-    let c = cat(id); if (pl) { const it = pl.items.find(i => i.id === id), c0 = cat(it.cats[0]); c = { name:it.name, emoji:(c0 && c0.emoji) || '•' }; }
-    const mx = Math.max(b, s) * 1.04, ideal = b * el;
-    let cls = '', msg;
-    if (s > b) { cls = 'neg'; msg = 'Te pasaste ' + money(s - b); }
-    else if (s === b) { cls = 'warn'; msg = 'Llegaste al límite'; }
-    else if (isCurrent && s > ideal * 1.1 && s > 0) { cls = 'warn'; msg = 'Vas rápido · quedan ' + money(b - s); }
-    else msg = 'Quedan ' + money(b - s);
-    out += '<div class="bullet"><div class="catline"><span class="em">' + esc(c.emoji) + '</span><span class="nm">' + esc(c.name) + '</span><span class="am num ' + cls + '">' + msg + '</span></div>' +
-      '<div class="btrack"><div class="fill ' + cls + '" style="width:' + (s / mx * 100).toFixed(1) + '%"></div><div class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></div>' + (isCurrent ? '<div class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></div>' : '') + '</div>' +
-      '<div class="meta num"><span>' + money(s) + ' de ' + money(b) + '</span>' + (isCurrent ? '<span>Hoy: ' + aprox(ideal) + '</span>' : '') + '</div></div>';
-  }
-  return out.replace('@n', list.length % 3 && list.length % 2 === 0 || list.length < 3 ? Math.min(2, list.length) : 3) + '</div></section>';
 }
 
 /* ----- calendario de calor ----- */
@@ -202,5 +175,5 @@ function vAnalisis(p){
   if (!hayGastos()) return '<div class="hello"><h1>Análisis</h1><p>En qué se va tu plata</p></div>' +
     '<section class="card vacio"><h2>Aquí vas a ver en qué se te va la plata</h2><p class="insight">Cuando registres tus gastos, esta pantalla te muestra cuánto gastas por categoría, si vas más rápido de lo que alcanza y cómo te va frente al mes pasado.</p>' +
     '<button class="btn accent block" data-paso="gasto">Registrar mi primer gasto</button></section>';
-  return '<div class="hello"><h1>Análisis</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>' + mesCirculo(p) + chartRitmo(p) + mismoDiaCard(p) + cuidarCard(p, 3) + (planFor(p) ? '' : chartPresupuestos(p)) + chartCalendario(p) + diasCaros(p) + chartPeriodos();
+  return '<div class="hello"><h1>Análisis</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>' + mesCirculo(p) + chartRitmo(p) + mismoDiaCard(p) + cuidarCard(p, 3) + chartCalendario(p) + diasCaros(p) + chartPeriodos();
 }

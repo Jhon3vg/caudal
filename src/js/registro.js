@@ -15,7 +15,7 @@ function openSheet(html, tono){
   requestAnimationFrame(() => { sh.classList.add('on'); sc.classList.add('on'); });
 }
 function closeSheet(){
-  const sigue = CQ_RET || DPV; /* el que la cerró abre otra por su cuenta */
+  const sigue = CQ_RET; /* el que la cerró abre otra por su cuenta */
   sheetClosed(); duenoCerrar(); AC = null;
   /* la hoja real se cierra de una vez (así lo que se abra enseguida nunca la encuentra a medio cerrar);
      lo que se ve bajar es una copia sin ids ni toques que se borra sola */
@@ -25,7 +25,7 @@ function closeSheet(){
   sh.hidden = true; sh.innerHTML = ''; sh.className = 'sheet'; sc.classList.remove('on');
   SHEET_T = setTimeout(() => { SHEET_T = null; if (sh.hidden) sc.hidden = true; }, 260);
   if (document.body.classList.contains('lock')) { document.body.classList.remove('lock'); document.body.style.top = ''; window.scrollTo(0, LOCKY); }
-  F = null; SM = null; BF = null; if (typeof MF !== 'undefined') MF = null; IG = null; PF = null; IF = null; CQ = null; CQ_RET = null; if (REC) { try { REC.stop(); } catch (_) {} REC = null; }
+  F = null; SM = null; BF = null; if (typeof MF !== 'undefined') MF = null; IG = null; CQ = null; CQ_RET = null; vozParar();
   if (!sigue) hojaVolver(); else HOJA = null;
 }
 document.addEventListener('toggle', e => { if (F && e.target.classList && e.target.classList.contains('masop')) F.masOpen = e.target.open; }, true);
@@ -37,7 +37,7 @@ function txForm(t, tipo){
   if (t) { const c = cat(t.categoryId);
     F = { id:t.id, type:t.type, amount:t.amount, date:t.date, note:t.note || '', persona:t.persona || '', accountId:t.accountId, toAccountId:t.toAccountId || null,
       parent: c ? (c.parentId || c.id) : null, sub: c && c.parentId ? c.id : null, pending:!!t.pending, fund:t.fund || null };
-    if (t.grp) { const all = S.transactions.filter(x => x.grp === t.grp && x.id !== t.id && x.type === 'gasto'), sib = excCargar(t, all);
+    if (t.grp) { const all = S.transactions.filter(x => x.grp === t.grp && x.id !== t.id && x.type === 'gasto'), sib = all;
       F.grp = t.grp; F.amount += all.filter(x => !sib.includes(x)).reduce((a, x) => a + x.amount, 0); F.parts = sib.map(x => ({ id:x.id, cat:x.categoryId || '', acc:x.accountId, amount:x.amount })); F.amount += sib.reduce((a, x) => a + x.amount, 0);
       F.splitMode = F.parts.length ? 'multi' : null;
       /* si las partes y la principal valen lo mismo (con diferencia de redondeo), sigue en partes iguales */
@@ -67,7 +67,7 @@ function drawForm(){
   let mas = '', masOn = false; /* opciones avanzadas: van al final, en "Más opciones" */
   if (F.type === 'gasto' || F.type === 'ingreso') {
     const g = F.type === 'gasto', m = g ? F.splitMode : null;
-    const tog = g && !excMonto() ? '<button type="button" class="xtog" data-xmode aria-pressed="' + !!m + '">' + (m ? '✕ No dividir' : '÷ Dividir') + '</button>' : '';
+    const tog = g ? '<button type="button" class="xtog" data-xmode aria-pressed="' + !!m + '">' + (m ? '✕ No dividir' : '÷ Dividir') + '</button>' : '';
     h += '<div class="field"><div class="lrow"><span class="label">Categoría</span>' + tog + '</div>' + catPicker();
     h += formBud();
     /* las partes van justo debajo de la categoría principal */
@@ -75,7 +75,7 @@ function drawForm(){
     const deu = g && esDeuda(accById(F.accountId));
     /* dividido: cada fila trae su cuenta, así que aquí solo se resume de dónde sale la plata */
     h += m ? '</div><div class="field"><span class="label">Sale de</span><div class="xres" id="f-xres">' + splitCuentas() + '</div></div>' + fundField() + ajenaField()
-      : '</div><div class="field"><span class="label">Cuenta</span>' + (deu ? deudaNota() : accChips('accountId')) + '</div>' + (deu ? '' : fundField() + excField());
+      : '</div><div class="field"><span class="label">Cuenta</span>' + (deu ? deudaNota() : accChips('accountId')) + '</div>' + (deu ? '' : fundField());
     if (g && !m) { mas += deudaToggle() + (deu ? '' : ajenaField()); masOn = deu || !!(F.ajena && F.ajena.on); }
   } else if (F.type === 'transferencia') {
     const deu = esDeuda(accById(F.toAccountId)), da = accById(F.accountId), quien = esc((F.persona || '').trim() || 'otra persona');
@@ -250,8 +250,8 @@ function submitForm(){
   if (F.pending && (F.type === 'gasto' || F.type === 'ingreso')) t.pending = true;
   if (F.type === 'gasto' && F.fund && cardOf(F.accountId)) t.fund = F.fund;
   if (F.persona && F.persona.trim() && (esDeuda(accById(t.accountId)) || esDeuda(accById(t.toAccountId)))) t.persona = personaCanon(F.persona);
-  const exA = excMonto(), grp = parts.length || exA || aj ? (F.grp || uid()) : null;
-  if (grp) { t.grp = grp; t.amount = Math.abs(F.amount) - partsSum() - exA - aj; }
+  const grp = parts.length || aj ? (F.grp || uid()) : null;
+  if (grp) { t.grp = grp; t.amount = Math.abs(F.amount) - partsSum() - aj; }
   if (!F.id && !F.dupOk && S.transactions.some(x => x.type === t.type && x.amount === t.amount && x.date === t.date && x.accountId === t.accountId)) {
     F.dupOk = true; return err('Ya tienes un movimiento igual ese día en esta cuenta. Si es otro distinto, toca Guardar otra vez.'); }
   const base = { ...t };
@@ -269,7 +269,6 @@ function submitForm(){
     for (const p of parts) { const x = { id:p.id || uid(), type:'gasto', amount:p.amount, date:t.date, ts:t.ts, accountId:p.acc, categoryId:p.cat, note:t.note, grp };
       if (t.pending) x.pending = true; keep.add(x.id);
       const j = S.transactions.findIndex(y => y.id === x.id); if (j >= 0) S.transactions[j] = x; else S.transactions.push(x); syncFund(x); }
-    excGuardar(t, grp, keep);
     ajenaGuardar(t, aj ? F.ajena : F.ajena && { id:F.ajena.id }, keep);
     const gone = new Set(S.transactions.filter(y => F.grp && y.grp === F.grp && !keep.has(y.id)).map(y => y.id));
     S.transactions = S.transactions.filter(y => !gone.has(y.id) && !(gone.has(y.auto) && y.pending && y.type === 'transferencia'));

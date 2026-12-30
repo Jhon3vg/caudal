@@ -13,7 +13,7 @@ const tbTiles = l => '<div class="tiles tb-k">' + l.join('') + '</div>';
 /* las vacías no ocupan lugar. cls: 'dos-uno' (la primera al doble), 'libre' (el alto de la más alta) o el nombre de un alto fijo */
 const tbFila = (l, cls) => { l = l.filter(Boolean); return l.length ? '<div class="tb-f n' + l.length + (cls ? ' ' + cls : '') + '">' + l.join('') + '</div>' : ''; };
 const tbVs = (v, antes) => { if (!antes) return ''; const d = Math.round((v - antes) / antes * 100); return d ? Math.abs(d) + '% ' + (d > 0 ? 'más' : 'menos') + ' que el anterior' : 'igual que el anterior'; };
-/* un rubro o presupuesto en una fila: nombre, lo que queda, la barra y el porcentaje */
+/* un presupuesto en una fila: nombre, lo que queda, la barra y el porcentaje */
 const tbRubro = (e, attrs) => '<button type="button" class="tb-r" ' + attrs + '><span class="ico sm" aria-hidden="true">' + esc(e.ico) + '</span><span class="nm">' + esc(e.nombre) + '</span><span class="am num ' + e.cls + '">' + e.msg + '</span>' +
   '<span class="tb-rb"><span class="btrack"><span class="fill ' + (e.cls === 'pos' ? '' : e.cls) + '" style="width:' + Math.min(100, e.s / (e.b || 1) * 100).toFixed(1) + '%"></span></span><span class="num">' + (e.b ? Math.round(e.s / e.b * 100) : 0) + '%</span></span></button>';
 
@@ -41,7 +41,7 @@ function tbPestanas(){
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-anv]'); if (!b) return; ui.anv = b.dataset.anv; go('analisis'); });
 function tbPeriodo(p){
-  return tbFila([mesCirculo(p), chartRitmo(p)], 'uno-dos libre') + tbFila([mismoDiaCard(p), cuidarCard(p, 4)], 'tres-dos libre') + (planFor(p) ? '' : tbFila([chartPresupuestos(p)], 'libre')) +
+  return tbFila([mesCirculo(p), chartRitmo(p)], 'uno-dos libre') + tbFila([mismoDiaCard(p), cuidarCard(p, 4)], 'tres-dos libre') +
     tbFila([chartCalendario(p), diasCaros(p)], 'dias');
 }
 function tbHistoria(){ return tbFila([patrimonioCard()], 'libre') + tbFila([quedaCard()], 'libre') + tbFila([xWorth()], 'libre') + tbFila([xMonthly()], 'libre'); }
@@ -73,7 +73,7 @@ const ctaVista = r => r.tops.some(a => a.id === ui.ctd) ? ui.ctd : '';
 const ctaClase = () => ui.ctd ? 'folder front c-blanco tb-panel' : 'card tb-panel';
 /* sin ninguna abierta: qué parte de la plata está en cada cuenta y cuánto se movió este periodo. No repite los saldos */
 function ctaReparto(r){
-  const p = period(0), l = r.tops.map(a => ({ a, v:tuyoYAjeno(r.b, r.aj, a, true).tot, mv:mvCuenta([a.id].concat(subsDe(a.id).map(s => s.id)), p) })).sort((x, y) => y.v - x.v), suma = l.reduce((s, x) => s + Math.max(0, x.v), 0);
+  const p = period(0), l = r.tops.map(a => ({ a, v:tuyoYAjeno(r.b, r.aj, a, true).tot, mv:mvCuenta([a.id].concat(subsDe(a.id).map(s => s.id)), p) })).filter(x => Math.round(x.v)).sort((x, y) => y.v - x.v), suma = l.reduce((s, x) => s + Math.max(0, x.v), 0);
   return '<div class="card-h"><h2>Dónde está la plata</h2><span class="aside">se movió este periodo</span></div><div class="tb-reps">' + l.map(({ a, v, mv }) => { const pc = suma ? Math.max(0, v) / suma * 100 : 0;
     return '<button type="button" class="tb-rep" data-ctalado="' + esc(a.id) + '"><span class="nm">' + esc(a.name) + '</span><b class="num">' + (v < 0 ? 'en negativo' : pc > 0 && pc < 1 ? '< 1%' : Math.round(pc) + '%') + '</b><span class="btrack">' + (pc ? '<span class="fill" style="width:' + pc.toFixed(1) + '%"></span>' : '') + '</span><small class="num">' + (mv ? money(mv, true) : 'sin movimiento') + '</small></button>'; }).join('') + '</div>';
 }
@@ -107,17 +107,14 @@ function tbPersonas(){
     (paz.length ? grupo('Sin pendientes', plural(paz.length, 'persona', 'personas'), paz, '') : '') + '</div></div>';
 }
 
-/* ----- Plan: el resumen en cuatro cifras, el reparto, los rubros a lo ancho, los pagos fijos y lo que quedó por fuera ----- */
+/* ----- Plan: lo que llevas y lo que queda, la gráfica, los presupuestos, lo que quedó por fuera y lo fijo ----- */
 function tbPlan(p){
-  const pl = planFor(p); if (!pl) return tbCab('Plan', 'Tu presupuesto, tus ingresos y tus pagos fijos') + tbFila([presupuestoCard()], 'libre') + tbFila([ingresosCard(), pagosCard(p)], 'libre') + tbFila([planVacio()], 'libre');
-  const R = planReal(pl, p), hoy = iso(new Date()), cur = hoy >= p.s && hoy <= p.e, left = planQueda(pl, p, R), libre = pl.income - planTotal(pl);
-  const clase = (k, col, its) => { if (!its.length) return ''; const n = its.length, c = n < 4 ? n : n % 3 === 1 ? 2 : 3;
-    return '<section class="card"><div class="card-h"><h2><i class="tb-cls" style="background:' + col + '"></i>' + k + '</h2><span class="aside num">' + money(its.reduce((a, i) => a + (R.r[i.id] || 0), 0)) + ' de ' + money(its.reduce((a, i) => a + itemBudget(pl, i, p), 0)) + '</span></div><div class="tb-rs" style="--n:' + c + '">' + its.map(i => tbRubro(rubroEstado(pl, i, p, R), (isGastoItem(i) ? 'data-pbud="' : 'data-pitem="') + esc(i.id) + '"')).join('') + '</div></section>'; };
-  return tbCab('Plan', 'Lo que planeaste contra lo que pasó', (cur ? '<button type="button" class="pill" data-preac>Reacomodar</button>' : '') + '<button type="button" class="pill" data-padd>+ Rubro</button><button type="button" class="pill" aria-pressed="true" data-pedit>Editar plan</button>') +
-    tbTiles([tbTile(left < 0 ? 'falta' : 'gris', cur ? 'Te queda por gastar' : 'Quedó sin gastar', signo(left), cur ? 'día ' + (todayIdx(p) + 1) + ' de ' + daysIn(p) : 'periodo cerrado'), tbTile('blanco', 'Ha entrado', money(R.inc), pl.income ? pctDe(R.inc, pl.income) + '% de lo planeado' : ''),
-      tbTile('humo', 'Ingreso del plan', money(pl.income), 'cada mes'), tbTile(libre < 0 ? 'falta' : 'humo', libre < 0 ? 'Asignas de más' : 'Sin asignar', money(Math.abs(libre)), libre ? (libre < 0 ? 'supera tu ingreso' : 'aún sin destino') : 'todo tiene destino')]) +
-    tbFila([repartirCard(pl, p, R, cur), planMezcla(pl, R)], 'libre') + CLS.map(([k, col]) => clase(k, col, pl.items.filter(i => i.cls === k))).join('') + clase('Otros', PAL.queda, pl.items.filter(i => !CLS.some(c => c[0] === i.cls))) +
-    tbFila([ingresosCard(), pagosCard(p)], 'libre') + tbFila([excCard(pl, p, R) + planFuera(R)], 'libre');
+  const pl = planFor(p), fijos = tbFila([ingresosCard(), pagosCard(p)], 'libre'); if (!pl) return tbCab('Plan', 'Presupuestos, ingresos y pagos fijos') + tbFila([planVacio()], 'libre') + fijos;
+  const R = planReal(pl, p), c = planCifras(pl, p, R), n = pl.items.length;
+  return tbCab('Plan', 'Lo que planeaste contra lo que pasó', planEdit('Editar presupuestos') + planBtn()) +
+    tbTiles([tbTile('rojo', c.cur ? 'Llevas' : 'Gastaste', money(c.usado), Math.round(c.usado / (c.B || 1) * 100) + '% del plan'), tbTile(c.left < 0 ? 'falta' : 'gris', c.left < 0 ? 'Te pasaste' : c.cur ? 'Te queda por gastar' : 'Quedó sin gastar', money(Math.abs(c.left)), c.porDia ? aprox(c.porDia) + ' por día' : c.cur ? 'día ' + (todayIdx(p) + 1) + ' de ' + daysIn(p) : 'periodo cerrado'),
+      tbTile('blanco', 'Tu plan', money(c.B), 'en ' + plural(n, 'presupuesto', 'presupuestos'))]) +
+    tbFila(['<section class="card"><div class="card-h"><h2>Cómo va</h2></div>' + planGrafica(pl, p, R) + planFrase(pl, p, R) + '</section>', planFuera(R)], 'dos-uno libre') + tbFila([presupuestosCard(pl, p, R)], 'libre') + fijos;
 }
 
 /* ----- Asistente: la conversación a la izquierda y, al lado, lo de hoy siempre a la vista ----- */
