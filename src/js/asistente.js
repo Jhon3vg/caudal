@@ -3,14 +3,6 @@ const catPath = id => { const c = cat(id), pc = parentOf(c); return pc ? pc.name
 const txLine = t => [t.id, t.date, t.type, t.amount, t.type === 'transferencia' ? 'a ' + ((accById(t.toAccountId) || {}).name || '') : catPath(t.categoryId), (accById(t.accountId) || {}).name || '', (t.note || '').replace(/[|\n]/g, ' '), t.pending ? 'por confirmar' : ''].join(' | ');
 const aiLoading = (title, msg) => openSheet('<div class="sheet-h"><b id="sheet-title">' + title + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><div class="empty">' + msg + '</div></div>', 'asistente');
 
-/* ----- por confirmar ----- */
-function pendingCard(){
-  const list = S.transactions.filter(t => t.pending && t.type !== 'transferencia').sort((a, b) => b.date.localeCompare(a.date));
-  if (!list.length) return '';
-  return '<section data-tono="avisos" class="card"><div class="card-h"><h2>Por confirmar</h2><span class="pill">' + list.length + '</span></div>' +
-    '<p class="insight">Valores aproximados. Ábrelos, pon el valor real (la app del banco lo tiene) y quita la marca. También puedes cuadrar la cuenta con la IA.</p>' +
-    list.slice(0, 6).map(txRow).join('') + (list.length > 6 ? '<p class="note" style="padding:0">Y ' + (list.length - 6) + ' más.</p>' : '') + '</section>';
-}
 
 /* ----- avisos de la IA en Inicio (uno a la vez) ----- */
 function cierrePeriod(){ const p0 = period(0); return { prev:period(-1), day:daysAgo(p0.s) }; }
@@ -234,6 +226,14 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ----- notas guardadas en Supabase (tabla ia_notas): lo aprendido, el resumen semanal, los cierres
    y lo que marcaste como "no aplica" en Para hoy (se comparte entre dispositivos) ----- */
 let IAN = { semanal:null, guardados:[], hoyOff:{}, loaded:false };
+/* lo que ya viste y quitaste en Pendientes y Para hoy: vive en la nube y se guarda también aquí, para que no reaparezca al abrir ni sin
+   internet. sin: todavía no subió, así que se suma a lo que traiga la nube */
+const hoyOffAqui = () => { try { return JSON.parse(lsGet('hoyoff') || '') || {}; } catch (_) { return {}; } };
+IAN.hoyOff = hoyOffAqui().off || {};
+async function hoyOffPoner(off){
+  IAN.hoyOff = off; lsSet('hoyoff', JSON.stringify({ off, sin:1 }));
+  if (await iaNoteSet([{ id:'hoy-off', kind:'hoy', date:iso(new Date()), data:{ off }, status:'nueva' }]) && IAN.hoyOff === off) lsSet('hoyoff', JSON.stringify({ off }));
+}
 /* análisis que se guardan para volver a leerlos sin gastar: resumen semanal y cierre */
 const IA_GUARDA = { semanal:'Resumen de la semana', cierre:'Cierre del periodo' };
 /* solo se conservan los del periodo anterior y el actual; lo más viejo se borra para no llenar la app.
@@ -244,7 +244,9 @@ async function iaNotesLoad(){
   const { data } = await sb.from('ia_notas').select('id,kind,date,sig,data,status').in('kind', ['aprendido', 'hoy', ...Object.keys(IA_GUARDA)]).order('date', { ascending:false }).order('id', { ascending:false }).limit(60);
   if (!data) return;
   const g = data.filter(r => IA_GUARDA[r.kind]), viejos = g.filter(iaViejo);
-  IAN = { semanal:data.find(r => r.kind === 'semanal') || null, guardados:g.filter(r => !iaViejo(r)), hoyOff:((data.find(r => r.kind === 'hoy') || {}).data || {}).off || {}, loaded:true };
+  const nube = ((data.find(r => r.kind === 'hoy') || {}).data || {}).off || {}, aqui = hoyOffAqui();
+  IAN = { semanal:data.find(r => r.kind === 'semanal') || null, guardados:g.filter(r => !iaViejo(r)), hoyOff:nube, loaded:true };
+  if (aqui.sin) hoyOffPoner({ ...nube, ...aqui.off }); else lsSet('hoyoff', JSON.stringify({ off:nube }));
   const fa = data.find(r => r.kind === 'aprendido'); aprSet(fa); aprInicial(!!fa);
   if (viejos.length && S.transactions.length) sb.from('ia_notas').delete().in('id', viejos.map(r => r.id)).then(() => {}, () => {});
   render();
@@ -254,7 +256,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 async function iaNoteSet(rows){
   if (typeof sb === 'undefined' || !sb || !session || !rows.length) return;
   const now = new Date().toISOString();
-  try { await sb.from('ia_notas').upsert(rows.map(r => ({ ...r, user_id:session.user.id, updated_at:now }))); } catch (_) {}
+  try { return !(await sb.from('ia_notas').upsert(rows.map(r => ({ ...r, user_id:session.user.id, updated_at:now })))).error; } catch (_) { return false; }
 }
 function iaGuardar(id, kind, data, sig){
   const row = { id, kind, date:iso(new Date()), sig:sig || null, data, status:'nueva' };
@@ -291,15 +293,15 @@ function ctxDiario(){
 }
 
 /* ----- Para hoy: lo que pide acción, calculado por Caudal con tus números de este momento (sin IA).
-   Se recalcula con cada registro; lo que marques "No aplica" no vuelve a salir mientras siga igual
-   (cada punto tiene una llave con su periodo, recibo o fecha de pago). ----- */
+   Se recalcula con cada registro. Quitar uno solo quiere decir "ya lo vi": no repite mientras diga lo mismo y vuelve si pasa algo
+   nuevo (cada punto tiene una llave con su periodo, recibo o fecha de pago). ----- */
 function hoyPuntos(){
   const P = [], p = period(0), pl = planFor(p), N = daysIn(p), ti = todayIdx(p), el = (ti + 1) / N;
   if (pl) {
     const R = planReal(pl, p);
     for (const i of pl.items.filter(i => isGastoItem(i) && !isFijo(i))) { const b = itemBudget(pl, i, p), g = R.r[i.id] || 0; if (!b) continue;
-      if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', go:'plan' });
-      else if (el >= .2 && g / el > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> va a pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y a este ritmo cierras en ' + aprox(g / el) + '.', go:'plan' }); }
+      if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', go:'plan', rub:i.id, n:i.name, sub:'Te pasaste ' + money(g - b), val:Math.round(g / b * 100) + '%' });
+      else if (el >= .2 && g / el > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> va a pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y a este ritmo cierras en ' + aprox(g / el) + '.', go:'plan', rub:i.id, n:i.name, sub:'A este ritmo se pasa', val:Math.round(g / b * 100) + '%' }); }
   }
   for (const { b, c } of billList()) if (pagoAvisa(c))
     P.push({ k:'bill:' + b.id + ':' + c.key, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? money(c.amount) : '≈ ' + aprox(c.amount)) + (b.auto ? ', se registra solo el ' : ', vence el ') + diaMes(c.due) + '.', btn:b.auto ? null : b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
@@ -307,7 +309,7 @@ function hoyPuntos(){
   for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {
     const debt = Math.max(0, -(B[a.id] || 0)), due = nextDay(a.card.due), dias = Math.round((due - new Date()) / 864e5); if (!debt || dias > 6) continue;
     const pk = cardPocket(a), falta = debt - (B[pk] || 0);
-    P.push({ k:'card:' + a.id + ':' + iso(due), t:'aviso', txt:'<b>' + esc(a.name) + '</b>: debes ' + money(debt) + ', se paga el ' + diaMes(due) + '.' + (falta > 0 ? ' En ' + esc(accShort(pk)) + ' te faltan ' + money(falta) + '.' : ''), btn:['data-cardpay', a.id, 'Pagar tarjeta'] }); }
+    P.push({ k:'card:' + a.id + ':' + iso(due), t:'aviso', card:a.id, n:a.name, sub:'Se paga el ' + diaMes(due) + (falta > 0 ? ', te faltan ' + money(falta) : ''), val:money(debt), txt:'<b>' + esc(a.name) + '</b>: debes ' + money(debt) + ', se paga el ' + diaMes(due) + '.' + (falta > 0 ? ' En ' + esc(accShort(pk)) + ' te faltan ' + money(falta) + '.' : ''), btn:['data-cardpay', a.id, 'Pagar tarjeta'] }); }
   const mv = pendingMoves(); if (mv.length) P.push({ k:'moves', t:'pendiente', txt:(mv.length === 1 ? 'Tienes 1 traslado' : 'Tienes ' + mv.length + ' traslados') + ' por mover a tus bolsillos (' + money(mv.reduce((a, t) => a + t.amount, 0)) + ').', go:'inicio' });
   const pend = S.transactions.filter(t => t.pending && t.type !== 'transferencia').length;
   if (pend) P.push({ k:'pend', t:'pendiente', txt:(pend === 1 ? '1 valor' : pend + ' valores') + ' por confirmar.', go:'inicio' });
@@ -325,15 +327,21 @@ function paraHoyCard(){
   h += P.map(x => { const [i, col] = ico[x.t];
     return '<div class="ase-p"><span class="ase-i" style="color:' + col + '">' + i + '</span><div class="ase-t"><span>' + x.txt + '</span><div class="ase-a">' +
       (x.btn ? '<button class="pill solid" ' + x.btn[0] + '="' + esc(x.btn[1]) + '">' + x.btn[2] + '</button>' : '') + (x.go ? '<button class="pill" data-go="' + x.go + '">' + ver[x.go] + '</button>' : '') +
-      '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">No aplica</button></div></div></div>'; }).join('');
+      '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">' + quitarTxt(x.k) + '</button></div></div></div>'; }).join('');
   return h + '</section>';
 }
-/* "No aplica": se guarda en la nube; las llaves que ya no existen se limpian para no acumular */
-document.addEventListener('click', e => { const b = e.target.closest('[data-hoyoff]'); if (!b) return; e.stopPropagation();
-  const vivas = new Set(hoyPuntos().map(x => x.k)), off = {};
-  for (const k in IAN.hoyOff || {}) if (vivas.has(k)) off[k] = 1;
-  off[b.dataset.hoyoff] = 1; IAN.hoyOff = off;
-  iaNoteSet([{ id:'hoy-off', kind:'hoy', date:iso(new Date()), data:{ off }, status:'nueva' }]); render(); toast('Listo: no te lo muestro de nuevo'); }, true);
+/* lo que solo informa se marca Visto; lo que sigue esperando algo de ti (un pago, un ingreso, la tarjeta) se quita de la vista */
+const avisoInforma = k => /^plan:/.test(k), quitarTxt = k => avisoInforma(k) ? 'Visto' : 'Quitar';
+/* se guardan con su fecha y se olvidan a los 60 días, no apenas dejan de aplicar: una proyección que sube y baja volvería a avisar lo mismo */
+function quitarAvisos(ks, callado){
+  const hoy = iso(new Date()), off = {}; if (!ks.length) return;
+  for (const [k, v] of Object.entries(IAN.hoyOff || {})) { const f = typeof v === 'string' ? v : hoy; if (daysAgo(f) < 60) off[k] = f; }
+  for (const k of ks) off[k] = hoy;
+  hoyOffPoner(off); if (ui.view === 'inicio') pendRepinta(); else render(); if (callado) return;
+  toast(ks.every(avisoInforma) ? 'Visto. Vuelve si hay algo nuevo' : ks.every(x => /^(bill|card):/.test(x)) ? 'Quitado. Sigue por pagar' : 'Quitado de aquí. Nada se borró', 2600);
+}
+function recuperarAvisos(ks){ const off = { ...IAN.hoyOff }; for (const k of ks) delete off[k]; hoyOffPoner(off); if (ui.view === 'inicio') pendRepinta(); else render(); toast('De vuelta en Pendientes'); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-hoyoff]'); if (!b) return; e.stopPropagation(); quitarAvisos([b.dataset.hoyoff]); }, true);
 
 /* ----- resumen semanal (lo arma el servidor el domingo y llega por notificación) ----- */
 function semanalCard(){

@@ -1,4 +1,4 @@
-/* Frecuentes de un toque, ingresos programados y lo que se registra solo al abrir (los pagos fijos están en recibos.js). */
+/* Frecuentes de un toque y lo que se registra solo al abrir (los pagos fijos están en recibos.js y los ingresos fijos en ingresos.js). */
 /* ----- frecuentes: un toque ----- */
 /* movimientos que repites cada tanto, aunque no valgan lo mismo: misma nota y categoría (o mismas cuentas en una transferencia) en los últimos 6 meses.
    Al tocarlos se llena todo con lo de la última vez y el valor queda listo para cambiarlo. */
@@ -29,6 +29,7 @@ function runRecurring(){
   for (const r of (S.recurring || [])) { if (!r.active || ya.has(r.id)) continue; let guard = 0;
     while (r.next <= today && guard++ < 24) { S.transactions.push({ id:uid(), type:r.type || 'gasto', amount:r.amount, date:r.next, ts:Date.now(), accountId:r.accountId, categoryId:r.categoryId, note:r.name, src:'programado', auto:r.id }); r.next = addMonths(r.next, 1, r.day); n++; } }
   try { n += runPagos(); } catch (_) {} /* un error aquí nunca impide abrir la app */
+  try { n += runIngresos(); } catch (e) { console.warn('ingresos fijos', e); }
   if (n) { sortTx(S); save(); setTimeout(() => toast(n + (n === 1 ? ' movimiento fijo registrado' : ' movimientos fijos registrados'), 3000), 700); }
 }
 /* "Pago luz" se propone como Luz */
@@ -42,25 +43,4 @@ function suggestRecurring(){
     const a = e.amts.slice().sort((x, y) => x - y), med = a[Math.floor(a.length / 2)];
     return a.every(v => Math.abs(v - med) <= med * .15) ? { name:sinPago(e.t.note), estimate:med, categoryId:e.t.categoryId, accountId:e.t.accountId, dueDay:Math.min(28, e.days.sort((x, y) => x - y)[Math.floor(e.days.length / 2)]) } : null;
   }).filter(Boolean).slice(0, 3);
-}
-let RF = null;
-function recForm(r){
-  RF = r ? { ...r } : { id:null, name:'', amount:0, type:'ingreso', categoryId:'', accountId:lastAccount(), day:new Date().getDate() > 28 ? 28 : new Date().getDate(), active:true };
-  const days = Array.from({ length:28 }, (_, i) => '<option' + (i + 1 === RF.day ? ' selected' : '') + '>' + (i + 1) + '</option>').join('');
-  openSheet('<div class="sheet-h"><b id="sheet-title">' + (RF.id ? 'Ingreso programado' : 'Nuevo ingreso programado') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><form class="form" id="recf" novalidate>' +
-    '<div class="field"><label class="label" for="r-name">Nombre</label><input class="inp" id="r-name" value="' + esc(RF.name) + '" placeholder="Ej. Nómina" autocomplete="off"></div>' +
-    '<div class="two"><div class="field"><label class="label" for="r-amt">Valor</label><input class="inp num" id="r-amt" inputmode="numeric" value="' + (RF.amount ? nf.format(RF.amount) : '') + '" placeholder="0"></div><div class="field"><label class="label" for="r-day">Día del mes</label><select class="inp" id="r-day">' + days + '</select></div></div>' +
-    '<div class="field"><label class="label" for="r-cat">Categoría</label><select class="inp" id="r-cat">' + catOptions(RF.type, RF.categoryId) + '</select></div>' +
-    '<div class="field"><label class="label" for="r-acc">Cuenta</label><select class="inp" id="r-acc">' + accOptions(RF.accountId) + '</select></div><div class="err" id="r-err"></div>' +
-    '<button class="btn block" type="submit">' + (RF.id ? 'Guardar' : 'Programar') + '</button>' + (RF.id ? '<button class="btn ghost block" type="button" id="r-del">Eliminar ingreso programado</button>' : '') +
-    '<p class="note" style="padding:0">Se registra solo cada mes en ese día, la próxima vez que abras la app.</p></form>', 'avisos');
-}
-function recSave(){
-  const name = $('#r-name').value.trim(), amount = leerPesos($('#r-amt').value), day = +$('#r-day').value, categoryId = $('#r-cat').value, accountId = $('#r-acc').value;
-  const err = !name ? 'Escribe un nombre.' : !amount ? 'Escribe el valor.' : !categoryId ? 'Elige una categoría.' : '';
-  if (err) { $('#r-err').textContent = err; return; }
-  S.recurring = S.recurring || [];
-  if (RF.id) { const r = S.recurring.find(x => x.id === RF.id); Object.assign(r, { name, amount, day, categoryId, accountId, type:RF.type }); if (r.day !== RF.day) r.next = nextOn(day); }
-  else S.recurring.push({ id:uid(), name, amount, day, categoryId, accountId, type:RF.type, active:true, next:nextOn(day) });
-  save(); closeSheet(); runRecurring(); render(); toast(RF.id ? 'Ingreso actualizado' : 'Ingreso programado');
 }

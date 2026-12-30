@@ -26,7 +26,7 @@ const SET_SECS = [
     s:() => sb ? (session ? session.user.email || 'Sesión iniciada' : 'Solo en este dispositivo') : nf.format(S.transactions.length) + ' movimientos' },
 ];
 /* lo que ahora vive en Plan (pedido de Yeferson, 29 dic): el buscador de Ajustes lleva allá */
-const SET_PLAN = [['Pagos fijos', 'fijos', 'recibos servicios luz agua gas internet vencimiento vence rendimiento pagos programados arriendo suscripciones nomina fijos'], ['Presupuesto', 'plan', 'presupuesto limite limites categoria plan rubros']];
+const SET_PLAN = [['Pagos fijos', 'fijos', 'recibos servicios luz agua gas internet vencimiento vence pagos programados arriendo suscripciones fijos'], ['Ingresos fijos', 'ingresos', 'ingresos nomina sueldo salario rendimiento tasa interes programados fijos'], ['Presupuesto', 'plan', 'presupuesto limite limites categoria plan rubros']];
 const setTono = id => (SET_SECS.find(x => x.id === id) || {}).tono || 'ajustes';
 const setSecs = () => SET_SECS.filter(x => !x.show || x.show());
 function setSecBody(id){

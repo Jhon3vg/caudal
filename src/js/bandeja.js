@@ -33,13 +33,9 @@ function openInbox(){
 }
 /* al abrir la app con movimientos nuevos de los atajos, la revisión se abre sola */
 function autoInbox(){
-  const box = S.inbox || []; if (!box.length || SM || F || BF || RF || (typeof PF !== 'undefined' && PF)) return;
+  const box = S.inbox || []; if (!box.length || SM || F || BF || IG || (typeof PF !== 'undefined' && PF)) return;
   let seen = []; try { seen = JSON.parse(localStorage.getItem('caudal.seenInbox') || '[]'); } catch (_) {}
   const fresh = box.filter(x => !seen.includes(x.id)); if (!fresh.length) return;
   try { localStorage.setItem('caudal.seenInbox', JSON.stringify(box.map(x => x.id).slice(-200))); } catch (_) {}
   openInbox();
-}
-function inboxCard(){
-  const n = (S.inbox || []).length; if (!n) return '';
-  return '<section data-tono="avisos" class="card glow"><div class="card-h"><h2>Por revisar</h2><span class="pill">' + n + '</span></div><p class="insight">Llegaron solos desde tu celular. Confírmalos para que cuenten en tus números.</p><button class="btn" data-inbox>Revisar ahora</button></section>';
 }

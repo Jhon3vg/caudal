@@ -399,7 +399,7 @@ button.cta .num{flex:none;font-size:16.5px;font-weight:600}
 .rmain span{font-size:11.5px;color:var(--muted)}
 .ramt{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;font-size:14.5px;font-weight:600}
 .ramt small{max-width:42vw;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:400;color:var(--muted)}
-.acc,.catrow,.bullet,.set,.prep,.brow,.bill,.setrow,.ase-p{border-top:1px solid var(--line)}
+.acc,.catrow,.bullet,.set,.prep,.brow,.setrow,.ase-p{border-top:1px solid var(--line)}
 .acc{display:flex;align-items:center;gap:12px;width:100%;padding:13px 0;text-align:left}
 .acc .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:13.5px}
 .acc .nm small{display:block;margin-top:1px;font-size:11px;font-weight:400;color:var(--muted);white-space:normal}
@@ -881,7 +881,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .bsum{margin:-4px 0 0;padding:11px 14px;border-radius:var(--r-tile);background:rgba(255,163,71,.06);border:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--muted)}
 .bsum b{color:var(--ink);font-weight:600}
 .brow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;text-align:left}
-#pfijos{scroll-margin-top:84px}
+:is(#pfijos,#pingresos){scroll-margin-top:84px}
 .fold>summary{white-space:nowrap}
 .brow:first-child,.setrow:first-child{border-top:0}
 .brow .ico{flex:0 0 38px;height:38px}
@@ -903,15 +903,31 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .ordbtns{flex:none;display:flex;gap:6px}
 .ordbtn{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:var(--r-ctl);background:var(--surface-2);border:1px solid var(--line);color:var(--brand)}
 .ordbtn[disabled]{opacity:.3}
-.bill{display:flex;align-items:center;gap:10px}
-.bill-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding-block:10px;text-align:left}
-.bill.hoy .rmain span{color:var(--warn)}
-.bill.vencida .rmain span{color:var(--neg)}
-.bill .rmain span{white-space:normal}
-.pend{gap:6px}
-.pend .bill:first-child{border-top:0}
+/* Pendientes: cada cosa en su carpeta, montadas como las cuentas (pendientes.js); lo que urge lleva el ícono en rojo */
+.pend.suelta{display:flex;flex-direction:column;gap:14px;margin-inline:-18px;padding-inline:18px;overflow-x:clip} /* al deslizar sale por el borde de la pantalla */
 .pend>.pill{align-self:flex-start}
-.bill .pill{flex:none;height:30px;padding-inline:12px;font-size:12px}
+.pend .aside .lnk2{padding:0}
+.pfols{position:relative;display:flex;flex-direction:column}
+.pfol{display:flex;align-items:center;padding:26px 16px 31px}
+.pfol+.pfol{margin-top:-18px}
+.pfol:last-child,.pfol.ult{padding-bottom:14px}
+.pfol[data-quita]{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pfol-b{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}
+.pfol-b::before{content:"";position:absolute;inset:0} /* toda la carpeta se toca */
+.pfol .fico{width:38px;height:38px}
+.pfol .fico.urge{background:var(--rojo);color:var(--on-c)}
+.pfol-n{flex:1;min-width:0;line-height:1.3}
+.pfol-n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px;font-weight:600}
+.pfol-n small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;line-height:1.35;color:var(--muted)}
+.pfol-b>.num{flex:none;font-size:15px;font-weight:600;white-space:nowrap}
+.pfol-x{display:none}
+/* deslizar: debajo aparece otra con su misma silueta, el puesto vacío al quitarla o la roja al entrar */
+.pfol.mueve{transition:none;will-change:transform}
+.hueco.folder{--c:var(--surface-2);justify-content:flex-end;padding:18px 20px 0;overflow:hidden;font-size:14px;color:var(--ink);pointer-events:none}
+.hueco.entra{--c:var(--rojo);justify-content:flex-start;color:var(--on-c)}
+.hueco b{display:flex;align-items:center;gap:6px;font-weight:600;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.hueco.ya b{transform:scale(1.1)}
+.pfol.tono::before,.pfol.tono::after{transition:background-color .3s}
 /* ajustes */
 .set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
 .set .t{display:flex;flex-direction:column;min-width:0}
@@ -1082,7 +1098,7 @@ html.pinon,html.pinon body{overflow:hidden}
   .kbd-hint b{display:inline-block;min-width:20px;margin-right:6px;padding:0 5px;border:1px solid var(--line-2);border-radius:4px;text-align:center;font-weight:500;color:var(--brand)}
   .askfix{bottom:24px}
   .ramt small{max-width:220px}
-  .row:hover,.acc:hover,.catrow:hover,.bill-main:hover{background:var(--surface-2)}
+  .row:hover,.acc:hover,.catrow:hover{background:var(--surface-2)}
   .row,.acc,.catrow{padding-inline:8px;border-radius:var(--r-ctl)}
   /* formularios en un panel a la derecha que deja ver la página */
   .sheet{top:0;bottom:0;left:auto;right:0;width:min(500px,100vw);height:100vh;max-height:none;padding:20px 26px 28px;border-radius:16px 0 0 16px;border:1px solid var(--line-2);border-right:0;transform:translateX(104%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
@@ -1118,6 +1134,11 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-mes .ancha{grid-column:1/-1}
   .tb-mes .pend{padding:20px 22px}
   .tb-mes .pend .empty{flex:1;justify-content:center}
+  .pfol{padding:23px 14px 28px}
+  .pfol:last-child,.pfol.ult{padding-bottom:11px}
+  .pfol[data-quita]{cursor:pointer}
+  .pfol-x{position:relative;display:grid;place-items:center;flex:none;width:28px;height:28px;margin-left:8px;border-radius:50%;font-size:11px;color:var(--muted)}
+  .pfol-x:hover{background:var(--surface-3);color:var(--ink)}
   button.tile{transition:transform .15s}
   button.tile:hover{transform:translateY(-2px)}
   .tb .banner{padding:8px 8px 8px 18px}
@@ -1167,8 +1188,6 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-rs .tb-r{padding:13px 16px;border-radius:18px;background:var(--surface-2)}
   .tb-rs .tb-r:hover{background:var(--surface-3)}
   .tb-cls{display:inline-block;width:10px;height:10px;margin-right:9px;border-radius:50%}
-  .pend-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:32px}
-  .tb .pend .bill{border-top:0}
   .tb-f.movs :is(.mt-h,.trow){grid-template-columns:70px minmax(0,1.7fr) minmax(0,1.2fr) minmax(0,1.6fr) 104px}
   /* Análisis */
   .tb .chart[data-gr]{position:relative;flex:1;min-height:200px;margin:0}
@@ -1440,8 +1459,22 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261230200627';
+const BUILD = '20261230203326';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
+/* Movimiento al soltar con el dedo, traído del Caudal original: lo que se suelta sigue con la velocidad que traía y frena solo, sin
+   rebotar. Solo se mueve transform, que no pide recalcular la página, y con "reducir movimiento" no hay animación. */
+const SIN_MOV = matchMedia('(prefers-reduced-motion: reduce)');
+const puedeMover = el => !SIN_MOV.matches && !!el.animate;
+/* mueve el de de a a (px), con velocidad inicial v (px por ms). o: eje, queda (no vuelve a su sitio al terminar, hasta que se cancele) */
+function resorte(el, de, a, v = 0, o = {}){
+  if (!puedeMover(el)) return null;
+  const w = 2 * Math.PI / 380, c = de - a, d = v + w * c, K = [], pone = x => ({ transform:'translate' + (o.eje || 'Y') + '(' + x.toFixed(2) + 'px)' });
+  let t = 0; for (let x = de; t < 900; t += 1000 / 60) { x = a + (c + d * t) * Math.exp(-w * t); K.push(pone(x)); if (t > 60 && Math.abs(x - a) < .4) break; }
+  K.push(pone(a)); return el.animate(K, { duration:t, easing:'linear', fill:o.queda ? 'both' : 'backwards' });
+}
+/* velocidad al soltar, con los últimos puntos [[ms, px]]; si se quedó quieto, ninguna */
+const velocidad = (pista, ahora) => { const a = pista[0], z = pista[pista.length - 1]; return a && z[0] > a[0] && ahora - z[0] < 90 ? (z[1] - a[1]) / (z[0] - a[0]) : 0; };
+
 /* ---------- paleta para lo que se dibuja desde JavaScript ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
    en sus atributos, así que los colores viven aquí con los mismos valores.
@@ -2123,7 +2156,7 @@ window.addEventListener('popstate', e => {
 
 /* Vistas: render general, filas de movimientos e Inicio. */
 function render(){
-  if (billsAutoMatch()) setTimeout(save, 0);
+  { let n = billsAutoMatch(); try { n += ingAutoMatch(); } catch (_) {} if (n) setTimeout(save, 0); }
   eyeSync();
   const p = period(ui.offset);
   $('#plabel').textContent = pLabel(p);
@@ -2170,7 +2203,7 @@ function vInicio(p){
   const head = '<div class="hello"><h1>Inicio</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>';
   const pasos = pasosCard();
   const demo = offlineBanner() + installBanner() + (S.demo ? demoBanner() : '');
-  const notices = semanalCard() + inboxCard() + pendingCard() + movesCard() + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges());
+  const notices = semanalCard(); /* los demás avisos van en Pendientes (pendientes.js) */
   let txs = S.transactions.filter(t => inP(t, p) && !hiddenTx(t));
   const f = ui.txf || 'todos';
   let out = '<section data-tono="movs" class="card" id="movs"><div class="card-h"><h2>Movimientos</h2><span class="aside">' + txs.length + ' en el periodo</span></div>' +
@@ -2641,7 +2674,7 @@ const SET_SECS = [
     s:() => sb ? (session ? session.user.email || 'Sesión iniciada' : 'Solo en este dispositivo') : nf.format(S.transactions.length) + ' movimientos' },
 ];
 /* lo que ahora vive en Plan (pedido de Yeferson, 29 dic): el buscador de Ajustes lleva allá */
-const SET_PLAN = [['Pagos fijos', 'fijos', 'recibos servicios luz agua gas internet vencimiento vence rendimiento pagos programados arriendo suscripciones nomina fijos'], ['Presupuesto', 'plan', 'presupuesto limite limites categoria plan rubros']];
+const SET_PLAN = [['Pagos fijos', 'fijos', 'recibos servicios luz agua gas internet vencimiento vence pagos programados arriendo suscripciones fijos'], ['Ingresos fijos', 'ingresos', 'ingresos nomina sueldo salario rendimiento tasa interes programados fijos'], ['Presupuesto', 'plan', 'presupuesto limite limites categoria plan rubros']];
 const setTono = id => (SET_SECS.find(x => x.id === id) || {}).tono || 'ajustes';
 const setSecs = () => SET_SECS.filter(x => !x.show || x.show());
 function setSecBody(id){
@@ -3266,7 +3299,7 @@ function budgetMsg(t){
   return '';
 }
 
-/* Frecuentes de un toque, ingresos programados y lo que se registra solo al abrir (los pagos fijos están en recibos.js). */
+/* Frecuentes de un toque y lo que se registra solo al abrir (los pagos fijos están en recibos.js y los ingresos fijos en ingresos.js). */
 /* ----- frecuentes: un toque ----- */
 /* movimientos que repites cada tanto, aunque no valgan lo mismo: misma nota y categoría (o mismas cuentas en una transferencia) en los últimos 6 meses.
    Al tocarlos se llena todo con lo de la última vez y el valor queda listo para cambiarlo. */
@@ -3297,6 +3330,7 @@ function runRecurring(){
   for (const r of (S.recurring || [])) { if (!r.active || ya.has(r.id)) continue; let guard = 0;
     while (r.next <= today && guard++ < 24) { S.transactions.push({ id:uid(), type:r.type || 'gasto', amount:r.amount, date:r.next, ts:Date.now(), accountId:r.accountId, categoryId:r.categoryId, note:r.name, src:'programado', auto:r.id }); r.next = addMonths(r.next, 1, r.day); n++; } }
   try { n += runPagos(); } catch (_) {} /* un error aquí nunca impide abrir la app */
+  try { n += runIngresos(); } catch (e) { console.warn('ingresos fijos', e); }
   if (n) { sortTx(S); save(); setTimeout(() => toast(n + (n === 1 ? ' movimiento fijo registrado' : ' movimientos fijos registrados'), 3000), 700); }
 }
 /* "Pago luz" se propone como Luz */
@@ -3310,27 +3344,6 @@ function suggestRecurring(){
     const a = e.amts.slice().sort((x, y) => x - y), med = a[Math.floor(a.length / 2)];
     return a.every(v => Math.abs(v - med) <= med * .15) ? { name:sinPago(e.t.note), estimate:med, categoryId:e.t.categoryId, accountId:e.t.accountId, dueDay:Math.min(28, e.days.sort((x, y) => x - y)[Math.floor(e.days.length / 2)]) } : null;
   }).filter(Boolean).slice(0, 3);
-}
-let RF = null;
-function recForm(r){
-  RF = r ? { ...r } : { id:null, name:'', amount:0, type:'ingreso', categoryId:'', accountId:lastAccount(), day:new Date().getDate() > 28 ? 28 : new Date().getDate(), active:true };
-  const days = Array.from({ length:28 }, (_, i) => '<option' + (i + 1 === RF.day ? ' selected' : '') + '>' + (i + 1) + '</option>').join('');
-  openSheet('<div class="sheet-h"><b id="sheet-title">' + (RF.id ? 'Ingreso programado' : 'Nuevo ingreso programado') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><form class="form" id="recf" novalidate>' +
-    '<div class="field"><label class="label" for="r-name">Nombre</label><input class="inp" id="r-name" value="' + esc(RF.name) + '" placeholder="Ej. Nómina" autocomplete="off"></div>' +
-    '<div class="two"><div class="field"><label class="label" for="r-amt">Valor</label><input class="inp num" id="r-amt" inputmode="numeric" value="' + (RF.amount ? nf.format(RF.amount) : '') + '" placeholder="0"></div><div class="field"><label class="label" for="r-day">Día del mes</label><select class="inp" id="r-day">' + days + '</select></div></div>' +
-    '<div class="field"><label class="label" for="r-cat">Categoría</label><select class="inp" id="r-cat">' + catOptions(RF.type, RF.categoryId) + '</select></div>' +
-    '<div class="field"><label class="label" for="r-acc">Cuenta</label><select class="inp" id="r-acc">' + accOptions(RF.accountId) + '</select></div><div class="err" id="r-err"></div>' +
-    '<button class="btn block" type="submit">' + (RF.id ? 'Guardar' : 'Programar') + '</button>' + (RF.id ? '<button class="btn ghost block" type="button" id="r-del">Eliminar ingreso programado</button>' : '') +
-    '<p class="note" style="padding:0">Se registra solo cada mes en ese día, la próxima vez que abras la app.</p></form>', 'avisos');
-}
-function recSave(){
-  const name = $('#r-name').value.trim(), amount = leerPesos($('#r-amt').value), day = +$('#r-day').value, categoryId = $('#r-cat').value, accountId = $('#r-acc').value;
-  const err = !name ? 'Escribe un nombre.' : !amount ? 'Escribe el valor.' : !categoryId ? 'Elige una categoría.' : '';
-  if (err) { $('#r-err').textContent = err; return; }
-  S.recurring = S.recurring || [];
-  if (RF.id) { const r = S.recurring.find(x => x.id === RF.id); Object.assign(r, { name, amount, day, categoryId, accountId, type:RF.type }); if (r.day !== RF.day) r.next = nextOn(day); }
-  else S.recurring.push({ id:uid(), name, amount, day, categoryId, accountId, type:RF.type, active:true, next:nextOn(day) });
-  save(); closeSheet(); runRecurring(); render(); toast(RF.id ? 'Ingreso actualizado' : 'Ingreso programado');
 }
 
 /* Bandeja: lo que llega de MacroDroid (notificaciones y SMS del banco) o de Compartir espera aquí hasta revisarlo. */
@@ -3368,15 +3381,11 @@ function openInbox(){
 }
 /* al abrir la app con movimientos nuevos de los atajos, la revisión se abre sola */
 function autoInbox(){
-  const box = S.inbox || []; if (!box.length || SM || F || BF || RF || (typeof PF !== 'undefined' && PF)) return;
+  const box = S.inbox || []; if (!box.length || SM || F || BF || IG || (typeof PF !== 'undefined' && PF)) return;
   let seen = []; try { seen = JSON.parse(localStorage.getItem('caudal.seenInbox') || '[]'); } catch (_) {}
   const fresh = box.filter(x => !seen.includes(x.id)); if (!fresh.length) return;
   try { localStorage.setItem('caudal.seenInbox', JSON.stringify(box.map(x => x.id).slice(-200))); } catch (_) {}
   openInbox();
-}
-function inboxCard(){
-  const n = (S.inbox || []).length; if (!n) return '';
-  return '<section data-tono="avisos" class="card glow"><div class="card-h"><h2>Por revisar</h2><span class="pill">' + n + '</span></div><p class="insight">Llegaron solos desde tu celular. Confírmalos para que cuenten en tus números.</p><button class="btn" data-inbox>Revisar ahora</button></section>';
 }
 
 /* Respaldo descargable y recordatorio mensual. */
@@ -3582,9 +3591,6 @@ document.addEventListener('click', e => {
   const d = el.dataset;
   if (d.smart) { if (d.smart === 'banco') { SM = { text:EJEMPLO_BANCO, files:[], items:null, origin:'smart' }; closeSheetNow(); drawSmart(); return; } closeSheetNow(); return smartOpen(d.smart); }
   if (d.inbox !== undefined) return openInbox();
-  if (d.newrec !== undefined) return recForm(null);
-  if (d.rec) return recForm((S.recurring || []).find(r => r.id === d.rec));
-  if (el.id === 'r-del' && RF) { S.recurring = (S.recurring || []).filter(r => r.id !== RF.id); save(); closeSheet(); render(); return toast('Ingreso programado eliminado'); }
   if (d.fq && F) { const q = FQ[+d.fq]; if (!q) return; syncForm(); const c = cat(q.categoryId); F.note = q.note; F.accountId = q.accountId; F.parent = c ? (c.parentId || c.id) : null; F.sub = c && c.parentId ? c.id : null; if (F.type === 'transferencia') F.toAccountId = q.toAccountId; drawForm(); setTimeout(() => { const i = $('#f-amt'); if (i) { i.focus(); try { i.select(); } catch (_) {} } }, 60); return; }
   if (el.id === 'go-smart') { closeSheetNow(); return smartOpen('texto'); }
   if (!SM) return;
@@ -3619,7 +3625,6 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('keydown', e => { if (e.target.id === 'sm-text' && e.key === 'Enter' && !e.shiftKey && (e.metaKey || e.ctrlKey)) { e.preventDefault(); smartGo(); } });
 document.addEventListener('submit', e => {
-  if (e.target.id === 'recf') { e.preventDefault(); recSave(); }
   if (e.target.id === 'askf') { e.preventDefault(); ask($('#ask-q').value); }
 }, true);
 
@@ -3672,12 +3677,13 @@ function billCycle(b){
 }
 /* los pagos programados de gasto de antes (S.recurring) se ven y se manejan igual; al guardar uno queda en S.bills con su mismo id */
 const deProgramado = r => ({ id:r.id, name:r.name, categoryId:r.categoryId, accountId:r.accountId, dueDay:r.day, lead:0, estimate:r.amount, cycles:{}, active:r.active !== false, every:1, anchor:null, auto:true, desde:r.next, _rec:true });
-const pagosFijos = () => { const bs = S.bills || [], ids = new Set(bs.map(b => b.id)); return bs.concat((S.recurring || []).filter(r => r.type !== 'ingreso' && !ids.has(r.id)).map(deProgramado)); };
+const esIngFijo = b => b.tipo === 'ingreso'; /* los ingresos fijos viven en la misma tabla (ingresos.js) */
+const pagosFijos = () => { const ids = new Set((S.bills || []).map(b => b.id)), bs = (S.bills || []).filter(b => !esIngFijo(b)); return bs.concat((S.recurring || []).filter(r => r.type !== 'ingreso' && !ids.has(r.id)).map(deProgramado)); };
 const pagoFijo = id => pagosFijos().find(b => b.id === id);
 /* registra los automáticos que ya tocaron. El id sale del pago y su mes: si dos aparatos lo registran, es el mismo movimiento */
 function runPagos(){
   const hoy = iso(new Date()), h = new Date(), k1 = h.getFullYear() * 12 + h.getMonth() + 1, ids = new Set(S.transactions.map(t => t.id)); let n = 0;
-  for (const b of S.bills || []) { if (!b.auto || b.active === false || !b.desde) continue;
+  for (const b of S.bills || []) { if (!b.auto || b.active === false || !b.desde || esIngFijo(b)) continue;
     const [y, m] = b.desde.split('-').map(Number);
     for (let k = Math.max(y * 12 + m - 1, k1 - 25); k <= k1; k++) for (const o of pagosDelMes(b, k)) {
       const f = iso(o.due), amount = o.cy.amount || b.estimate; if (f > hoy || pagoHecho(b, o) || !amount) continue;
@@ -3686,18 +3692,11 @@ function runPagos(){
       b.cycles = b.cycles || {}; b.cycles[o.key] = { ...o.cy, amount, paid:true, paidOn:f, txId:id, reg:true }; } }
   return n;
 }
-const rate = () => +(S.settings.rate || 0);
-function yieldOn(amount, days){ const r = rate() / 100; return r > 0 && days > 0 ? amount * (Math.pow(1 + r, days / 365) - 1) : 0; }
+const yieldOn = (amount, days, acc) => { const r = rate(acc) / 100; return r > 0 && days > 0 ? amount * (Math.pow(1 + r, days / 365) - 1) : 0; }; /* rate: ingresos.js */
 function billYield(b, c){
   const from = c.cy.arrived ? parseISO(c.cy.arrived) : new Date(c.due.getFullYear(), c.due.getMonth(), c.due.getDate() - 15);
-  return yieldOn(c.amount, Math.round((c.pay - from) / 864e5));
+  return yieldOn(c.amount, Math.round((c.pay - from) / 864e5), b.accountId);
 }
-function earnedThisYear(){
-  const y = String(new Date().getFullYear()); let s = 0;
-  for (const b of S.bills || []) for (const k in b.cycles || {}) { const c = b.cycles[k]; if (c.paid && c.paidOn && c.arrived && k.startsWith(y)) s += yieldOn(c.amount || 0, Math.round((parseISO(c.paidOn) - parseISO(c.arrived)) / 864e5)); }
-  return s;
-}
-
 /* el último ciclo pagado del recibo, con su mes como key */
 function billLastPaid(b){
   let r = null;
@@ -3708,23 +3707,10 @@ function billLastPaid(b){
    así el pago queda a la vista en vez de saltar de una vez al mes siguiente */
 const billDone = (b, c) => { const u = !c.cy.paid && c.dPay > 5 && billLastPaid(b); return u && u.paidOn >= iso(new Date(Date.now() - 26 * 864e5)) ? u : null; };
 
-/* una fila de Pendientes: qué es, cuándo vence, valor y Pagar. Los automáticos no llevan botón: se registran solos */
-function billRow(b, c){
-  const st = b.auto ? '' : '<button type="button" class="pill solid" ' + (b.url ? 'data-billgo="' + esc(b.id) + '">Pagar ↗' : 'data-billpay="' + esc(b.id) + '">Pagar') + '</button>';
-  return '<div class="bill ' + c.state + '"><button type="button" class="bill-main" data-go="plan" data-sec="fijos"><div class="ico">' + esc(billEmoji(b)) + '</div><div class="rmain"><b>' + esc(b.name) + '</b><span>' + pagoValor(c) + ' · ' + c.label.toLowerCase() + '</span></div></button>' + st + '</div>';
-}
 const pagoValor = c => !c.amount ? 'Sin valor' : c.real ? money(c.amount) : '≈\u00a0' + aprox(c.amount);
 const billList = () => pagosFijos().filter(b => b.active !== false).map(b => ({ b, c:billCycle(b) })).sort((x, y) => x.c.due - y.c.due);
-const ingresosFijos = () => (S.recurring || []).filter(r => r.type === 'ingreso' && r.active !== false);
-/* Pendientes, en Inicio: solo un recordatorio (pedido de Yeferson, 29 dic). Un pago sale el día que la persona eligió que le avisen
-   y se queda hasta pagarlo; antes no se muestra. Aquí no se agrega ni se configura nada: todo se hace en Plan */
+/* un pago sale en Pendientes (pendientes.js) el día que la persona eligió que le avisen y se queda hasta pagarlo */
 const pagoAvisa = c => !c.cy.paid && c.dPay <= 0;
-function pendientesCard(){
-  const l = billList().filter(x => pagoAvisa(x.c)), mas = l.length - 3, cab = '<section data-tono="avisos" class="card pend"><div class="card-h"><h2>Pendientes</h2>';
-  if (!l.length && isDesk()) return cab + '</div><div class="empty">Nada pendiente</div></section>';
-  if (!l.length) return cab + '<span class="aside">Nada pendiente</span></div></section>';
-  return cab + '</div><div class="pend-l">' + l.slice(0, 3).map(x => billRow(x.b, x.c)).join('') + '</div>' + (mas > 0 ? '<button type="button" class="pill" data-go="plan" data-sec="fijos">Ver ' + mas + ' más</button>' : '') + '</section>';
-}
 /* ir a pagar: abre el sitio, copia la cuenta y, al volver a la app, pregunta el valor para registrarlo */
 let BGO = null;
 function billGo(b){
@@ -3907,7 +3893,7 @@ function payBill(b, key){
     b.cycles = b.cycles || {}; const cy = b.cycles[c.key] = b.cycles[c.key] || {};
     Object.assign(cy, { amount, paid:true, paidOn:t.date, txId:t.id, arrived:cy.arrived || null });
     save(); closeSheet(); render();
-    const y = cy.arrived ? yieldOn(amount, Math.round((parseISO(t.date) - parseISO(cy.arrived)) / 864e5)) : 0;
+    const y = cy.arrived ? yieldOn(amount, Math.round((parseISO(t.date) - parseISO(cy.arrived)) / 864e5), t.accountId) : 0;
     toast(b.name + ' pagado' + (y >= 500 ? ' · rindió ≈ ' + aprox(y) : '') , 3000, 'sale');
   });
 }
@@ -3933,21 +3919,18 @@ let BSUG = [];
 /* ----- Plan: lista completa de pagos fijos ----- */
 /* cuánto suman al mes: lo de cada 2 o más meses, repartido */
 const pagosMes = () => pagosFijos().filter(b => b.active !== false).reduce((a, b) => a + (b.estimate || billCycle(b).amount || 0) * (b.day2 ? 2 : 1) / (+b.every || 1), 0);
-const ingresoFila = r => { const c = cat(r.categoryId); return '<button class="brow" data-rec="' + esc(r.id) + '"><span class="ico">' + esc((c && c.emoji) || '•') + '</span><span class="t"><b>' + esc(r.name) + '</b><span>Entra el ' + diaMes(parseISO(r.next)) + ' · se registra solo</span></span><span class="r"><span class="num pos">' + money(r.amount, true) + '</span></span></button>'; };
 /* lo que falta pagar hasta una fecha, desde el pago que toca ahora */
 function pagosHasta(b, c, lim){ let s = 0; for (let k = c.base.getFullYear() * 12 + c.base.getMonth(), z = lim.getFullYear() * 12 + lim.getMonth() + 1; k <= z; k++) for (const o of pagosDelMes(b, k)) if (o.base >= c.base && o.due <= lim && !pagoHecho(b, o)) s += o.cy.amount || b.estimate || 0; return s; }
 function pagosCard(p){
-  const l = billList(), off = pagosFijos().filter(b => b.active === false), inc = ingresosFijos(), pl = planFor(p), tot = pagosMes(), d = (n, v) => '<div><span>' + n + '</span><b class="num">' + v + '</b></div>'; BSUG = suggestRecurring();
-  const lim = new Date(); lim.setDate(lim.getDate() + 30); const pend = l.reduce((a, x) => a + pagosHasta(x.b, x.c, lim), 0), gana = earnedThisYear();
+  const l = billList(), off = pagosFijos().filter(b => b.active === false), pl = planFor(p), tot = pagosMes(), d = (n, v) => '<div><span>' + n + '</span><b class="num">' + v + '</b></div>'; BSUG = suggestRecurring();
+  const lim = new Date(); lim.setDate(lim.getDate() + 30); const pend = l.reduce((a, x) => a + pagosHasta(x.b, x.c, lim), 0);
   const fila = (b, c) => '<button class="brow" data-bill="' + esc(b.id) + '"><span class="ico">' + esc(billEmoji(b)) + '</span><span class="t"><b>' + esc(b.name) + '</b><span>' + (c ? frecTxt(b) + ' · ' + diaMes(c.due) : 'En pausa') + (c && b.auto ? ' · automático' : '') + '</span></span><span class="r"><span class="num">' + (c ? pagoValor(c) : b.estimate ? money(b.estimate) : '') + '</span>' +
     (!c ? '' : c.state !== 'espera' ? '<span class="bst due">' + c.label + '</span>' : '<span class="bst' + (billDone(b, c) ? ' ok">Pagado ✓' : '">' + (c.dDue <= 0 ? 'Hoy' : c.dDue === 1 ? 'Mañana' : 'En ' + c.dDue + ' días')) + '</span>') + '</span></button>';
   let h = '<section class="card" id="pfijos" data-tono="avisos"><div class="card-h"><h2>Pagos fijos</h2><button type="button" class="pill solid" data-newbill>+ Nuevo</button></div>';
   if (!l.length && !off.length) h += '<p class="insight">Arriendo, servicios, suscripciones o cuotas: lo que pagas cada cierto tiempo. Eliges la fecha, cada cuánto y desde cuándo avisarte.</p>';
   else h += (l.length ? '<div class="stats3' + (pl && pl.income ? '' : ' two-col') + '">' + d('Al mes', '≈ ' + aprox(tot)) + d('Próximos 30 días', '≈ ' + aprox(pend)) + (pl && pl.income ? d('De tu ingreso', pctDe(tot, pl.income) + '%') : '') + '</div>' : '') + '<div>' + l.map(x => fila(x.b, x.c)).join('') + off.map(b => fila(b)).join('') + '</div>';
-  if (inc.length) h += '<span class="label">Ingresos programados</span><div>' + inc.map(ingresoFila).join('') + '</div>';
   if (BSUG.length) h += '<div class="field"><span class="label">Parecen fijos en tu historial</span><div class="pills">' + BSUG.map((s, i) => '<button type="button" class="pill" data-bsug="' + i + '">+ ' + esc(s.name.length > 20 ? s.name.slice(0, 19) + '…' : s.name) + ' · ' + short(s.estimate) + '</button>').join('') + '</div></div>';
-  return h + '<details class="fold"><summary>Más opciones</summary><div class="fold-b"><div class="set" style="border-top:0"><div class="t"><b>Programar un ingreso</b><span>Entra solo cada mes, como la nómina.</span></div><button type="button" class="btn sm ghost" data-newrec>Agregar</button></div>' +
-    '<div class="set"><div class="t"><b>Rendimiento de tu cuenta</b><span>% efectivo anual, para calcular lo que ganas pagando el día justo.' + (gana >= 500 ? ' Este año, ≈ ' + aprox(gana) + '.' : '') + '</span></div><input inputmode="decimal" id="b-rate" value="' + (S.settings.rate || '') + '" placeholder="Ej. 9" aria-label="Rendimiento anual" style="width:90px"></div></div></details></section>';
+  return h + '</section>';
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
@@ -3976,7 +3959,6 @@ document.addEventListener('submit', e => {
   const nuevo = !BF.id; storeBill(); closeSheet(); runRecurring(); render(); toast(nuevo ? 'Pago fijo creado' : 'Pago fijo guardado', 0, 'avisos');
 }, true);
 document.addEventListener('input', e => { const t = e.target; if (t.id === 'b-amt' || t.id === 'b-est') { pesosCampo(t); } });
-document.addEventListener('change', e => { if (e.target.id === 'b-rate') { const v = parseFloat(String(e.target.value).replace(',', '.')); S.settings.rate = v > 0 && v < 100 ? v : 0; save(); toast('Rendimiento guardado'); } });
 S.bills = S.bills || [];
 
 /* Categorías: lista para consultarlas en Ajustes › Categorías (con flechas de orden) y hoja para crearlas o editarlas
@@ -4128,7 +4110,7 @@ function catDestinos(c){
 function catUsos(c){
   const n = catUso()[c.id] || 0, out = [];
   if (n) out.push(plural(n, 'movimiento', 'movimientos'));
-  if ((S.bills || []).some(b => b.categoryId === c.id) || (S.recurring || []).some(r => r.categoryId === c.id)) out.push('recibos o pagos fijos');
+  if ((S.bills || []).some(b => b.categoryId === c.id) || (S.recurring || []).some(r => r.categoryId === c.id)) out.push('pagos o ingresos fijos');
   if ((S.plans || []).some(p => (p.items || []).some(i => (i.cats || []).includes(c.id)))) out.push('tu Plan');
   return out;
 }
@@ -4238,7 +4220,7 @@ const CLS = [['Ahorro', PAL.blanco], ['Esenciales', PAL.gris], ['No esenciales',
 const clsColor = c => (CLS.find(x => x[0] === c) || [0, PAL.queda])[1];
 const isGastoItem = i => (i.cats || []).length > 0;
 /* pago fijo: se paga de una vez (cadenas, recibos), no se reparte día a día en el mes */
-const billCats = () => new Set((S.bills || []).filter(b => { const c = cat(b.categoryId); return b.active !== false && !b.auto && c && (c === servicios() || pagoPalabras(b).includes(norm(c.name))); }).map(b => b.categoryId)); /* solo categorías que son de recibos: un pago fijo en una general no la vuelve fija */
+const billCats = () => new Set(pagosFijos().filter(b => { const c = cat(b.categoryId); return b.active !== false && !b.auto && c && (c === servicios() || pagoPalabras(b).includes(norm(c.name))); }).map(b => b.categoryId)); /* solo categorías que son de recibos: un pago fijo en una general no la vuelve fija */
 const isFijo = i => isGastoItem(i) && (i.fijo === true || (i.fijo !== false && ((i.every || 1) > 1 || (i.cats || []).some(c => billCats().has(c)))));
 function varBudget(pl, p){ return pl.items.filter(i => isGastoItem(i) && !isFijo(i)).reduce((a, i) => a + itemBudget(pl, i, p), 0); }
 /* un pago fijo (servicio, cadena) cuenta como pagado en cuanto se registra un pago que cubra al menos la mitad:
@@ -4377,9 +4359,9 @@ function presupuestoCard(){
 }
 function vPlan(p){
   const pl = planFor(p);
-  let out = '<div class="hello"><h1>Plan</h1><p>' + (pl ? 'Lo que planeaste contra lo que pasó' : 'Tu presupuesto y tus pagos fijos') + '</p></div>';
+  let out = '<div class="hello"><h1>Plan</h1><p>' + (pl ? 'Lo que planeaste contra lo que pasó' : 'Tu presupuesto, tus ingresos y tus pagos fijos') + '</p></div>';
   if (!pl) {
-    return out + presupuestoCard() + pagosCard(p) + planVacio();
+    return out + presupuestoCard() + ingresosCard() + pagosCard(p) + planVacio();
   }
   const R = planReal(pl, p), N = daysIn(p), ti = todayIdx(p), today = iso(new Date());
   const isCur = today >= p.s && today <= p.e, el = isCur ? (ti + 1) / N : 1;
@@ -4415,7 +4397,7 @@ function vPlan(p){
   }
   out += '</div></section>';
 
-  return out + pagosCard(p) + excCard(pl, p, R) + planFuera(R);
+  return out + ingresosCard() + pagosCard(p) + excCard(pl, p, R) + planFuera(R);
 }
 
 function repartirCard(pl, p, R, isCur){
@@ -4924,6 +4906,8 @@ function askContext(compact){
   const bs = billList();
   if (bs.length) { L.push('\n## Pagos fijos'); bs.forEach(({ b, c }) => { const u = billDone(b, c); L.push('- ' + b.name + ': ' + frecTxt(b).toLowerCase() + ', próximo el ' + iso(c.due) + (b.auto ? ' (se registra solo)' : '') + (u ? ', último pagado el ' + u.paidOn : '') + ', valor ' + COP(c.amount)); }); }
 
+  { const l = ingLista(); if (l.length) { L.push('\n## Ingresos fijos'); l.forEach(({ g, c }) => L.push('- ' + g.name + ': ' + ingFrec(g) + ', próximo ' + (g.hasta ? c.rango : 'el ' + iso(c.due)) + (g.auto ? ' (se registra solo)' : '') + ', valor ' + COP(c.amount))); } }
+
   /* 6. lo más repetido en notas (últimos 3 periodos) */
   const since = period(-2).s, notes = {};
   for (const t of S.transactions) if (t.type === 'gasto' && t.date >= since && t.note) {
@@ -5183,19 +5167,6 @@ function cqMark(amount, msg, nota){
   sortTx(S); save(); closeSheet(); render(); toast(msg); dpVolver();
 }
 
-function cuadreReminder(){
-  return ''; // reemplazado por el cuadre mensual con captura (antes de pagar la tarjeta)
-  if (S.demo || !(S.transactions || []).length) return '';
-  try { if (localStorage.getItem('caudal.cqlater') === iso(new Date())) return ''; } catch (_) {}
-  const since = iso(new Date(Date.now() - 30 * 864e5)), act = new Set();
-  for (const t of S.transactions) if (t.date >= since && t.type !== 'ajuste') { act.add(t.accountId); if (t.toAccountId) act.add(t.toAccountId); }
-  const due = S.accounts.filter(a => !a.hidden && act.has(a.id)).filter(a => { const l = lastCuadre(a.id); return !l || daysAgo(l.date) >= 7; });
-  if (!due.length) return '';
-  const names = due.slice(0, 3).map(a => a.name).join(', ') + (due.length > 3 ? ' y ' + (due.length - 3) + ' más' : '');
-  const never = due.every(a => !lastCuadre(a.id));
-  return '<div class="banner"><span><b>' + (never ? 'Cuadra tus cuentas' : 'Más de una semana sin cuadrar') + ':</b> ' + esc(names) + '. Compara con el saldo del banco para no acumular descuadres.</span>' +
-    '<span style="display:flex;gap:6px"><button class="btn sm ghost" data-cqlater>Hoy no</button><button class="btn sm" data-go="cuentas">Cuadrar</button></span></div>';
-}
 
 document.addEventListener('input', e => {
   if (e.target.id !== 'cq-real') return;
@@ -5231,14 +5202,6 @@ const catPath = id => { const c = cat(id), pc = parentOf(c); return pc ? pc.name
 const txLine = t => [t.id, t.date, t.type, t.amount, t.type === 'transferencia' ? 'a ' + ((accById(t.toAccountId) || {}).name || '') : catPath(t.categoryId), (accById(t.accountId) || {}).name || '', (t.note || '').replace(/[|\n]/g, ' '), t.pending ? 'por confirmar' : ''].join(' | ');
 const aiLoading = (title, msg) => openSheet('<div class="sheet-h"><b id="sheet-title">' + title + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><div class="empty">' + msg + '</div></div>', 'asistente');
 
-/* ----- por confirmar ----- */
-function pendingCard(){
-  const list = S.transactions.filter(t => t.pending && t.type !== 'transferencia').sort((a, b) => b.date.localeCompare(a.date));
-  if (!list.length) return '';
-  return '<section data-tono="avisos" class="card"><div class="card-h"><h2>Por confirmar</h2><span class="pill">' + list.length + '</span></div>' +
-    '<p class="insight">Valores aproximados. Ábrelos, pon el valor real (la app del banco lo tiene) y quita la marca. También puedes cuadrar la cuenta con la IA.</p>' +
-    list.slice(0, 6).map(txRow).join('') + (list.length > 6 ? '<p class="note" style="padding:0">Y ' + (list.length - 6) + ' más.</p>' : '') + '</section>';
-}
 
 /* ----- avisos de la IA en Inicio (uno a la vez) ----- */
 function cierrePeriod(){ const p0 = period(0); return { prev:period(-1), day:daysAgo(p0.s) }; }
@@ -5462,6 +5425,14 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ----- notas guardadas en Supabase (tabla ia_notas): lo aprendido, el resumen semanal, los cierres
    y lo que marcaste como "no aplica" en Para hoy (se comparte entre dispositivos) ----- */
 let IAN = { semanal:null, guardados:[], hoyOff:{}, loaded:false };
+/* lo que ya viste y quitaste en Pendientes y Para hoy: vive en la nube y se guarda también aquí, para que no reaparezca al abrir ni sin
+   internet. sin: todavía no subió, así que se suma a lo que traiga la nube */
+const hoyOffAqui = () => { try { return JSON.parse(lsGet('hoyoff') || '') || {}; } catch (_) { return {}; } };
+IAN.hoyOff = hoyOffAqui().off || {};
+async function hoyOffPoner(off){
+  IAN.hoyOff = off; lsSet('hoyoff', JSON.stringify({ off, sin:1 }));
+  if (await iaNoteSet([{ id:'hoy-off', kind:'hoy', date:iso(new Date()), data:{ off }, status:'nueva' }]) && IAN.hoyOff === off) lsSet('hoyoff', JSON.stringify({ off }));
+}
 /* análisis que se guardan para volver a leerlos sin gastar: resumen semanal y cierre */
 const IA_GUARDA = { semanal:'Resumen de la semana', cierre:'Cierre del periodo' };
 /* solo se conservan los del periodo anterior y el actual; lo más viejo se borra para no llenar la app.
@@ -5472,7 +5443,9 @@ async function iaNotesLoad(){
   const { data } = await sb.from('ia_notas').select('id,kind,date,sig,data,status').in('kind', ['aprendido', 'hoy', ...Object.keys(IA_GUARDA)]).order('date', { ascending:false }).order('id', { ascending:false }).limit(60);
   if (!data) return;
   const g = data.filter(r => IA_GUARDA[r.kind]), viejos = g.filter(iaViejo);
-  IAN = { semanal:data.find(r => r.kind === 'semanal') || null, guardados:g.filter(r => !iaViejo(r)), hoyOff:((data.find(r => r.kind === 'hoy') || {}).data || {}).off || {}, loaded:true };
+  const nube = ((data.find(r => r.kind === 'hoy') || {}).data || {}).off || {}, aqui = hoyOffAqui();
+  IAN = { semanal:data.find(r => r.kind === 'semanal') || null, guardados:g.filter(r => !iaViejo(r)), hoyOff:nube, loaded:true };
+  if (aqui.sin) hoyOffPoner({ ...nube, ...aqui.off }); else lsSet('hoyoff', JSON.stringify({ off:nube }));
   const fa = data.find(r => r.kind === 'aprendido'); aprSet(fa); aprInicial(!!fa);
   if (viejos.length && S.transactions.length) sb.from('ia_notas').delete().in('id', viejos.map(r => r.id)).then(() => {}, () => {});
   render();
@@ -5482,7 +5455,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 async function iaNoteSet(rows){
   if (typeof sb === 'undefined' || !sb || !session || !rows.length) return;
   const now = new Date().toISOString();
-  try { await sb.from('ia_notas').upsert(rows.map(r => ({ ...r, user_id:session.user.id, updated_at:now }))); } catch (_) {}
+  try { return !(await sb.from('ia_notas').upsert(rows.map(r => ({ ...r, user_id:session.user.id, updated_at:now })))).error; } catch (_) { return false; }
 }
 function iaGuardar(id, kind, data, sig){
   const row = { id, kind, date:iso(new Date()), sig:sig || null, data, status:'nueva' };
@@ -5519,15 +5492,15 @@ function ctxDiario(){
 }
 
 /* ----- Para hoy: lo que pide acción, calculado por Caudal con tus números de este momento (sin IA).
-   Se recalcula con cada registro; lo que marques "No aplica" no vuelve a salir mientras siga igual
-   (cada punto tiene una llave con su periodo, recibo o fecha de pago). ----- */
+   Se recalcula con cada registro. Quitar uno solo quiere decir "ya lo vi": no repite mientras diga lo mismo y vuelve si pasa algo
+   nuevo (cada punto tiene una llave con su periodo, recibo o fecha de pago). ----- */
 function hoyPuntos(){
   const P = [], p = period(0), pl = planFor(p), N = daysIn(p), ti = todayIdx(p), el = (ti + 1) / N;
   if (pl) {
     const R = planReal(pl, p);
     for (const i of pl.items.filter(i => isGastoItem(i) && !isFijo(i))) { const b = itemBudget(pl, i, p), g = R.r[i.id] || 0; if (!b) continue;
-      if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', go:'plan' });
-      else if (el >= .2 && g / el > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> va a pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y a este ritmo cierras en ' + aprox(g / el) + '.', go:'plan' }); }
+      if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', go:'plan', rub:i.id, n:i.name, sub:'Te pasaste ' + money(g - b), val:Math.round(g / b * 100) + '%' });
+      else if (el >= .2 && g / el > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> va a pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y a este ritmo cierras en ' + aprox(g / el) + '.', go:'plan', rub:i.id, n:i.name, sub:'A este ritmo se pasa', val:Math.round(g / b * 100) + '%' }); }
   }
   for (const { b, c } of billList()) if (pagoAvisa(c))
     P.push({ k:'bill:' + b.id + ':' + c.key, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? money(c.amount) : '≈ ' + aprox(c.amount)) + (b.auto ? ', se registra solo el ' : ', vence el ') + diaMes(c.due) + '.', btn:b.auto ? null : b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
@@ -5535,7 +5508,7 @@ function hoyPuntos(){
   for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {
     const debt = Math.max(0, -(B[a.id] || 0)), due = nextDay(a.card.due), dias = Math.round((due - new Date()) / 864e5); if (!debt || dias > 6) continue;
     const pk = cardPocket(a), falta = debt - (B[pk] || 0);
-    P.push({ k:'card:' + a.id + ':' + iso(due), t:'aviso', txt:'<b>' + esc(a.name) + '</b>: debes ' + money(debt) + ', se paga el ' + diaMes(due) + '.' + (falta > 0 ? ' En ' + esc(accShort(pk)) + ' te faltan ' + money(falta) + '.' : ''), btn:['data-cardpay', a.id, 'Pagar tarjeta'] }); }
+    P.push({ k:'card:' + a.id + ':' + iso(due), t:'aviso', card:a.id, n:a.name, sub:'Se paga el ' + diaMes(due) + (falta > 0 ? ', te faltan ' + money(falta) : ''), val:money(debt), txt:'<b>' + esc(a.name) + '</b>: debes ' + money(debt) + ', se paga el ' + diaMes(due) + '.' + (falta > 0 ? ' En ' + esc(accShort(pk)) + ' te faltan ' + money(falta) + '.' : ''), btn:['data-cardpay', a.id, 'Pagar tarjeta'] }); }
   const mv = pendingMoves(); if (mv.length) P.push({ k:'moves', t:'pendiente', txt:(mv.length === 1 ? 'Tienes 1 traslado' : 'Tienes ' + mv.length + ' traslados') + ' por mover a tus bolsillos (' + money(mv.reduce((a, t) => a + t.amount, 0)) + ').', go:'inicio' });
   const pend = S.transactions.filter(t => t.pending && t.type !== 'transferencia').length;
   if (pend) P.push({ k:'pend', t:'pendiente', txt:(pend === 1 ? '1 valor' : pend + ' valores') + ' por confirmar.', go:'inicio' });
@@ -5553,15 +5526,21 @@ function paraHoyCard(){
   h += P.map(x => { const [i, col] = ico[x.t];
     return '<div class="ase-p"><span class="ase-i" style="color:' + col + '">' + i + '</span><div class="ase-t"><span>' + x.txt + '</span><div class="ase-a">' +
       (x.btn ? '<button class="pill solid" ' + x.btn[0] + '="' + esc(x.btn[1]) + '">' + x.btn[2] + '</button>' : '') + (x.go ? '<button class="pill" data-go="' + x.go + '">' + ver[x.go] + '</button>' : '') +
-      '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">No aplica</button></div></div></div>'; }).join('');
+      '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">' + quitarTxt(x.k) + '</button></div></div></div>'; }).join('');
   return h + '</section>';
 }
-/* "No aplica": se guarda en la nube; las llaves que ya no existen se limpian para no acumular */
-document.addEventListener('click', e => { const b = e.target.closest('[data-hoyoff]'); if (!b) return; e.stopPropagation();
-  const vivas = new Set(hoyPuntos().map(x => x.k)), off = {};
-  for (const k in IAN.hoyOff || {}) if (vivas.has(k)) off[k] = 1;
-  off[b.dataset.hoyoff] = 1; IAN.hoyOff = off;
-  iaNoteSet([{ id:'hoy-off', kind:'hoy', date:iso(new Date()), data:{ off }, status:'nueva' }]); render(); toast('Listo: no te lo muestro de nuevo'); }, true);
+/* lo que solo informa se marca Visto; lo que sigue esperando algo de ti (un pago, un ingreso, la tarjeta) se quita de la vista */
+const avisoInforma = k => /^plan:/.test(k), quitarTxt = k => avisoInforma(k) ? 'Visto' : 'Quitar';
+/* se guardan con su fecha y se olvidan a los 60 días, no apenas dejan de aplicar: una proyección que sube y baja volvería a avisar lo mismo */
+function quitarAvisos(ks, callado){
+  const hoy = iso(new Date()), off = {}; if (!ks.length) return;
+  for (const [k, v] of Object.entries(IAN.hoyOff || {})) { const f = typeof v === 'string' ? v : hoy; if (daysAgo(f) < 60) off[k] = f; }
+  for (const k of ks) off[k] = hoy;
+  hoyOffPoner(off); if (ui.view === 'inicio') pendRepinta(); else render(); if (callado) return;
+  toast(ks.every(avisoInforma) ? 'Visto. Vuelve si hay algo nuevo' : ks.every(x => /^(bill|card):/.test(x)) ? 'Quitado. Sigue por pagar' : 'Quitado de aquí. Nada se borró', 2600);
+}
+function recuperarAvisos(ks){ const off = { ...IAN.hoyOff }; for (const k of ks) delete off[k]; hoyOffPoner(off); if (ui.view === 'inicio') pendRepinta(); else render(); toast('De vuelta en Pendientes'); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-hoyoff]'); if (!b) return; e.stopPropagation(); quitarAvisos([b.dataset.hoyoff]); }, true);
 
 /* ----- resumen semanal (lo arma el servidor el domingo y llega por notificación) ----- */
 function semanalCard(){
@@ -5660,13 +5639,6 @@ function fundField(){
     (F.fund && F.fund !== pk ? '<p class="note" style="padding:0;margin:4px 0 0">Te queda pendiente pasar el valor de ' + esc(accShort(F.fund)) + ' a ' + esc(accShort(pk)) + ' para pagar la tarjeta.</p>' : '') + '</div>';
 }
 
-/* Inicio: traslados pendientes */
-function movesCard(){
-  const list = pendingMoves(); if (!list.length) return '';
-  return '<section data-tono="avisos" class="card"><div class="card-h"><h2>Por mover</h2><span class="pill">' + list.length + '</span></div>' +
-    '<p class="insight">Compras con la tarjeta que se pagan desde otro bolsillo. Haz el traslado en tu banco y toca Listo.</p>' +
-    list.map(t => '<div class="set"><div class="t"><b>' + money(t.amount) + ' de ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)) + '</b><span>' + esc((t.note || '').replace(/^Para la tarjeta: /, '')) + ' · ' + fmtShort(parseISO(t.date)) + '</span></div><button class="btn sm" type="button" data-movedone="' + esc(t.id) + '">Listo</button></div>').join('') + '</section>';
-}
 
 /* Cuentas: resumen de la tarjeta */
 function cardSummary(){
@@ -7730,7 +7702,7 @@ const intHechos = () => { const c = intCat(), desde = intDesde(); return c ? S.t
 
 function interesesBanner(){
   const hoy = new Date().getDate();
-  if (S.demo || !S.settings.rate || hoy < INT_DIA || hoy > 12 || intHechos().length || lsGet('int.luego') === iso(new Date()) || !intCuentas().length) return '';
+  if (S.demo || !S.settings.rate || rendimientos().length /* cada cuenta tiene ya el suyo (ingresos.js) */ || hoy < INT_DIA || hoy > 12 || intHechos().length || lsGet('int.luego') === iso(new Date()) || !intCuentas().length) return '';
   return '<div class="banner"><span><b>Llegaron los intereses del mes.</b> Regístralos para que tus bolsillos sigan cuadrados.</span><span style="display:flex;gap:6px;flex-wrap:wrap">' +
     '<button class="btn sm ghost" data-intluego>Aún no</button>' + (aiOn() ? '<button class="btn sm" data-intfoto>Con captura</button>' : '') + '<button class="btn sm' + (aiOn() ? ' ghost' : '') + '" data-intmano>A mano</button></span></div>';
 }
@@ -7770,6 +7742,341 @@ document.addEventListener('click', e => {
   if (d.intfoto !== undefined) { e.stopPropagation(); FS = { files:[], res:null, busy:false, modo:'int' }; return fsDraw(); }
   if (d.intgo !== undefined && INT) { e.stopPropagation(); const m = INT.amt; INT = null; closeSheet(); intRegistrar(m); }
 }, true);
+
+/* Ingresos fijos: lo que entra cada cierto tiempo, en su propia tarjeta de Plan (pedido de Yeferson, 30 dic; antes iba dentro de Pagos fijos).
+   Dos clases: 'fijo' (la nómina, un arriendo que te pagan), en un día o entre dos fechas (hasta), y 'rend', el rendimiento de una cuenta:
+   con su tasa anual o mensual, Caudal calcula cuánto rindió según el saldo que tuvo cada día.
+   Viven en S.bills con tipo 'ingreso' y siempre active:false: una versión anterior de la app los ve como un pago fijo en pausa y nunca los
+   registra como gasto. Lo que manda es on. En la base, lo suyo va dentro de cycles._ (nube.js), sin columnas nuevas.
+   Los ingresos programados de antes (S.recurring) se ven y se manejan igual; al guardar uno pasa a S.bills con su mismo id. */
+const ingDe = r => ({ id:r.id, tipo:'ingreso', active:false, on:r.active !== false, clase:'fijo', name:r.name, categoryId:r.categoryId, accountId:r.accountId, dueDay:r.day, lead:0, estimate:r.amount, cycles:{}, every:1, anchor:null, auto:true, desde:r.next, _rec:true });
+const ingresosTodos = () => { const bs = (S.bills || []).filter(esIngFijo), ids = new Set((S.bills || []).map(b => b.id)); return bs.concat((S.recurring || []).filter(r => r.type === 'ingreso' && !ids.has(r.id)).map(ingDe)); };
+const ingreso = id => ingresosTodos().find(g => g.id === id);
+const rendimientos = () => (S.bills || []).filter(g => esIngFijo(g) && g.clase === 'rend' && g.on !== false);
+/* la tasa siempre se compara en efectivo anual */
+const tasaEA = g => g.per === 'mes' ? (Math.pow(1 + g.tasa / 100, 12) - 1) * 100 : +g.tasa || 0;
+/* lo que rinde una cuenta: su propio rendimiento; sin ninguno creado, la tasa general de antes */
+function rate(acc){ const l = rendimientos(); if (!l.length) return +(S.settings.rate || 0); const a = accById(acc), g = l.find(x => x.accountId === acc || (a && a.parentAcc === x.accountId)); return g ? tasaEA(g) : 0; }
+/* interés de un periodo de pago: el saldo al cierre de cada día (con sus bolsillos) por la tasa. Los días que faltan usan el saldo de hoy */
+function rendCalc(g, o){
+  if (!(g.tasa > 0)) return 0;
+  const k = o.k - (+g.every || 1), ini = dueIn(Math.floor(k / 12), k % 12, g.dueDay), ids = new Set([g.accountId, ...S.accounts.filter(a => a.parentAcc === g.accountId).map(a => a.id)]), hoy = iso(new Date()), s0 = iso(ini), dia = {}; let bal = 0, suma = 0, n = 0;
+  const pon = (id, v, f) => { if (!ids.has(id)) return; if (f <= s0) bal += v; else dia[f] = (dia[f] || 0) + v; };
+  for (const t of S.transactions) { if (t.date > hoy) continue;
+    if (t.type === 'gasto') pon(t.accountId, -t.amount, t.date); else if (t.type !== 'transferencia') pon(t.accountId, t.amount, t.date); else if (!t.pending) { pon(t.accountId, -t.amount, t.date); pon(t.toAccountId, t.amount, t.date); } }
+  for (const x = new Date(ini); iso(x) < iso(o.base); x.setDate(x.getDate() + 1)) { const f = iso(x); if (f > s0) bal += dia[f] || 0; suma += Math.max(0, bal); n++; }
+  /* mensual: la tasa completa por cada mes sobre el saldo promedio; anual: la parte de un día por cada día */
+  return Math.round(g.per === 'mes' ? (n ? suma / n : 0) * g.tasa / 100 * (+g.every || 1) : suma * (Math.pow(1 + g.tasa / 100, 1 / 365) - 1));
+}
+const ingHecho = o => !!(o.cy.got || o.cy.reg || o.cy.omit);
+/* el último día en que puede llegar, si es entre dos fechas; el rango puede pasar al mes siguiente (del 28 al 3) */
+const ingFin = (g, o) => !g.hasta || o.cy.due ? o.due : dueIn(o.base.getFullYear(), o.base.getMonth() + (g.hasta < g.dueDay ? 1 : 0), g.hasta);
+/* el ingreso que toca ahora: uno sin confirmar se queda hasta 20 días después de su fecha */
+function ingCiclo(g){
+  const t = new Date(); t.setHours(12, 0, 0, 0); const k0 = t.getFullYear() * 12 + t.getMonth(), l = [], dias = d => Math.round((d - t) / 864e5);
+  for (let k = k0 - 2, tras = 0; k <= k0 + 60 && tras < 4; k++) { const os = pagosDelMes(g, k); l.push(...os); if (k > k0) tras += os.length; }
+  const o = l.find(x => !ingHecho(x) && dias(ingFin(g, x)) >= -20) || l[l.length - 1]; if (!o) return null;
+  const fin = ingFin(g, o), dIni = dias(o.due), dFin = dias(fin), en = n => n <= 0 ? 'hoy' : n === 1 ? 'mañana' : 'en ' + n + ' días', rango = 'entre el ' + (o.due.getMonth() === fin.getMonth() ? o.due.getDate() : diaMes(o.due)) + ' y el ' + diaMes(fin);
+  const label = g.auto ? 'Se registra ' + en(dIni) : dFin < 0 ? 'Debía llegar el ' + diaMes(fin) : dIni > 0 ? 'Llega ' + en(dIni) : dFin > 0 ? 'Llega ' + rango : 'Llega hoy';
+  return { ...o, fin, dIni, dFin, label, rango, amount:o.cy.amount || (g.clase === 'rend' ? rendCalc(g, o) : g.estimate || 0), real:!!o.cy.amount || (!!g.auto && g.clase !== 'rend') };
+}
+/* sale en Pendientes desde el día en que puede llegar; los que se registran solos no piden nada */
+const ingAvisa = (g, c) => !g.auto && !ingHecho(c) && c.dIni <= 0;
+const ingLista = () => ingresosTodos().filter(g => g.on !== false).map(g => ({ g, c:ingCiclo(g) })).filter(x => x.c).sort((x, y) => x.c.due - y.c.due);
+const ingValor = c => !c.amount ? 'Sin valor' : c.real ? money(c.amount) : '≈\u00a0' + aprox(c.amount);
+const ingIco = g => { const c = cat(g.categoryId); return (c && c.emoji) || (g.clase === 'rend' ? '📈' : '💰'); };
+const ingFrec = g => g.clase === 'rend' ? String(g.tasa).replace('.', ',') + '% ' + (g.per === 'mes' ? 'mensual' : 'anual') + ' en ' + accShort(g.accountId) : frecTxt(g);
+
+/* ----- uno queda como recibido solo cuando aparece su ingreso (a mano, por voz o el que llega del banco): debe nombrarlo o, si es el único
+   de su categoría y cuenta, parecerse en el valor. Así uno automático tampoco se duplica ----- */
+function ingAutoMatch(){
+  const l = (S.bills || []).filter(esIngFijo); if (!l.length) return 0;
+  let n = 0; const ids = new Set(S.transactions.map(t => t.id)), usados = new Set();
+  for (const g of l) for (const k in g.cycles || {}) { const cy = g.cycles[k]; if (cy.got && cy.txId && !ids.has(cy.txId)) { delete cy.got; delete cy.gotOn; delete cy.txId; n++; } else if (cy.txId) usados.add(cy.txId); }
+  const hoy = iso(new Date());
+  for (const g of l) { if (g.on === false) continue; const c = ingCiclo(g); if (!c || ingHecho(c)) continue;
+    const de = new Date(c.due), a = new Date(c.fin); de.setDate(de.getDate() - (g.day2 ? 4 : 7)); a.setDate(a.getDate() + (g.day2 ? 7 : 20)); const s = iso(de), e = iso(a) < hoy ? iso(a) : hoy; if (s > hoy) continue;
+    const nom = ' ' + norm(g.name) + ' ', solo = !l.some(x => x.id !== g.id && x.on !== false && x.categoryId === g.categoryId && x.accountId === g.accountId);
+    const t = S.transactions.find(t => t.type === 'ingreso' && !t.pending && t.date >= s && t.date <= e && !usados.has(t.id) && !esDeOtros(t) && t.categoryId === g.categoryId && (t.src !== 'programado' || t.auto === g.id) && (!g.creado || t.date > g.creado || iso(c.due) <= g.creado) && /* lo que entró antes de crearlo no cuenta como el próximo */
+      ((' ' + norm(t.note || '') + ' ').includes(nom) || (solo && t.accountId === g.accountId && (g.clase === 'rend' || !c.amount || (t.amount >= c.amount * .5 && t.amount <= c.amount * 2)))));
+    if (!t) continue; g.cycles = g.cycles || {}; g.cycles[c.key] = { ...c.cy, amount:t.amount, got:true, gotOn:t.date, txId:t.id }; usados.add(t.id); n++; }
+  return n;
+}
+/* el id sale del ingreso y su mes: si dos aparatos lo registran, es el mismo movimiento */
+const ingTx = (g, key, amount, date) => ({ id:'if-' + g.id + '-' + key, type:'ingreso', amount, date, ts:Date.now(), accountId:g.accountId, categoryId:g.categoryId, note:g.name, src:'programado', auto:g.id });
+function runIngresos(){
+  const hoy = iso(new Date()), h = new Date(), k1 = h.getFullYear() * 12 + h.getMonth(); let n = 0; ingAutoMatch();
+  const ids = new Set(S.transactions.map(t => t.id));
+  for (const g of S.bills || []) { if (!esIngFijo(g) || !g.auto || g.on === false || !g.desde) continue; const [y, m] = g.desde.split('-').map(Number);
+    for (let k = Math.max(y * 12 + m - 1, k1 - 24); k <= k1; k++) for (const o of pagosDelMes(g, k)) { const f = iso(o.due); if (f > hoy || ingHecho(o)) continue;
+      const amount = o.cy.amount || (g.clase === 'rend' ? rendCalc(g, o) : g.estimate), t = ingTx(g, o.key, amount, f); g.cycles = g.cycles || {};
+      if (!amount) { g.cycles[o.key] = { ...o.cy, reg:true }; continue; } /* la cuenta estuvo vacía: no hay nada que registrar */
+      if (!ids.has(t.id)) { S.transactions.push(t); ids.add(t.id); n++; }
+      g.cycles[o.key] = { ...o.cy, amount, got:true, gotOn:f, txId:t.id, reg:true }; } }
+  return n;
+}
+
+/* ----- la tarjeta en Plan ----- */
+/* ingresos que se repiten en el historial y aún no están; el rango sale de los días en que han llegado */
+function ingSugiere(){
+  const per = [0, -1, -2].map(o => period(o)), m = {}, ya = new Set(ingresosTodos().map(g => norm(g.name))), out = [];
+  for (const t of S.transactions) { if (t.type !== 'ingreso' || !t.note || !t.categoryId || t.auto || t.pending || t.src === 'intereses' || esDeOtros(t)) continue; const i = per.findIndex(p => inP(t, p)); if (i < 0) continue;
+    const k = norm(t.note) + '|' + t.categoryId, e = m[k] = m[k] || { t, ps:new Set(), v:[], d:[] }; e.ps.add(i); e.v.push(t.amount); e.d.push(+t.date.slice(8)); }
+  for (const e of Object.values(m)) { if (e.ps.size < 2 || e.v.length > e.ps.size + 1 || ya.has(norm(e.t.note))) continue; const d = e.d.sort((a, b) => a - b), a = d[0], z = d[d.length - 1];
+    out.push({ name:e.t.note, clase:'fijo', estimate:e.v.sort((x, y) => x - y)[Math.floor(e.v.length / 2)], categoryId:e.t.categoryId, accountId:e.t.accountId, dueDay:z - a <= 10 ? a : d[Math.floor(d.length / 2)], ...(z > a && z - a <= 10 ? { hasta:z } : {}) }); }
+  if (+S.settings.rate && !rendimientos().length) out.unshift({ clase:'rend', tasa:+S.settings.rate, per:'anual', dueDay:INT_DIA, txt:'Rendimiento · ' + String(S.settings.rate).replace('.', ',') + '%' });
+  return out.slice(0, 3);
+}
+let ISUG = [];
+function ingresosCard(){
+  const l = ingLista(), off = ingresosTodos().filter(g => g.on === false), d = (n, v) => '<div><span>' + n + '</span><b class="num">' + v + '</b></div>'; ISUG = ingSugiere();
+  const mes = l.reduce((s, { g, c }) => s + (g.clase === 'rend' ? c.amount : g.estimate || c.amount || 0) * (g.day2 ? 2 : 1) / (+g.every || 1), 0), prox = l.reduce((s, { g, c }) => s + (c.dIni <= 30 && !ingHecho(c) ? c.amount : 0), 0);
+  const fila = (g, c) => '<button type="button" class="brow" data-ing="' + esc(g.id) + '"><span class="ico">' + esc(ingIco(g)) + '</span><span class="t"><b>' + esc(g.name) + '</b><span>' + (c ? esc(ingFrec(g)) + ' · ' + (c.fin > c.due ? diaMes(c.due) + ' al ' + diaMes(c.fin) : diaMes(c.due)) : 'En pausa') + '</span></span><span class="r"><span class="num">' + (c ? ingValor(c) : g.estimate ? money(g.estimate) : '') + '</span>' +
+    (c ? '<span class="bst">' + (g.auto ? 'Automático' : c.dIni <= 0 ? 'Por llegar' : c.dIni === 1 ? 'Mañana' : 'En ' + c.dIni + ' días') + '</span>' : '') + '</span></button>';
+  return '<section class="card" id="pingresos" data-tono="entra"><div class="card-h"><h2>Ingresos fijos</h2><button type="button" class="pill solid" data-ingnuevo>+ Nuevo</button></div>' +
+    (l.length || off.length ? (l.length ? '<div class="stats3 two-col">' + d('Al mes', '≈ ' + aprox(mes)) + d('Próximos 30 días', '≈ ' + aprox(prox)) + '</div>' : '') + '<div>' + l.map(x => fila(x.g, x.c)).join('') + off.map(g => fila(g)).join('') + '</div>'
+      : '<p class="insight">Tu nómina, un arriendo que te pagan o lo que rinde una cuenta. Eliges la fecha, o entre qué días suele llegar.</p>') +
+    (ISUG.length ? '<div class="field"><span class="label">Parecen fijos en tu historial</span><div class="pills">' + ISUG.map((s, i) => '<button type="button" class="pill" data-ingsug="' + i + '">+ ' + esc(s.txt || s.name.slice(0, 20) + ' · ' + short(s.estimate)) + '</button>').join('') + '</div></div>' : '') + '</section>';
+}
+
+/* ----- la ficha ----- */
+let IG = null;
+const ING_IDEAS = ['Nómina', 'Arriendo', 'Pensión', 'Honorarios'];
+const ingSeg = (attr, ops, v) => '<div class="seg" role="group">' + ops.map(([k, t]) => '<button type="button" data-' + attr + '="' + k + '" aria-pressed="' + (String(v) === String(k)) + '">' + t + '</button>').join('') + '</div>';
+const ingEnB = () => String(IG._key || '').endsWith('-b');
+function ingCampos(){
+  const rend = IG.clase === 'rend', f = frecDe(IG), otro = ingEnB() ? IG.dueDay : IG.day2 || (IG.dueDay > 15 ? IG.dueDay - 15 : IG.dueDay + 15);
+  const cuentas = '<div class="field"><label class="label" for="ing-acc">' + (rend ? 'Cuenta que rinde' : 'Llega a') + '</label><select class="inp" id="ing-acc">' + accOptions(IG.accountId) + '</select></div>';
+  return (IG.id ? '' : '<div class="field"><span class="label">Qué es</span>' + ingSeg('ingclase', [['fijo', 'Un ingreso'], ['rend', 'Rendimiento de una cuenta']], IG.clase) + '</div>') +
+    (rend ? cuentas + '<div class="two"><div class="field"><label class="label" for="ing-tasa">Tasa (%)</label><input class="inp num" id="ing-tasa" inputmode="decimal" value="' + (IG.tasa ? String(IG.tasa).replace('.', ',') : '') + '" placeholder="Ej. 9"></div><div class="field"><span class="label">Es</span>' + ingSeg('ingper', [['anual', 'Anual'], ['mes', 'Mensual']], IG.per) + '</div></div>'
+      : '<div class="field"><label class="label" for="ing-name">Nombre</label><input class="inp" id="ing-name" value="' + esc(IG.name) + '" placeholder="Ej. Nómina" autocomplete="off" autocapitalize="sentences">' + (!IG.id && !IG.name ? '<div class="pills" id="ing-ideas">' + ING_IDEAS.map(n => '<button type="button" class="pill" data-ingidea="' + n + '">' + n + '</button>').join('') + '</div>' : '') + '</div>' +
+        '<div class="field"><label class="label" for="ing-est">Valor</label><input class="inp num" id="ing-est" inputmode="numeric" value="' + (IG.estimate ? nf.format(IG.estimate) : '') + '" placeholder="Si cambia, lo que suele llegar"></div>' +
+        '<div class="field"><span class="label">Cuándo llega</span>' + ingSeg('ingrango', [['', 'Un día'], ['1', 'Entre dos fechas']], IG._rango ? '1' : '') + '</div>') +
+    '<div class="two"><div class="field"><label class="label" for="ing-fecha">' + (rend ? 'Próximo pago' : IG._rango ? 'Desde' : 'Próxima fecha') + '</label><input class="inp" type="date" id="ing-fecha" value="' + IG._fecha + '"></div>' +
+    (IG._rango ? '<div class="field"><label class="label" for="ing-hasta">Hasta</label><input class="inp" type="date" id="ing-hasta" value="' + IG._hasta + '"></div></div><div>' : '') +
+    '<div class="field"><label class="label" for="ing-frec">Cada cuánto</label><select class="inp" id="ing-frec">' + opciones(PAGO_FREC.filter(x => x[0] >= 1 || (!rend && !IG._rango)), f) + '</select></div></div>' +
+    '<div class="field" id="ing-day2f"' + (f === .5 ? '' : ' hidden') + '><label class="label" for="ing-day2">El otro día del mes</label><select class="inp" id="ing-day2">' + opciones(Array.from({ length:31 }, (_, i) => [i + 1, i + 1]), otro) + '</select></div>' +
+    (rend ? '' : '<div class="two">' + cuentas + '<div class="field"><label class="label" for="ing-cat">Categoría</label><select class="inp" id="ing-cat">' + catOptions('ingreso', IG.categoryId) + '</select></div></div>') +
+    (IG._rango ? '' : '<div class="field"><span class="label">Cuando llegue la fecha</span>' + ingSeg('ingauto', [['', 'Solo avisarme'], ['1', 'Registrarlo solo']], IG.auto ? '1' : '') + '</div>') +
+    '<p class="bsum" id="ing-sum"></p>';
+}
+function ingSheet(g){
+  const c = g && g.id ? ingCiclo(g) : null;
+  IG = { id:null, tipo:'ingreso', active:false, on:true, clase:'fijo', name:'', categoryId:'', accountId:lastAccount(), dueDay:1, lead:0, estimate:0, cycles:{}, every:1, anchor:null, per:'anual', ...(g ? JSON.parse(JSON.stringify(g)) : {}) };
+  IG._key = c ? c.key : null; IG._rango = !!IG.hasta; IG._fecha = c ? iso(c.base) : g ? nextOn(IG.dueDay) : ''; IG._ini = IG._fecha; IG._eraAuto = !!IG.auto;
+  if (IG.hasta && IG._fecha) { const b = parseISO(IG._fecha); IG._hasta = iso(dueIn(b.getFullYear(), b.getMonth() + (IG.hasta < IG.dueDay ? 1 : 0), IG.hasta)); } else IG._hasta = ''; IG._hini = IG._hasta;
+  IG._c = c && { due:iso(c.due), label:c.label, amount:c.amount, cy:c.cy, dIni:c.dIni }; ingDraw(true);
+}
+function ingDraw(nueva){
+  const c = IG._c, pausa = IG.on === false, hoy = iso(new Date()), abierto = !nueva && $('#sheet details.fold') && $('#sheet details.fold').open;
+  let h = '<div class="sheet-h"><b id="sheet-title">' + (IG.id ? esc(ingIco(IG) + ' ' + IG.name) : 'Nuevo ingreso fijo') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><form class="form" id="ingf" novalidate>';
+  if (c) h += '<section class="card glow" style="padding:16px"><span class="label">' + (pausa ? 'En pausa' : c.label) + '</span><div class="tile-v num">' + (c.amount ? (c.cy.amount || (IG.auto && IG.clase !== 'rend') ? money(c.amount) : '≈\u00a0' + aprox(c.amount)) : 'Sin valor') + '</div>' + (IG.clase === 'rend' ? '<span class="tile-s">Con el saldo de cada día y tu tasa del ' + esc(ingFrec(IG)) + '</span>' : '') + '</section>' +
+    (pausa ? '' : '<div class="two"><div class="field"><label class="label" for="ing-amt">' + (IG.auto ? 'Valor de este' : 'Valor que llegó') + '</label><input class="inp num" id="ing-amt" inputmode="numeric" value="' + (c.cy.amount ? nf.format(c.cy.amount) : '') + '" placeholder="' + (c.amount ? nf.format(c.amount) : '0') + '"></div>' +
+      '<div class="field"><label class="label" for="ing-cuando">' + (IG.auto ? 'Fecha de este' : 'Cuándo llegó') + '</label><input class="inp" type="date" id="ing-cuando" value="' + (IG.auto ? c.due : c.due < hoy ? c.due : hoy) + '"></div></div>' +
+      (IG.auto ? '' : '<button class="btn block" type="button" data-ingllego>Ya llegó, registrarlo</button>') + (c.dIni <= 0 || IG.auto ? '<button class="btn ghost block" type="button" data-ingomite>Esta vez no llega</button>' : ''));
+  h += IG.id ? '<details class="fold"' + (abierto ? ' open' : '') + '><summary>Cambiar todos<span>' + esc(ingFrec(IG)) + '</span></summary><div class="fold-b">' + ingCampos() + '</div></details>' : ingCampos();
+  h += '<div class="err" id="ing-err"></div><button class="btn ' + (IG.id ? 'ghost ' : '') + 'block" type="submit">' + (IG.id ? 'Guardar cambios' : 'Crear ingreso fijo') + '</button>' +
+    (IG.id ? '<button class="btn ghost block" type="button" data-ingpausa>' + (pausa ? 'Reanudar' : 'Poner en pausa') + '</button><button class="btn ghost block" type="button" data-ingborra>Eliminar ingreso fijo</button>' : '') + '</form>';
+  if (nueva || $('#sheet').hidden) openSheet(h, 'entra'); else { const y = $('#sheet').scrollTop; hojaTono('entra').innerHTML = '<div class="grab"></div>' + h; $('#sheet').scrollTop = y; }
+  ingResumen();
+}
+/* lo escrito pasa a IG sin validar, para poder redibujar la ficha */
+function ingLee(){
+  const v = k => { const e = $('#ing-' + k); return e ? e.value : null; }, pon = (k, f) => { const x = v(k); if (x !== null) f(x); };
+  pon('name', x => IG.name = x.trim()); pon('est', x => IG.estimate = leerPesos(x)); pon('acc', x => IG.accountId = x); pon('cat', x => IG.categoryId = x); pon('tasa', x => IG.tasa = parseFloat(x.replace(',', '.')) || 0);
+  pon('fecha', x => IG._fecha = x); pon('hasta', x => IG._hasta = x); pon('frec', x => { IG._f = +x; }); pon('day2', x => { IG._otro = +x; });
+}
+function ingResumen(){
+  const s = $('#ing-sum'); if (!s) return; ingLee(); const f = IG._f; $('#ing-day2f').hidden = f !== .5; s.hidden = !IG._fecha; if (!IG._fecha) return;
+  const d = parseISO(IG._fecha), z = IG._rango && IG._hasta ? parseISO(IG._hasta) : null, dm = x => x.getDate() + ' de ' + MESL[x.getMonth()], cada = f === .5 ? 'los días ' + [d.getDate(), IG._otro].sort((a, b) => a - b).join(' y ') + ' de cada mes' : f === 1 ? 'cada mes' : f === 12 ? 'cada año' : 'cada ' + f + ' meses';
+  let x = z ? 'Te aviso desde el <b>' + dm(d) + '</b> y espero hasta el ' + dm(z) + '. ' : (IG.auto ? 'Se registra solo el <b>' : 'Te aviso el <b>') + dm(d) + '</b>. ';
+  if (IG.clase === 'rend' && IG.tasa > 0) { const v = rendCalc({ ...IG, dueDay:d.getDate(), every:f }, { k:d.getFullYear() * 12 + d.getMonth(), base:d }); x += v ? 'Con tus saldos serían ≈ <b>' + aprox(v) + '</b>. ' : ''; }
+  s.innerHTML = x + 'Se repite ' + cada + '.';
+}
+/* valida y deja IG listo para guardar; devuelve el error o '' */
+function ingValida(){
+  ingLee(); const rend = IG.clase === 'rend', hoy = iso(new Date()), cs = IG.cycles = IG.cycles || {};
+  if (rend) { if (!(IG.tasa > 0 && IG.tasa < 100)) return 'Escribe la tasa que paga la cuenta, por ejemplo 9.'; const a = accById(IG.accountId); if (!a || isCard(a) || esDeuda(a)) return 'Elige una cuenta tuya que no sea tarjeta.';
+    if (ingresosTodos().some(g => g.id !== IG.id && g.clase === 'rend' && g.accountId === IG.accountId)) return 'Esa cuenta ya tiene su rendimiento.'; IG.name = 'Rendimiento ' + accShort(IG.accountId); }
+  if (!IG.name) return 'Escribe el nombre del ingreso.';
+  if (!rend && ingresosTodos().some(g => g.id !== IG.id && norm(g.name) === norm(IG.name))) return 'Ya tienes un ingreso fijo que se llama ' + IG.name + '.';
+  if (!rend && !IG.categoryId) return 'Elige una categoría.';
+  if (IG._rango) IG.auto = false; if (IG.auto && !rend && !IG.estimate) return 'Para registrarlo solo, escribe el valor.';
+  const v = IG._fecha, f = IG._f, every = f === .5 ? 1 : f, otro = f === .5 ? IG._otro : null, dia = +v.slice(8); if (!v) return 'Elige la fecha.'; if (otro === dia) return 'Los dos días del mes no pueden ser el mismo.';
+  if (IG._rango) { if (!IG._hasta) return 'Elige hasta qué fecha puede llegar.'; const n = Math.round((parseISO(IG._hasta) - parseISO(v)) / 864e5); if (n < 1 || n > 20) return 'Entre las dos fechas debe haber de 1 a 20 días.'; }
+  const esB = ingEnB(), otro0 = IG.day2 ? (esB ? IG.dueDay : IG.day2) : null, cambia = !IG.id || v !== IG._ini || every !== (+IG.every || 1) || otro !== otro0;
+  if (IG.auto && (cambia || !IG._eraAuto) && v < hoy) return 'Esa fecha ya pasó: elige de hoy en adelante o regístralo primero.';
+  if (cambia) { const enB = f === .5 && esB, key = v.slice(0, 7) + (enB ? '-b' : ''), ya = cs[key]; if (IG._key !== key && ya && (ya.got || ya.reg)) return 'El ingreso de ' + MESL[+v.slice(5, 7) - 1] + ' ya está registrado: elige una fecha de otro mes.';
+    const viejo = cs[IG._key]; if (viejo && !viejo.got && !viejo.reg) delete cs[IG._key];
+    const d0 = v === IG._ini && IG.id ? (esB ? IG.day2 : IG.dueDay) : dia; if (enB) { IG.day2 = d0; IG.dueDay = otro; } else { IG.dueDay = d0; if (otro) IG.day2 = otro; else delete IG.day2; }
+    IG.every = every; IG.anchor = every > 1 ? v.slice(0, 7) : null; IG.desde = v; IG._key = key; IG._movio = true; IG.creado = hoy;
+  } else if (IG.auto && !IG._eraAuto) IG.desde = v;
+  if (IG._rango) IG.hasta = +IG._hasta.slice(8); else delete IG.hasta;
+  /* valor y fecha solo de este */
+  if (IG.auto && !IG._movio && $('#ing-amt')) { const cy = { ...cs[IG._key] }, a = leerPesos($('#ing-amt').value), q = $('#ing-cuando').value; if (a) cy.amount = a; else delete cy.amount;
+    if (q && q !== IG._ini) { if (q < hoy) return 'La fecha de este ingreso ya pasó.'; cy.due = q; } else delete cy.due; if (Object.keys(cy).length) cs[IG._key] = cy; else delete cs[IG._key]; }
+  return '';
+}
+function ingGuarda(){
+  if (IG.clase === 'rend') IG.categoryId = intCatCrear().id; else { delete IG.tasa; delete IG.per; }
+  const g = {}; for (const k of Object.keys(IG)) if (k[0] !== '_') g[k] = IG[k]; g.active = false; if (!g.auto) delete g.auto; if (!g.id) g.id = IG.id = uid();
+  S.bills = S.bills || []; const i = S.bills.findIndex(b => b.id === g.id); if (i < 0) S.bills.push(g); else S.bills[i] = g;
+  S.recurring = (S.recurring || []).filter(r => r.id !== g.id); save(); return g;
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
+  if (d.ing) { const g = ingreso(d.ing); return g && ingSheet(g); }
+  if (d.ingnuevo !== undefined) return ingSheet(null);
+  if (d.ingsug) { const s = ISUG[+d.ingsug]; if (s) { const { txt, ...g } = s; ingSheet(g); } return; }
+  if (!IG || !el.closest('#ingf')) return;
+  const err = m => { $('#ing-err').textContent = m; return true; }, fin = (m, ms) => { closeSheet(); render(); toast(m, ms || 0, 'entra'); };
+  if (d.ingclase || d.ingper || d.ingrango !== undefined || d.ingauto !== undefined) { ingLee(); if (IG._f) { IG.every = IG._f === .5 ? 1 : IG._f; if (!IG.id) { if (IG._f === .5) IG.day2 = IG._otro; else delete IG.day2; } }
+    if (d.ingclase) { IG.clase = d.ingclase; if (d.ingclase === 'rend') { IG._rango = false; delete IG.day2; } } if (d.ingper) IG.per = d.ingper; if (d.ingauto !== undefined) IG.auto = !!d.ingauto;
+    if (d.ingrango !== undefined) { IG._rango = !!d.ingrango; if (IG._rango) { if (!IG.id) delete IG.day2; if (!IG._hasta && IG._fecha) { const x = parseISO(IG._fecha); x.setDate(x.getDate() + 3); IG._hasta = iso(x); } } }
+    return ingDraw(); }
+  if (d.ingidea) { $('#ing-name').value = d.ingidea; $('#ing-ideas').hidden = true; const s = $('#ing-cat'), c = d.ingidea === 'Nómina' ? salaryCat() : S.categories.find(c => c.type === 'ingreso' && !c.hidden && norm(c.name) === norm(d.ingidea)); if (c && !s.value) s.value = c.id; return; }
+  if (d.ingllego !== undefined) { const a = leerPesos($('#ing-amt').value) || IG._c.amount, q = $('#ing-cuando').value; if (!a) return err('Escribe el valor que llegó.'); if (!q || q > iso(new Date())) return err('Elige la fecha en que llegó.');
+    const key = IG._key, t = ingTx(IG, key, a, q); if (S.transactions.some(x => x.id === t.id)) return err('Ya está registrado.'); const g = S.bills.find(b => b.id === IG.id); if (!g) return;
+    S.transactions.push(t); g.cycles = { ...g.cycles, [key]:{ ...(g.cycles || {})[key], amount:a, got:true, gotOn:q, txId:t.id } }; sortTx(S); save(); return fin(g.name + ' registrado', 2600); }
+  if (d.ingomite !== undefined) { const key = IG._key, g0 = S.bills.find(b => b.id === IG.id); if (!g0) { const m = ingValida(); if (m) return err(m); } const g = g0 || ingGuarda(); g.cycles = { ...g.cycles, [key]:{ ...(g.cycles || {})[key], omit:true } }; save(); return fin('Listo, espero el siguiente', 2600); }
+  if (d.ingpausa !== undefined) { const on = IG.on === false; IG._f = frecDe(IG); IG.on = on; if (on) { const hoy = iso(new Date()); if (!IG.desde || IG.desde < hoy) IG.desde = hoy; } ingGuarda(); return fin(on ? 'Ingreso fijo activo otra vez' : 'Ingreso fijo en pausa'); }
+  if (d.ingborra !== undefined) { if (!IG._arm) { IG._arm = true; el.textContent = 'Toca otra vez para eliminar'; el.className = 'btn danger block'; return; }
+    S.bills = (S.bills || []).filter(b => b.id !== IG.id); S.recurring = (S.recurring || []).filter(r => r.id !== IG.id); save(); return fin('Ingreso fijo eliminado'); }
+});
+document.addEventListener('submit', e => { if (e.target.id !== 'ingf') return; e.preventDefault(); const m = ingValida(); if (m) { $('#ing-err').textContent = m; return; }
+  const nuevo = !IG.id; ingGuarda(); closeSheet(); runRecurring(); render(); toast(nuevo ? 'Ingreso fijo creado' : 'Ingreso fijo guardado', 0, 'entra'); }, true);
+document.addEventListener('input', e => { if (e.target.id === 'ing-est' || e.target.id === 'ing-amt') pesosCampo(e.target); else if (e.target.id === 'ing-tasa') ingResumen(); });
+document.addEventListener('change', e => { if (IG && /^ing-(fecha|hasta|frec|day2|acc)$/.test(e.target.id)) ingResumen(); });
+
+/* Pendientes, en Inicio: todo lo que espera algo de la persona, cada cosa en su carpeta. Es la bandeja Por atender del Caudal original
+   (pedido de Yeferson, 30 dic), puesta en su lugar de siempre en Inicio y con las carpetas de esta app.
+   Reúne pagos e ingresos fijos, lo que llega del banco, traslados, valores por confirmar, la tarjeta, rubros del plan que se pasan y
+   avisos. Deslizar a la izquierda quita (solo de la vista: no paga, registra ni borra nada, y vuelve si pasa algo nuevo); a la derecha, o
+   tocarla, entra a donde se resuelve. Con el mouse funciona igual, y cada una tiene su ✕. Un aviso nuevo se agrega con mete en
+   pendDatos, nunca como tarjeta suelta en Inicio. Lo quitado se comparte con Para hoy y los demás equipos (IAN.hoyOff, asistente.js). */
+const PEND_ICO = {
+  aviso:SI('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>'), inbox:SI('<path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h4l1.5 3h5L16 13h4"/>'),
+  plan:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'), card:SI('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h2"/>'),
+  moves:SI('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'), pend:SI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>') };
+/* k tipo, t nombre, sub una línea, val cifra, q llaves de lo que quita (cambian con lo que dice), ir a dónde lleva (el mismo atributo que
+   usa ese botón en el resto de la app), verbo con qué palabra, alerta si urge. V: los que ya quitó y siguen vigentes */
+function pendDatos(){
+  const G = [], V = [], limpio = h => h.replace(/<[^>]*>/g, '').trim(), mete = o => { (o.q.every(x => (IAN.hoyOff || {})[x]) ? V : G).push(o); };
+  try {
+    for (const { b, c } of billList()) if (pagoAvisa(c)) mete({ k:'bill', ico:billEmoji(b), t:esc(b.name), sub:c.label, val:c.amount ? pagoValor(c) : '', alerta:c.state === 'vencida', verbo:'Ver pago', ir:'data-bill="' + esc(b.id) + '"', q:['bill:' + b.id + ':' + c.key + (c.state === 'vencida' ? ':vencida' : '')] });
+    for (const { g, c } of ingLista()) if (ingAvisa(g, c)) mete({ k:'ing', ico:ingIco(g), t:esc(g.name), sub:c.label, val:c.amount ? ingValor(c) : '', verbo:'Ver ingreso', ir:'data-ing="' + esc(g.id) + '"', q:['ing:' + g.id + ':' + c.key + (c.dFin < 0 ? ':tarde' : '')] });
+    for (const { id, item:x } of S.inbox || []) mete({ k:'inbox', t:esc((x && x.note) || 'Movimiento'), sub:'Por revisar, llegó del banco', val:x && x.amount ? money(x.amount) : '', verbo:'Revisar', ir:'data-inbox', q:['in:' + id] });
+    for (const t of S.transactions) if (t.pending && t.type !== 'transferencia') mete({ k:'pend', t:esc(t.note || (cat(t.categoryId) || {}).name || 'Movimiento'), sub:'Valor por confirmar', val:'≈\u00a0' + money(t.amount), verbo:'Confirmar', ir:'data-tx="' + esc(t.id) + '"', q:['pe:' + t.id] });
+    for (const t of pendingMoves()) mete({ k:'moves', t:'De ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)), sub:'Por mover', val:money(t.amount), verbo:'Mover', ir:'data-pendver="' + esc(t.id) + '"', q:['mv:' + t.id] });
+    for (const x of hoyPuntos()) if (x.sub) mete({ k:x.k.split(':')[0], t:esc(x.n), sub:x.sub, val:x.val, alerta:x.t === 'alerta', verbo:x.rub ? 'Ver gastos' : 'Pagar', ir:x.rub ? 'data-pbud="' + esc(x.rub) + '"' : 'data-cardpay="' + esc(x.card) + '"', q:[x.k] });
+    for (const b of [iaBanner(), diaPagoBanner(), interesesBanner(), aiNudges()]) { if (!b) continue;
+      const [, t, sub] = b.match(/<b>(.*?)<\/b>(.*?)<\/span>/) || [, 'Aviso', ''], ir = b.match(/data-(dpopen|dpsueldo|cierre|foto|go="[^"]*" data-sec="[^"]*")(?=>)/);
+      /* los que ofrecen "Aún no" u "Hoy no" vuelven mañana; los demás, si cambia lo que dicen o en otro periodo */
+      mete({ k:'aviso', t:t.replace(/[.:]$/, ''), sub:limpio(sub), verbo:'Abrir', ir:ir ? 'data-' + ir[1] : 'data-pendver="intereses"', q:['av:' + avHash(t.replace(/\d/g, '')) + ':' + (/luego|fotoskip/.test(b) ? iso(new Date()) : period(0).s)] }); }
+    G.sort((a, b) => !!b.alerta - !!a.alerta); /* lo que urge, arriba */
+  } catch (e) { console.warn('pendientes', e); } /* si algo falla aquí, Inicio abre igual con lo que alcanzó a reunir */
+  return { G, V };
+}
+let PBAN = { G:[], V:[] }, PEND_MAS = false, PEND_TONO = new Map();
+/* cada carpeta conserva su gris; al quitar una, solo cambia la que quedaría pegada a otra igual */
+const pendTonos = l => l.forEach((g, i) => { const a = l[i - 1] && PEND_TONO.get(l[i - 1].q[0]), t = PEND_TONO.get(g.q[0]); if (t === undefined || t === a) PEND_TONO.set(g.q[0], a === 0 ? 1 : 0); });
+const pendCarpeta = (g, visto) => '<div class="folder pfol ' + (PEND_TONO.get(g.q[0]) ? 'c-gray2' : 'c-gray') + '" data-quita="' + esc(g.q[0]) + '"><button type="button" class="pfol-b" ' + (visto ? 'data-pendrec' : g.ir) + ' aria-keyshortcuts="Delete"><span class="fico' + (g.alerta ? ' urge' : '') + '" aria-hidden="true">' + (g.ico ? esc(g.ico) : PEND_ICO[g.k]) + '</span>' +
+  '<span class="pfol-n"><b>' + g.t + '</b><small>' + g.sub + '</small></span>' + (g.val ? '<b class="num">' + g.val + '</b>' : '') + '</button>' + (visto ? '' : '<button type="button" class="pfol-x" data-pendx aria-label="' + quitarTxt(g.q[0]) + '">✕</button>') + '</div>';
+function pendientesCard(){
+  const { G, V } = PBAN = pendDatos(), l = PEND_MAS ? G : G.slice(0, 3), mas = G.length - 3, desk = isDesk(); pendTonos(l);
+  const vistos = V.length ? '<button type="button" class="lnk2" data-pendvistos>' + plural(V.length, 'ya visto', 'ya vistos') + '</button>' : '', cab = '<div class="card-h"><h2>Pendientes</h2>';
+  if (!G.length) return '<section id="pend" class="card pend">' + cab + (desk ? vistos : '<span class="aside">Nada pendiente' + (vistos ? ' · ' + vistos : '') + '</span>') + '</div>' + (desk ? '<div class="empty">Nada pendiente</div>' : '') + '</section>';
+  return '<section id="pend" class="pend' + (desk ? ' card' : ' suelta') + '">' + cab + (vistos || '<span class="aside">' + G.length + '</span>') + '</div><div class="pfols">' + l.map(g => pendCarpeta(g)).join('') + '</div>' +
+    (mas > 0 ? '<button type="button" class="pill" data-pendmas>' + (PEND_MAS ? 'Ver menos' : 'Ver ' + mas + ' más') + '</button>' : '') + '</section>';
+}
+/* cambia solo Pendientes: repintar todo Inicio frenaría el gesto */
+function pendRepinta(){ const s = $('#pend'); if (!s) return ui.view === 'inicio' && render(); s.outerHTML = pendientesCard(); if (isDesk()) tbAjustar(); }
+/* los que ya quitó, para recuperar el que quiera */
+function pendVistosSheet(){
+  const { V } = PBAN = pendDatos(); if (!V.length) return closeSheet(); pendTonos(V);
+  const h = '<div class="sheet-h"><b id="sheet-title">Ya vistos</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form" id="pendvistos"><p class="note" style="padding:0">Toca uno o deslízalo a la derecha para recuperarlo. Aquí salen mientras sigan vigentes.</p><div class="pfols">' + V.map(g => pendCarpeta(g, true)).join('') + '</div></div>';
+  if ($('#sheet').hidden) openSheet(h, 'avisos'); else hojaTono('avisos').innerHTML = '<div class="grab"></div>' + h;
+}
+/* lo que no tiene una ventana propia: un traslado por mover o los intereses del mes */
+function pendVer(k){
+  const t = S.transactions.find(x => x.id === k), cab = n => '<div class="sheet-h"><b id="sheet-title">' + n + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
+  if (!t) return openSheet(cab('Intereses del mes') + interesesBanner() + '</div>', 'entra');
+  openSheet(cab('Por mover') + '<section class="card glow" style="padding:16px"><span class="label">De ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)) + '</span><div class="tile-v num">' + money(t.amount) + '</div><span class="tile-s">' + esc((t.note || '').replace(/^Para la tarjeta: /, '')) + ' · ' + fmtShort(parseISO(t.date)) + '</span></section>' +
+    '<button class="btn block" type="button" data-pendlisto data-movedone="' + esc(k) + '">Ya lo moví</button><button class="btn ghost block" type="button" data-tx="' + esc(k) + '">Editar</button></div>', 'movs');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pendmas],[data-pendvistos],[data-pendver],[data-pendx],[data-pendrec]'); if (!b) return; const d = b.dataset, f = b.closest('[data-quita]'); e.stopPropagation();
+  if (d.pendmas !== undefined) { PEND_MAS = !PEND_MAS; return pendRepinta(); }
+  if (d.pendvistos !== undefined) return pendVistosSheet();
+  if (d.pendver) return pendVer(d.pendver);
+  if (f) pendSaca(f, d.pendx !== undefined ? -1 : 1);
+});
+window.addEventListener('click', e => {
+  if (e.target.closest('[data-pendlisto]')) setTimeout(() => { if (!$('#sheet').hidden) closeSheet(); });
+  const f = e.target.closest('#pend .pfol-b') && e.target.closest('[data-quita]'); if (f && avisoInforma(f.dataset.quita)) setTimeout(() => quitarAvisos([f.dataset.quita], true)); /* entrar a uno que solo informa ya es haberlo visto */
+}, true);
+
+/* ----- deslizar, como en iOS: pasada parte del ancho, o con un gesto rápido, sale; si no, regresa a su sitio. Debajo se ve otra con la
+   misma silueta (.hueco): roja al entrar y el puesto vacío al quitar; las de abajo suben y lo cierran. Solo responde a un gesto
+   claramente de lado, para no estorbar al bajar por la pantalla ----- */
+let pendSaca = () => {};
+(() => {
+  const trazo = d => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
+  let el = null, x0 = 0, y0 = 0, dx = 0, on = false, pista = [], fondo = null, lado = 0, vuelta = null, calla = 0;
+  const vistos = f => !!f.closest('#pendvistos'), dato = f => PBAN[vistos(f) ? 'V' : 'G'].find(g => g.q[0] === f.dataset.quita);
+  const poner = s => { if (s === lado) return; lado = s; fondo.className = 'hueco folder pfol' + (s > 0 ? ' entra' : '');
+    fondo.innerHTML = '<b>' + (s > 0 ? esc(vistos(el) ? 'Recuperar' : (dato(el) || {}).verbo || 'Abrir') + trazo('M5 12h14M13 6l6 6-6 6') : trazo('M5 12.5l4.5 4.5L19 7.5') + quitarTxt(el.dataset.quita)) + '</b>'; };
+  const quieto = () => { if (vuelta) { vuelta.onfinish = null; vuelta.cancel(); vuelta = null; } if (fondo) fondo.remove(); if (el) { el.classList.remove('mueve'); el.style.transform = el.style.marginTop = ''; } el = fondo = null; on = false; lado = 0; };
+  const inicia = (f, x, y, ms) => { quieto(); el = f; x0 = x; y0 = y; dx = 0; pista = [[ms, x]]; };
+  /* devuelve true cuando el gesto ya es de la carpeta */
+  const sigue = (x, y, ms) => {
+    if (!el) return false; dx = x - x0; const dy = y - y0;
+    if (!on) {
+      if (Math.abs(dy) > 6 && Math.abs(dy) * 1.3 >= Math.abs(dx)) { el = null; return false; }
+      if (Math.abs(dx) < 10) return false; if (dx < 0 && vistos(el)) { el = null; return false; }
+      const s = Math.sign(dx); on = true; x0 += s * 10; dx -= s * 10; el.style.marginTop = getComputedStyle(el).marginTop; el.classList.add('mueve');
+      fondo = document.createElement('span'); fondo.setAttribute('aria-hidden', 'true'); poner(s); fondo.style.cssText = 'position:absolute;left:0;right:0;margin-top:0;top:' + el.offsetTop + 'px;height:' + el.offsetHeight + 'px'; el.before(fondo);
+    }
+    if (vistos(el)) dx = Math.max(0, dx); el.style.transform = 'translateX(' + dx + 'px)'; if (dx) poner(Math.sign(dx)); fondo.classList.toggle('ya', Math.abs(dx) > el.offsetWidth * .4);
+    pista.push([ms, x]); if (pista.length > 5) pista.shift(); return true;
+  };
+  /* la carpeta sigue de largo con la velocidad del dedo (en una copia fija) mientras lo demás cierra su lugar */
+  const quitar = (f, v, s) => {
+    const caja = f.closest('.pfols'), hoja = vistos(f), g = dato(f), r = f.getBoundingClientRect(), de = new Map(), alto = n => n.getBoundingClientRect().top, sec = f.closest('#pend');
+    const otros = () => sec || $('#pend') ? [...$('#main .view').querySelectorAll(':scope>*,.tb-mes>*')].filter(n => n.id !== 'pend' && !n.contains($('#pend'))) : [];
+    const mide = m => { for (const n of (hoja ? $('#pendvistos') : $('#pend') || document.createElement('i')).querySelectorAll('[data-quita]')) if (n !== f) m.set(n.dataset.quita, alto(n)); if (!hoja) for (const n of otros()) m.set(n, alto(n)); return m; };
+    const tono = new Map([...caja.querySelectorAll('[data-quita]')].map(n => [n.dataset.quita, n.className])); mide(de);
+    const cop = f.cloneNode(true); cop.removeAttribute('data-quita'); cop.inert = true; cop.classList.add('mueve'); cop.classList.toggle('ult', f === caja.lastElementChild);
+    cop.style.cssText = 'position:fixed;z-index:' + (hoja ? 22 : 4) + ';margin:0;left:' + (r.left - (on ? dx : 0)) + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;transform:none;pointer-events:none';
+    const ini = on ? dx : 0; quieto(); const ks = g ? g.q : [f.dataset.quita]; if (s > 0) recuperarAvisos(ks); else quitarAvisos(ks);
+    if (hoja) pendVistosSheet();
+    if (!puedeMover(document.body)) return; document.body.append(cop); const a = resorte(cop, ini, s * (r.width + 60), s * Math.max(.6, Math.min(s * v, 3)), { eje:'X', queda:true }); if (a) a.onfinish = () => cop.remove(); else cop.remove();
+    const n1 = hoja ? $('#pendvistos') : $('#pend'); if (!n1) return;
+    for (const n of n1.querySelectorAll('[data-quita]')) { const t = de.get(n.dataset.quita), z = tono.get(n.dataset.quita); if (t === undefined) { n.animate([{ opacity:0 }, { opacity:1 }], { duration:260 }); continue; }
+      if (Math.abs(t - alto(n)) > .5) resorte(n, t - alto(n), 0); if (z && z !== n.className) { const ya = n.className; n.className = z; void n.offsetWidth; n.className = ya + ' tono'; } }
+    if (!hoja) for (const n of otros()) { const t = de.get(n); if (t !== undefined && Math.abs(t - alto(n)) > .5) resorte(n, t - alto(n), 0); }
+  };
+  const fin = (ms, vale) => {
+    if (!on) { el = null; return; } const f = el, s = Math.sign(dx), v = velocidad(pista, ms), w = f.offsetWidth, d = Math.abs(dx), sale = vale && s && (d > w * .4 && s * v > -.25 || (d > 36 && s * v > .25));
+    calla = Date.now(); if (!f.isConnected) { el = fondo = null; on = false; lado = 0; return; } /* se repintó a mitad del gesto */
+    if (sale && (s < 0 || vistos(f))) return quitar(f, v, s);
+    on = false; fondo.classList.toggle('ya', !!sale); f.style.transform = ''; vuelta = resorte(f, dx, sale ? w + 40 : 0, sale ? Math.max(.6, Math.min(v, 3)) : v, { eje:'X', queda:sale });
+    if (sale) { const entra = () => { calla = 0; const b = f.querySelector('.pfol-b'); if (el === f) quieto(); if (f.isConnected) b.click(); }; return vuelta ? setTimeout(entra, 170) : entra(); }
+    if (vuelta) vuelta.onfinish = quieto; else quieto();
+  };
+  pendSaca = (f, s) => { quieto(); quitar(f, 0, s); };
+  document.addEventListener('touchstart', e => { const f = e.touches.length === 1 && e.target.closest && e.target.closest('[data-quita]'); if (!f) { if (el) quieto(); return; }
+    inicia(f, e.touches[0].clientX, e.touches[0].clientY, e.timeStamp);
+    const mv = m => { if (m.touches.length === 1 && el === f && sigue(m.touches[0].clientX, m.touches[0].clientY, m.timeStamp) && m.cancelable) m.preventDefault(); }, ya = m => { f.removeEventListener('touchmove', mv); f.removeEventListener('touchend', ya); f.removeEventListener('touchcancel', ya); if (el === f) fin(m.timeStamp, m.type === 'touchend'); };
+    f.addEventListener('touchmove', mv, { passive:false }); f.addEventListener('touchend', ya); f.addEventListener('touchcancel', ya); }, { passive:true });
+  document.addEventListener('pointerdown', e => { const f = e.pointerType === 'mouse' && !e.button && !e.target.closest('.pfol-x') && e.target.closest('[data-quita]'); if (!f) return; inicia(f, e.clientX, e.clientY, e.timeStamp);
+    const mv = m => { if (el === f) sigue(m.clientX, m.clientY, m.timeStamp); }, ya = m => { removeEventListener('pointermove', mv); removeEventListener('pointerup', ya); removeEventListener('pointercancel', ya); if (el === f) fin(m.timeStamp, m.type === 'pointerup'); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', ya); addEventListener('pointercancel', ya); });
+  document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('[data-quita]')) e.preventDefault(); });
+  /* el clic que llega justo después de deslizar no abre nada */
+  window.addEventListener('click', e => { if (Date.now() - calla < 120 && e.target.closest('[data-quita]')) { e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener('keydown', e => { const f = (e.key === 'Delete' || e.key === 'Backspace') && e.target.closest && e.target.closest('#pend [data-quita]'); if (f) { e.preventDefault(); quitar(f, 0, -1); } });
+})();
 
 /* Aprendizaje del asistente: conoce tus hábitos sin que tengas que escribirlos.
    1. Hábitos calculados: Caudal los saca de tus movimientos cada vez que la IA trabaja. No gastan créditos.
@@ -7886,6 +8193,7 @@ const PUSH_PUB = 'BMPD71emMyCqep5i8yAxON8w_jm6lQxqmdwpDdZX4EIuladNF3TABE2ki8C-7M
    ({ tipos:{ k:{...} }, propios:[...] }), que se sincroniza, así es igual en el celular y en el computador. */
 const AV_KINDS = [
   ['recibos', 'Pagos fijos', { on:true, h:'09:00' }],
+  ['ingresos', 'Ingresos fijos', { on:true, h:'09:00' }],
   ['tarjeta', 'Pago de la tarjeta', { on:true, h:'09:00', antes:2 }],
   ['diario', 'Repaso del día', { on:true, h:'20:00', dias:[0, 1, 2, 3, 4, 5, 6], titulo:'Repaso del día', texto:'Mira lo que registraste hoy.' }],
   ['mover', 'Traslados y por confirmar', { on:true, h:'19:00' }],
@@ -7906,7 +8214,7 @@ function avCfg(k){
 /* un aviso de Caudal se puede eliminar de la lista (borrado) y recuperar luego desde "+ Nuevo" */
 const avBorrado = k => avCfg(k).borrado === true;
 const avOn = k => !avBorrado(k) && avCfg(k).on !== false;
-const avDeCaudal = () => AV_KINDS.filter(([k]) => k !== 'intereses' || S.settings.rate);
+const avDeCaudal = () => AV_KINDS.filter(([k]) => k === 'intereses' ? S.settings.rate && !rendimientos().length : k !== 'ingresos' || ingresosTodos().length);
 const avPropios = () => avConf().propios || [];
 /* cambia la configuración y la guarda (save reprograma los avisos y sincroniza) */
 function avGuardar(fn){ const c = JSON.parse(JSON.stringify(avConf())); c.tipos = c.tipos || {}; c.propios = c.propios || []; fn(c); S.settings.avisos = c; save(); render(); }
@@ -7965,6 +8273,8 @@ function avItems(){
     add('recibos', atK(c.pay, 'recibos'), n ? 'En ' + plural(n, 'día', 'días') + ' vence ' + b.name : 'Hoy toca pagar ' + b.name, (c.amount ? 'Cerca de ' + aprox(c.amount) + '. ' : '') + 'Vence el ' + c.due.getDate() + ' de ' + MESL[c.due.getMonth()] + '.');
     if (iso(c.due) !== iso(c.pay)) add('recibos', atK(c.due, 'recibos'), 'Vence hoy: ' + b.name, 'Si ya lo pagaste, márcalo en Caudal.');
   }
+  if (avOn('ingresos')) for (const { g, c } of ingLista()) { if (g.auto || ingHecho(c)) continue; /* los que se registran solos no avisan */
+    add('ingresos', atK(c.due, 'ingresos'), g.hasta ? 'Puede llegar ' + g.name : 'Hoy llega ' + g.name, (c.amount ? 'Cerca de ' + aprox(c.amount) + '. ' : '') + (g.hasta ? 'Suele entrar ' + c.rango + '. ' : '') + 'Cuando entre, regístralo en Caudal.'); }
   if (avOn('tarjeta')) for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {
     const B = balances(), debt = Math.max(0, -(B[a.id] || 0)), pk = cardPocket(a), have = B[pk] || 0, due = nextDay(a.card.due);
     if (debt > 0) {
@@ -7981,7 +8291,7 @@ function avItems(){
     if (pend.length) add('mover', atK(day(1), 'mover'), (pend.length === 1 ? 'Un valor' : pend.length + ' valores') + ' por confirmar', 'Corrígelos con lo que dice el banco para que tus cuentas cuadren.');
   }
   if (avOn('cierre')) { const p1 = period(1), C = avCfg('cierre'); add('cierre', atK(p1.start, 'cierre'), C.titulo || 'Cerró tu periodo', C.texto || 'Mira cómo te fue y qué ajustar del plan.'); }
-  if (avOn('intereses') && S.settings.rate) { const d = new Date(), m = d.getDate() > INT_DIA || intHechos().length ? 1 : 0;
+  if (avOn('intereses') && S.settings.rate && !rendimientos().length) { const d = new Date(), m = d.getDate() > INT_DIA || intHechos().length ? 1 : 0;
     add('intereses', atK(new Date(d.getFullYear(), d.getMonth() + m, INT_DIA), 'intereses'), 'Llegaron los intereses', 'Regístralos en Caudal con una captura de tus bolsillos.'); }
   /* recordatorios propios: una vez en su fecha; diarios y semanales en los próximos 14 días; mensuales, el próximo */
   for (const R of avPropios().filter(x => x.on !== false)) {
@@ -8018,6 +8328,7 @@ setTimeout(() => avState().then(() => avSchedule()), 4000);
 function avResumen(k){
   const c = avCfg(k), h = horaTxt(c.h);
   if (k === 'recibos') return 'Desde cuándo se elige en cada pago, en Plan, y el día que vence, ' + h;
+  if (k === 'ingresos') return 'El día en que puede llegar cada uno, ' + h;
   if (k === 'tarjeta') return plural(c.antes || 2, 'día', 'días') + ' antes y el día del pago, ' + h;
   if (k === 'diario') { const t = diasTxt(c.dias); return t[0].toUpperCase() + t.slice(1) + ', ' + h + ': lo que registraste ese día'; }
   if (k === 'mover') return 'Al día siguiente, ' + h + ', si quedó algo pendiente';
@@ -8230,8 +8541,8 @@ try { if (window.supabase && window.supabase.createClient) sb = window.supabase.
 function cloudAI(){ return !!(sb && session); }
 
 /* filas ↔ estado */
-/* lo propio de un pago fijo (automático, segundo día, desde cuándo) va dentro de cycles._: así no hizo falta cambiar la base */
-function cyclesFila(b){ const x = {}; if (b.auto) x.auto = true; if (b.day2) x.day2 = Math.round(b.day2); if (b.desde) x.desde = b.desde; return Object.keys(x).length ? { _:x, ...(b.cycles || {}) } : b.cycles || {}; }
+/* lo propio de un pago fijo (automático, segundo día, desde cuándo) y de un ingreso fijo (ingresos.js) va dentro de cycles._: así no hizo falta cambiar la base */
+function cyclesFila(b){ const x = {}; if (b.auto) x.auto = true; if (b.day2) x.day2 = Math.round(b.day2); if (b.desde) x.desde = b.desde; if (b.tipo) for (const k of ['tipo', 'on', 'clase', 'hasta', 'tasa', 'per', 'creado']) if (b[k] !== undefined && b[k] !== null) x[k] = b[k]; return Object.keys(x).length ? { _:x, ...(b.cycles || {}) } : b.cycles || {}; }
 function cyclesLee(c){ const { _:x, ...cycles } = c || {}; return { cycles, ...(x || {}) }; }
 function snapshot(st){
   const m = {}, put = (t, k, row) => { (m[t] = m[t] || new Map()).set(k, JSON.stringify(row)); };
@@ -8387,7 +8698,7 @@ async function rtPull(){
   if (syncing || pulling || leerPend() || formAbierto()) { clearTimeout(rtT); rtT = setTimeout(rtPull, 3000); return; }
   const y = window.scrollY; try { await pull(); window.scrollTo(0, y); } catch (_) {}
 }
-const formAbierto = () => !!(SM || F || BF || RF || PF || IF);
+const formAbierto = () => !!(SM || F || BF || IG || PF || IF);
 /* trae y mezcla lo de la nube, y sube lo pendiente. Con un formulario abierto solo sube, para no mover lo que se está escribiendo */
 async function traer(){
   if (!sb || !session || syncing || pulling || navigator.onLine === false) { if (leerPend()) scheduleSync(1500); return; }
@@ -8586,7 +8897,7 @@ if (sb) {
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }).then(r => r.update()).catch(() => {});
 /* versión nueva publicada: se recarga sola al abrir o volver a la app */
 async function checkVersion(){
-  if (location.protocol !== 'https:' || (SM || F || BF || RF || PF || IF)) return;
+  if (location.protocol !== 'https:' || (SM || F || BF || IG || PF || IF)) return;
   try { const v = (await (await fetch('version.json?t=' + Date.now(), { cache:'no-store' })).json()).v;
     if (v && v !== BUILD) { let last = 0; try { last = +sessionStorage.getItem('caudal.reloaded') || 0; } catch (_) {}
       if (Date.now() - last > 60000) { try { sessionStorage.setItem('caudal.reloaded', String(Date.now())); if (PIN.abierto) sessionStorage.setItem('caudal.pinpase', String(Date.now())); } catch (_) {} location.reload(); } } } catch (_) {}
@@ -8924,7 +9235,7 @@ function closeSheet(){
   sh.hidden = true; sh.innerHTML = ''; sh.className = 'sheet'; sc.classList.remove('on');
   SHEET_T = setTimeout(() => { SHEET_T = null; if (sh.hidden) sc.hidden = true; }, 260);
   if (document.body.classList.contains('lock')) { document.body.classList.remove('lock'); document.body.style.top = ''; window.scrollTo(0, LOCKY); }
-  F = null; SM = null; BF = null; if (typeof MF !== 'undefined') MF = null; RF = null; PF = null; IF = null; CQ = null; CQ_RET = null; if (REC) { try { REC.stop(); } catch (_) {} REC = null; }
+  F = null; SM = null; BF = null; if (typeof MF !== 'undefined') MF = null; IG = null; PF = null; IF = null; CQ = null; CQ_RET = null; if (REC) { try { REC.stop(); } catch (_) {} REC = null; }
   if (!sigue) hojaVolver(); else HOJA = null;
 }
 document.addEventListener('toggle', e => { if (F && e.target.classList && e.target.classList.contains('masop')) F.masOpen = e.target.open; }, true);
@@ -9344,7 +9655,7 @@ const usoCuenta = id => S.transactions.filter(t => t.accountId === id || t.toAcc
 /* lo que impide borrar: movimientos, recibos, pagos fijos, el plan o una tarjeta que se paga desde ella */
 function cuentaEnUso(id){
   const n = usoCuenta(id); if (n) return plural(n, 'movimiento', 'movimientos');
-  if ((S.bills || []).some(b => b.accountId === id)) return 'un pago fijo';
+  if ((S.bills || []).some(b => b.accountId === id)) return 'un pago o ingreso fijo';
   if ((S.recurring || []).some(r => r.accountId === id)) return 'un pago fijo';
   if ((S.plans || []).some(p => p.from === id || p.surplus === id || (p.items || []).some(i => i.acc === id))) return 'tu plan';
   if (S.accounts.some(a => a.card && a.card.pocket === id)) return 'una tarjeta que se paga desde ella';
@@ -9508,7 +9819,7 @@ function tbInicio(p){
   return tbCab('Inicio', 'Solo tu plata', anota) + offlineBanner() + installBanner() + (S.demo ? demoBanner() : '') +
     '<div class="tb-mes"><div class="tiles tb-k">' + [tbTile('rojo', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'), tbTile('blanco', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'),
       tbTile((m.queda < 0 ? 'falta' : 'gris') + ' ancha', m.queda < 0 ? (m.inc ? 'Gastaste de más' : 'Gastado sin ingresos') : m.actual ? 'Te queda' : 'Te quedó', money(Math.abs(m.queda)), m.actual ? 'día ' + (m.ti + 1) + ' de ' + m.N : 'periodo cerrado', 'data-mesver="queda"')].join('') + '</div>' + pendientesCard() + '</div>' +
-    tbFila([pasosCard()], 'libre') + tbFila([semanalCard()], 'libre') + tbFila([inboxCard(), pendingCard(), movesCard()], 'libre') + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges()) +
+    tbFila([pasosCard()], 'libre') + tbFila([semanalCard()], 'libre') +
     tbFila([movsDesk(p, S.transactions.filter(t => inP(t, p) && !hiddenTx(t)))], 'movs');
 }
 /* ----- Análisis: Periodo lleva lo del celular en su orden; lo que compara varios meses va en Últimos 12 meses ----- */
@@ -9593,7 +9904,7 @@ function tbPersonas(){
 
 /* ----- Plan: el resumen en cuatro cifras, el reparto, los rubros a lo ancho, los pagos fijos y lo que quedó por fuera ----- */
 function tbPlan(p){
-  const pl = planFor(p); if (!pl) return tbCab('Plan', 'Tu presupuesto y tus pagos fijos') + tbFila([presupuestoCard(), pagosCard(p)], 'libre') + tbFila([planVacio()], 'libre');
+  const pl = planFor(p); if (!pl) return tbCab('Plan', 'Tu presupuesto, tus ingresos y tus pagos fijos') + tbFila([presupuestoCard()], 'libre') + tbFila([ingresosCard(), pagosCard(p)], 'libre') + tbFila([planVacio()], 'libre');
   const R = planReal(pl, p), hoy = iso(new Date()), cur = hoy >= p.s && hoy <= p.e, left = planQueda(pl, p, R), libre = pl.income - planTotal(pl);
   const clase = (k, col, its) => { if (!its.length) return ''; const n = its.length, c = n < 4 ? n : n % 3 === 1 ? 2 : 3;
     return '<section class="card"><div class="card-h"><h2><i class="tb-cls" style="background:' + col + '"></i>' + k + '</h2><span class="aside num">' + money(its.reduce((a, i) => a + (R.r[i.id] || 0), 0)) + ' de ' + money(its.reduce((a, i) => a + itemBudget(pl, i, p), 0)) + '</span></div><div class="tb-rs" style="--n:' + c + '">' + its.map(i => tbRubro(rubroEstado(pl, i, p, R), (isGastoItem(i) ? 'data-pbud="' : 'data-pitem="') + esc(i.id) + '"')).join('') + '</div></section>'; };
@@ -9601,7 +9912,7 @@ function tbPlan(p){
     tbTiles([tbTile(left < 0 ? 'falta' : 'gris', cur ? 'Te queda por gastar' : 'Quedó sin gastar', signo(left), cur ? 'día ' + (todayIdx(p) + 1) + ' de ' + daysIn(p) : 'periodo cerrado'), tbTile('blanco', 'Ha entrado', money(R.inc), pl.income ? pctDe(R.inc, pl.income) + '% de lo planeado' : ''),
       tbTile('humo', 'Ingreso del plan', money(pl.income), 'cada mes'), tbTile(libre < 0 ? 'falta' : 'humo', libre < 0 ? 'Asignas de más' : 'Sin asignar', money(Math.abs(libre)), libre ? (libre < 0 ? 'supera tu ingreso' : 'aún sin destino') : 'todo tiene destino')]) +
     tbFila([repartirCard(pl, p, R, cur), planMezcla(pl, R)], 'libre') + CLS.map(([k, col]) => clase(k, col, pl.items.filter(i => i.cls === k))).join('') + clase('Otros', PAL.queda, pl.items.filter(i => !CLS.some(c => c[0] === i.cls))) +
-    tbFila([pagosCard(p), excCard(pl, p, R) + planFuera(R)], 'libre');
+    tbFila([ingresosCard(), pagosCard(p)], 'libre') + tbFila([excCard(pl, p, R) + planFuera(R)], 'libre');
 }
 
 /* ----- Asistente: la conversación a la izquierda y, al lado, lo de hoy siempre a la vista ----- */
@@ -10101,9 +10412,9 @@ function go(v, sec){
   if (v === 'ajustes') { ui.setSec = sec || null; ui.setQ = '';
     if (from !== 'ajustes') { ui.ajFrom = from; navPush('aj'); if (sec) navPush('sec'); } else navTo(Math.min(NAVH.depth, sec ? 2 : 1)); }
   else if (from === 'ajustes') navTo(0);
-  if (v === 'cuentas') ui.cta = ui.ctd = ui.ctt = ''; if (v === 'personas') ui.pvt = '';
+  if (v === 'cuentas') ui.cta = ui.ctd = ui.ctt = ''; if (v === 'personas') ui.pvt = ''; if (v === 'inicio') PEND_MAS = false;
   ui.view = v; render(); window.scrollTo({ top:0 });
-  if (v === 'plan' && sec === 'fijos') { const f = $('#pfijos'); if (f) f.scrollIntoView(); }
+  if (v === 'plan' && (sec === 'fijos' || sec === 'ingresos')) { const f = $(sec === 'fijos' ? '#pfijos' : '#pingresos'); if (f) f.scrollIntoView(); }
 }
 /* ---------- volver con el gesto del celular ----------
    Ajustes y sus secciones se apilan en el historial del navegador: el gesto de volver (o el botón atrás
@@ -10210,7 +10521,7 @@ function menuSheet(){
   const ir = (v, color, icono, nombre, que) => '<button type="button" class="folder franja c-' + color + '" data-menugo="' + v + '"><span class="fico">' + icono + '</span><span class="t"><b>' + nombre + '</b><span>' + que + '</span></span>' + CHEV + '</button>';
   openSheet('<div class="sheet-h"><b id="sheet-title">Más secciones</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="franjas">' +
     ir('asistente', 'rojo', ICO('<path d="M5 18.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5z"/>'), 'Asistente', 'Pregúntale por tu plata y te responde') +
-    ir('plan', 'gris', ICO('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'), 'Plan', 'Tu presupuesto y tus pagos fijos') +
+    ir('plan', 'gris', ICO('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'), 'Plan', 'Tu presupuesto, tus ingresos y tus pagos fijos') +
     ir('ajustes', 'blanco', ICO('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'), 'Ajustes', 'Cuentas, categorías, avisos, clave y respaldo') + '</div>');
 }
 document.addEventListener('click', e => {

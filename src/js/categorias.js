@@ -147,7 +147,7 @@ function catDestinos(c){
 function catUsos(c){
   const n = catUso()[c.id] || 0, out = [];
   if (n) out.push(plural(n, 'movimiento', 'movimientos'));
-  if ((S.bills || []).some(b => b.categoryId === c.id) || (S.recurring || []).some(r => r.categoryId === c.id)) out.push('recibos o pagos fijos');
+  if ((S.bills || []).some(b => b.categoryId === c.id) || (S.recurring || []).some(r => r.categoryId === c.id)) out.push('pagos o ingresos fijos');
   if ((S.plans || []).some(p => (p.items || []).some(i => (i.cats || []).includes(c.id)))) out.push('tu Plan');
   return out;
 }

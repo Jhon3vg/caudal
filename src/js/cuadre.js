@@ -87,19 +87,6 @@ function cqMark(amount, msg, nota){
   sortTx(S); save(); closeSheet(); render(); toast(msg); dpVolver();
 }
 
-function cuadreReminder(){
-  return ''; // reemplazado por el cuadre mensual con captura (antes de pagar la tarjeta)
-  if (S.demo || !(S.transactions || []).length) return '';
-  try { if (localStorage.getItem('caudal.cqlater') === iso(new Date())) return ''; } catch (_) {}
-  const since = iso(new Date(Date.now() - 30 * 864e5)), act = new Set();
-  for (const t of S.transactions) if (t.date >= since && t.type !== 'ajuste') { act.add(t.accountId); if (t.toAccountId) act.add(t.toAccountId); }
-  const due = S.accounts.filter(a => !a.hidden && act.has(a.id)).filter(a => { const l = lastCuadre(a.id); return !l || daysAgo(l.date) >= 7; });
-  if (!due.length) return '';
-  const names = due.slice(0, 3).map(a => a.name).join(', ') + (due.length > 3 ? ' y ' + (due.length - 3) + ' más' : '');
-  const never = due.every(a => !lastCuadre(a.id));
-  return '<div class="banner"><span><b>' + (never ? 'Cuadra tus cuentas' : 'Más de una semana sin cuadrar') + ':</b> ' + esc(names) + '. Compara con el saldo del banco para no acumular descuadres.</span>' +
-    '<span style="display:flex;gap:6px"><button class="btn sm ghost" data-cqlater>Hoy no</button><button class="btn sm" data-go="cuentas">Cuadrar</button></span></div>';
-}
 
 document.addEventListener('input', e => {
   if (e.target.id !== 'cq-real') return;

@@ -25,7 +25,7 @@ function closeSheet(){
   sh.hidden = true; sh.innerHTML = ''; sh.className = 'sheet'; sc.classList.remove('on');
   SHEET_T = setTimeout(() => { SHEET_T = null; if (sh.hidden) sc.hidden = true; }, 260);
   if (document.body.classList.contains('lock')) { document.body.classList.remove('lock'); document.body.style.top = ''; window.scrollTo(0, LOCKY); }
-  F = null; SM = null; BF = null; if (typeof MF !== 'undefined') MF = null; RF = null; PF = null; IF = null; CQ = null; CQ_RET = null; if (REC) { try { REC.stop(); } catch (_) {} REC = null; }
+  F = null; SM = null; BF = null; if (typeof MF !== 'undefined') MF = null; IG = null; PF = null; IF = null; CQ = null; CQ_RET = null; if (REC) { try { REC.stop(); } catch (_) {} REC = null; }
   if (!sigue) hojaVolver(); else HOJA = null;
 }
 document.addEventListener('toggle', e => { if (F && e.target.classList && e.target.classList.contains('masop')) F.masOpen = e.target.open; }, true);

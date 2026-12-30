@@ -381,7 +381,7 @@ button.cta .num{flex:none;font-size:16.5px;font-weight:600}
 .rmain span{font-size:11.5px;color:var(--muted)}
 .ramt{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;font-size:14.5px;font-weight:600}
 .ramt small{max-width:42vw;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:400;color:var(--muted)}
-.acc,.catrow,.bullet,.set,.prep,.brow,.bill,.setrow,.ase-p{border-top:1px solid var(--line)}
+.acc,.catrow,.bullet,.set,.prep,.brow,.setrow,.ase-p{border-top:1px solid var(--line)}
 .acc{display:flex;align-items:center;gap:12px;width:100%;padding:13px 0;text-align:left}
 .acc .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:13.5px}
 .acc .nm small{display:block;margin-top:1px;font-size:11px;font-weight:400;color:var(--muted);white-space:normal}
@@ -863,7 +863,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .bsum{margin:-4px 0 0;padding:11px 14px;border-radius:var(--r-tile);background:rgba(255,163,71,.06);border:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--muted)}
 .bsum b{color:var(--ink);font-weight:600}
 .brow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;text-align:left}
-#pfijos{scroll-margin-top:84px}
+:is(#pfijos,#pingresos){scroll-margin-top:84px}
 .fold>summary{white-space:nowrap}
 .brow:first-child,.setrow:first-child{border-top:0}
 .brow .ico{flex:0 0 38px;height:38px}
@@ -885,15 +885,31 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .ordbtns{flex:none;display:flex;gap:6px}
 .ordbtn{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:var(--r-ctl);background:var(--surface-2);border:1px solid var(--line);color:var(--brand)}
 .ordbtn[disabled]{opacity:.3}
-.bill{display:flex;align-items:center;gap:10px}
-.bill-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding-block:10px;text-align:left}
-.bill.hoy .rmain span{color:var(--warn)}
-.bill.vencida .rmain span{color:var(--neg)}
-.bill .rmain span{white-space:normal}
-.pend{gap:6px}
-.pend .bill:first-child{border-top:0}
+/* Pendientes: cada cosa en su carpeta, montadas como las cuentas (pendientes.js); lo que urge lleva el ícono en rojo */
+.pend.suelta{display:flex;flex-direction:column;gap:14px;margin-inline:-18px;padding-inline:18px;overflow-x:clip} /* al deslizar sale por el borde de la pantalla */
 .pend>.pill{align-self:flex-start}
-.bill .pill{flex:none;height:30px;padding-inline:12px;font-size:12px}
+.pend .aside .lnk2{padding:0}
+.pfols{position:relative;display:flex;flex-direction:column}
+.pfol{display:flex;align-items:center;padding:26px 16px 31px}
+.pfol+.pfol{margin-top:-18px}
+.pfol:last-child,.pfol.ult{padding-bottom:14px}
+.pfol[data-quita]{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pfol-b{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}
+.pfol-b::before{content:"";position:absolute;inset:0} /* toda la carpeta se toca */
+.pfol .fico{width:38px;height:38px}
+.pfol .fico.urge{background:var(--rojo);color:var(--on-c)}
+.pfol-n{flex:1;min-width:0;line-height:1.3}
+.pfol-n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px;font-weight:600}
+.pfol-n small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;line-height:1.35;color:var(--muted)}
+.pfol-b>.num{flex:none;font-size:15px;font-weight:600;white-space:nowrap}
+.pfol-x{display:none}
+/* deslizar: debajo aparece otra con su misma silueta, el puesto vacío al quitarla o la roja al entrar */
+.pfol.mueve{transition:none;will-change:transform}
+.hueco.folder{--c:var(--surface-2);justify-content:flex-end;padding:18px 20px 0;overflow:hidden;font-size:14px;color:var(--ink);pointer-events:none}
+.hueco.entra{--c:var(--rojo);justify-content:flex-start;color:var(--on-c)}
+.hueco b{display:flex;align-items:center;gap:6px;font-weight:600;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.hueco.ya b{transform:scale(1.1)}
+.pfol.tono::before,.pfol.tono::after{transition:background-color .3s}
 /* ajustes */
 .set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
 .set .t{display:flex;flex-direction:column;min-width:0}
@@ -1064,7 +1080,7 @@ html.pinon,html.pinon body{overflow:hidden}
   .kbd-hint b{display:inline-block;min-width:20px;margin-right:6px;padding:0 5px;border:1px solid var(--line-2);border-radius:4px;text-align:center;font-weight:500;color:var(--brand)}
   .askfix{bottom:24px}
   .ramt small{max-width:220px}
-  .row:hover,.acc:hover,.catrow:hover,.bill-main:hover{background:var(--surface-2)}
+  .row:hover,.acc:hover,.catrow:hover{background:var(--surface-2)}
   .row,.acc,.catrow{padding-inline:8px;border-radius:var(--r-ctl)}
   /* formularios en un panel a la derecha que deja ver la página */
   .sheet{top:0;bottom:0;left:auto;right:0;width:min(500px,100vw);height:100vh;max-height:none;padding:20px 26px 28px;border-radius:16px 0 0 16px;border:1px solid var(--line-2);border-right:0;transform:translateX(104%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
@@ -1100,6 +1116,11 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-mes .ancha{grid-column:1/-1}
   .tb-mes .pend{padding:20px 22px}
   .tb-mes .pend .empty{flex:1;justify-content:center}
+  .pfol{padding:23px 14px 28px}
+  .pfol:last-child,.pfol.ult{padding-bottom:11px}
+  .pfol[data-quita]{cursor:pointer}
+  .pfol-x{position:relative;display:grid;place-items:center;flex:none;width:28px;height:28px;margin-left:8px;border-radius:50%;font-size:11px;color:var(--muted)}
+  .pfol-x:hover{background:var(--surface-3);color:var(--ink)}
   button.tile{transition:transform .15s}
   button.tile:hover{transform:translateY(-2px)}
   .tb .banner{padding:8px 8px 8px 18px}
@@ -1149,8 +1170,6 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-rs .tb-r{padding:13px 16px;border-radius:18px;background:var(--surface-2)}
   .tb-rs .tb-r:hover{background:var(--surface-3)}
   .tb-cls{display:inline-block;width:10px;height:10px;margin-right:9px;border-radius:50%}
-  .pend-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:32px}
-  .tb .pend .bill{border-top:0}
   .tb-f.movs :is(.mt-h,.trow){grid-template-columns:70px minmax(0,1.7fr) minmax(0,1.2fr) minmax(0,1.6fr) 104px}
   /* Análisis */
   .tb .chart[data-gr]{position:relative;flex:1;min-height:200px;margin:0}

@@ -61,6 +61,8 @@ function askContext(compact){
   const bs = billList();
   if (bs.length) { L.push('\n## Pagos fijos'); bs.forEach(({ b, c }) => { const u = billDone(b, c); L.push('- ' + b.name + ': ' + frecTxt(b).toLowerCase() + ', próximo el ' + iso(c.due) + (b.auto ? ' (se registra solo)' : '') + (u ? ', último pagado el ' + u.paidOn : '') + ', valor ' + COP(c.amount)); }); }
 
+  { const l = ingLista(); if (l.length) { L.push('\n## Ingresos fijos'); l.forEach(({ g, c }) => L.push('- ' + g.name + ': ' + ingFrec(g) + ', próximo ' + (g.hasta ? c.rango : 'el ' + iso(c.due)) + (g.auto ? ' (se registra solo)' : '') + ', valor ' + COP(c.amount))); } }
+
   /* 6. lo más repetido en notas (últimos 3 periodos) */
   const since = period(-2).s, notes = {};
   for (const t of S.transactions) if (t.type === 'gasto' && t.date >= since && t.note) {
