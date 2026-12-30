@@ -57,16 +57,15 @@ function quedaCard(){
 }
 const tbCifra = (n, v, sub, cls) => '<div><span>' + n + '</span><b class="num' + (cls ? ' ' + cls : '') + '">' + v + '</b><small>' + sub + '</small></div>';
 
-/* ----- Cuentas: los totales y la pila de carpetas. Al entrar todas están guardadas y al lado va cómo se
+/* ----- Cuentas: a la izquierda los totales, en su pila (cuentasPila), y después la de cuentas. Al entrar todas están guardadas y al lado va cómo se
    reparte la plata; al tocar una, ese lugar lo toma la cuenta, en su mismo color. La pila no cambia de tamaño ----- */
 function tbCuentas(){
-  const r = cuentasReparto(), aparte = r.apartado + Math.max(0, r.debe);
+  const r = cuentasReparto();
   return tbCab('Cuentas', '', (aiOn() ? '<button type="button" class="pill" data-foto>Cuadrar con captura</button>' : '') + (ajenaTotales().suya ? '<button type="button" class="pill" data-acomodar="">Acomodar la plata</button>' : '') + '<button type="button" class="pill" aria-pressed="true" data-newacc>+ Nueva cuenta</button>') +
-    tbTiles([tbTile('rojo', 'En tus cuentas', signo(r.total), aparte > 0 ? money(aparte) + ' ' + [r.apartado ? 'apartado' : '', r.debe > 0 ? 'por pagar' : ''].filter(Boolean).join(' y ') : plural(r.tops.length, 'cuenta activa', 'cuentas activas'), 'data-ctasver="total"'),
-      tbTile('gris', 'De otras personas', money(r.otros), r.otros ? 'está en tus cuentas' : 'no guardas plata de nadie', 'data-persver="cuentas"'), tbTile('blanco', 'Disponible tuyo', signo(r.disp), r.disp === r.total ? 'todo es tuyo' : 'lo que puedes usar', 'data-ctasver="disp"')]) +
-    (r.tops.length ? '<div class="tb-cc"><div class="tb-pila">' + r.tops.map((a, i) => { const x = tuyoYAjeno(r.b, r.aj, a, true);
-        return '<button type="button" class="folder tb-cta" style="--i:' + i % 2 + '" data-ctalado="' + esc(a.id) + '" aria-expanded="' + (a.id === ctaVista(r)) + '"><span class="ctan" title="' + esc(a.name) + '">' + esc(a.name) + '</span><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b></button>'; }).join('') + '</div><section class="' + ctaClase() + '" id="ctapanel">' + (ctaVista(r) ? ctaPanel(ctaVista(r), r) : ctaReparto(r)) + '</section></div>'
-      : '<section class="card"><p class="insight">Aún no tienes cuentas. Agrega dónde guardas tu plata: efectivo, Nequi, tu banco…</p></section>') +
+    '<div class="tb-cc tres"><div class="tb-gente"><div id="ctapila">' + cuentasPila() + '</div></div>' +
+    (r.tops.length ? '<div class="tb-ctas"><div class="tb-pila">' + r.tops.map((a, i) => { const x = tuyoYAjeno(r.b, r.aj, a, true);
+        return '<button type="button" class="folder tb-cta" style="--i:' + i % 2 + '" data-ctalado="' + esc(a.id) + '" aria-expanded="' + (a.id === ctaVista(r)) + '"><span class="ctan" title="' + esc(a.name) + '">' + esc(a.name) + '</span><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b>' + CHEV + '</button>'; }).join('') + '</div><section class="' + ctaClase() + '" id="ctapanel">' + (ctaVista(r) ? ctaPanel(ctaVista(r), r) : ctaReparto(r)) + '</section></div>'
+      : '<section class="card"><p class="insight">Aún no tienes cuentas. Agrega dónde guardas tu plata: efectivo, Nequi, tu banco…</p></section>') + '</div>' +
     tbFila([cardSummary()], 'tarjetas libre');
 }
 /* la cuenta abierta; '' si están todas guardadas (go la limpia al entrar) */
@@ -81,7 +80,7 @@ function ctaReparto(r){
 /* el detalle de la abierta, en una carpeta blanca como ella. No repite el saldo, que ya está en su carpeta (en el celular se abre en su sitio, cuentaCarpeta) */
 function ctaPanel(id, r){
   const a = accById(id), ids = [id].concat(subsDe(id).map(s => s.id)), x = tuyoYAjeno(r.b, r.aj, a, true), ult = S.transactions.filter(t => (ids.includes(t.accountId) || ids.includes(t.toAccountId)) && !hiddenTx(t)).slice(0, Math.max(5, Math.ceil(r.tops.length * 1.4)));
-  return '<div class="card-h"><h2>' + esc(a.name) + '</h2><span class="tb-acc"><button type="button" class="pill" data-accsheet="' + esc(id) + '">Cuadrar con el banco</button><button type="button" class="pill" data-accedit="' + esc(id) + '">Editar</button></span></div>' +
+  return '<div class="card-h"><h2>' + esc(a.name) + '</h2><span class="tb-acc"><button type="button" class="pill" data-accsheet="' + esc(id) + '" aria-label="Cuadrar con el banco">Cuadrar</button><button type="button" class="pill" data-accedit="' + esc(id) + '">Editar</button></span></div>' +
     '<div class="tb-det">' + cuentaDetalle(a, x, { b:r.b, aj:r.aj, p:period(0) }) + '</div>' +
     '<div class="tb-ult" data-tono="movs"><div class="card-h"><h3>Últimos movimientos</h3>' + (ult.length ? '<button type="button" class="pill" data-cqlist="' + esc(id) + '">Ver todos</button>' : '') + '</div>' + (ult.length ? '<div data-cabe>' + ult.map(txRow).join('') + '</div>' : '<p class="insight">Aún no tiene movimientos.</p>') + '</div>';
 }
@@ -92,7 +91,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-ctal
 /* últimos movimientos de la cuenta abierta (data-cabe): los que caben para terminar al mismo alto que las carpetas, mínimo 3 (pedido de Yeferson, 29 dic) */
 function tbCabe(){
   for (const c of document.querySelectorAll('#main [data-cabe]')) {
-    const l = [...c.children], cc = c.closest('.tb-cc'); l.forEach((x, i) => { x.hidden = i > 2; });
+    const l = [...c.children], caja = c.closest('.tb-ctas'), cc = caja.offsetHeight ? caja : c.closest('.tb-cc') /* en ventanas angostas .tb-ctas no tiene caja propia */; l.forEach((x, i) => { x.hidden = i > 2; });
     const alto = cc.offsetHeight; for (const x of l.slice(3)) { x.hidden = false; if (cc.offsetHeight > alto + 1) { x.hidden = true; break; } }
   }
 }

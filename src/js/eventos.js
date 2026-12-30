@@ -26,7 +26,7 @@ function go(v, sec){
   if (v === 'ajustes') { ui.setSec = sec || null; ui.setQ = '';
     if (from !== 'ajustes') { ui.ajFrom = from; navPush('aj'); if (sec) navPush('sec'); } else navTo(Math.min(NAVH.depth, sec ? 2 : 1)); }
   else if (from === 'ajustes') navTo(0);
-  if (v === 'cuentas') ui.cta = ui.ctd = ''; if (v === 'personas') ui.pvt = '';
+  if (v === 'cuentas') ui.cta = ui.ctd = ui.ctt = ''; if (v === 'personas') ui.pvt = '';
   ui.view = v; render(); window.scrollTo({ top:0 });
   if (v === 'plan' && sec === 'fijos') { const f = $('#pfijos'); if (f) f.scrollIntoView(); }
 }

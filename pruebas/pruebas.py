@@ -206,6 +206,14 @@ def pantallas(nav, puerto):
         for v in ('inicio', 'cuentas', 'personas', 'analisis', 'plan', 'asistente', 'ajustes'):
             e.js('v => go(v)', v); e.p.wait_for_timeout(200); x = e.js('() => [document.documentElement.scrollWidth - innerWidth, document.querySelector("#main").innerText.length]')
             if x[0] > 0 or x[1] < 20: mal.append((v, x))
+        # los totales de Cuentas se abren y se guardan ahí mismo, uno a la vez, y nada se sale
+        e.js("go('cuentas')")
+        for k in ('total', 'otros', 'disp'):
+            if not e.js('k => { const b = document.querySelector(`button[data-ctasver="${k}"]`); if (b) b.click(); return !!b; }', k): continue
+            x = e.js('k => [document.querySelectorAll("#ctapila .on").length, !!document.querySelector(`#ctapila .on [data-ctasver="${k}"]`), document.querySelector("#sheet").hidden, document.documentElement.scrollWidth - innerWidth]', k)
+            if x[:3] != [1, True, True] or x[3] > 0: mal.append(('total de Cuentas', k, x))
+        e.js('() => document.querySelector("#ctapila .on [data-ctasver]").click()')
+        if e.js('document.querySelectorAll("#ctapila .on").length'): mal.append('el total abierto no se guarda')
         ok(not mal and not e.errores, f'{ancho} px: las siete secciones abren y nada se sale', (mal, e.errores))
     r = e.js('() => { const r = cuentasReparto(); return [r.total, r.disp + r.otros + r.apartado + r.debe] }'); ok(r[0] == r[1], 'en tus cuentas = disponible + de otros + apartado + por pagar', r)
     pct = lambda t: float(re.sub(r'[^\d.]', '', t) or 0); mal = []
