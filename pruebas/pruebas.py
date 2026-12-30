@@ -217,6 +217,12 @@ def pantallas(nav, puerto):
         if not bien or any(abs(a - b) > 1 for a, b in c['cats']): mal.append((i, s, c))
     ok(not mal, 'el círculo ocupa justo los porcentajes que dice, y cada categoría también', mal[:1])
 
+    j = lambda l, k='gasto': e.js("([l, k]) => aroJuntar(l.map((v, i) => ['c' + i, v]), l.reduce((s, v) => s + v, 0), k).map(x => (x[0] === '*' ? 'Otras ' : '') + x[1])", [l, k])
+    casos = [(j([50, 20, 15, 8, 7]), [50, 20, 15], 15), (j([26, 20, 15, 12, 11, 10, 6]), [26, 20, 15, 12, 11], 16), (j([60, 35, 5]), [60, 35, 5], 0), (j([9] * 8 + [8, 8, 8, 4]), [9, 9, 9], 73),
+             (j([90, 6, 4], 'ingreso'), [90, 6, 4], 0), (j([80, 9, 5, 4, 2], 'ingreso'), [80, 9, 5, 4, 2], 0), (j([75, 9, 5, 5, 4, 2], 'ingreso'), [75], 25), (j([25, 20, 20, 20, 15]), [25, 20, 20, 20, 15], 0), (j([100]), [100], 0)]
+    mal = [(a, b, o) for a, b, o in casos if a != [str(x) for x in b] + ([f'Otras {o}'] if o else [])]
+    ok(not mal, 'el círculo junta en Otras lo que no llega al 10%, con máximo 5 aparte', mal)
+
 
 if __name__ == '__main__':
     puerto = servir()
