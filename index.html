@@ -890,6 +890,40 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 /* dos rojas seguidas se separan un poco: montadas parecerían una sola */
 .pfol.urge:has(+.pfol.urge){padding-bottom:14px}
 .pfol.urge+.pfol.urge{margin-top:6px}
+/* Tu presupuesto (presupuesto.js): cada valor con su barra; rojo lo puesto, gris lo que aún se puede, rayado lo que ya es de otras categorías */
+#presu{scroll-margin-top:84px}
+#presu .tb-pc{padding-bottom:18px}
+#presu .tb-pc-c{gap:18px}
+#presu small{opacity:1;color:var(--muted)}
+#presu .tb-pc-h small,#presu button.tb-pc small{color:inherit;opacity:.82}
+.prs-f{min-width:0;scroll-margin:90px;border-radius:14px}
+.prs-f>.pill{margin-top:10px}
+.prs-h{display:flex;align-items:center;gap:10px;min-height:42px}
+.prs-h .t{flex:1;min-width:0;line-height:1.3}
+.prs-h .t>b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prs-h .t>small{display:block;font-size:12.5px;line-height:1.35}
+.prs-pc{flex:none;min-width:42px;text-align:right;font-size:13.5px;font-weight:600;white-space:nowrap}
+.prs-in{flex:none;display:flex;align-items:center;gap:2px;width:134px;height:40px;padding:0 11px;border-radius:12px;background:var(--surface-2)}
+.prs-in i{font-style:normal;color:var(--muted)}
+.prs-in input{width:100%;min-width:0;padding:0;border:0;background:none;color:var(--ink);font-size:16px;font-weight:600;text-align:right;outline:0}
+.prs-in:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.prs-b{display:flex;align-items:center;gap:8px;padding:9px 0;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;border-radius:12px}
+.prs-b:focus-visible{outline:2px solid var(--ink)}
+.prs-c{flex:1;min-width:0;position:relative}
+.prs-b.cero .prs-pc{color:var(--muted);font-weight:500}
+.prs-t{display:block;position:relative;height:16px;border-radius:999px;overflow:hidden;background:repeating-linear-gradient(135deg,rgba(11,11,11,.13) 0 2px,transparent 2px 7px),rgba(11,11,11,.04)}
+.prs-t i{position:absolute;inset:0 auto 0 0;transition:width .18s ease-out}
+.prs-t .lib{width:var(--l,0%);background:#D3CECE}
+.prs-t .val{width:var(--v,0%);background:var(--rojo)}
+.prs-p{position:absolute;top:50%;left:clamp(11px,var(--v,0%),calc(100% - 11px));width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--on-c);border:3px solid var(--blanco);transition:left .18s ease-out;pointer-events:none}
+.prs-b.va .prs-t i,.prs-b.va .prs-p{transition:none}
+.prs-tot{padding-top:16px;border-top:1px solid var(--line);border-radius:0}
+.prs-s{display:flex;gap:2px;height:16px;margin:6px 0 8px;border-radius:999px;overflow:hidden;background:#D3CECE}
+.prs-s i{flex:none;box-shadow:2px 0 0 var(--blanco);background:var(--rojo)}
+.prs-l{display:grid;gap:12px}
+.prs-l .prs-f.foco{box-shadow:0 0 0 8px rgba(11,11,11,.07);background:rgba(11,11,11,.07)}
+@media (max-width:374px){.prs-h{gap:7px}.prs-in{width:118px;padding:0 9px}.prs-in input{font-size:14.5px}.prs-pc{font-size:12.5px}.prs-h .t>b{font-size:14px}}
+@media (min-width:860px){#presu .tb-pc:not(.on){max-height:none}.prs-l{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px 34px}}
 .planon[aria-pressed="true"]{background:var(--blanco)!important;color:var(--on-c)!important}
 @media (max-width:374px){.pl-r{gap:8px}.pl-r b{font-size:13px;letter-spacing:-.02em}}
 .vozon{padding:0;margin:0;color:var(--ink)}
@@ -1437,7 +1471,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261230235727';
+const BUILD = '20261231015229';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* Movimiento al soltar con el dedo, traído del Caudal original: lo que se suelta sigue con la velocidad que traía y frena solo, sin
    rebotar. Solo se mueve transform, que no pide recalcular la página, y con "reducir movimiento" no hay animación. */
@@ -2149,6 +2183,7 @@ function render(){
   cloudIcon();
   { const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = syncState; } }
   if (ui.view === 'ajustes' && ui.setFocus) { const i = document.getElementById('setq'); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) {} } }
+  if (ui.view === 'plan') presPinta();
   tbPestanas();
   if (desk) tbAjustar(); else nombresCaben();
 }
@@ -4107,6 +4142,8 @@ document.addEventListener('submit', e => {
   const dup = S.categories.find(x => x !== c && x.type === tipo && (x.parentId || null) === parentId && norm(x.name) === norm(name));
   if (dup) { err.textContent = 'Ya tienes una categoría de ' + tipo + ' con ese nombre.'; return; }
   if (!c) {
+    const quiere = tipo === 'gasto' && $('#c-amt') ? leerPesos($('#c-amt').value) : 0, tope = presTope('');
+    if (quiere > tope) { err.textContent = tope ? 'En tu presupuesto solo quedan ' + money(tope) + ' por repartir.' : 'Ya repartiste todo tu presupuesto. Déjalo vacío o ajústalo en Plan.'; return; }
     const nueva = { id:uid(), name, emoji: emoji || (parent ? parent.emoji : '•'), type:tipo, parentId, order:999, hidden:false };
     S.categories.push(nueva); if (!emoji) catEmojiIA({ [nueva.id]:nueva.emoji });
     const monto = tipo === 'gasto' && $('#c-amt') ? leerPesos($('#c-amt').value) : 0, pl = monto;
@@ -4269,13 +4306,11 @@ function planFrase(pl, p, R){
 
 /* ----- tarjetas ----- */
 const planBtn = () => '<button type="button" class="pill planon" data-planon role="switch" aria-checked="' + planOn() + '" aria-pressed="' + planOn() + '">' + (planOn() ? 'Activo' : 'Apagado') + '</button>';
-const planEdit = t => '<button type="button" class="pill" data-pedit>' + (t || 'Editar') + '</button>';
 const hayPresupuestos = () => !!planGuardado(period(0)) || Object.entries(S.budgets || {}).some(([id, v]) => v > 0 && (cat(id) || {}).type === 'gasto');
-/* sin plan a la vista: apagado, o todavía sin presupuestos */
+/* sin plan a la vista: apagado, o un periodo sin presupuestos. Si nunca ha puesto, basta la carpeta Tu presupuesto */
 function planVacio(){
-  if (!hayPresupuestos()) return '<section class="card glow"><div class="card-h"><h2>Tu plan</h2></div><p class="insight">Di cuánto quieres gastar al mes en cada categoría y Caudal te muestra cuánto te queda.</p><button type="button" class="btn block" data-pedit>Poner presupuestos</button></section>';
-  if (planOn()) return '<section class="card"><div class="card-h"><h2>Tu plan</h2><div class="pills">' + planEdit() + planBtn() + '</div></div><p class="insight">En este periodo no había presupuestos.</p></section>';
-  return '<section class="card"><div class="card-h"><h2>Tu plan</h2><div class="pills">' + planEdit() + planBtn() + '</div></div><p class="insight">Está apagado: no se compara nada ni te avisa si te pasas. Tus presupuestos siguen guardados.</p></section>';
+  if (!hayPresupuestos()) return '';
+  return '<section class="card"><div class="card-h"><h2>Tu plan</h2>' + planBtn() + '</div><p class="insight">' + (planOn() ? 'En este periodo no había presupuestos.' : 'Está apagado: no se compara nada ni te avisa si te pasas. Tus presupuestos siguen guardados.') + '</p></section>';
 }
 /* las filas de cada presupuesto; en el computador van en columnas */
 const presOrden = (pl, p, R) => pl.items.map(i => ({ i, e:rubroEstado(pl, i, p, R) })).sort((a, b) => b.e.s / (b.e.b || 1) - a.e.s / (a.e.b || 1));
@@ -4284,7 +4319,7 @@ function presupuestosCard(pl, p, R){
   const fila = ({ i, e }) => { const mx = Math.max(e.b, e.s, 1);
     return '<button type="button" class="bullet pitem" data-pbud="' + esc(i.id) + '"><span class="catline"><span class="em">' + esc(e.ico) + '</span><span class="nm">' + esc(e.nombre) + '</span><span class="am num ' + e.cls + '">' + e.msg.replace('Vas rápido · q', 'Q') + '</span></span>' +
       '<span class="btrack"><span class="fill ' + (e.cls === 'pos' ? '' : e.cls) + '" style="width:' + (e.s / mx * 100).toFixed(1) + '%"></span></span><span class="meta num"><span>' + money(e.s) + ' de ' + money(e.b) + '</span><span>' + (quietItem(i) ? 'se paga ' + everyTxt(i.every) : isFijo(i) ? 'pago fijo' : e.cls === 'warn' ? 'vas rápido' : '') + '</span></span></button>'; };
-  return '<section class="card"><div class="card-h"><h2>Presupuestos</h2>' + (desk ? '' : planEdit()) + '</div>' +
+  return '<section class="card"><div class="card-h"><h2>Cómo va cada categoría</h2></div>' +
     (desk ? '<div class="tb-rs" style="--n:' + (n < 4 ? n : n % 3 === 1 ? 2 : 3) + '">' + l.map(({ i, e }) => tbRubro(e, 'data-pbud="' + esc(i.id) + '"')).join('') + '</div>' : '<div>' + l.map(fila).join('') + '</div>') + '</section>';
 }
 /* gastos de categorías sin presupuesto; tocar una deja ponérselo */
@@ -4297,39 +4332,20 @@ const planCifras = (pl, p, R) => { const hoy = iso(new Date()), cur = hoy >= p.s
   return { cur, left, B, usado, dias, porDia:cur && left > 0 ? left / Math.max(1, dias) : 0 }; };
 function vPlan(p){
   const pl = planFor(p), cab = '<div class="hello"><h1>Plan</h1><p>' + (pl ? 'Lo que planeaste contra lo que pasó' : 'Presupuestos, ingresos y pagos fijos') + '</p></div>';
-  if (!pl) return cab + planVacio() + ingresosCard() + pagosCard(p);
+  if (!pl) return cab + planVacio() + presSeccion() + ingresosCard() + pagosCard(p);
   const R = planReal(pl, p), c = planCifras(pl, p, R);
   return cab + '<section class="card glow"><div class="card-h"><span class="label">' + (c.left < 0 ? 'Te pasaste del plan' : c.cur ? 'Te queda por gastar' : 'Quedó sin gastar') + '</span>' + planBtn() + '</div>' +
     '<div class="big num ' + (c.left < 0 ? 'neg' : '') + '"><small>$</small>' + nf.format(Math.abs(c.left)) + '</div>' +
     '<div class="stats3 pl-r' + (c.porDia ? '' : ' two-col') + '"><div><span>' + (c.cur ? 'Llevas' : 'Gastaste') + '</span><b class="num">' + money(c.usado) + '</b></div><div><span>Tu plan</span><b class="num">' + money(c.B) + '</b></div>' + (c.porDia ? '<div><span>Por día</span><b class="num">' + aprox(c.porDia) + '</b></div>' : '') + '</div>' +
-    planGrafica(pl, p, R) + planFrase(pl, p, R) + '</section>' + presupuestosCard(pl, p, R) + planFuera(R) + ingresosCard() + pagosCard(p);
+    planGrafica(pl, p, R) + planFrase(pl, p, R) + '</section>' + presSeccion() + presupuestosCard(pl, p, R) + planFuera(R) + ingresosCard() + pagosCard(p);
 }
 
-/* ----- editar: todas las categorías con su valor, en una sola hoja. Se guarda al escribir ----- */
-const presCampo = (k, v, n) => '<input inputmode="numeric" class="num" data-presup="' + esc(k) + '" value="' + (v ? nf.format(v) : '') + '" placeholder="Sin límite" aria-label="Presupuesto de ' + esc(n) + '">';
+/* lo repartido entre categorías y el valor de una, donde esté guardado (se editan en presupuesto.js) */
 const presTotal = () => { const g = planGuardado(period(0)); return g ? g.items.filter(conValor).reduce((a, i) => a + i.amount, 0) : Object.entries(S.budgets || {}).reduce((a, [id, v]) => a + ((cat(id) || {}).type === 'gasto' ? v : 0), 0); };
-let PRES_DEL = false;
-function presupuestosSheet(foco){
-  PRES_DEL = false;
-  const g = planGuardado(period(0)), cs = S.categories.filter(c => !c.parentId && c.type === 'gasto'), con = [], ya = new Set();
-  if (g) for (const i of g.items.filter(conValor)) { const l = i.cats.map(cat).filter(Boolean); l.forEach(c => ya.add(c.id)); con.push({ k:i.id, e:(l[0] || {}).emoji, n:partirEmoji(i.name).name, s:l.length > 1 ? l.map(c => c.name).join(', ') : quietItem(i) ? 'Se paga ' + everyTxt(i.every) + ': es lo que apartas al mes' : '', v:i.amount, c:l.map(c => c.id) }); }
-  else for (const c of cs) if (S.budgets[c.id] > 0) { ya.add(c.id); con.push({ k:c.id, e:c.emoji, n:c.name, v:S.budgets[c.id], c:[c.id] }); }
-  const sin = cs.filter(c => !c.hidden && !ya.has(c.id)).map(c => ({ k:c.id, e:c.emoji, n:c.name, c:[c.id] })); if (foco) sin.sort((a, b) => b.c.includes(foco) - a.c.includes(foco));
-  const fila = x => '<div class="set"><div class="t"><b>' + esc((x.e || '•') + ' ' + x.n) + '</b>' + (x.s ? '<span>' + esc(x.s) + '</span>' : '') + '</div>' + presCampo(x.k, x.v, x.n) + '</div>', fijos = pagosMes();
-  openSheet('<div class="sheet-h"><b id="sheet-title">Tus presupuestos</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form" id="presups"><section class="card glow" style="padding:16px"><span class="label">En total al mes</span><div class="tile-v num" id="budtot">' + money(presTotal()) + '</div>' + (fijos ? '<span class="tile-s">Tus pagos fijos suman ≈ ' + aprox(fijos) + ' al mes</span>' : '') + '</section>' +
-    (con.length ? '<div>' + con.map(fila).join('') + '</div>' : '') + (sin.length ? '<div class="field"><span class="label">' + (con.length ? 'Sin presupuesto' : 'Escribe cuánto quieres gastar al mes') + '</span><div>' + sin.map(fila).join('') + '</div></div>' : '') +
-    '<button type="button" class="btn block" data-close>Listo</button>' + (con.length ? '<button type="button" class="btn ghost block" data-presdel>Quitar todos los presupuestos</button>' : '') + '</div>', 'plan');
-  const el = foco && [...document.querySelectorAll('#presups [data-presup]')].find(x => x.dataset.presup === foco || (con.find(y => y.k === x.dataset.presup) || { c:[] }).c.includes(foco)); if (el) setTimeout(() => el.focus(), 320);
-}
-document.addEventListener('input', e => { const t = e.target; if (t.dataset.presup === undefined) return; const v = pesosCampo(t); presPoner(t.dataset.presup, v); save(); const x = $('#budtot'); if (x) x.textContent = money(presTotal()); });
-document.addEventListener('change', e => { if (e.target.dataset.presup !== undefined) render(); });
+const presValor = k => { const g = planGuardado(period(0)); if (!g) return +(S.budgets || {})[k] || 0; const i = g.items.find(x => x.id === k) || g.items.find(x => (x.cats || []).includes(k)); return i ? +i.amount || 0 : 0; };
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-planon],[data-pedit],[data-presdel],[data-pbud]'); if (!b) return; const d = b.dataset; e.stopPropagation();
-  if (d.pbud) return budSheet(d.pbud);
-  if (d.pedit !== undefined) return presupuestosSheet(d.pedit);
-  if (d.planon !== undefined) { const on = !planOn(); avGuardar(c => { c.plan = on; }); return toast(on ? 'Plan activo' : 'Plan apagado. Tus presupuestos siguen guardados', 0, 'plan'); }
-  if (!PRES_DEL) { PRES_DEL = true; b.textContent = 'Toca otra vez para quitarlos'; b.className = 'btn danger block'; return; }
-  const g = planGuardado(period(0)); if (g) g.items.forEach(i => { if (conValor(i)) i.amount = 0; }); presLimpiar(); save(); closeSheet(); render(); toast('Presupuestos quitados. Tus movimientos no cambian', 0, 'plan');
+  const b = e.target.closest('[data-planon],[data-pbud]'); if (!b) return; e.stopPropagation(); if (b.dataset.pbud) return budSheet(b.dataset.pbud);
+  const on = !planOn(); avGuardar(c => { c.plan = on; }); toast(on ? 'Plan activo' : 'Plan apagado. Tus presupuestos siguen guardados', 0, 'plan');
 }, true);
 
 /* un presupuesto: cuánto queda, su valor para cambiarlo ahí mismo y sus gastos */
@@ -4339,7 +4355,7 @@ function budSheet(id){
   const s = list.reduce((a, t) => a + enRubro(t, p), 0), b = itemBudget(pl, it, p), q = quietItem(it);
   openSheet('<div class="sheet-h"><b id="sheet-title">' + esc(it.name) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     '<section class="card glow" style="padding:16px"><span class="label">' + (q ? 'Se paga ' + everyTxt(it.every) + ' con lo apartado' : s > b ? 'Te pasaste' : 'Te queda') + '</span><div class="tile-v num ' + (s > b && !q ? 'neg' : '') + '">' + (q ? (s > 0 ? 'Pagado ✓' : 'Apartas ' + money(it.amount) + ' al mes') : money(Math.abs(b - s))) + '</div><span class="tile-s">Llevas ' + money(s) + ' de ' + money(b) + ' en ' + plural(list.length, 'gasto', 'gastos') + '</span></section>' +
-    '<div class="set" style="border-top:0"><div class="t"><b>Presupuesto al mes</b></div>' + presCampo(it.id, it.amount, it.name) + '</div>' +
+    '<div class="set" style="border-top:0"><div class="t"><b>Presupuesto al mes</b></div>' + prsInput(it.id, it.amount, 'Presupuesto de ' + it.name) + '</div>' +
     (list.length ? '<div>' + list.map(txRow).join('') + '</div>' : '<div class="empty">Sin gastos en este presupuesto.</div>') + '</div>', 'plan');
 }
 
@@ -4363,6 +4379,142 @@ function fbudTxt(name, left, amt){
 }
 /* el aviso se actualiza al escribir el valor en el listener de eventos.js, con tuParte() */
 const fbudRefrescar = () => { const fb = $('#f-bud'); if (fb && fb.dataset.left !== '') fb.innerHTML = fbudTxt(fb.dataset.name, +fb.dataset.left, tuParte()); };
+
+/* ---------- Tu presupuesto: la carpeta de Plan donde se decide, que se abre ahí mismo (pedido de Yeferson, 30 dic) ----------
+   En orden: 1) cuánto esperas que entre en el periodo, 2) qué parte es para gastar, 3) cuánto de eso va para cada categoría.
+   - El ingreso y lo que es para gastar viven en settings.avisos.mes = { i, g }, junto a plan (planOn): se sincronizan sin una columna nueva.
+     Los de cada categoría siguen donde estaban (presPoner, en plan.js). Son los mismos para todos los periodos hasta que se cambien.
+   - Control: una categoría nunca sube más de lo que queda por repartir (presTope). Lo que ya estaba por encima no se recorta solo: se avisa y se
+     puede bajar, no subir. Sin ingreso no hay límite, para no estorbarle a quien ya tenía presupuestos.
+   - Cada valor se escribe o se pone tocando su barra (o arrastrando de lado). Se guarda al momento; lo de alrededor se repinta al terminar. */
+const mesPlan = () => { const m = (S.settings.avisos || {}).mes || {}; return { i:+m.i || 0, g:Math.min(+m.g || 0, +m.i || 0) }; };
+const mesPoner = (i, g) => { S.settings.avisos = { ...(S.settings.avisos || {}), mes:{ i:Math.round(i), g:Math.round(Math.min(g, i)) } }; };
+/* saltos redondos: el primero de la lista que sea al menos el 1 % del total de la barra */
+const presSalto = tot => [1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000].find(s => s >= tot / 100) || 1e6;
+const alMil = v => v >= 1000 ? Math.round(v / 1000) * 1000 : v;
+const pctTxt = (v, t) => { const x = t ? v / t * 100 : 0; return x > 0 && x < 1 ? '< 1 %' : Math.round(x) + ' %'; };
+/* lo que queda disponible para una categoría: lo de gastar menos lo de las demás */
+const presTope = k => { const { i, g } = mesPlan(); return i ? Math.max(0, g - (presTotal() - presValor(k))) : Infinity; };
+/* lo que suele entrar: la mitad de los últimos 3 periodos con ingresos o, sin historia, los ingresos fijos */
+function ingSugerido(){
+  const l = [-1, -2, -3].map(n => totalsTuyo(period(n)).inc).filter(v => v > 0), f = ingresosTodos().filter(g => g.on !== false && g.clase !== 'rend').reduce((a, g) => a + (+g.estimate || 0) * (g.day2 ? 2 : 1) / (+g.every || 1), 0);
+  return Math.round((l.length ? medianaDe(l) : f) / 10000) * 10000;
+}
+/* las categorías en su orden de siempre, para que ninguna salte de lugar mientras se edita */
+function presFilas(){
+  const g = planGuardado(period(0)), ya = new Set(), l = [];
+  if (g) for (const i of g.items.filter(x => conValor(x) || (x.cats || []).length > 1)) { const c = i.cats.map(cat).filter(Boolean); if (!c.length) continue; c.forEach(x => ya.add(x.id)); l.push({ k:i.id, e:c[0].emoji, n:partirEmoji(i.name).name, s:c.length > 1 ? c.map(x => x.name).join(', ') : quietItem(i) ? 'Se paga ' + everyTxt(i.every) + ': es lo que apartas al mes' : '', c:c.map(x => x.id) }); }
+  for (const c of S.categories) if (!c.parentId && c.type === 'gasto' && !ya.has(c.id) && (!c.hidden || presValor(c.id) > 0)) l.push({ k:c.id, e:c.emoji, n:c.name, s:'', c:[c.id] });
+  return l;
+}
+
+const prsInput = (k, v, n, ph) => '<span class="prs-in"><i>$</i><input inputmode="numeric" class="num" autocomplete="off" data-presup="' + esc(k) + '" value="' + (v ? nf.format(v) : '') + '" placeholder="' + (ph || '0') + '" aria-label="' + esc(n) + '"></span>';
+const prsBarra = (k, n) => '<div class="prs-b" data-pbar="' + esc(k) + '" role="slider" tabindex="0" aria-label="' + esc(n) + '" aria-valuemin="0"><span class="prs-c"><span class="prs-t"><i class="lib"></i><i class="val"></i></span><i class="prs-p"></i></span><b class="prs-pc num"></b></div>';
+function presVer(){
+  const { i } = mesPlan(), sug = i ? 0 : ingSugerido(), fijos = pagosMes();
+  const h = '<div class="prs-f"><div class="prs-h"><span class="t"><b>Ingreso esperado</b><small>En cada periodo</small></span>' + prsInput('_i', i, 'Ingreso esperado del periodo') + '</div>' + (sug ? '<button type="button" class="pill solid" data-prsug="' + sug + '">Usar ' + money(sug) + ', lo que suele entrar</button>' : '') + '</div>';
+  if (!i) return h + '<p class="insight">Con ese valor defines cuánto es para gastar y lo repartes entre tus categorías.</p>';
+  return h + '<div class="prs-f" data-prsf="_g"><div class="prs-h"><span class="t"><b>Para gastar</b><small></small></span>' + prsInput('_g', mesPlan().g, 'Cuánto es para gastar') + '</div>' + prsBarra('_g', 'Parte del ingreso para gastar') + '</div>' +
+    '<div class="prs-f prs-tot"><div class="prs-h"><span class="t"><b id="prs-q"></b><small id="prs-r"></small></span></div><div class="prs-s" id="prs-s" aria-hidden="true"></div>' + (fijos ? '<small>Tus pagos fijos suman ≈ ' + aprox(fijos) + ' al mes.</small>' : '') + '</div>' +
+    '<div class="prs-l">' + presFilas().map(x => '<div class="prs-f" data-prsf="' + esc(x.k) + '" data-cats="' + esc(x.c.join(' ')) + '"><div class="prs-h"><span class="t"><b>' + esc((x.e || '•') + ' ' + x.n) + '</b>' + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</span>' + prsInput(x.k, presValor(x.k), 'Presupuesto de ' + x.n) + '</div>' + prsBarra(x.k, 'Presupuesto de ' + x.n) + '</div>').join('') + '</div>' +
+    (presTotal() ? '<button type="button" class="btn ghost block" data-presdel>Quitar todos los presupuestos</button>' : '');
+}
+function presCarpeta(){
+  const { i, g } = mesPlan(), t = presTotal(), falta = g - t;
+  return pilaCarpeta('data-prsver', 'p', 'blanco', 'Tu presupuesto', g || t ? money(g || t) : 'Sin definir',
+    !i ? (t ? 'Falta tu ingreso esperado' : 'Cuánto entra y cuánto va a cada cosa') : falta < 0 ? 'Repartiste ' + money(-falta) + ' de más' : falta ? 'Te falta repartir ' + money(falta) : pctTxt(g, i) + ' del ingreso, todo repartido', !!ui.prs, presVer);
+}
+const presSeccion = () => '<div id="presu">' + presCarpeta() + '</div>';
+
+/* pone al día barras, porcentajes y totales sin rehacer los campos: así no se pierde lo que se está escribiendo */
+function presPinta(){
+  const el = $('#presu'); if (!el) return; const { i, g } = mesPlan(), t = presTotal(), cab = el.querySelector('.tb-pc-h');
+  if (cab) { const n = document.createElement('div'); n.innerHTML = presCarpeta(); const c = n.querySelector('.tb-pc-h'); if (c) cab.innerHTML = c.innerHTML; }
+  if (!$('#prs-s')) return;
+  const seg = [];
+  for (const f of el.querySelectorAll('[data-prsf]')) {
+    const k = f.dataset.prsf, tot = k === '_g' ? i : g, v = k === '_g' ? g : presValor(k), lim = k === '_g' ? i : Math.max(v, Math.min(tot, presTope(k))), w = x => (tot ? Math.min(100, x / tot * 100) : 0).toFixed(2) + '%', b = f.querySelector('.prs-b');
+    b.style.setProperty('--v', w(v)); b.style.setProperty('--l', w(lim)); b.classList.toggle('cero', !v);
+    b.setAttribute('aria-valuemax', lim); b.setAttribute('aria-valuenow', v); b.setAttribute('aria-valuetext', money(v) + ', ' + pctTxt(v, tot));
+    const p = f.querySelector('.prs-pc'); p.textContent = pctTxt(v, tot); const inp = f.querySelector('input'); if (inp !== document.activeElement) inp.value = v ? nf.format(v) : '';
+    if (k === '_g') f.querySelector('small').textContent = i > g ? 'Quedan ' + money(i - g) : 'Todo el ingreso'; else if (v) seg.push(v);
+  }
+  const falta = g - t, q = $('#prs-q'), base = Math.max(g, t, 1); q.textContent = falta < 0 ? 'Te pasaste por ' + money(-falta) : falta ? 'Te falta repartir ' + money(falta) : g ? 'Todo repartido' : 'Di cuánto es para gastar'; q.classList.toggle('neg', falta < 0);
+  $('#prs-r').textContent = falta < 0 ? 'Baja alguna categoría o sube lo que es para gastar' : 'Repartido ' + money(t) + ' de ' + money(g);
+  $('#prs-s').innerHTML = seg.sort((a, b) => b - a).map(v => '<i style="width:' + (v / base * 100).toFixed(2) + '%"></i>').join('');
+}
+/* lo que rodea la carpeta (cifras, gráfica, lista) se vuelve a dibujar sin tocarla y sin que la pantalla salte */
+function presAlrededor(){
+  const el = $('#presu'), v = el && el.closest('.view'); if (!v || ui.view !== 'plan') return render();
+  const y = el.getBoundingClientRect().top, n = document.createElement('div'), p = period(ui.offset); n.innerHTML = isDesk() ? tbPlan(p) : vPlan(p);
+  const nuevo = n.querySelector('#presu'); if (!nuevo || nuevo.parentNode !== n || el.parentNode !== v) return render();
+  while (el.previousSibling) el.previousSibling.remove(); while (el.nextSibling) el.nextSibling.remove();
+  while (nuevo.previousSibling) v.prepend(nuevo.previousSibling); while (nuevo.nextSibling) v.append(nuevo.nextSibling);
+  if (isDesk()) tbAjustar(); const d = el.getBoundingClientRect().top - y; if (Math.abs(d) > 1) window.scrollBy(0, d);
+}
+const presRehacer = () => { const el = $('#presu'); if (el) { el.innerHTML = presCarpeta(); presPinta(); } };
+
+/* un solo camino para todos los valores: ingreso (_i), para gastar (_g) o una categoría. antes = cómo estaba al empezar a editar */
+let PRSE = null;
+const presFoto = k => ({ k, v:k === '_i' ? mesPlan().i : k === '_g' ? mesPlan().g : presValor(k), r:mesPlan().i ? mesPlan().g / mesPlan().i : 0 });
+function presCambia(k, v){
+  if (!PRSE || PRSE.k !== k) PRSE = presFoto(k); let tope = Infinity;
+  if (k === '_i') { const t = presTotal(); mesPoner(v, PRSE.r ? alMil(v * PRSE.r) : Math.max(alMil(v * .8), t)); } /* al cambiar el ingreso se conserva la parte para gastar; la primera vez propone el 80 % */
+  else if (k === '_g') { tope = mesPlan().i; mesPoner(tope, Math.min(v, tope)); }
+  else { tope = Math.max(presTope(k), mesPlan().i ? PRSE.v : 0); presPoner(k, Math.min(v, tope)); }
+  presPinta(); return v > tope ? tope : -1; /* si se quedó corto, dice hasta dónde se podía */
+}
+const presAviso = (k, tope) => { if (tope >= 0) toast(k === '_g' ? 'No puede pasar del ingreso esperado' : tope ? 'Hasta ahí alcanza: solo quedaban ' + money(tope) : 'Ya repartiste todo. Baja otra categoría o sube lo que es para gastar', 0, 'gasto'); };
+function presFin(rehacer){ PRSE = null; save(); if (rehacer) presRehacer(); presAlrededor(); }
+
+/* escribir */
+document.addEventListener('focusin', e => { const k = e.target.dataset && e.target.dataset.presup; if (k !== undefined) PRSE = presFoto(k); });
+document.addEventListener('input', e => { const k = e.target.dataset.presup; if (k === undefined) return; presCambia(k, pesosCampo(e.target)); save(); });
+document.addEventListener('change', e => {
+  const t = e.target, k = t.dataset.presup; if (k === undefined) return;
+  const antes = !!$('#prs-s'), tope = presCambia(k, alMil(leerPesos(t.value))), v = presFoto(k).v; t.value = v ? nf.format(v) : ''; presAviso(k, tope);
+  presFin(antes !== !!mesPlan().i && k === '_i');
+});
+document.addEventListener('keydown', e => {
+  const t = e.target; if (e.key === 'Enter' && t.dataset.presup !== undefined) return t.blur();
+  const k = t.dataset.pbar, s = { ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1 }[e.key]; if (k === undefined || !s) return; e.preventDefault();
+  const tot = k === '_g' ? mesPlan().i : mesPlan().g; if (!tot) return; PRSE = null; presCambia(k, Math.max(0, presFoto(k).v + s * presSalto(tot))); presFin();
+});
+/* la barra: tocar un punto la llena o la vacía hasta ahí; de lado se arrastra. Con el dedo, bajar por la pantalla nunca cambia un valor */
+let PRSB = null;
+const presPunto = x => { const { k, b } = PRSB, r = b.getBoundingClientRect(), tot = k === '_g' ? mesPlan().i : mesPlan().g, s = presSalto(tot), f = (x - r.left) / r.width; return f < .02 ? 0 : f > .985 ? tot : Math.min(tot, Math.round(f * tot / s) * s); };
+document.addEventListener('pointerdown', e => {
+  const c = e.target.closest('[data-pbar]'); if (!c || e.button) return;
+  if (document.activeElement && document.activeElement.dataset.presup !== undefined) document.activeElement.blur();
+  PRSB = { k:c.dataset.pbar, b:c.querySelector('.prs-t'), c, id:e.pointerId, x:e.clientX, y:e.clientY, va:false, tope:-1 }; PRSE = null;
+});
+document.addEventListener('pointermove', e => {
+  if (!PRSB || e.pointerId !== PRSB.id || (PRSB.k !== '_g' && !mesPlan().g)) return;
+  if (!PRSB.va) { if (Math.abs(e.clientX - PRSB.x) < 6) return; PRSB.va = true; PRSB.c.classList.add('va'); try { PRSB.c.setPointerCapture(e.pointerId); } catch (_) {} }
+  PRSB.tope = presCambia(PRSB.k, presPunto(e.clientX));
+});
+document.addEventListener('pointerup', e => {
+  if (!PRSB || e.pointerId !== PRSB.id) return; const { k, c, va, y } = PRSB; if (!va && Math.abs(e.clientY - y) > 10) { PRSB = null; return; }
+  if (k !== '_g' && !mesPlan().g) { PRSB = null; c.classList.remove('va'); return toast('Primero di cuánto es para gastar', 0, 'gasto'); } /* sin total, la barra no tiene medida: no puede borrar lo que ya había */
+  const tope = presCambia(k, presPunto(e.clientX)); PRSB = null; c.classList.remove('va'); presFin(); presAviso(k, tope);
+});
+document.addEventListener('pointercancel', e => { if (!PRSB || e.pointerId !== PRSB.id) return; const { va, c } = PRSB; PRSB = null; c.classList.remove('va'); if (va) presFin(); });
+
+/* abre la carpeta desde cualquier parte y, si se pidió una categoría, la deja a la vista */
+function presAbrir(foco){
+  if (!$('#sheet').hidden) closeSheet(); if (ui.view !== 'plan') go('plan'); ui.prs = true; presRehacer(); const el = $('#presu'); if (!el) return;
+  const f = foco && [...el.querySelectorAll('[data-cats]')].find(x => x.dataset.cats.split(' ').includes(foco) || x.dataset.prsf === foco);
+  setTimeout(() => { (f || el).scrollIntoView({ block:f ? 'center' : 'start', behavior:'smooth' }); if (f) { f.classList.add('foco'); setTimeout(() => f.classList.remove('foco'), 1600); } }, 60);
+}
+let PRES_DEL = false;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-prsver],[data-prsug],[data-pedit],[data-presdel]'); if (!b) return; const d = b.dataset; e.stopPropagation(); if (d.presdel === undefined) PRES_DEL = false;
+  if (d.prsver) { ui.prs = !ui.prs; presRehacer(); const f = $('[data-prsver]'); if (f) f.focus({ preventScroll:true }); return; }
+  if (d.pedit !== undefined) return presAbrir(d.pedit);
+  if (d.prsug) { PRSE = null; presCambia('_i', +d.prsug); return presFin(true); }
+  if (!PRES_DEL) { PRES_DEL = true; b.textContent = 'Toca otra vez para quitarlos'; b.className = 'btn danger block'; return; }
+  PRES_DEL = false; const g = planGuardado(period(0)); if (g) g.items.forEach(i => { if (conValor(i)) i.amount = 0; }); presLimpiar(); presFin(true); toast('Presupuestos quitados. Tus movimientos no cambian', 0, 'plan');
+}, true);
 
 /* ---------- Preguntar: Caudal hace las cuentas, la IA interpreta ---------- */
 const COP = v => '$' + nf.format(Math.round(v));
@@ -4859,7 +5011,8 @@ function cierreDraw(){
 /* aplica un ajuste sugerido al presupuesto de esa categoría */
 function cierreApply(i){
   const a = CIE.ajustes[i]; if (!a || a.done) return;
-  presPoner(a.item.cats.length === 1 ? a.item.cats[0] : a.item.id, a.nuevo); a.done = true;
+  const k = a.item.cats.length === 1 ? a.item.cats[0] : a.item.id, tope = Math.max(presTope(k), presValor(k)); if (a.nuevo > tope) return toast('No alcanza: en tu presupuesto quedan ' + money(tope) + ' para ' + a.item.name, 0, 'gasto');
+  presPoner(k, a.nuevo); a.done = true;
   cierreGuardar(); save(); render(); cierreDraw(); toast('Presupuesto actualizado', 0, 'plan');
 }
 
@@ -9185,12 +9338,12 @@ function tbPersonas(){
 
 /* ----- Plan: lo que llevas y lo que queda, la gráfica, los presupuestos, lo que quedó por fuera y lo fijo ----- */
 function tbPlan(p){
-  const pl = planFor(p), fijos = tbFila([ingresosCard(), pagosCard(p)], 'libre'); if (!pl) return tbCab('Plan', 'Presupuestos, ingresos y pagos fijos') + tbFila([planVacio()], 'libre') + fijos;
+  const pl = planFor(p), fijos = tbFila([ingresosCard(), pagosCard(p)], 'libre'); if (!pl) { const v = planVacio(); return tbCab('Plan', 'Presupuestos, ingresos y pagos fijos') + (v ? tbFila([v], 'libre') : '') + presSeccion() + fijos; }
   const R = planReal(pl, p), c = planCifras(pl, p, R), n = pl.items.length;
-  return tbCab('Plan', 'Lo que planeaste contra lo que pasó', planEdit('Editar presupuestos') + planBtn()) +
+  return tbCab('Plan', 'Lo que planeaste contra lo que pasó', planBtn()) +
     tbTiles([tbTile('rojo', c.cur ? 'Llevas' : 'Gastaste', money(c.usado), Math.round(c.usado / (c.B || 1) * 100) + '% del plan'), tbTile(c.left < 0 ? 'falta' : 'gris', c.left < 0 ? 'Te pasaste' : c.cur ? 'Te queda por gastar' : 'Quedó sin gastar', money(Math.abs(c.left)), c.porDia ? aprox(c.porDia) + ' por día' : c.cur ? 'día ' + (todayIdx(p) + 1) + ' de ' + daysIn(p) : 'periodo cerrado'),
       tbTile('blanco', 'Tu plan', money(c.B), 'en ' + plural(n, 'presupuesto', 'presupuestos'))]) +
-    tbFila(['<section class="card"><div class="card-h"><h2>Cómo va</h2></div>' + planGrafica(pl, p, R) + planFrase(pl, p, R) + '</section>', planFuera(R)], 'dos-uno libre') + tbFila([presupuestosCard(pl, p, R)], 'libre') + fijos;
+    tbFila(['<section class="card"><div class="card-h"><h2>Cómo va</h2></div>' + planGrafica(pl, p, R) + planFrase(pl, p, R) + '</section>', planFuera(R)], 'dos-uno libre') + presSeccion() + tbFila([presupuestosCard(pl, p, R)], 'libre') + fijos;
 }
 
 /* ----- Asistente: la conversación a la izquierda y, al lado, lo de hoy siempre a la vista ----- */
@@ -9666,7 +9819,7 @@ function hojaVolver(){
 let toastT;
 /* el aviso lleva el color de lo que pasó: rojo (sale) gastos y lo que quedas debiendo, gris (movs, personas) plata que cambia
    de cuenta y plata de otros, y blanco lo demás. Lo que no se pudo o falta también va en rojo */
-const TOAST_ALERTA = /^(No |Elige|Escribe|Arma |Cuadra el|Hay cambios|Esa deuda|Esta deuda|Este (navegador|celular|recibo)|Ya (tienes|repartiste))/;
+const TOAST_ALERTA = /^(No |Elige|Escribe|Arma |Cuadra el|Hay cambios|Esa deuda|Esta deuda|Este (navegador|celular|recibo)|Ya (tienes|repartiste)|Hasta ahí|Primero di)/;
 function toast(m, ms, tono){ const t = $('#toast'); t.dataset.tono = TOAST_ALERTA.test(m) ? 'avisos' : tono || 'general'; t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 2000); }
 function scrollMovs(){ requestAnimationFrame(() => { const m = document.getElementById('movs'); if (m) window.scrollTo({ top:m.getBoundingClientRect().top + window.scrollY - 70, behavior:'smooth' }); }); }
 const EYE_ON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5C4.6 9.6 8 7.5 12 7.5s7.4 2.1 9.5 6"/><circle cx="12" cy="14" r="2.6"/></svg>';
@@ -9690,7 +9843,7 @@ function go(v, sec){
   if (v === 'ajustes') { ui.setSec = sec || null; ui.setQ = '';
     if (from !== 'ajustes') { ui.ajFrom = from; navPush('aj'); if (sec) navPush('sec'); } else navTo(Math.min(NAVH.depth, sec ? 2 : 1)); }
   else if (from === 'ajustes') navTo(0);
-  if (v === 'cuentas') ui.cta = ui.ctd = ui.ctt = ''; if (v === 'personas') ui.pvt = ''; if (v === 'inicio') PEND_MAS = false;
+  if (v === 'cuentas') ui.cta = ui.ctd = ui.ctt = ''; if (v === 'personas') ui.pvt = ''; if (v === 'plan') ui.prs = false; if (v === 'inicio') PEND_MAS = false;
   ui.view = v; render(); window.scrollTo({ top:0 });
   if (v === 'plan' && (sec === 'fijos' || sec === 'ingresos')) { const f = $(sec === 'fijos' ? '#pfijos' : '#pingresos'); if (f) f.scrollIntoView(); }
 }

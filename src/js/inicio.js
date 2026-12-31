@@ -15,6 +15,7 @@ function render(){
   cloudIcon();
   { const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = syncState; } }
   if (ui.view === 'ajustes' && ui.setFocus) { const i = document.getElementById('setq'); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) {} } }
+  if (ui.view === 'plan') presPinta();
   tbPestanas();
   if (desk) tbAjustar(); else nombresCaben();
 }

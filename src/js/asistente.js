@@ -142,7 +142,8 @@ function cierreDraw(){
 /* aplica un ajuste sugerido al presupuesto de esa categoría */
 function cierreApply(i){
   const a = CIE.ajustes[i]; if (!a || a.done) return;
-  presPoner(a.item.cats.length === 1 ? a.item.cats[0] : a.item.id, a.nuevo); a.done = true;
+  const k = a.item.cats.length === 1 ? a.item.cats[0] : a.item.id, tope = Math.max(presTope(k), presValor(k)); if (a.nuevo > tope) return toast('No alcanza: en tu presupuesto quedan ' + money(tope) + ' para ' + a.item.name, 0, 'gasto');
+  presPoner(k, a.nuevo); a.done = true;
   cierreGuardar(); save(); render(); cierreDraw(); toast('Presupuesto actualizado', 0, 'plan');
 }
 

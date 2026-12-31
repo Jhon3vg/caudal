@@ -123,13 +123,11 @@ function planFrase(pl, p, R){
 
 /* ----- tarjetas ----- */
 const planBtn = () => '<button type="button" class="pill planon" data-planon role="switch" aria-checked="' + planOn() + '" aria-pressed="' + planOn() + '">' + (planOn() ? 'Activo' : 'Apagado') + '</button>';
-const planEdit = t => '<button type="button" class="pill" data-pedit>' + (t || 'Editar') + '</button>';
 const hayPresupuestos = () => !!planGuardado(period(0)) || Object.entries(S.budgets || {}).some(([id, v]) => v > 0 && (cat(id) || {}).type === 'gasto');
-/* sin plan a la vista: apagado, o todavía sin presupuestos */
+/* sin plan a la vista: apagado, o un periodo sin presupuestos. Si nunca ha puesto, basta la carpeta Tu presupuesto */
 function planVacio(){
-  if (!hayPresupuestos()) return '<section class="card glow"><div class="card-h"><h2>Tu plan</h2></div><p class="insight">Di cuánto quieres gastar al mes en cada categoría y Caudal te muestra cuánto te queda.</p><button type="button" class="btn block" data-pedit>Poner presupuestos</button></section>';
-  if (planOn()) return '<section class="card"><div class="card-h"><h2>Tu plan</h2><div class="pills">' + planEdit() + planBtn() + '</div></div><p class="insight">En este periodo no había presupuestos.</p></section>';
-  return '<section class="card"><div class="card-h"><h2>Tu plan</h2><div class="pills">' + planEdit() + planBtn() + '</div></div><p class="insight">Está apagado: no se compara nada ni te avisa si te pasas. Tus presupuestos siguen guardados.</p></section>';
+  if (!hayPresupuestos()) return '';
+  return '<section class="card"><div class="card-h"><h2>Tu plan</h2>' + planBtn() + '</div><p class="insight">' + (planOn() ? 'En este periodo no había presupuestos.' : 'Está apagado: no se compara nada ni te avisa si te pasas. Tus presupuestos siguen guardados.') + '</p></section>';
 }
 /* las filas de cada presupuesto; en el computador van en columnas */
 const presOrden = (pl, p, R) => pl.items.map(i => ({ i, e:rubroEstado(pl, i, p, R) })).sort((a, b) => b.e.s / (b.e.b || 1) - a.e.s / (a.e.b || 1));
@@ -138,7 +136,7 @@ function presupuestosCard(pl, p, R){
   const fila = ({ i, e }) => { const mx = Math.max(e.b, e.s, 1);
     return '<button type="button" class="bullet pitem" data-pbud="' + esc(i.id) + '"><span class="catline"><span class="em">' + esc(e.ico) + '</span><span class="nm">' + esc(e.nombre) + '</span><span class="am num ' + e.cls + '">' + e.msg.replace('Vas rápido · q', 'Q') + '</span></span>' +
       '<span class="btrack"><span class="fill ' + (e.cls === 'pos' ? '' : e.cls) + '" style="width:' + (e.s / mx * 100).toFixed(1) + '%"></span></span><span class="meta num"><span>' + money(e.s) + ' de ' + money(e.b) + '</span><span>' + (quietItem(i) ? 'se paga ' + everyTxt(i.every) : isFijo(i) ? 'pago fijo' : e.cls === 'warn' ? 'vas rápido' : '') + '</span></span></button>'; };
-  return '<section class="card"><div class="card-h"><h2>Presupuestos</h2>' + (desk ? '' : planEdit()) + '</div>' +
+  return '<section class="card"><div class="card-h"><h2>Cómo va cada categoría</h2></div>' +
     (desk ? '<div class="tb-rs" style="--n:' + (n < 4 ? n : n % 3 === 1 ? 2 : 3) + '">' + l.map(({ i, e }) => tbRubro(e, 'data-pbud="' + esc(i.id) + '"')).join('') + '</div>' : '<div>' + l.map(fila).join('') + '</div>') + '</section>';
 }
 /* gastos de categorías sin presupuesto; tocar una deja ponérselo */
@@ -151,39 +149,20 @@ const planCifras = (pl, p, R) => { const hoy = iso(new Date()), cur = hoy >= p.s
   return { cur, left, B, usado, dias, porDia:cur && left > 0 ? left / Math.max(1, dias) : 0 }; };
 function vPlan(p){
   const pl = planFor(p), cab = '<div class="hello"><h1>Plan</h1><p>' + (pl ? 'Lo que planeaste contra lo que pasó' : 'Presupuestos, ingresos y pagos fijos') + '</p></div>';
-  if (!pl) return cab + planVacio() + ingresosCard() + pagosCard(p);
+  if (!pl) return cab + planVacio() + presSeccion() + ingresosCard() + pagosCard(p);
   const R = planReal(pl, p), c = planCifras(pl, p, R);
   return cab + '<section class="card glow"><div class="card-h"><span class="label">' + (c.left < 0 ? 'Te pasaste del plan' : c.cur ? 'Te queda por gastar' : 'Quedó sin gastar') + '</span>' + planBtn() + '</div>' +
     '<div class="big num ' + (c.left < 0 ? 'neg' : '') + '"><small>$</small>' + nf.format(Math.abs(c.left)) + '</div>' +
     '<div class="stats3 pl-r' + (c.porDia ? '' : ' two-col') + '"><div><span>' + (c.cur ? 'Llevas' : 'Gastaste') + '</span><b class="num">' + money(c.usado) + '</b></div><div><span>Tu plan</span><b class="num">' + money(c.B) + '</b></div>' + (c.porDia ? '<div><span>Por día</span><b class="num">' + aprox(c.porDia) + '</b></div>' : '') + '</div>' +
-    planGrafica(pl, p, R) + planFrase(pl, p, R) + '</section>' + presupuestosCard(pl, p, R) + planFuera(R) + ingresosCard() + pagosCard(p);
+    planGrafica(pl, p, R) + planFrase(pl, p, R) + '</section>' + presSeccion() + presupuestosCard(pl, p, R) + planFuera(R) + ingresosCard() + pagosCard(p);
 }
 
-/* ----- editar: todas las categorías con su valor, en una sola hoja. Se guarda al escribir ----- */
-const presCampo = (k, v, n) => '<input inputmode="numeric" class="num" data-presup="' + esc(k) + '" value="' + (v ? nf.format(v) : '') + '" placeholder="Sin límite" aria-label="Presupuesto de ' + esc(n) + '">';
+/* lo repartido entre categorías y el valor de una, donde esté guardado (se editan en presupuesto.js) */
 const presTotal = () => { const g = planGuardado(period(0)); return g ? g.items.filter(conValor).reduce((a, i) => a + i.amount, 0) : Object.entries(S.budgets || {}).reduce((a, [id, v]) => a + ((cat(id) || {}).type === 'gasto' ? v : 0), 0); };
-let PRES_DEL = false;
-function presupuestosSheet(foco){
-  PRES_DEL = false;
-  const g = planGuardado(period(0)), cs = S.categories.filter(c => !c.parentId && c.type === 'gasto'), con = [], ya = new Set();
-  if (g) for (const i of g.items.filter(conValor)) { const l = i.cats.map(cat).filter(Boolean); l.forEach(c => ya.add(c.id)); con.push({ k:i.id, e:(l[0] || {}).emoji, n:partirEmoji(i.name).name, s:l.length > 1 ? l.map(c => c.name).join(', ') : quietItem(i) ? 'Se paga ' + everyTxt(i.every) + ': es lo que apartas al mes' : '', v:i.amount, c:l.map(c => c.id) }); }
-  else for (const c of cs) if (S.budgets[c.id] > 0) { ya.add(c.id); con.push({ k:c.id, e:c.emoji, n:c.name, v:S.budgets[c.id], c:[c.id] }); }
-  const sin = cs.filter(c => !c.hidden && !ya.has(c.id)).map(c => ({ k:c.id, e:c.emoji, n:c.name, c:[c.id] })); if (foco) sin.sort((a, b) => b.c.includes(foco) - a.c.includes(foco));
-  const fila = x => '<div class="set"><div class="t"><b>' + esc((x.e || '•') + ' ' + x.n) + '</b>' + (x.s ? '<span>' + esc(x.s) + '</span>' : '') + '</div>' + presCampo(x.k, x.v, x.n) + '</div>', fijos = pagosMes();
-  openSheet('<div class="sheet-h"><b id="sheet-title">Tus presupuestos</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form" id="presups"><section class="card glow" style="padding:16px"><span class="label">En total al mes</span><div class="tile-v num" id="budtot">' + money(presTotal()) + '</div>' + (fijos ? '<span class="tile-s">Tus pagos fijos suman ≈ ' + aprox(fijos) + ' al mes</span>' : '') + '</section>' +
-    (con.length ? '<div>' + con.map(fila).join('') + '</div>' : '') + (sin.length ? '<div class="field"><span class="label">' + (con.length ? 'Sin presupuesto' : 'Escribe cuánto quieres gastar al mes') + '</span><div>' + sin.map(fila).join('') + '</div></div>' : '') +
-    '<button type="button" class="btn block" data-close>Listo</button>' + (con.length ? '<button type="button" class="btn ghost block" data-presdel>Quitar todos los presupuestos</button>' : '') + '</div>', 'plan');
-  const el = foco && [...document.querySelectorAll('#presups [data-presup]')].find(x => x.dataset.presup === foco || (con.find(y => y.k === x.dataset.presup) || { c:[] }).c.includes(foco)); if (el) setTimeout(() => el.focus(), 320);
-}
-document.addEventListener('input', e => { const t = e.target; if (t.dataset.presup === undefined) return; const v = pesosCampo(t); presPoner(t.dataset.presup, v); save(); const x = $('#budtot'); if (x) x.textContent = money(presTotal()); });
-document.addEventListener('change', e => { if (e.target.dataset.presup !== undefined) render(); });
+const presValor = k => { const g = planGuardado(period(0)); if (!g) return +(S.budgets || {})[k] || 0; const i = g.items.find(x => x.id === k) || g.items.find(x => (x.cats || []).includes(k)); return i ? +i.amount || 0 : 0; };
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-planon],[data-pedit],[data-presdel],[data-pbud]'); if (!b) return; const d = b.dataset; e.stopPropagation();
-  if (d.pbud) return budSheet(d.pbud);
-  if (d.pedit !== undefined) return presupuestosSheet(d.pedit);
-  if (d.planon !== undefined) { const on = !planOn(); avGuardar(c => { c.plan = on; }); return toast(on ? 'Plan activo' : 'Plan apagado. Tus presupuestos siguen guardados', 0, 'plan'); }
-  if (!PRES_DEL) { PRES_DEL = true; b.textContent = 'Toca otra vez para quitarlos'; b.className = 'btn danger block'; return; }
-  const g = planGuardado(period(0)); if (g) g.items.forEach(i => { if (conValor(i)) i.amount = 0; }); presLimpiar(); save(); closeSheet(); render(); toast('Presupuestos quitados. Tus movimientos no cambian', 0, 'plan');
+  const b = e.target.closest('[data-planon],[data-pbud]'); if (!b) return; e.stopPropagation(); if (b.dataset.pbud) return budSheet(b.dataset.pbud);
+  const on = !planOn(); avGuardar(c => { c.plan = on; }); toast(on ? 'Plan activo' : 'Plan apagado. Tus presupuestos siguen guardados', 0, 'plan');
 }, true);
 
 /* un presupuesto: cuánto queda, su valor para cambiarlo ahí mismo y sus gastos */
@@ -193,7 +172,7 @@ function budSheet(id){
   const s = list.reduce((a, t) => a + enRubro(t, p), 0), b = itemBudget(pl, it, p), q = quietItem(it);
   openSheet('<div class="sheet-h"><b id="sheet-title">' + esc(it.name) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     '<section class="card glow" style="padding:16px"><span class="label">' + (q ? 'Se paga ' + everyTxt(it.every) + ' con lo apartado' : s > b ? 'Te pasaste' : 'Te queda') + '</span><div class="tile-v num ' + (s > b && !q ? 'neg' : '') + '">' + (q ? (s > 0 ? 'Pagado ✓' : 'Apartas ' + money(it.amount) + ' al mes') : money(Math.abs(b - s))) + '</div><span class="tile-s">Llevas ' + money(s) + ' de ' + money(b) + ' en ' + plural(list.length, 'gasto', 'gastos') + '</span></section>' +
-    '<div class="set" style="border-top:0"><div class="t"><b>Presupuesto al mes</b></div>' + presCampo(it.id, it.amount, it.name) + '</div>' +
+    '<div class="set" style="border-top:0"><div class="t"><b>Presupuesto al mes</b></div>' + prsInput(it.id, it.amount, 'Presupuesto de ' + it.name) + '</div>' +
     (list.length ? '<div>' + list.map(txRow).join('') + '</div>' : '<div class="empty">Sin gastos en este presupuesto.</div>') + '</div>', 'plan');
 }
 
