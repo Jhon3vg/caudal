@@ -11,6 +11,7 @@ function render(){
   const desk = isDesk() && TABLERO[ui.view], v = desk || { inicio:vInicio, analisis:vAnalisis, plan:vPlan, asistente:vAsistente, cuentas:vCuentas, personas:vPersonas, ajustes:vAjustes }[ui.view];
   tipHide();
   document.body.dataset.tono = TONO_VISTA[ui.view] || ui.view;
+  const enl = lineaGuarda();
   $('#main').innerHTML = '<div class="view v-' + ui.view + (desk ? ' tb' : '') + '"' + (ui.view === 'ajustes' && ui.setSec && !isDesk() ? ' data-tono="' + setTono(ui.setSec) + '"' : '') + '>' + v(p) + '</div>';
   cloudIcon();
   { const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = syncState; } }
@@ -18,6 +19,7 @@ function render(){
   if (ui.view === 'plan') presPinta();
   tbPestanas();
   if (desk) tbAjustar(); else nombresCaben();
+  lineaRepone(enl);
 }
 
 function txRow(t){

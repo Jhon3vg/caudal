@@ -202,8 +202,8 @@ button.cta .num{flex:none;font-size:16.5px;font-weight:600}
 .ctas-t{margin-top:-8px;font-size:12px;color:var(--muted)}
 .ctad{display:flex;flex-direction:column}
 .ctab{display:flex;gap:8px;padding-top:2px}
-.ctab .btn{flex:1;background:var(--on-c);color:#fff}
-.ctab .btn.sec{flex:none;background:rgba(11,11,11,.12);color:var(--on-c)}
+.ctab .btn{flex:1 1 auto;padding-inline:12px;background:rgba(11,11,11,.09);color:var(--on-c)}
+.ctab .btn[aria-expanded="true"]{background:var(--on-c);color:#fff}
 /* nombre a la izquierda y valor a la derecha, sin partir el valor */
 .dato{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:10px 0;border-top:1px solid var(--line);font-size:13px;text-align:left}
 .dato:first-child{border-top:0}
@@ -532,6 +532,10 @@ button.cta .num{flex:none;font-size:16.5px;font-weight:600}
 .circ-c span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12.5px;line-height:1.2;font-weight:500}
 .circ-t{margin:-2px 0 0;text-align:center;font-size:12px;color:var(--muted)}
 .circ-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-inline:-4px}
+.circ-l button[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--c)}
+.circ-d{display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid var(--line);animation:ctain .22s ease-out}
+.circ-d h3{margin:0;font-size:15px;font-weight:600}
+#circ-v:empty{display:none}
 .circ-l button{display:flex;flex-direction:column;min-width:0;padding:10px 6px 9px;border-radius:16px;background:color-mix(in srgb,var(--c) 15%,var(--surface));text-align:center}
 .circ-l span{font-size:12px;font-weight:600;color:var(--c)}
 .circ-l b{font-size:clamp(11px,3.4vw,14px);font-weight:600;letter-spacing:-.01em;white-space:nowrap}
@@ -557,6 +561,7 @@ button.cta .num{flex:none;font-size:16.5px;font-weight:600}
 .scale{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
 .scale i{display:inline-block;width:11px;height:11px;border-radius:50%}
 /* a este mismo día, dónde cuidarte y días más caros (comparar.js) */
+.mdia-v{display:flex;flex-direction:column;gap:6px;animation:ctain .22s ease-out}
 .mdia{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;--alto:120px}
 .mdia::after{content:"";position:absolute;left:0;right:0;top:calc(var(--alto)*(1 - var(--f)));border-top:2px dashed var(--ink);pointer-events:none}
 .mdia-c{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
@@ -623,6 +628,57 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .sheet.on{transform:none}
 .hojasale{pointer-events:none} /* copia que baja al cerrar */
 .hojabajo{pointer-events:none;filter:brightness(.38)} /* la hoja de atrás mientras hay otra encima (volver.js) */
+/* la hoja puesta en la misma pantalla (linea.js): blanca, como una cuenta abierta; sub, dentro de una carpeta; gris, en Ajustes y Asistente */
+.par{display:contents}
+.sheet.linea{position:relative;inset:auto;z-index:auto;width:auto;max-width:none;height:auto;max-height:none;min-width:0;margin:0;padding:0;overflow:visible;border:0;border-radius:0;background:none;box-shadow:none;transform:none;transition:none;text-align:left}
+.sheet.linea.entra{animation:ctain .22s ease-out}
+.sheet.linea.hojabajo{filter:none}
+.sheet.linea>.grab,.linea-no{display:none!important}
+.sheet.linea>.sheet-h{margin-bottom:12px;cursor:pointer}
+.sheet.linea>.sheet-h>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet.linea>.sheet-h .x{background:none;color:inherit;font-size:0}
+.sheet.linea>.sheet-h .x::before{content:"";width:9px;height:9px;border-left:2.2px solid;border-top:2.2px solid;transform:rotate(45deg) translate(2px,2px);opacity:.65}
+.sheet.linea .form{gap:14px}
+.sheet.linea .par{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sheet.linea .par .btn{padding-inline:8px;font-size:13.5px}
+.sheet.linea.folder{margin:6px -6px;padding:30px 18px 18px;grid-column:1/-1}
+.view>.sheet.linea.folder,.tb-gente>.sheet.linea.folder{margin:0 0 14px}
+.sheet.linea.sub{margin:4px -4px 0;padding:12px 14px 14px;border-radius:18px;background:rgba(11,11,11,.06)}
+.ctaparte+.sheet.linea.sub,.dato+.sheet.linea.sub{margin:2px 0 10px}
+.sheet.linea.gris{margin:2px 0 14px;padding:14px;border-radius:20px;background:var(--surface-2)}
+.linea-tr>td{padding:0 6px!important;text-align:left;white-space:normal}
+.linea-tr:hover{background:none}
+[aria-expanded="true"]>.chev{transform:rotate(90deg)}
+/* dentro de la blanca y del recuadro: campos y botones en gris sobre claro, lo elegido en negro */
+.sheet.linea:is(.front,.sub) .card{padding:0!important;border-radius:0;background:none;overflow:visible}
+.sheet.linea.front .card.glow{gap:2px;padding:0!important}
+.sheet.linea.front .card.glow .tile-v{font-size:24px}
+.sheet.linea.front .gas,.sheet.linea.sub .gas{color:var(--rojo)}
+.sheet.linea:is(.front,.sub) :is(.pill,.chip,.seg button,.btn.ghost){background:rgba(11,11,11,.09);color:var(--on-c)}
+.sheet.linea:is(.front,.sub) :is(.pill,.chip,.seg button)[aria-pressed="true"]{background:var(--on-c);color:#fff}
+.sheet.linea:is(.front,.sub) .btn:not(.ghost,.sec){background:var(--rojo);color:var(--on-c)}
+.sheet.linea.front[data-tono="entra"] .btn:not(.ghost,.sec){background:var(--on-c);color:#fff}
+.sheet.linea:is(.front,.sub) .btn.danger{background:var(--rojo);color:var(--on-c)}
+.sheet.linea:is(.front,.sub) .inp{background-color:rgba(11,11,11,.08);color:var(--ink);color-scheme:light}
+.sheet.linea:is(.front,.sub) .inp::placeholder{color:var(--faint)}
+.sheet.linea:is(.front,.sub) .fold,.sheet.linea.gris .fold{padding:0;border-radius:0;background:none;border-top:1px solid var(--line)}
+.sheet.linea:is(.front,.sub) .ico{background:var(--on-c);color:#fff}
+.sheet.linea:is(.front,.sub) .btrack{background:rgba(11,11,11,.12)}
+.sheet.linea:is(.front,.sub) .fill:not(.pos){background:var(--rojo)}
+.sheet.linea:is(.front,.sub) .ctile{background:rgba(11,11,11,.08);border-color:transparent;color:var(--ink)}
+.sheet.linea:is(.front,.sub) .ctile[aria-pressed="true"]{background:var(--on-c);color:#fff}
+.sheet.linea:is(.front,.sub) .amount{background:rgba(11,11,11,.08);border-color:transparent}
+.sheet.linea:is(.front,.sub) .tagp{color:var(--rojo)}
+.sheet.linea.gris :is(.inp,.chip,.pill:not(.solid,[aria-pressed="true"]),.btn.ghost){background-color:var(--surface-3)}
+.sheet.linea.gris .chip[aria-pressed="true"]{background:var(--blanco)}
+.sheet.linea.gris .card{padding:0!important;background:none;border-radius:0}
+.sheet.linea.gris .answer{padding:0;background:none;border:0}
+.lmas>summary{display:flex;align-items:center;min-height:44px;border-top:1px solid var(--line);cursor:pointer;list-style:none;font-size:14.5px;font-weight:600}
+.lmas>summary::-webkit-details-marker{display:none}
+.lmas>summary::after{content:"";width:7px;height:7px;margin-left:auto;margin-right:4px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg)}
+.lmas[open]>summary::after{transform:rotate(225deg)}
+.lmas[open]>summary .v,.lmas:not([open])>summary .m{display:none}
+.lmas[open]{display:flex;flex-direction:column}
 .hojavuelve{animation:hojavuelve .22s ease-out}
 @keyframes hojavuelve{from{filter:brightness(.38)}to{filter:brightness(1)}}
 .sheet .card{background:var(--surface)}
@@ -1181,6 +1237,7 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb-f.dias{height:auto}
   /* Inicio y Análisis › Movimientos: hasta el borde de la ventana (tbAlto); en la tabla solo se mueve la lista */
   .tb-f>.card.xwide{height:var(--h)}
+  .tb-f>.card.xwide:has(.sheet.linea){height:auto;min-height:var(--h)}
   .xwide #xtable{flex:1;min-height:0;display:flex;flex-direction:column}
   .xwide #xtable>*{flex:none}
   .xwide #xtable>.xscroll{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain}
@@ -1262,7 +1319,7 @@ html.pinon,html.pinon body{overflow:hidden}
   .tdesc,.tc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tc{font-size:13px;color:var(--muted)}
   .tv{text-align:right;white-space:nowrap;font-family:var(--font-d);font-size:13px;font-weight:600}
-  .tb .chart[data-gr]{position:relative;flex:1;min-height:260px;margin:0}
+  .tb .chart[data-gr]{position:relative;flex:1;min-height:260px;max-height:640px;margin:0} /* no se estira cuando se despliega una categoría al lado */
   .tb .chart[data-gr] svg{position:absolute;inset:0;width:100%;height:100%}
   .tb .chart[data-gr] text{font-size:11px}
   .tb .bullet{border-top:0}

@@ -131,9 +131,10 @@ function billFields(){
     '<div class="field"><label class="label" for="b-fecha">Próximo pago</label><input class="inp" type="date" id="b-fecha" value="' + BF._fecha + '"></div></div>' +
     '<div class="field" id="b-day2f"' + (f === .5 ? '' : ' hidden') + '><label class="label" for="b-day2">El otro pago del mes, el día</label><select class="inp" id="b-day2">' + opciones(Array.from({ length:31 }, (_, i) => [i + 1, i + 1]), otro) + '</select></div>' +
     '<div class="field"><span class="label">Cuando llegue la fecha</span><div class="seg" role="group" aria-label="Cuando llegue la fecha"><button type="button" data-bauto="0" aria-pressed="' + !BF.auto + '">Solo avisarme</button><button type="button" data-bauto="1" aria-pressed="' + !!BF.auto + '">Registrarlo solo</button></div></div>' +
+    (nuevo ? '<details class="fold" id="b-masop"><summary>Más opciones<span id="b-masq">cuenta, categoría</span></summary><div class="fold-b">' : '') +
     '<div class="two"><div class="field"><label class="label" for="b-lead">Avisarme</label><select class="inp" id="b-lead">' + opciones([...new Set([0, 1, 2, 3, 4, 5, 7, 10, 15, +BF.lead || 0])].sort((a, b) => a - b).map(d => [d, leadTxt(d)]), BF.lead) + '</select></div>' +
     '<div class="field"><label class="label" for="b-acc">Se paga desde</label><select class="inp" id="b-acc">' + accOptions(BF.accountId) + '</select></div></div>' +
-    '<div class="field"><label class="label" for="b-cat">Categoría</label><select class="inp" id="b-cat">' + catOptions('gasto', BF.categoryId) + '</select></div>' +
+    '<div class="field"><label class="label" for="b-cat">Categoría</label><select class="inp" id="b-cat">' + catOptions('gasto', BF.categoryId) + '</select></div>' + (nuevo ? '</div></details>' : '') +
     '<p class="bsum" id="b-sum"></p>' +
     '<details class="fold" id="b-more"><summary>Pago en línea<span>' + (BF.url ? 'Con enlace' : 'Opcional') + '</span></summary><div class="fold-b">' +
     '<div class="field"><label class="label" for="b-url">Enlace de pago</label><input class="inp" id="b-url" type="url" inputmode="url" value="' + esc(BF.url || '') + '" placeholder="Sitio donde lo pagas" autocomplete="off"></div>' +
@@ -152,13 +153,14 @@ function billSheet(b){
         '<button class="btn ' + (BF.url ? 'ghost ' : '') + 'block" type="button" id="b-pay">Ya lo pagué</button>'));
   h += BF.id ? '<details class="fold"><summary>Cambiar todos los pagos<span>' + esc(frecTxt(BF)) + '</span></summary><div class="fold-b">' + billFields() + '</div></details>' : billFields();
   h += '<div class="err" id="b-err"></div><button class="btn ' + (BF.id ? 'ghost ' : '') + 'block" type="submit">' + (BF.id ? 'Guardar cambios' : 'Crear pago fijo') + '</button>';
-  if (BF.id) h += '<button class="btn ghost block" type="button" id="b-pausa">' + (pausa ? 'Reanudar' : 'Poner en pausa') + '</button>' + '<button class="btn ghost block" type="button" id="b-del">Eliminar pago fijo</button>';
+  if (BF.id) h += '<div class="par"><button class="btn ghost block" type="button" id="b-pausa">' + (pausa ? 'Reanudar' : 'Poner en pausa') + '</button><button class="btn ghost block" type="button" id="b-del">Eliminar pago fijo</button></div>';
   openSheet(h + '</form>', 'avisos'); billLive();
 }
 /* frase de resumen y campos que dependen de lo elegido */
 function billLive(){
   if (!BF || !$('#b-fecha')) return;
   const v = $('#b-fecha').value, f = +$('#b-frec').value, lead = +$('#b-lead').value, s = $('#b-sum'), dm = d => d.getDate() + ' de ' + MESL[d.getMonth()];
+  { const q = $('#b-masq'), c = cat($('#b-cat').value); if (q) q.textContent = c ? c.name + ', ' + accShort($('#b-acc').value) : 'cuenta, categoría'; }
   $('#b-day2f').hidden = f !== .5; s.hidden = !v; if (!v) return;
   const d = parseISO(v), av = new Date(d); av.setDate(av.getDate() - lead);
   const cada = f === .5 ? 'los días ' + [d.getDate(), +$('#b-day2').value].sort((a, b) => a - b).join(' y ') + ' de cada mes' : f === 1 ? 'el día ' + d.getDate() + ' de cada mes' : f === 12 ? 'cada año, el ' + dm(d) : 'el día ' + d.getDate() + ', cada ' + f + ' meses';
@@ -180,7 +182,7 @@ function readBill(){
     BF.url = billUrl($('#b-url').value); BF.ref = $('#b-ref').value.trim(); }
   if (!BF.name) return 'Escribe el nombre del pago.';
   if (pagosFijos().some(b => b.id !== BF.id && norm(b.name) === norm(BF.name))) return 'Ya tienes un pago fijo que se llama ' + BF.name + '.';
-  if (!BF.categoryId) return 'Elige una categoría.';
+  if (!BF.categoryId) { const m = $('#b-masop'); if (m) m.open = true; return 'Elige una categoría.'; }
   if (BF.auto && !BF.estimate) return 'Para registrarlo solo, escribe el valor.';
   const v = $('#b-fecha').value, f = +$('#b-frec').value, every = f === .5 ? 1 : f, otro = f === .5 ? +$('#b-day2').value : null; if (!v) return 'Elige la fecha del próximo pago.';
   const esB = enCuotaB(), otro0 = BF.day2 ? (esB ? BF.dueDay : BF.day2) : null, cambia = !BF.id || v !== BF._fecha || every !== (+BF.every || 1) || otro !== otro0;

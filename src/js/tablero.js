@@ -80,7 +80,7 @@ function ctaReparto(r){
 /* el detalle de la abierta, en una carpeta blanca como ella. No repite el saldo, que ya está en su carpeta (en el celular se abre en su sitio, cuentaCarpeta) */
 function ctaPanel(id, r){
   const a = accById(id), ids = [id].concat(subsDe(id).map(s => s.id)), x = tuyoYAjeno(r.b, r.aj, a, true), ult = S.transactions.filter(t => (ids.includes(t.accountId) || ids.includes(t.toAccountId)) && !hiddenTx(t)).slice(0, Math.max(5, Math.ceil(r.tops.length * 1.4)));
-  return '<div class="card-h"><h2>' + esc(a.name) + '</h2><span class="tb-acc"><button type="button" class="pill" data-accsheet="' + esc(id) + '" aria-label="Cuadrar con el banco">Cuadrar</button><button type="button" class="pill" data-accedit="' + esc(id) + '">Editar</button></span></div>' +
+  return '<div class="card-h"><h2>' + esc(a.name) + '</h2><span class="tb-acc"><button type="button" class="pill" data-accsheet="' + esc(id) + '" data-cqm="cuadre" aria-label="Cuadrar con el banco">Cuadrar</button><button type="button" class="pill" data-accedit="' + esc(id) + '">Editar</button></span></div>' +
     '<div class="tb-det">' + cuentaDetalle(a, x, { b:r.b, aj:r.aj, p:period(0) }) + '</div>' +
     '<div class="tb-ult" data-tono="movs"><div class="card-h"><h3>Últimos movimientos</h3>' + (ult.length ? '<button type="button" class="pill" data-cqlist="' + esc(id) + '">Ver todos</button>' : '') + '</div>' + (ult.length ? '<div data-cabe>' + ult.map(txRow).join('') + '</div>' : '<p class="insight">Aún no tiene movimientos.</p>') + '</div>';
 }

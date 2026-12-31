@@ -68,16 +68,16 @@ function cuentaCarpeta(a, on, i, { b, aj, p }){
   if (!on) return '<button type="button" class="folder cta ' + (i % 2 ? 'c-gray' : 'c-gray2') + '" data-ctaver="' + esc(a.id) + '" aria-expanded="false">' + cab + '<b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b>' + CHEV + '</button>';
   return '<section class="folder cta on front c-blanco" data-ctaon>' + guardar + '<div class="ctat num">' + signo(x.tot) + '</div>' +
     cuentaDetalle(a, x, { b, aj, p }) +
-    '<div class="ctab"><button type="button" class="btn sm" data-accsheet="' + esc(a.id) + '">Movimientos y cuadre</button><button type="button" class="btn sm sec" data-accedit="' + esc(a.id) + '">Editar</button></div></section>';
+    '<div class="ctab"><button type="button" class="btn sm" data-accsheet="' + esc(a.id) + '" data-cqm="cuadre">Cuadrar</button><button type="button" class="btn sm" data-accsheet="' + esc(a.id) + '" data-cqm="movs">Movimientos</button><button type="button" class="btn sm" data-accedit="' + esc(a.id) + '">Editar</button></div></section>';
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ctaver]'); if (b) { ui.cta = b.dataset.ctaver; return render(); }
   /* cualquier parte de la abierta que no sea otro botón la guarda */
-  const on = e.target.closest('[data-ctaon]'), otro = e.target.closest('button'); if (on && (!otro || otro.dataset.ctacierra !== undefined)) { ui.cta = ''; render(); }
+  const on = !e.target.closest('.sheet') && e.target.closest('[data-ctaon]'), otro = e.target.closest('button'); if (on && (!otro || otro.dataset.ctacierra !== undefined)) { ui.cta = ''; render(); }
 });
 (() => {
   let x0 = null, y0 = 0;
-  document.addEventListener('touchstart', e => { x0 = null; if (e.touches.length === 1 && e.target.closest && e.target.closest('[data-ctaon]')) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive:true });
+  document.addEventListener('touchstart', e => { x0 = null; if (e.touches.length === 1 && e.target.closest && e.target.closest('[data-ctaon]') && !e.target.closest('.sheet')) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive:true });
   document.addEventListener('touchend', e => {
     if (x0 === null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;

@@ -104,11 +104,11 @@ function presPinta(){
 /* lo que rodea la carpeta (cifras, gráfica, lista) se vuelve a dibujar sin tocarla y sin que la pantalla salte */
 function presAlrededor(){
   const el = $('#presu'), v = el && el.closest('.view'); if (!v || ui.view !== 'plan') return render();
-  const y = el.getBoundingClientRect().top, n = document.createElement('div'), p = period(ui.offset); n.innerHTML = isDesk() ? tbPlan(p) : vPlan(p);
-  const nuevo = n.querySelector('#presu'); if (!nuevo || nuevo.parentNode !== n || el.parentNode !== v) return render();
+  const enl = lineaGuarda(), y = el.getBoundingClientRect().top, n = document.createElement('div'), p = period(ui.offset); n.innerHTML = isDesk() ? tbPlan(p) : vPlan(p);
+  const nuevo = n.querySelector('#presu'); if (!nuevo || nuevo.parentNode !== n || el.parentNode !== v) { render(); return lineaRepone(enl); }
   while (el.previousSibling) el.previousSibling.remove(); while (el.nextSibling) el.nextSibling.remove();
   while (nuevo.previousSibling) v.prepend(nuevo.previousSibling); while (nuevo.nextSibling) v.append(nuevo.nextSibling);
-  if (isDesk()) tbAjustar(); const d = el.getBoundingClientRect().top - y; if (Math.abs(d) > 1) window.scrollBy(0, d);
+  if (isDesk()) tbAjustar(); const d = el.getBoundingClientRect().top - y; if (Math.abs(d) > 1 && !enl) window.scrollBy(0, d); lineaRepone(enl);
 }
 const presRehacer = () => { const el = $('#presu'); if (el) { const ds = el.querySelectorAll('[data-prsd]'); if (ds.length) ui.prsd = Object.fromEntries([...ds].map(x => [x.dataset.prsd, x.open])); el.innerHTML = presCarpeta(); presPinta(); } };
 
@@ -124,7 +124,7 @@ function presCambia(k, v){
   presPinta(); return v > tope ? tope : -1; /* si se quedó corto, dice hasta dónde se podía */
 }
 const presAviso = (k, tope) => { if (tope >= 0) toast(k === '_g' ? (ahorroDe(mesPlan()) ? 'Hasta ahí alcanza: el resto es tu ahorro' : 'No puede pasar del ingreso esperado') : k.startsWith('a:') ? (tope ? 'Hasta ahí alcanza: solo quedaban ' + money(tope) : 'No queda nada por ahorrar. Baja lo que es para gastar') : tope ? 'Hasta ahí alcanza: solo quedaban ' + money(tope) : 'Ya repartiste todo. Baja otra categoría o sube lo que es para gastar', 0, 'gasto'); };
-function presFin(rehacer){ PRSE = null; save(); if (rehacer) presRehacer(); presAlrededor(); }
+function presFin(rehacer){ PRSE = null; save(); if (rehacer) presRehacer(); if (LINEA) return setTimeout(presAlrededor, 260); /* que termine el toque que sacó el foco del campo */ presAlrededor(); }
 
 /* escribir */
 document.addEventListener('focusin', e => { const k = e.target.dataset && e.target.dataset.presup; if (k !== undefined) PRSE = presFoto(k); });
