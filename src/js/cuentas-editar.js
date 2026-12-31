@@ -28,6 +28,7 @@ function cuentaPasar(de, a){
   for (const b of S.bills || []) if (b.accountId === de) b.accountId = a;
   for (const r of S.recurring || []) if (r.accountId === de) r.accountId = a;
   for (const p of S.plans || []) { if (p.from === de) p.from = a; if (p.surplus === de) p.surplus = a; for (const i of p.items || []) if (i.acc === de) i.acc = a; }
+  { const m = mesPlan(), x = {}; if (de in m.a) { x.a = { ...m.a, [a]:(m.a[a] || 0) + m.a[de] }; delete x.a[de]; } if (m.e === de) x.e = a; if (x.a || x.e) mesGuarda(x); } /* el ahorro y el excedente del presupuesto */
   for (const c of S.accounts) if (c.card && c.card.pocket === de) c.card.pocket = a;
   return n;
 }

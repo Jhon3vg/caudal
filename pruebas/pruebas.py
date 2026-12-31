@@ -238,9 +238,16 @@ def pantallas(nav, puerto):
     ok(r['uno'] == 1 and r['off'] and r['viejo'] == [70000] and r['it'] == [80000, 9, 5000] and r['pres'], 'apagar el plan no cambia nada y uno de los de antes se edita sin perder lo demás', r)
     # Tu presupuesto: ninguna categoría pasa de lo que queda por repartir, lo que ya estaba por encima no se recorta solo y sin ingreso no hay límite
     u = e.js("""() => { const cs = S.categories.filter(c => c.type === 'gasto' && !c.parentId).slice(0, 3).map(c => c.id), pon = (k, v) => { PRSE = null; presCambia(k, v); return presValor(k); }; S.plans = []; S.budgets = { [cs[0]]:500000 };
-      const antes = JSON.stringify(S.transactions), libre = pon(cs[1], 700000); mesPoner(1000000, 800000); const pasado = presTotal(), baja = pon(cs[1], 200000), sube = pon(cs[1], 900000), nada = pon(cs[2], 50000); pon('_i', 2000000); const m = mesPlan(); pon('_g', 9e6);
+      const antes = JSON.stringify(S.transactions), libre = pon(cs[1], 700000); mesPoner(1000000, 800000); const pasado = presTotal(), baja = pon(cs[1], 200000), sube = pon(cs[1], 900000), nada = pon(cs[2], 50000); pon('_i', 2000000); const { i, g } = mesPlan(), m = { i, g }; pon('_g', 9e6);
       return { libre, pasado, baja, sube, nada, m, g:mesPlan().g, igual:antes === JSON.stringify(S.transactions) }; }""")
     ok(u == {'libre': 700000, 'pasado': 1200000, 'baja': 200000, 'sube': 300000, 'nada': 0, 'm': {'i': 2000000, 'g': 1600000}, 'g': 2000000, 'igual': True}, 'el presupuesto por categoría no pasa de lo que es para gastar', u)
+    # Ahorro y excedente: siempre suman el ingreso, lo extra se reparte según la regla y solo cambia ese periodo
+    u = e.js("""() => { const cs = S.categories.filter(c => c.type === 'gasto' && !c.parentId), ac = cuentasOrden().filter(esPropia).map(a => a.id), p = period(0), tx = S.transactions; S.plans = []; S.budgets = { [cs[0].id]:400000 };
+      S.settings.avisos = { ...S.settings.avisos, mes:{ i:1000000, g:800000, a:{ [ac[0]]:150000 } } }; PRSE = null; presCambia('_g', 900000); const tope = mesPlan().g; mesPoner(1000000, 800000);
+      S.transactions = tx.filter(t => !(t.type === 'ingreso' && inP(t, p))).concat([{ id:'zz', type:'ingreso', amount:1500000, date:p.s, ts:1, accountId:ac[0], categoryId:S.categories.find(c => c.type === 'ingreso').id, note:'x' }]);
+      const f = r => { mesGuarda({ r }); const R = mesReal(p); return [R.g, R.ahorro, R.e, R.i, planFor(p).items[0].amount, presValor(cs[0].id)]; }, out = { tope, e:f('e'), a:f('a'), p:f('p') };
+      S.transactions = tx; const { mes, ...av } = S.settings.avisos; S.settings.avisos = av; return out; }""")
+    ok(u == {'tope': 850000, 'e': [800000, 150000, 550000, 1500000, 400000, 400000], 'a': [800000, 650000, 50000, 1500000, 400000, 400000], 'p': [1200000, 225000, 75000, 1500000, 600000, 400000]}, 'gasto, ahorro y excedente suman lo que entró, también con ingreso extra', u)
     ok(r['voz'] == [['guardo 50000', 'guardo 30000'], ['gasto 20000', 'gasto 10000'], ['gasto 20000', 'ingreso 90000', 'gasto 50000']], 'el dictado separa varios movimientos', r['voz'])
     # plata de otros: pasarla entre cuentas propias nunca pregunta y sigue siendo suya; gastarla, toda o en parte, sí
     r = e.js("""() => { const foto = JSON.stringify([S.transactions, S.accounts]), h = iso(new Date()), cg = S.categories.find(c => c.type === 'gasto').id, tx = (o, i) => ({ id:'dq' + i, date:h, ts:Date.now() + i, note:'n', ...o });
