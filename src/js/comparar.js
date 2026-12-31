@@ -1,6 +1,6 @@
 /* ---------- Comparar (Análisis): cómo vas frente a otras veces, dónde cuidarte y tus días más caros ----------
-   Se traen del Caudal original (pedido de Yeferson, 28 dic). Solo leen. No repiten la lista de categorías, que se abre al tocar
-   Salió bajo el círculo: Dónde cuidarte solo nombra las que se pasarían o gastan mucho más de lo normal. */
+   Se traen del Caudal original (pedido de Yeferson, 28 dic). Solo leen. No repiten la lista de categorías, que se abre con el
+   segundo toque del círculo o al tocar Salió: Dónde cuidarte solo nombra las que se pasarían o gastan mucho más de lo normal. */
 
 /* hasta n periodos anteriores al que está a la vista, solo los que tienen movimientos */
 function previosConDatos(n){ const r = []; for (let o = 1; o <= n; o++) { const q = period(ui.offset - o); if (S.transactions.some(t => inP(t, q))) r.push(q); } return r; }
@@ -44,7 +44,8 @@ function cuidarDatos(p){
   /* solo lo que vale la pena mirar: más de 5% y de $ 10.000 por encima del límite, o 25% si se compara con lo normal */
   return l.filter(x => x.tope > 0 && x.pasa > Math.max(1e4, x.tope * (x.usual ? .25 : .05))).sort((a, b) => b.pasa - a.pasa);
 }
-/* renglones con su barra (lo que llevas, dónde cerraría y el límite) y la leyenda: los usa la tarjeta */
+function cuidarSheet(){ const p = period(ui.offset); openSheet('<div class="sheet-h"><b id="sheet-title">Dónde cuidarte</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' + cuidarFilas(cuidarDatos(p), p) + '</div>', 'avisos'); }
+/* renglones con su barra (lo que llevas, dónde cerraría y el límite) y la leyenda: los usan la tarjeta y la hoja con todas */
 function cuidarFilas(l, p){
   const vivo = iso(new Date()) <= p.e, pl = planFor(p), corto = v => short(Math.round(v / 1e4) * 1e4 || v);
   return '<div class="cuidar-l">' + l.map(x => { const mx = Math.max(x.cierre, x.tope) * 1.05, w = v => (v / mx * 100).toFixed(1) + '%', ya = x.s > x.tope;
@@ -54,11 +55,12 @@ function cuidarFilas(l, p){
       '<span class="cui-m num"><span>Llevas ' + money(x.s) + '</span><span>' + (vivo && x.cierre > x.s * 1.01 ? 'al cierre ' + short(x.cierre) + ' · ' : '') + (x.usual ? 'normal ' : 'límite ') + short(x.tope) + '</span></span></button>'; }).join('') + '</div>' +
     '<div class="legend"><span><i class="box" style="background:var(--rojo)"></i>Llevas</span>' + (vivo ? '<span><i class="box" style="background:color-mix(in srgb,var(--rojo) 34%,var(--surface-3))"></i>Al cierre</span>' : '') + '<span><i style="width:2px;height:12px;border:0;background:var(--ink)"></i>' + (l.every(x => x.usual) ? 'Lo normal' : l.some(x => x.usual) ? 'Límite o lo normal' : 'Límite') + '</span></div>';
 }
-function cuidarCard(p, max){
+const CUI_MAX = 6; /* cuántas se ven en la tarjeta, en celular y computador */
+function cuidarCard(p){
   if (todayIdx(p) < 0) return '';
-  const l = cuidarDatos(p), vivo = iso(new Date()) <= p.e, todas = !!ui.cuiTodo, head = '<section class="card cuidar" data-tono="avisos"><div class="card-h"><h2>' + (vivo ? 'Dónde cuidarte' : 'Dónde te pasaste') + '</h2>' + (l.length > max ? '<button type="button" class="pill" data-cuidar aria-expanded="' + todas + '">' + (todas ? 'Ver menos' : 'Ver las ' + l.length) + '</button>' : '') + '</div>';
-  if (!l.length) return isDesk() ? head + '<div class="empty"><span>' + (vivo ? 'Todo en orden: ninguna categoría va a pasarse.' : 'Ninguna categoría se pasó en este periodo.') + '</span></div></section>' : '';
-  return head + cuidarFilas(l.slice(0, todas ? l.length : max), p) + '</section>';
+  const l = cuidarDatos(p), vivo = iso(new Date()) <= p.e, head = '<section class="card cuidar" data-tono="avisos"><div class="card-h"><h2>' + (vivo ? 'Dónde cuidarte' : 'Dónde te pasaste') + '</h2>' + (l.length > CUI_MAX ? '<button type="button" class="pill" data-cuidar>Ver las ' + l.length + '</button>' : '') + '</div>';
+  if (!l.length) return head + '<div class="empty"><span>' + (vivo ? 'Todo en orden: ninguna categoría va a pasarse.' : 'Ninguna categoría se pasó en este periodo.') + '</span></div></section>';
+  return head + cuidarFilas(l.slice(0, CUI_MAX), p) + '</section>';
 }
 
 /* ----- Tus días más caros: al lado del calendario. Tocar uno abre ese día -----
@@ -80,4 +82,4 @@ function diasCaros(p){
     return '<button type="button" class="caro" data-diacaro="' + f + '"><span class="fico">' + esc(c && c.emoji ? c.emoji : '•') + '</span><b>' + DIAL[dt.getDay()] + ' ' + dt.getDate() + ' ' + MES[dt.getMonth()] + '</b><span class="delta">' + esc(c ? c.name : 'Sin categoría') + '</span><b class="num">' + money(x.v) + '</b><i class="cbar"><i style="width:' + (x.v / l[0][1].v * 100).toFixed(1) + '%"></i></i>' + (cab ? que(f) : '') + '</button>'; }).join('') + '</div></section>';
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-diacaro],[data-mdia],[data-cuidar]'); if (!b) return; if (b.dataset.diacaro) return daySheet(b.dataset.diacaro);
-const m = b.dataset.mdia !== undefined; if (m) ui.mdia = !ui.mdia; else ui.cuiTodo = !ui.cuiTodo; render(); });
+if (b.dataset.cuidar !== undefined) return cuidarSheet(); ui.mdia = !ui.mdia; render(); });

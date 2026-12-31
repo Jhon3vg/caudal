@@ -19,9 +19,9 @@ function catSheet(id, sub){
   const dl = (a, b) => !b ? '' : Math.abs(a - b) / b < .05 ? '≈ igual' : (a > b ? '↑ ' : '↓ ') + Math.round(Math.abs(a - b) / b * 100) + '%';
   let h = '<div class="sheet-h"><b id="sheet-title">' + esc((c && c.emoji ? c.emoji + ' ' : '') + (c ? c.name : 'Sin categoría')) + '</b>' + (c ? '<button class="pill" data-cated="' + esc(c.id) + '">Editar</button>' : '') + '<button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
   h += '<section class="card glow" style="padding:16px"><span class="label">' + esc(pLabel(p)) + '</span><div class="tile-v num gas">' + money(x.total) + '</div>' +
-    '<div class="stats3" style="margin-top:6px"><div><span>Del gasto total</span><b class="num">' + (total ? Math.round(x.total / total * 100) : 0) + '%</b></div>' +
-    '<div><span>Periodo anterior</span><b class="num">' + money(prevT) + '</b><span class="' + (x.total > prevT ? 'gas' : 'muted') + '" style="font-size:11.5px">' + dl(x.total, prevT) + '</span></div>' +
-    '<div><span>Promedio 3 meses</span><b class="num">' + aprox(avg3) + '</b><span class="' + (x.total > avg3 ? 'gas' : 'muted') + '" style="font-size:11.5px">' + dl(x.total, avg3) + '</span></div></div>';
+    '<div class="stats3" style="margin-top:6px"><div><span>Del total</span><b class="num">' + (total ? Math.round(x.total / total * 100) : 0) + '%</b></div>' +
+    '<div><span>Anterior</span><b class="num">' + money(prevT) + '</b><span class="' + (x.total > prevT ? 'gas' : 'muted') + '" style="font-size:11.5px">' + dl(x.total, prevT) + '</span></div>' +
+    '<div><span>Prom. 3 meses</span><b class="num">' + aprox(avg3) + '</b><span class="' + (x.total > avg3 ? 'gas' : 'muted') + '" style="font-size:11.5px">' + dl(x.total, avg3) + '</span></div></div>';
   if (it) { const b = itemBudget(pl, it, p), s0 = planReal(pl, p).r[it.id], s = quietItem(it) ? Math.min(s0, b) : s0;
     h += '<div class="bullet" data-tono="plan" style="border-top:0;padding-bottom:0"><div class="catline"><span class="nm">Presupuesto: ' + esc(it.name) + '</span><span class="am num ' + (s > b ? 'neg' : '') + '">' + (s > b ? 'Te pasaste ' + money(s - b) : 'Quedan ' + money(b - s)) + '</span></div><div class="btrack"><div class="fill ' + (s > b ? 'neg' : '') + '" style="width:' + Math.min(100, s / Math.max(b, 1) * 100).toFixed(1) + '%"></div></div></div>'; }
   h += '</section>';

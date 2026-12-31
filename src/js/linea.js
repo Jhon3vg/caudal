@@ -13,7 +13,7 @@ const deTarjeta = el => el.closest('.card').querySelector('.card-h'), filaSet = 
 const LINEA_REGLAS = [
   ['plan', '[data-pbud],[data-bill],[data-ing]', 'en', 'blanca'],
   ['plan', '[data-newbill],[data-bsug],[data-ingnuevo],[data-ingsug]', 'tras', 'blanca', deTarjeta],
-  ['analisis', '.cats [data-cid],[data-pbud],.cui[data-cs]', 'en', 'blanca'],
+  /* en Análisis, el círculo, sus categorías y Dónde cuidarte abren su ventana, en celular y computador (pedido de Yeferson, 31 dic) */
   ['analisis', '[data-xcell]', 'tabla', 'blanca', el => el.closest('tr')],
   ['cuentas', '.ctab [data-accsheet],.ctab [data-accedit]', 'tras', 'sub', el => el.closest('.ctab')],
   ['cuentas', '.tb-acc [data-accsheet],.tb-acc [data-accedit]', 'tras', 'sub', el => el.closest('.card-h')],
@@ -49,7 +49,7 @@ function lineaPara(){
 /* pone la hoja en su lugar; false si ya no hay dónde */
 function lineaPone(nueva){
   const L = LINEA, sh = HOJA_EL, b = L && L.vista === ui.view && lineaBoton(L), d = b && (L.regla[4] ? L.regla[4](b) : b); if (!d) return false;
-  const caja = tbCaja(d), f = isDesk() && !caja && d.closest('.tb-f,.tb-cc'); /* en una tarjeta fija nada de al lado se mueve */
+  const f = isDesk() && d.closest('.tb-f,.tb-cc');
   if (f) for (const c of f.querySelectorAll(f.matches('.tb-f') ? ':scope>.card' : ':scope>.tb-gente,.tb-ctas>:not(.tb-panel)')) if (!c.contains(d) && c !== d) { c.style.height = c.getBoundingClientRect().height + 'px'; c.style.alignSelf = 'start'; LINEA_FIJAS.push(c); }
   if (f && L.modo === 'antes') { d.style.height = d.getBoundingClientRect().height + 'px'; d.style.flex = 'none'; LINEA_FIJAS.push(d); } /* las de al lado no cambian de tamaño */
   if (L.modo === 'tabla') { const tr = document.createElement('tr'), td = document.createElement('td'); tr.className = 'linea-tr'; td.colSpan = d.children.length; td.append(sh); tr.append(td); d.after(tr); }
@@ -57,7 +57,6 @@ function lineaPone(nueva){
   if (L.modo === 'en') d.classList.add('linea-no'); b.setAttribute('aria-expanded', 'true');
   sh.classList.add('linea', 'on'); if (L.estilo === 'blanca') sh.classList.add('folder', 'c-blanco', 'front'); else sh.classList.add(L.estilo);
   sh.setAttribute('role', 'region'); sh.removeAttribute('aria-modal');
-  if (caja) { tbFijas(); if (nueva) { caja.scrollTop += sh.getBoundingClientRect().top - caja.getBoundingClientRect().top - 2; sh.classList.remove('entra'); void sh.offsetWidth; sh.classList.add('entra'); } return true; }
   if (nueva) { const ref = L.modo === 'en' || L.modo === 'antes' ? sh : b, y = ref.getBoundingClientRect().top;
     if (L.modo !== 'antes' && L.y !== undefined && Math.abs(y - L.y) > 1) window.scrollBy(0, y - L.y); /* lo tocado no se mueve de su sitio aunque arriba se haya guardado otra cosa */
     sh.classList.remove('entra'); void sh.offsetWidth; sh.classList.add('entra'); lineaVer(sh, ref); }
@@ -78,18 +77,17 @@ function lineaQuita(queda){
 /* la usa closeSheet: guarda lo abierto y deja a la vista la fila desde donde se abrió */
 function lineaFuera(){
   if (!LINEA) return; const L = LINEA, b = lineaQuita(); LINEA = null; if (!b || L.modo === 'antes') return;
-  const caja = tbCaja(b); if (caja) { tbFijas(); const d = b.getBoundingClientRect().top - caja.getBoundingClientRect().top; if (d < 0) caja.scrollTop += d; return; }
   const y = b.getBoundingClientRect().top, tope = isDesk() ? 96 : 76; if (y < tope) window.scrollBy(0, y - tope);
 }
 const lineaCierra = () => { pilaFuera(); CQ_RET = null; closeSheet(); };
 /* alrededor de cualquier redibujo de la página */
 function lineaGuarda(){
   if (!LINEA) return null; const a = document.activeElement, y = window.scrollY, tr = HOJA_EL.closest('.linea-tr'); let s = null; try { s = [a.selectionStart, a.selectionEnd]; } catch (_) {}
-  const f = HOJA_EL.contains(a) ? a : null, cj = tbCaja(HOJA_EL), cy = cj && cj.scrollTop; LINEA_MUDA = true; HOJA_PADRE.insertBefore(HOJA_EL, LINEA_CASA); LINEA_MUDA = false; if (tr) tr.remove(); LINEA_FIJAS.splice(0).forEach(c => { c.style.height = c.style.alignSelf = c.style.flex = ''; }); return { f, s, y, cy };
+  const f = HOJA_EL.contains(a) ? a : null; LINEA_MUDA = true; HOJA_PADRE.insertBefore(HOJA_EL, LINEA_CASA); LINEA_MUDA = false; if (tr) tr.remove(); LINEA_FIJAS.splice(0).forEach(c => { c.style.height = c.style.alignSelf = c.style.flex = ''; }); return { f, s, y };
 }
 let LINEA_MUDA = false;
 function lineaRepone(g){
-  if (!g || !LINEA) return; if (!lineaPone(false)) return lineaCierra(); if (g.cy) { const cj = tbCaja(HOJA_EL); if (cj) cj.scrollTop = g.cy; }
+  if (!g || !LINEA) return; if (!lineaPone(false)) return lineaCierra();
   if (Math.abs(window.scrollY - g.y) > 1) window.scrollTo(0, g.y); if (g.f && document.activeElement !== g.f) { g.f.focus({ preventScroll:true }); try { if (g.s && g.s[0] !== null) g.f.setSelectionRange(...g.s); } catch (_) {} }
 }
 /* red de seguridad: si algo borró el pedazo de página donde estaba la hoja, vuelve a su casa para que siempre exista */

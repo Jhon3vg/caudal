@@ -55,7 +55,7 @@ function persResumen(k, l, enTotal){
   const cambia = its => k === 'debes' ? suma(its, it => it.k !== 'pagar') : suma(its, it => !it.t.de); let todo = 0;
   const h = l.map(p => { const its = p.items.filter(it => it.falta && DEU_KIND[k](it)), pagado = its.reduce((s, it) => s + it.pagado, 0), monto = its.reduce((s, it) => s + it.monto, 0), mio = cambia(its), r = []; todo += mio;
     const cab = '<span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t"><b>' + esc(p.nombre) + '</b><span>' + desdeTxt(its.map(it => it.t.date).sort()[0], k === 'suya') + '</span></span><b class="num">' + money(p[k]) + '</b>';
-    if (k === 'debes') { const [t, v] = queda(disp - mio); if (pagado) r.push(ren('Ya le pagaste', money(pagado) + ' de ' + money(monto))); r.push(ren('Si le pagas, ' + t, v)); }
+    if (k === 'debes') { const [t, v] = queda(disp - mio); r.push(ren('Si le pagas, ' + t, v)); }
     if (k === 'teDebe') { r.push(ren('Te ha pagado', pagado ? money(pagado) + ' de ' + money(monto) : 'Nada aún')); const de = [...new Set(its.filter(it => it.t.de).map(it => personaCanon(it.t.de)))]; if (de.length) r.push(ren('Le prestaste plata de ' + esc(de.join(' y ')))); }
     if (k === 'suya') { const a = aj.get(p.key) || { acc:{}, fuera:0 }, don = Object.keys(a.acc).filter(id => a.acc[id] && accById(id)).map(id => [accById(id), a.acc[id]]);
       r.push(cuentasFilas(don, PAL.gris)); if (a.fuera) r.push(ren('Prestada a otra persona', money(a.fuera))); }
@@ -73,15 +73,15 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-pvt]
 function vPersonas(){
   const l = personasLista(), ab = l.filter(personaAbierta), paz = l.filter(p => !personaAbierta(p) && p.key !== '_');
   const AT = ajenaTotales(), enCuentas = cuentasOrden().reduce((a, c) => a + ((ajenaPorCuenta(balances())[c.id] || {}).v || 0), 0);
-  let h = '<div class="hello con"><div><h1>Personas</h1><p>Con quién tienes plata pendiente</p></div><button type="button" class="btn sm" data-dnueva>+ Nuevo</button></div>' + deudasCierre() +
+  let h = tbCab('Personas', 'Con quién tienes plata pendiente', tbAcomodar() + TB_NUEVO) + deudasCierre() +
     '<div id="perspila">' + persPila() + '</div>' +
     ajenaDesglose(AT, enCuentas) + personasSobrantes();
-  h += '<section class="card"><div class="card-h"><h2>Con pendientes</h2>' + (AT.suya ? '<button type="button" class="pill" data-acomodar="">Acomodar</button>' : ab.length ? '<span class="aside">' + plural(ab.length, 'persona', 'personas') + '</span>' : '') + '</div>'; /* Acomodar, en el mismo lugar que en Cuentas */
+  h += '<section class="card"><div class="card-h"><h2>Con pendientes</h2>' + (ab.length ? '<span class="aside">' + plural(ab.length, 'persona', 'personas') + '</span>' : '') + '</div>';
   if (ab.length) h += '<div class="prows">' + ab.map(personaFila).join('') + '</div>';
   else h += '<p class="insight">No tienes nada pendiente con nadie. Con <b>Nuevo</b> registras lo que le debes a alguien, la plata de otra persona que tienes en tu cuenta o lo que prestaste. Si vuelves a usar el mismo nombre, se suma a su total.</p>';
   h += '</section>';
   if (paz.length) h += '<section class="card"><div class="card-h"><h2>Sin pendientes</h2><span class="aside">' + plural(paz.length, 'persona', 'personas') + '</span></div><div class="prows">' + paz.map(personaFila).join('') + '</div></section>';
-  return h + '<p class="note">La plata de otros está en tus cuentas, pero no es tuya. Lo que te deben no suma hasta que te paguen. Cada persona aparece una sola vez: si le prestas o le debes otra vez, se suma a su total. Toca una persona para ver su historial, abonar o agregar algo nuevo.</p>';
+  return h;
 }
 const PERS_VER = { debes:'Le debes', suya:'De otras personas', teDebe:'Te deben' };
 /* un solo valor: todo lo que tienes pendiente con la persona (lo que le debes más lo suyo que tienes); cuánto es de cada cosa se ve al
