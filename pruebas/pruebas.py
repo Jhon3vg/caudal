@@ -14,6 +14,23 @@ LLAVE = {'settings': 'user_id', 'budgets': 'category_id'}
 fallas = []
 
 
+# textos que se montan o se salen de su cuadro en la ventana abierta o, si no hay, en la sección
+MONTADOS = r'''()=>{const raiz=(!$('#sheet').hidden&&!$('#sheet').closest('#main'))?$('#sheet'):document.querySelector('.view');if(!raiz)return[];
+const w=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT),T=[];let n;
+while(n=w.nextNode()){if(!n.data.trim())continue;const e=n.parentElement;{const d=e.closest('details:not([open])');if(d&&!e.closest('summary'))continue}if(!e.getClientRects().length||e.closest('svg,option,select,[aria-hidden=true],textarea,.nsug'))continue;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity===0)continue;
+ const r=document.createRange();r.selectNodeContents(n);for(const q of r.getClientRects()){if(q.width<2)continue;let L=q.left,R=q.right,Tt=q.top,B=q.bottom;
+  let corta=false;for(let a=e;a&&a!==raiz.parentElement;a=a.parentElement){const s=getComputedStyle(a);if(s.overflowX!=='visible'){const b=a.getBoundingClientRect();if(R>b.right+1.5&&s.textOverflow!=='ellipsis'&&s.overflowX==='hidden')corta=true;R=Math.min(R,b.right);L=Math.max(L,b.left)}if(s.overflowY!=='visible'){const b=a.getBoundingClientRect();B=Math.min(B,b.bottom);Tt=Math.max(Tt,b.top)}}
+  if(R-L<2||B-Tt<3)continue;const alto=(B-Tt)*.22;T.push({t:n.data.trim().slice(0,34),e,L,R,T:Tt+alto,B:B-alto,corta})}}
+const o=new Set();
+for(const x of T){if(x.corta&&!x.e.closest('.pills,.chips,.scroll'))o.add('CORTA '+x.t);const c=x.e.closest('button,.pill,.folder,.card,.sheet,.set');if(c){const b=c.getBoundingClientRect();if(x.R>b.right+1||x.L<b.left-1)o.add('SALE '+x.t+' de '+c.className)}if(x.R>innerWidth+1)o.add('FUERA '+x.t)}
+for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const a=T[i],b=T[j];if(a.e===b.e)continue;if(Math.min(a.R,b.R)-Math.max(a.L,b.L)>1&&Math.min(a.B,b.B)-Math.max(a.T,b.T)>1){if(a.e.closest('.hello')!==b.e.closest('.hello'))continue;o.add('MONTA '+a.t+' / '+b.t)}}
+return[...o]}'''
+GRANDE = r'''() => { const st = document.createElement('style'); st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}'; document.head.append(st);
+  const c = S.categories.filter(c => c.type === 'gasto').slice(0, 9), a = cuentasOrden().filter(a => esPropia(a)); let k = 1; const pon = (type, amount, o, cat, note) => S.transactions.push({ id:'gg' + k, type, amount, date:period(o).s, ts:k++, accountId:a[0].id, categoryId:cat, note });
+  pon('ingreso', 187654321, 0, S.categories.find(c => c.type === 'ingreso').id, 'Venta de la casa de los abuelos'); for (const o of [0, -1, -2]) c.forEach((x, i) => pon('gasto', 12345678 + i * 987654 + (o ? 0 : 3e6), o, x.id, 'Mercado completo para toda la familia'));
+  for (const [persona, tipo] of [['Maria Fernanda Rodriguez', 'debo'], ['Maria Fernanda Rodriguez', 'guardo'], ['Juan', 'preste']]) deudaNuevaAplicar({ tipo, persona, amt:18765432, acc:tipo === 'debo' ? null : a[0].id, note:'Algo prestado', date:iso(new Date()) });
+  a[0].name = 'Cuenta de ahorros del banco'; sortTx(S); save(); }'''
+
 def ok(cond, nombre, detalle=''):
     print(('  bien  ' if cond else '  FALLA ') + nombre + ('' if cond else '  → ' + str(detalle)[:300]), flush=True)
     if not cond: fallas.append(nombre)
@@ -217,7 +234,7 @@ def pantallas(nav, puerto):
         ok(not mal and not e.errores, f'{ancho} px: las siete secciones abren y nada se sale', (mal, e.errores))
         # despliegues en la misma pantalla (linea.js): se abren ahí, resisten un redibujo, se guardan y no dejan nada tapado. Inicio sigue con ventana
         mal = []
-        for v, antes, q in (('plan', '', '[data-pbud]'), ('plan', '', '[data-newbill]'), ('analisis', '[data-circ=gasto]', '.circ-d [data-cid]'), ('cuentas', '[data-ctaver],[data-ctalado]', '[data-cqm=cuadre]'),
+        for v, antes, q in (('plan', '', '[data-pbud]'), ('plan', '', '[data-newbill]'), ('cuentas', '[data-ctaver],[data-ctalado]', '[data-cqm=cuadre]'),
                             ('cuentas', '[data-ctaver],[data-ctalado]', ':is(.ctab,.tb-acc) [data-accedit]'), ('cuentas', '', '[data-newacc]'), ('inicio', '', '[data-tx]')):
             x = e.js('''([v, antes, q]) => { const toca = s => { const b = [...document.querySelectorAll('#main :is(' + s + ')')].find(x => x.offsetParent); if (b) b.click(); return !!b; }, sh = document.querySelector('#sheet');
               if (v === 'plan') { S.plans = []; S.budgets = { [S.categories.find(c => c.type === 'gasto').id]:100000 }; } go(v); if (antes) toca(antes); const foto = JSON.stringify([S.transactions, S.bills, S.budgets, S.accounts]);
@@ -230,13 +247,29 @@ def pantallas(nav, puerto):
           for (const [v, s] of [['cuentas', 'data-ctasver'], ['personas', 'data-pvt']]) { go(v); const ks = [...document.querySelectorAll('#main [' + s + ']')].map(b => b.getAttribute(s)); for (const k of ks) { document.querySelector('#main [' + s + '="' + k + '"]').click(); const c = document.querySelector('.tb-pc-c'); r.push(!!c && c.textContent.length > 5 && !c.querySelector('button,a,[role=button]')); } }
           S.transactions.splice(n); save(); go('inicio'); return r; }''')
         ok(len(x) == 6 and all(x) and not e.errores, f'{ancho} px: los totales de Cuentas y Personas se abren y solo informan', (x, e.errores))
-        if ancho >= 1200: # en computador, lo de Análisis se despliega en su tarjeta sin cambiar de medida ni mover nada (opción elegida por Yeferson, 31 dic)
-            x = e.js('''() => { go('analisis'); const med = () => JSON.stringify([...document.querySelectorAll('.view .card')].filter(c => !c.closest('.sheet')).map(c => { const r = c.getBoundingClientRect(); return [r.left, r.top + scrollY, r.width, r.height].map(Math.round); })), m0 = med();
-              return ['[data-circ=gasto]', '.circ-d [data-cid]', '#sheet .sheet-h b', '[data-circ=queda]', '[data-circ=queda]', '[data-mdia]', '[data-mdia]', '.cui'].map(q => { const b = document.querySelector('#main ' + q); if (!b) return q === '.cui'; b.click(); return med() === m0 && (document.querySelector('#sheet').hidden || !!LINEA); }).concat(!ui.circ && !ui.mdia, (lineaCierra(), med() === m0)); }''')
-            ok(all(x) and not e.errores, f'{ancho} px: el círculo y las comparaciones se despliegan en su tarjeta sin mover nada', (x, e.errores))
+        # el círculo, sus categorías y Dónde cuidarte abren su ventana en todo tamaño; A este mismo día se despliega en su tarjeta (pedido de Yeferson, 31 dic)
+        x = e.js('''() => { go('analisis'); const sh = document.querySelector('#sheet'), abre = q => { closeSheet(); go('analisis'); const b = document.querySelector('#main ' + q); if (!b) return q === '.cui'; b.click(); return !sh.hidden && !LINEA; }, r = ['[data-circ=gasto]', '[data-circ=queda]', '.cui'].map(abre);
+          abre('[data-circ=gasto]'); sh.querySelector('[data-cid]').click(); r.push(!sh.hidden && !!sh.querySelector('.stats3')); closeSheet(); pilaFuera(); closeSheet(); go('analisis'); const h = () => ['.mdia-k', '.cuidar', '.ritmo'].map(q => Math.round(document.querySelector('#main ' + q).getBoundingClientRect().height)).join(), h0 = h();
+          document.querySelector('[data-mdia]').click(); r.push(sh.hidden && !!document.querySelector('.mdia-v'), !isDesk() || h() === h0); document.querySelector('[data-mdia]').click(); r.push(!document.querySelector('.mdia-v'), h() === h0); return r; }''')
+        ok(all(x) and not e.errores, f'{ancho} px: el círculo y Dónde cuidarte abren su ventana, y A este mismo día se despliega', (x, e.errores))
+        # un toque en el anillo lo activa para girar y otro lo suelta; el dibujo nunca abre nada (decisión de Yeferson, 31 dic). Con clics reales
+        x = []; e.js("() => { closeSheet(); go('analisis'); window.scrollTo(0, 0); }"); e.p.wait_for_timeout(500)
+        for k, r in (('gasto', .65), ('ingreso', .89), ('gasto', .65)):
+            m = e.js('''() => { const s = document.querySelector('.circ-g svg'); s.scrollIntoView({ block:'center' }); const b = s.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, b.width / 2]; }''')
+            for _ in range(2): e.p.mouse.click(m[0] - m[2] * r, m[1]); e.p.wait_for_timeout(500); x.append(e.js("() => [GIRO && GIRO.k, document.querySelector('#sheet').hidden]"))
+        ok(x == [['gasto', True], [None, True], ['ingreso', True], [None, True], ['gasto', True], [None, True]] and not e.errores, f'{ancho} px: un toque activa el anillo, otro lo suelta y el dibujo no abre nada', (x, e.errores))
+        x = e.js('''() => ['cuentas', 'personas'].map(v => { go(v); const n = S.transactions.length; deudaNuevaAplicar({ tipo:'guardo', persona:'Gente', amt:1000, acc:cuentasOrden().find(a => esPropia(a)).id, note:'Algo', date:iso(new Date()) }); render(); const l = [...document.querySelectorAll('#main .hello .tb-acc button')].map(b => b.textContent.trim()).join('|'), otros = document.querySelectorAll('#main [data-acomodar]').length; S.transactions.splice(n); save(); return l + otros; })''')
+        ok([y.split('|')[-2:] for y in x] == [['Acomodar', '+ Nueva1'], ['Acomodar', '+ Nuevo1']], f'{ancho} px: Acomodar y agregar van junto al título en Cuentas y Personas', x)
+        if ancho >= 1200:
             x = e.js('''() => { const n = S.transactions.length, m = () => [...document.querySelectorAll('#perspila .tb-pc')].map(c => c.offsetHeight), r = []; for (const k of [2, 9]) { for (let i = 0; i < k; i++) for (const tipo of ['debo', 'guardo']) deudaNuevaAplicar({ tipo, persona:'Gente ' + k + i, amt:1000 + i, acc:tipo === 'debo' ? null : cuentasOrden().find(a => esPropia(a)).id, note:'Algo', date:iso(new Date()) });
               ui.pvt = ''; go('personas'); r.push(m()); document.querySelector('[data-pvt]').click(); const c = document.querySelector('.tb-pc-c'); r.push([...m(), c.scrollHeight <= c.clientHeight + 1]); } S.transactions.splice(n); save(); go('inicio'); return r; }''')
             ok(x[0] == x[2] and x[1][1:3] == x[0][1:] == x[3][1:3] and x[3][0] > x[1][0] > x[0][0] and x[1][3] and x[3][3] and not e.errores, f'{ancho} px: contraídas, las carpetas de Personas miden siempre lo mismo; abierta, crece solo esa', (x, e.errores))
+        # ningún texto se monta sobre otro ni se sale de su cuadro, con cifras grandes y nombres largos (pedido de Yeferson, 31 dic). Va de último porque llena los datos
+        e.js(GRANDE); mal = []
+        for v, q in [(v, '') for v in ('inicio', 'cuentas', 'personas', 'analisis', 'plan', 'ajustes')] + [('inicio', '[data-mesver]'), ('analisis', '[data-circ=gasto]'), ('analisis', '[data-circ=queda]'), ('analisis', '.cui'), ('analisis', '[data-circ=gasto]>cat'), ('personas', '[data-persona]'), ('personas', '[data-pvt]'), ('cuentas', '[data-ctasver]'), ('cuentas', '[data-ctaver],[data-ctalado]')]:
+            e.js('''([v, q]) => { closeSheet(); pilaFuera(); closeSheet(); go(v); const [a, c] = q.split('>'); if (a) document.querySelector(a.split(',').map(x => '#main ' + x).join(','))?.click(); if (c) document.querySelector('#sheet [data-cid]').click(); }''', [v, q])
+            e.p.wait_for_timeout(80); mal += [(v, q, y) for y in e.js(MONTADOS)]
+        ok(not mal and not e.errores, f'{ancho} px: ningún texto se monta ni se sale, con cifras grandes', (mal[:8], e.errores))
     # Pendientes: quitar uno no toca los datos; ingresos fijos: rendimiento, sin duplicar, ida y vuelta de la nube y nunca como pago
     r = e.js("""() => { const h = new Date(), hoy = iso(h), a = cuentasOrden()[0].id, cg = S.categories.find(c => c.type === 'gasto').id, ci = S.categories.find(c => c.type === 'ingreso').id, ay = new Date(h); ay.setDate(h.getDate() - 1);
       S.bills = [{ id:'p1', name:'Pago de prueba', categoryId:cg, accountId:a, dueDay:h.getDate(), lead:0, estimate:98765432, cycles:{}, active:true, every:1, desde:hoy },

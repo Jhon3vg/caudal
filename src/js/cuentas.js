@@ -151,10 +151,10 @@ function cuentasTotalVer(r){
 function vCuentas(){
   const p = period(0); /* Cuentas no tiene selector de periodo: siempre el actual */
   const b = balances(), aj = ajenaPorCuenta(b), vis = cuentasOrden(), tops = vis.filter(a => !madreDe(a) || madreDe(a).hidden);
-  let out = '<div class="hello"><h1>Cuentas</h1><p>' + tops.length + (tops.length === 1 ? ' cuenta activa' : ' cuentas activas') + '</p></div>';
+  let out = tbCab('Cuentas', plural(tops.length, 'cuenta activa', 'cuentas activas'), tbAcomodar() + TB_NUEVA);
   out += '<div id="ctapila">' + cuentasPila() + '</div>';
   const abierta = tops.some(a => a.id === ui.cta) ? ui.cta : ''; /* al entrar, todas guardadas (go) */
-  out += '<section class="ctas"><div class="card-h"><h2>Tus cuentas</h2><div class="pills">' + (ajenaTotales().suya ? '<button type="button" class="pill" data-acomodar="">Acomodar</button>' : '') + '<button class="pill solid" data-newacc>+ Nueva</button></div></div>' +
+  out += '<section class="ctas"><div class="card-h"><h2>Tus cuentas</h2></div>' +
     (tops.length ? '<div class="ctas-l">' + tops.map((a, i) => cuentaCarpeta(a, a.id === abierta, i, { b, aj, p })).join('') + '</div>' : '<p class="insight">Aún no tienes cuentas. Agrega dónde guardas tu plata: efectivo, Nequi, tu banco…</p>') + '</section>';
   out += cardSummary();
   if (aiOn()) out += '<button class="btn block ghost" data-foto>Cuadrar con captura</button>';

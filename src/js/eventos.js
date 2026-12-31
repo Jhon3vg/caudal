@@ -26,7 +26,7 @@ function go(v, sec){
   if (v === 'ajustes') { ui.setSec = sec || null; ui.setQ = '';
     if (from !== 'ajustes') { ui.ajFrom = from; navPush('aj'); if (sec) navPush('sec'); } else navTo(Math.min(NAVH.depth, sec ? 2 : 1)); }
   else if (from === 'ajustes') navTo(0);
-  if (v === 'cuentas') ui.cta = ui.ctd = ui.ctt = ''; if (v === 'personas') ui.pvt = ''; if (v === 'analisis') ui.circ = ui.mdia = ui.cuiTodo = ''; if (v === 'plan') ui.prsd = {}; if (v === 'inicio') PEND_MAS = false;
+  if (v === 'cuentas') ui.cta = ui.ctd = ui.ctt = ''; if (v === 'personas') ui.pvt = ''; if (v === 'analisis') ui.mdia = ''; if (v === 'plan') ui.prsd = {}; if (v === 'inicio') PEND_MAS = false;
   ui.view = v; render(); window.scrollTo({ top:0 });
   if (v === 'plan' && (sec === 'fijos' || sec === 'ingresos')) { const f = $(sec === 'fijos' ? '#pfijos' : '#pingresos'); if (f) f.scrollIntoView(); }
 }
@@ -127,7 +127,7 @@ $('#scrim').addEventListener('click', closeSheet);
 /* el botón de registrar va primero en la barra lateral (computador) y en el centro de la barra de abajo (celular) */
 (() => {
   const place = () => { const f = $('#fab'), n = $('.nav-in'); if (!f || !n) return;
-    n.insertBefore(f, isDesk() ? n.firstElementChild : n.querySelector('button[data-v="analisis"]')); };
+    n.insertBefore(f, isDesk() ? n.firstElementChild : n.querySelector('button[data-v="personas"]')); };
   place(); DESK_MQ.addEventListener ? DESK_MQ.addEventListener('change', place) : DESK_MQ.addListener(place);
 })();
 /* "Más": lo que no se usa a diario y por eso no está en la barra de abajo. Franjas con forma de carpeta, una por sección */

@@ -159,7 +159,6 @@ input,select,textarea{font:inherit;color:inherit}
 .nav-in{max-width:484px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;height:var(--nav-b);padding:0 8px;border:1px solid rgba(255,255,255,.13);border-radius:999px;background:var(--velo);pointer-events:auto}
 .nav-in>button[data-v]{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#C4C4C4;transition:color .2s}
 .nav-in>button[data-v] span{font-size:10.5px;font-weight:500;line-height:1;opacity:0;transition:opacity .2s}
-.nav-in>button[data-v="personas"]{order:1} /* en el celular Personas va al final; en computador, después de Cuentas */
 .nav-in>button[aria-current="page"]{color:var(--ink)}
 .nav-in>button[aria-current="page"] span{opacity:1}
 .nav-in>button[data-v]:active svg{transform:scale(.9)}
@@ -335,7 +334,12 @@ button.cta .num{flex:none;font-size:16.5px;font-weight:600}
 .hello.con>div{min-width:0}
 .hello.con .btn{flex:none;height:40px}
 /* en el celular el botón va a la altura del título y la línea pasa por debajo a todo lo ancho */
-@media (max-width:859px){.hello.con{align-items:flex-start}.hello.con>div{flex:1;width:0}.hello.con>.btn{margin:-6px 0 0}}
+@media (max-width:859px){.hello.con{align-items:flex-start}.hello.con>div{flex:1;width:0}.hello.con>.btn{margin:-6px 0 0}
+  .hello.con>.tb-acc{flex:none;width:auto;display:flex;gap:6px;margin:-6px 0 0}
+  .hello .tb-acc .pill{height:40px;padding-inline:13px;font-size:12.5px;font-weight:600;white-space:nowrap}
+  .hello .tb-acc .pill[aria-pressed="true"]{background:var(--rojo);color:var(--on-c)}}
+.tb-acc [data-acomodar] svg{display:none}
+@media (max-width:349px){.tb-acc [data-acomodar] span{display:none}.tb-acc [data-acomodar] svg{display:block}} /* solo el ícono: con el texto se montaba en el título */
 /* buscar, encima del historial: una sola pieza con la lupa y, al final, los filtros */
 .busca{display:flex;align-items:center;height:46px;border-radius:999px;background:var(--surface-3)}
 .busca-t{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:10px;padding:0 8px 0 16px;text-align:left;font-size:13px;color:#C9C9C9}
@@ -373,14 +377,14 @@ button.cta .num{flex:none;font-size:16.5px;font-weight:600}
 /* ---------- 5. Listas y datos ---------- */
 .flowbar,.dist{display:flex;height:10px;gap:3px;border-radius:999px;overflow:hidden}
 .flowbar i,.dist i{display:block;height:100%;border-radius:999px}
-.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats3{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 10px} /* cada dato mide lo que su contenido y, si no caben, baja al renglón siguiente: con tercios iguales los nombres se montaban (31 dic) */
 .stats3 div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .stats3 span{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);white-space:nowrap}
 .stats3 span i{display:inline-block;width:8px;height:8px;border-radius:50%}
 .stats3 b{font-size:16px;font-weight:600;white-space:nowrap}
 .ritmo .stats3 b{font-size:14.5px}
 .btrack+.stats3{margin-top:12px}
-.stats3.two-col{grid-template-columns:repeat(2,1fr);margin-bottom:6px}
+.stats3.two-col{display:grid;grid-template-columns:repeat(2,1fr);margin-bottom:6px}
 .minis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mini{display:flex;flex-direction:column;gap:2px;min-width:0;padding:14px;border-radius:var(--r-tile);background:var(--surface-2);text-align:left}
 .mini b{font-size:17px;font-weight:600;white-space:nowrap}
@@ -550,10 +554,6 @@ button.cta .num{flex:none;font-size:16.5px;font-weight:600}
 .circ-c span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12.5px;line-height:1.2;font-weight:500}
 .circ-t{margin:-2px 0 0;text-align:center;font-size:12px;color:var(--muted)}
 .circ-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-inline:-4px}
-.circ-l button[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--c)}
-.circ-d{display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid var(--line);animation:ctain .22s ease-out}
-.circ-d h3{margin:0;font-size:15px;font-weight:600}
-#circ-v:empty{display:none}
 .circ-l button{display:flex;flex-direction:column;min-width:0;padding:10px 6px 9px;border-radius:16px;background:color-mix(in srgb,var(--c) 15%,var(--surface));text-align:center}
 .circ-l span{font-size:12px;font-weight:600;color:var(--c)}
 .circ-l b{font-size:clamp(11px,3.4vw,14px);font-weight:600;letter-spacing:-.01em;white-space:nowrap}
@@ -580,7 +580,7 @@ button.cta .num{flex:none;font-size:16.5px;font-weight:600}
 .scale i{display:inline-block;width:11px;height:11px;border-radius:50%}
 /* a este mismo día, dónde cuidarte y días más caros (comparar.js) */
 .mdia-v{display:flex;flex-direction:column;gap:6px;animation:ctain .22s ease-out}
-.mdia{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;--alto:120px}
+.mdia{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;--alto:160px}
 .mdia::after{content:"";position:absolute;left:0;right:0;top:calc(var(--alto)*(1 - var(--f)));border-top:2px dashed var(--ink);pointer-events:none}
 .mdia-c{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
 .mdia-b{display:flex;align-items:flex-end;width:100%;height:var(--alto);margin-bottom:6px;overflow:hidden;border-radius:18px;background:var(--surface-2)}
@@ -588,8 +588,8 @@ button.cta .num{flex:none;font-size:16.5px;font-weight:600}
 .mdia-c.hoy .mdia-b i{background:var(--rojo)}
 .mdia-n{font-size:12px;color:var(--muted)}
 .mdia-c.hoy .mdia-n{font-weight:600;color:var(--ink)}
-.mdia-c>b{font-size:clamp(12.5px,3.6vw,15px);font-weight:600;white-space:nowrap}
-.mdia-c .delta{max-width:100%;padding-inline:clamp(3px,1.3vw,7px);font-size:clamp(10px,2.85vw,11px)}
+.mdia-c>b{font-size:clamp(10.5px,3.4vw,15px);font-weight:600;white-space:nowrap}
+.mdia-c .delta{max-width:100%;padding-inline:clamp(2px,1.1vw,7px);font-size:clamp(9px,2.8vw,11px);letter-spacing:-.02em}
 .cui{display:flex;flex-direction:column;gap:8px;width:100%;padding:12px 0;border-top:1px solid var(--line);text-align:left}
 .cui:first-child{padding-top:2px;border-top:0}
 .cui-n{display:flex;align-items:center;gap:9px;font-size:13.5px}
@@ -600,7 +600,7 @@ button.cta .num{flex:none;font-size:16.5px;font-weight:600}
 .cui-b .cui-p{background:color-mix(in srgb,var(--rojo) 34%,var(--surface-3))}
 .cui-b u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
 .cui-m span{white-space:nowrap}
-.cui-m{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--muted)}
+.cui-m{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;font-size:11.5px;color:var(--muted)}
 .caro{display:grid;grid-template-columns:36px auto minmax(0,1fr) auto;align-items:center;gap:7px 11px;width:100%;padding:10px 0;border-top:1px solid var(--line);text-align:left;font-size:13.5px}
 .caro:first-child{border-top:0}
 .caro .fico{width:36px;height:36px}
@@ -610,6 +610,8 @@ button.cta .num{flex:none;font-size:16.5px;font-weight:600}
 .caro small span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .caro .delta{justify-self:end;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--muted)}
 .caro .cbar{grid-column:1/-1}
+@media (max-width:349px){.sheet .seg.tabs button,.sheet .seg.tabs button[aria-pressed="true"]{font-size:10.5px!important}.sheet .seg.tabs[style*="--n:4"] button{font-size:9.8px!important}}
+@media (max-width:349px){.caro{grid-template-columns:30px auto minmax(0,1fr) auto;gap:7px 8px;font-size:12px}.caro .fico{width:30px;height:30px}}
 .cdatos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .cdatos div{display:flex;flex-direction:column;gap:1px;min-width:0;padding:11px 14px;border-radius:18px;background:var(--surface-2)}
 .cdatos span,.cdatos small{font-size:11.5px;color:var(--muted)}
@@ -748,7 +750,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .sheet[class*="t-"] .tbadge{display:grid}
 /* pestañas de tipo: un bloque del color del tipo se desliza bajo la pestaña activa (y sigue el dedo) */
 .seg.tabs{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:0;padding:3px;border-radius:999px;background:var(--surface-2)}
-.sheet .seg.tabs button,.sheet .seg.tabs button[aria-pressed="true"]{position:relative;z-index:1;justify-content:center;height:40px;min-width:0;padding-inline:2px;border:0;border-radius:999px;background:transparent;color:var(--dot,var(--muted));font-size:clamp(11.5px,3.45vw,14px);font-weight:600;transition:color .2s}
+.sheet .seg.tabs button,.sheet .seg.tabs button[aria-pressed="true"]{position:relative;z-index:1;justify-content:center;height:40px;min-width:0;padding-inline:2px;border:0;border-radius:999px;background:transparent;color:var(--dot,var(--muted));font-size:clamp(11px,3.4vw,14px);font-weight:600;letter-spacing:-.01em;transition:color .2s}
 .sheet .seg.tabs[style*="--n:4"] button{font-size:clamp(10.5px,2.95vw,13px)}
 .sheet .seg.tabs button[aria-pressed="true"]{color:var(--on-tc)}
 .seg-ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n));border-radius:999px;background:var(--tc,var(--brand));transform:translateX(calc(var(--i) * 100%));transition:transform .28s cubic-bezier(.2,.8,.2,1),background .2s}
@@ -1184,7 +1186,6 @@ html.pinon,html.pinon body{overflow:hidden}
   .nav{top:0;right:auto;width:240px;padding:0;pointer-events:auto}
   .nav-in{display:flex;flex-direction:column;align-items:stretch;gap:2px;max-width:none;height:100%;padding:76px 14px 18px;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;background:#0A0A0A;-webkit-backdrop-filter:none;backdrop-filter:none}
   .nav-in>button[data-v]{flex-direction:row;justify-content:flex-start;gap:12px;height:42px;padding:0 14px;border-radius:var(--r-ctl);font-size:15px;color:var(--muted)}
-  .nav-in>button[data-v="personas"]{order:0}
   .nav-in>button[data-v] svg{width:18px;height:18px}
   .nav-in>button[data-v]:hover{background:var(--surface);color:var(--ink)}
   .nav-in>button[aria-current="page"]{background:var(--surface);color:var(--brand)}
@@ -1299,38 +1300,20 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb .chart[data-gr] text{font-size:11px}
   .tb .ritmo .stats3 b{font-size:18px}
   .tb .ritmo .note{display:none}
-  /* tarjetas de Análisis desplegadas: mismo alto que guardadas, y lo de adentro se desliza (tbFijas, tablero.js) */
-  .mide #circ-v,.mide .mdia-v,.mide .sheet,.mide .cui:nth-of-type(n+5){display:none!important}
-  .mide .linea-no{display:flex!important}
-  .fija{overflow:hidden;align-self:start}
-  .fija :is(.circ-d,.mdia-v,.cuidar-l){min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--surface-3) transparent;padding-bottom:16px;-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent)} /* el borde de abajo se desvanece: dice que hay más */
-  .fija.circ{display:grid;grid-template-columns:minmax(120px,196px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:14px 18px;align-items:center}
-  .fija.circ>:is(.card-h,#circ-v){grid-column:1/-1}
-  .fija.circ>:is(.circ-t,.insight){display:none}
-  .tb .fija .circ-g{width:100%;margin:0;container-type:inline-size}
-  .tb .fija .circ-c .cp{font-size:12.6cqw}
-  .tb .fija .circ-c :is(small,span){font-size:max(9.5px,5.4cqw)}
-  .fija .circ-l{grid-template-columns:minmax(0,1fr);gap:7px;margin:0}
-  .fija .circ-l button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px 14px;text-align:left}
-  .fija .circ-l b{text-align:right}
-  .fija .circ-l small{min-width:32px;text-align:right}
-  .fija #circ-v{align-self:stretch;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
-  .fija .circ-d{flex:1;border-top:0;margin-inline:-10px;padding-inline:10px}
-  .fija.mdia-k{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:26px}
+  /* A este mismo día desplegada: mismo alto que guardada, y lo de adentro se desliza (tbFija, tablero.js) */
+  .mide .mdia-v{display:none!important}
+  .fija.mdia-k{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:26px;align-self:start;overflow:hidden}
   .fija.mdia-k>.card-h{grid-column:1/-1}
   .fija.mdia-k .mdia{min-height:0;height:100%;--alto:calc(100% - 51px);gap:10px}
   .fija .mdia-c{min-height:0;grid-template-rows:minmax(0,1fr) 18px 23px}
   .fija .mdia-c .delta{display:none}
-  .fija .mdia-c>b{font-size:12.5px}
+  .fija .mdia-c>b{font-size:clamp(11px,.86vw,13px)}
   .fija .mdia-n{font-size:11px}
-  .fija .mdia-v{padding-right:6px}
-  .fija .mdia-v .ctaparte{padding:7px 0}
+  .fija .mdia-v{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--surface-3) transparent;padding:0 6px 16px 0;-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent)} /* el borde de abajo se desvanece: dice que hay más */
   @media (max-width:1199px){ /* angosta: las barras arriba y los periodos debajo */
     .mdia-c .delta{padding-inline:4px;font-size:10px;letter-spacing:-.02em}
     .fija.mdia-k{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,.8fr) minmax(0,1fr);row-gap:12px}
   }
-  .fija .cuidar-l{justify-content:flex-start;margin-inline:-10px;padding-inline:10px}
-  .fija .cuidar-l>*{flex:none}
   .tb .circ-g{width:min(clamp(370px,25vw,430px),100%)}
   .tb .circ-c .cp{font-size:44px}
   .tb .circ-c small,.tb .circ-c span{font-size:14px}
@@ -1341,7 +1324,7 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb .cal .wd{font-size:12.5px}
   .tb .cal .c{font-size:14.5px}
   /* las barras toman el alto que quede: abajo van tres renglones de alto fijo */
-  .mdia-k .mdia{flex:1;min-height:270px;--alto:calc(100% - 77px);gap:14px}
+  .mdia-k .mdia{flex:1;min-height:390px;--alto:calc(100% - 77px);gap:14px}
   .mdia-c{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 18px 23px 21px;justify-items:center;gap:5px}
   .mdia-b{height:100%;margin:0}
   .mdia-b{border-radius:22px}
@@ -1598,7 +1581,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261231080302';
+const BUILD = '20261231173545';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* Movimiento al soltar con el dedo, traído del Caudal original: lo que se suelta sigue con la velocidad que traía y frena solo, sin
    rebotar. Solo se mueve transform, que no pide recalcular la página, y con "reducir movimiento" no hay animación. */
@@ -2596,7 +2579,7 @@ function vAnalisis(p){
   if (!hayGastos()) return '<div class="hello"><h1>Análisis</h1><p>En qué se va tu plata</p></div>' +
     '<section class="card vacio"><h2>Aquí vas a ver en qué se te va la plata</h2><p class="insight">Cuando registres tus gastos, esta pantalla te muestra cuánto gastas por categoría, si vas más rápido de lo que alcanza y cómo te va frente al mes pasado.</p>' +
     '<button class="btn accent block" data-paso="gasto">Registrar mi primer gasto</button></section>';
-  return '<div class="hello"><h1>Análisis</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>' + mesCirculo(p) + chartRitmo(p) + mismoDiaCard(p) + cuidarCard(p, 3) + chartCalendario(p) + diasCaros(p) + chartPeriodos();
+  return '<div class="hello"><h1>Análisis</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + ' · solo tu plata</p></div>' + mesCirculo(p) + chartRitmo(p) + mismoDiaCard(p) + cuidarCard(p) + chartCalendario(p) + diasCaros(p) + chartPeriodos();
 }
 
 /* Cuentas: una sola lista, en el orden que la persona elige (sin grupos), con el reparto del disponible.
@@ -2752,10 +2735,10 @@ function cuentasTotalVer(r){
 function vCuentas(){
   const p = period(0); /* Cuentas no tiene selector de periodo: siempre el actual */
   const b = balances(), aj = ajenaPorCuenta(b), vis = cuentasOrden(), tops = vis.filter(a => !madreDe(a) || madreDe(a).hidden);
-  let out = '<div class="hello"><h1>Cuentas</h1><p>' + tops.length + (tops.length === 1 ? ' cuenta activa' : ' cuentas activas') + '</p></div>';
+  let out = tbCab('Cuentas', plural(tops.length, 'cuenta activa', 'cuentas activas'), tbAcomodar() + TB_NUEVA);
   out += '<div id="ctapila">' + cuentasPila() + '</div>';
   const abierta = tops.some(a => a.id === ui.cta) ? ui.cta : ''; /* al entrar, todas guardadas (go) */
-  out += '<section class="ctas"><div class="card-h"><h2>Tus cuentas</h2><div class="pills">' + (ajenaTotales().suya ? '<button type="button" class="pill" data-acomodar="">Acomodar</button>' : '') + '<button class="pill solid" data-newacc>+ Nueva</button></div></div>' +
+  out += '<section class="ctas"><div class="card-h"><h2>Tus cuentas</h2></div>' +
     (tops.length ? '<div class="ctas-l">' + tops.map((a, i) => cuentaCarpeta(a, a.id === abierta, i, { b, aj, p })).join('') + '</div>' : '<p class="insight">Aún no tienes cuentas. Agrega dónde guardas tu plata: efectivo, Nequi, tu banco…</p>') + '</section>';
   out += cardSummary();
   if (aiOn()) out += '<button class="btn block ghost" data-foto>Cuadrar con captura</button>';
@@ -2906,9 +2889,9 @@ function catSheet(id, sub){
   const dl = (a, b) => !b ? '' : Math.abs(a - b) / b < .05 ? '≈ igual' : (a > b ? '↑ ' : '↓ ') + Math.round(Math.abs(a - b) / b * 100) + '%';
   let h = '<div class="sheet-h"><b id="sheet-title">' + esc((c && c.emoji ? c.emoji + ' ' : '') + (c ? c.name : 'Sin categoría')) + '</b>' + (c ? '<button class="pill" data-cated="' + esc(c.id) + '">Editar</button>' : '') + '<button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
   h += '<section class="card glow" style="padding:16px"><span class="label">' + esc(pLabel(p)) + '</span><div class="tile-v num gas">' + money(x.total) + '</div>' +
-    '<div class="stats3" style="margin-top:6px"><div><span>Del gasto total</span><b class="num">' + (total ? Math.round(x.total / total * 100) : 0) + '%</b></div>' +
-    '<div><span>Periodo anterior</span><b class="num">' + money(prevT) + '</b><span class="' + (x.total > prevT ? 'gas' : 'muted') + '" style="font-size:11.5px">' + dl(x.total, prevT) + '</span></div>' +
-    '<div><span>Promedio 3 meses</span><b class="num">' + aprox(avg3) + '</b><span class="' + (x.total > avg3 ? 'gas' : 'muted') + '" style="font-size:11.5px">' + dl(x.total, avg3) + '</span></div></div>';
+    '<div class="stats3" style="margin-top:6px"><div><span>Del total</span><b class="num">' + (total ? Math.round(x.total / total * 100) : 0) + '%</b></div>' +
+    '<div><span>Anterior</span><b class="num">' + money(prevT) + '</b><span class="' + (x.total > prevT ? 'gas' : 'muted') + '" style="font-size:11.5px">' + dl(x.total, prevT) + '</span></div>' +
+    '<div><span>Prom. 3 meses</span><b class="num">' + aprox(avg3) + '</b><span class="' + (x.total > avg3 ? 'gas' : 'muted') + '" style="font-size:11.5px">' + dl(x.total, avg3) + '</span></div></div>';
   if (it) { const b = itemBudget(pl, it, p), s0 = planReal(pl, p).r[it.id], s = quietItem(it) ? Math.min(s0, b) : s0;
     h += '<div class="bullet" data-tono="plan" style="border-top:0;padding-bottom:0"><div class="catline"><span class="nm">Presupuesto: ' + esc(it.name) + '</span><span class="am num ' + (s > b ? 'neg' : '') + '">' + (s > b ? 'Te pasaste ' + money(s - b) : 'Quedan ' + money(b - s)) + '</span></div><div class="btrack"><div class="fill ' + (s > b ? 'neg' : '') + '" style="width:' + Math.min(100, s / Math.max(b, 1) * 100).toFixed(1) + '%"></div></div></div>'; }
   h += '</section>';
@@ -6245,7 +6228,7 @@ function persResumen(k, l, enTotal){
   const cambia = its => k === 'debes' ? suma(its, it => it.k !== 'pagar') : suma(its, it => !it.t.de); let todo = 0;
   const h = l.map(p => { const its = p.items.filter(it => it.falta && DEU_KIND[k](it)), pagado = its.reduce((s, it) => s + it.pagado, 0), monto = its.reduce((s, it) => s + it.monto, 0), mio = cambia(its), r = []; todo += mio;
     const cab = '<span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t"><b>' + esc(p.nombre) + '</b><span>' + desdeTxt(its.map(it => it.t.date).sort()[0], k === 'suya') + '</span></span><b class="num">' + money(p[k]) + '</b>';
-    if (k === 'debes') { const [t, v] = queda(disp - mio); if (pagado) r.push(ren('Ya le pagaste', money(pagado) + ' de ' + money(monto))); r.push(ren('Si le pagas, ' + t, v)); }
+    if (k === 'debes') { const [t, v] = queda(disp - mio); r.push(ren('Si le pagas, ' + t, v)); }
     if (k === 'teDebe') { r.push(ren('Te ha pagado', pagado ? money(pagado) + ' de ' + money(monto) : 'Nada aún')); const de = [...new Set(its.filter(it => it.t.de).map(it => personaCanon(it.t.de)))]; if (de.length) r.push(ren('Le prestaste plata de ' + esc(de.join(' y ')))); }
     if (k === 'suya') { const a = aj.get(p.key) || { acc:{}, fuera:0 }, don = Object.keys(a.acc).filter(id => a.acc[id] && accById(id)).map(id => [accById(id), a.acc[id]]);
       r.push(cuentasFilas(don, PAL.gris)); if (a.fuera) r.push(ren('Prestada a otra persona', money(a.fuera))); }
@@ -6263,15 +6246,15 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-pvt]
 function vPersonas(){
   const l = personasLista(), ab = l.filter(personaAbierta), paz = l.filter(p => !personaAbierta(p) && p.key !== '_');
   const AT = ajenaTotales(), enCuentas = cuentasOrden().reduce((a, c) => a + ((ajenaPorCuenta(balances())[c.id] || {}).v || 0), 0);
-  let h = '<div class="hello con"><div><h1>Personas</h1><p>Con quién tienes plata pendiente</p></div><button type="button" class="btn sm" data-dnueva>+ Nuevo</button></div>' + deudasCierre() +
+  let h = tbCab('Personas', 'Con quién tienes plata pendiente', tbAcomodar() + TB_NUEVO) + deudasCierre() +
     '<div id="perspila">' + persPila() + '</div>' +
     ajenaDesglose(AT, enCuentas) + personasSobrantes();
-  h += '<section class="card"><div class="card-h"><h2>Con pendientes</h2>' + (AT.suya ? '<button type="button" class="pill" data-acomodar="">Acomodar</button>' : ab.length ? '<span class="aside">' + plural(ab.length, 'persona', 'personas') + '</span>' : '') + '</div>'; /* Acomodar, en el mismo lugar que en Cuentas */
+  h += '<section class="card"><div class="card-h"><h2>Con pendientes</h2>' + (ab.length ? '<span class="aside">' + plural(ab.length, 'persona', 'personas') + '</span>' : '') + '</div>';
   if (ab.length) h += '<div class="prows">' + ab.map(personaFila).join('') + '</div>';
   else h += '<p class="insight">No tienes nada pendiente con nadie. Con <b>Nuevo</b> registras lo que le debes a alguien, la plata de otra persona que tienes en tu cuenta o lo que prestaste. Si vuelves a usar el mismo nombre, se suma a su total.</p>';
   h += '</section>';
   if (paz.length) h += '<section class="card"><div class="card-h"><h2>Sin pendientes</h2><span class="aside">' + plural(paz.length, 'persona', 'personas') + '</span></div><div class="prows">' + paz.map(personaFila).join('') + '</div></section>';
-  return h + '<p class="note">La plata de otros está en tus cuentas, pero no es tuya. Lo que te deben no suma hasta que te paguen. Cada persona aparece una sola vez: si le prestas o le debes otra vez, se suma a su total. Toca una persona para ver su historial, abonar o agregar algo nuevo.</p>';
+  return h;
 }
 const PERS_VER = { debes:'Le debes', suya:'De otras personas', teDebe:'Te deben' };
 /* un solo valor: todo lo que tienes pendiente con la persona (lo que le debes más lo suyo que tienes); cuánto es de cada cosa se ve al
@@ -6524,13 +6507,12 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-mesv
    2. Activado gira entero, con su mismo dibujo (también lo que queda o faltó): solo aparecen cortes finos entre categorías y un
       marcador arriba. Empieza en el total, pasa por las categorías de mayor a menor y por lo que queda, y la vuelta completa
       termina en el total. Vibra al cambiar y frena suave. Al salir vuelve solo a su posición original.
-   3. Otro toque en el mismo anillo lo suelta. El detalle ya no se abre desde el dibujo (pedido de Yeferson, 30 dic): se despliega al tocar
-      Entró, Salió o Queda, los recuadros de abajo, en la misma tarjeta (circVer, ui.circ).
-      Igual en celular y computador (31 dic).
+   3. Otro toque en el mismo anillo lo suelta: el dibujo no abre nada. El detalle se abre solo desde los recuadros Entró, Salió y Queda, en su
+      ventana (catsSheet, mesSheet), sin mover ni cambiar la tarjeta. Igual en celular y computador (decisión de Yeferson, 31 dic).
    El primer toque siempre es solo para girar, en cualquier parte del anillo (28 dic). El centro solo muestra el valor: tocarlo no hace nada.
    La separación más ancha marca el inicio, donde se ve el total. Tocar fuera o bajar por la pantalla lo desactiva. Solo lee. */
 const ARO = { ingreso:{ r:89, g:11, de:77, a:104 }, gasto:{ r:65, g:20, de:50, a:77 } }; /* radio, grosor y zona de toque */
-/* categorías que van aparte en el círculo; las demás se juntan en Otras y se ven completas en la lista que se abre debajo (pedido de
+/* categorías que van aparte en el círculo; las demás se juntan en Otras y se ven completas en la lista que abre su recuadro (pedido de
    Yeferson, 30 dic): solo las que llegan al 10%, máximo 5. Los ingresos con 5 o menos se dejan todos, así sean pequeños.
    Si ninguna llega al 10%, van las 3 mayores. Otras nunca es una sola categoría */
 const ARO_MAX = 5, ARO_MIN = 10;
@@ -6552,11 +6534,9 @@ function catsLista(p, tipo, max){
   const cambio = (id, v) => { const a = antes[id]; if (!a) return gasto ? 'nuevo' : 'nueva'; const d = Math.round((v - a) / a * 100); return Math.abs(d) < 5 ? 'igual que antes' : Math.abs(d) + '% ' + (d > 0 ? 'más' : 'menos') + ' que antes'; };
   return l.length ? '<div class="cats" data-kind="tree">' + l.slice(0, max || l.length).map(([id, v]) => catFila(id, v, total, cambio(id, v), tipo)).join('') + '</div>' : '<div class="empty">' + (gasto ? 'Sin gastos' : 'Sin ingresos') + ' en este periodo.</div>';
 }
-/* lo que se despliega en la tarjeta al tocar uno de los tres recuadros: la lista de categorías o los datos de lo que queda. Cada categoría se abre ahí
-   mismo (linea.js). En computador la tarjeta no cambia de medida: el círculo se encoge y la lista se desliza por dentro (tbFijas) */
-function circVer(p){
-  const k = ui.circ; if (!k) return ''; const m = mesDatos(p), l = k === 'queda' && quedaDatos(p, m);
-  return '<div class="circ-d"><h3>' + (k === 'gasto' ? 'En qué se va' : k === 'ingreso' ? 'De dónde entra' : m.queda >= 0 ? (m.actual ? 'Lo que te queda' : 'Lo que te quedó') : 'Lo que faltó') + '</h3>' + (l ? l.length ? '<div>' + l.join('') + '</div>' : '<div class="empty">Aún no hay con qué comparar.</div>' : catsLista(p, k)) + '</div>';
+function catsSheet(tipo){
+  const gasto = tipo === 'gasto';
+  openSheet('<div class="sheet-h"><b id="sheet-title">' + (gasto ? 'En qué se va' : 'De dónde entra') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' + catsLista(period(ui.offset), tipo) + '</div>', gasto ? 'sale' : 'entra');
 }
 
 /* ----- dibujo ----- */
@@ -6573,7 +6553,7 @@ function mesCirculo(p){
     const h = l.map(t => { const w = t.v / tope * 360, i = a, f = a + w; a = f; const q = Math.min(cap, w * .3); /* un tramo mínimo no desaparece */
       const x = t.k === 'queda' ? ' data-resto' : ' data-tramo'; return l.length > 1 ? aroTrazo(aroArco(r, i + q, f - q), g, t.c, x) : aroCirc(r, g, t.c, x); }).join('');
     return '<g data-arog="' + k + '">' + aroCirc(r, g, PAL.velo(.07)) + '<g class="aro-q">' + h + '</g></g>' + aroCirc(zona, hasta - de, 'transparent', ' pointer-events="stroke" data-aro="' + k + '"'); }; /* todo el anillo es una sola zona de toque, también lo que queda o faltó */
-  const dat = (k, cls, n, v, x) => '<button type="button" class="c-' + cls + '" data-circ="' + k + '"' + ' aria-expanded="' + (ui.circ === k) + '"' + '><span>' + n + '</span><b class="num">' + v + '</b><small>' + x + '</small></button>', P = circPct(m);
+  const dat = (k, cls, n, v, x) => '<button type="button" class="c-' + cls + '" data-circ="' + k + '"><span>' + n + '</span><b class="num">' + v + '</b><small>' + x + '</small></button>', P = circPct(m);
   return '<section class="card circ"><div class="card-h"><h2>Cómo va el periodo</h2><em class="est ' + e.k + '">' + e.t + '</em></div>' +
     '<div class="circ-g"><svg viewBox="-4 -4 208 208" role="img" aria-label="' + (!m.inc ? 'Sin ingresos en el periodo' : sobra ? 'Salió el ' + P.exp + ' de lo que entró' : 'Faltó el ' + P.resto + ' de lo que salió') + '">' +
     '<circle cx="100" cy="100" r="50" fill="transparent"/>' +
@@ -6581,7 +6561,7 @@ function mesCirculo(p){
     '</svg><div class="circ-c" aria-live="polite">' + circCentro(m) + '</div></div>' +
     (m.inc || m.exp ? '<p class="circ-t">' + CIRC_T + '</p>' : '') +
     '<div class="circ-l">' + dat('ingreso', 'blanco', 'Entró', money(m.inc), P.inc) + dat('gasto', 'rojo', 'Salió', money(m.exp), P.exp) + dat('queda', sobra ? 'gris' : 'rojo', sobra ? 'Queda' : 'Faltó', money(Math.abs(m.queda)), P.resto) + '</div>' +
-    '<p class="insight"><span>' + e.d + '</span>' + (vs ? ' <span>' + (m.actual ? 'Gasto a hoy: ' + vs.replace('periodo ', '') : 'Gasto: ' + vs) + '.</span>' : '') + '</p><div id="circ-v">' + circVer(p) + '</div></section>';
+    '<p class="insight"><span>' + e.d + '</span>' + (vs ? ' <span>' + (m.actual ? 'Gasto a hoy: ' + vs.replace('periodo ', '') : 'Gasto: ' + vs) + '.</span>' : '') + '</p></section>';
 }
 const CIRC_T = 'Toca un anillo para girarlo';
 /* qué parte del círculo es cada cosa. Lo que queda o faltó es lo que completa el 100%, para que siempre sumen */
@@ -6697,8 +6677,7 @@ function giroCaer(G, v, giro){
     giroCaer(GIRO, giro && t > 0 && e.timeStamp - l[l.length - 1][0] < 60 ? l.slice(1).reduce((s, x) => s + x[1], 0) / t : 0, suma); };
   document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', fin);
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-circ]'); if (b) { giroSoltar(); const c = b.dataset.circ;
-      ui.circ = ui.circ === c ? '' : c; $('#circ-v').innerHTML = circVer(period(ui.offset)); document.querySelectorAll('[data-circ]').forEach(x => x.setAttribute('aria-expanded', x.dataset.circ === ui.circ)); if (isDesk()) return tbFijas(); const d = $('.circ-d'); if (d) lineaVer(d, b); return; }
+    const b = e.target.closest('[data-circ]'); if (b) { giroSoltar(); return b.dataset.circ === 'queda' ? mesSheet('queda') : catsSheet(b.dataset.circ); }
     const z = e.target.closest('.circ-g [data-aro]'); if (!z) return; if (giro) { giro = false; return; }
     const k = z.dataset.aro, G = GIRO;
     if (G && k === G.k) return giroSoltar();
@@ -6771,7 +6750,8 @@ function cuidarDatos(p){
   /* solo lo que vale la pena mirar: más de 5% y de $ 10.000 por encima del límite, o 25% si se compara con lo normal */
   return l.filter(x => x.tope > 0 && x.pasa > Math.max(1e4, x.tope * (x.usual ? .25 : .05))).sort((a, b) => b.pasa - a.pasa);
 }
-/* renglones con su barra (lo que llevas, dónde cerraría y el límite) y la leyenda: los usa la tarjeta */
+function cuidarSheet(){ const p = period(ui.offset); openSheet('<div class="sheet-h"><b id="sheet-title">Dónde cuidarte</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' + cuidarFilas(cuidarDatos(p), p) + '</div>', 'avisos'); }
+/* renglones con su barra (lo que llevas, dónde cerraría y el límite) y la leyenda: los usan la tarjeta y la hoja con todas */
 function cuidarFilas(l, p){
   const vivo = iso(new Date()) <= p.e, pl = planFor(p), corto = v => short(Math.round(v / 1e4) * 1e4 || v);
   return '<div class="cuidar-l">' + l.map(x => { const mx = Math.max(x.cierre, x.tope) * 1.05, w = v => (v / mx * 100).toFixed(1) + '%', ya = x.s > x.tope;
@@ -6781,11 +6761,12 @@ function cuidarFilas(l, p){
       '<span class="cui-m num"><span>Llevas ' + money(x.s) + '</span><span>' + (vivo && x.cierre > x.s * 1.01 ? 'al cierre ' + short(x.cierre) + ' · ' : '') + (x.usual ? 'normal ' : 'límite ') + short(x.tope) + '</span></span></button>'; }).join('') + '</div>' +
     '<div class="legend"><span><i class="box" style="background:var(--rojo)"></i>Llevas</span>' + (vivo ? '<span><i class="box" style="background:color-mix(in srgb,var(--rojo) 34%,var(--surface-3))"></i>Al cierre</span>' : '') + '<span><i style="width:2px;height:12px;border:0;background:var(--ink)"></i>' + (l.every(x => x.usual) ? 'Lo normal' : l.some(x => x.usual) ? 'Límite o lo normal' : 'Límite') + '</span></div>';
 }
-function cuidarCard(p, max){
+const CUI_MAX = 6; /* cuántas se ven en la tarjeta, en celular y computador */
+function cuidarCard(p){
   if (todayIdx(p) < 0) return '';
-  const l = cuidarDatos(p), vivo = iso(new Date()) <= p.e, todas = !!ui.cuiTodo, head = '<section class="card cuidar" data-tono="avisos"><div class="card-h"><h2>' + (vivo ? 'Dónde cuidarte' : 'Dónde te pasaste') + '</h2>' + (l.length > max ? '<button type="button" class="pill" data-cuidar aria-expanded="' + todas + '">' + (todas ? 'Ver menos' : 'Ver las ' + l.length) + '</button>' : '') + '</div>';
-  if (!l.length) return isDesk() ? head + '<div class="empty"><span>' + (vivo ? 'Todo en orden: ninguna categoría va a pasarse.' : 'Ninguna categoría se pasó en este periodo.') + '</span></div></section>' : '';
-  return head + cuidarFilas(l.slice(0, todas ? l.length : max), p) + '</section>';
+  const l = cuidarDatos(p), vivo = iso(new Date()) <= p.e, head = '<section class="card cuidar" data-tono="avisos"><div class="card-h"><h2>' + (vivo ? 'Dónde cuidarte' : 'Dónde te pasaste') + '</h2>' + (l.length > CUI_MAX ? '<button type="button" class="pill" data-cuidar>Ver las ' + l.length + '</button>' : '') + '</div>';
+  if (!l.length) return head + '<div class="empty"><span>' + (vivo ? 'Todo en orden: ninguna categoría va a pasarse.' : 'Ninguna categoría se pasó en este periodo.') + '</span></div></section>';
+  return head + cuidarFilas(l.slice(0, CUI_MAX), p) + '</section>';
 }
 
 /* ----- Tus días más caros: al lado del calendario. Tocar uno abre ese día -----
@@ -6807,7 +6788,7 @@ function diasCaros(p){
     return '<button type="button" class="caro" data-diacaro="' + f + '"><span class="fico">' + esc(c && c.emoji ? c.emoji : '•') + '</span><b>' + DIAL[dt.getDay()] + ' ' + dt.getDate() + ' ' + MES[dt.getMonth()] + '</b><span class="delta">' + esc(c ? c.name : 'Sin categoría') + '</span><b class="num">' + money(x.v) + '</b><i class="cbar"><i style="width:' + (x.v / l[0][1].v * 100).toFixed(1) + '%"></i></i>' + (cab ? que(f) : '') + '</button>'; }).join('') + '</div></section>';
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-diacaro],[data-mdia],[data-cuidar]'); if (!b) return; if (b.dataset.diacaro) return daySheet(b.dataset.diacaro);
-const m = b.dataset.mdia !== undefined; if (m) ui.mdia = !ui.mdia; else ui.cuiTodo = !ui.cuiTodo; render(); });
+if (b.dataset.cuidar !== undefined) return cuidarSheet(); ui.mdia = !ui.mdia; render(); });
 
 /* Personas por voz y texto: en "Registrar con IA" se pueden decir cosas como "le debo 100 mil a Laura", "Pedro me dejó 50 mil",
    "le presté 200 mil a Juan", "le pagué 50 mil a Laura", "aparté 60 mil para Laura". Se entienden aquí mismo, sin internet,
@@ -9434,6 +9415,10 @@ function cuentasAdminCard(){
    "Ver más" (tbAjustar): ninguna crece más que sus vecinas ni se desliza por dentro. Aquí solo se organiza: los cálculos y las
    gráficas son los del celular. Las usa render() cuando isDesk(). Una tarjeta nueva entra en una fila, nunca suelta. */
 const tbCab = (titulo, sub, acciones) => '<div class="hello con"><div><h1>' + titulo + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (acciones ? '<div class="tb-acc">' + acciones + '</div>' : '') + '</div>';
+/* Acomodar y + Nueva (Cuentas) o + Nuevo (Personas): siempre junto al título, iguales en celular y computador (pedido de Yeferson, 31 dic).
+   En un celular muy angosto, Acomodar queda solo con su ícono */
+const tbAcomodar = () => ajenaTotales().suya ? '<button type="button" class="pill" data-acomodar="" aria-label="Acomodar la plata">' + tipoIcono('transferencia', 16) + '<span>Acomodar</span></button>' : '';
+const TB_NUEVA = '<button type="button" class="pill" aria-pressed="true" data-newacc>+ Nueva</button>', TB_NUEVO = '<button type="button" class="pill" aria-pressed="true" data-dnueva>+ Nuevo</button>';
 /* cifra clave en su carpeta: nombre, valor y una línea de contexto; con attrs se puede tocar */
 function tbTile(color, nombre, valor, sub, attrs){
   const tag = attrs ? 'button' : 'div';
@@ -9471,7 +9456,7 @@ function tbPestanas(){
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-anv]'); if (!b) return; ui.anv = b.dataset.anv; go('analisis'); });
 function tbPeriodo(p){
-  return tbFila([mesCirculo(p), chartRitmo(p)], 'uno-dos libre') + tbFila([mismoDiaCard(p), cuidarCard(p, 4)], 'tres-dos libre') +
+  return tbFila([mesCirculo(p), chartRitmo(p)], 'uno-dos libre') + tbFila([mismoDiaCard(p), cuidarCard(p)], 'tres-dos libre') +
     tbFila([chartCalendario(p), diasCaros(p)], 'dias');
 }
 function tbHistoria(){ return tbFila([patrimonioCard()], 'libre') + tbFila([quedaCard()], 'libre') + tbFila([xWorth()], 'libre') + tbFila([xMonthly()], 'libre'); }
@@ -9491,7 +9476,7 @@ const tbCifra = (n, v, sub, cls) => '<div><span>' + n + '</span><b class="num' +
    reparte la plata; al tocar una, ese lugar lo toma la cuenta, en su mismo color. La pila no cambia de tamaño ----- */
 function tbCuentas(){
   const r = cuentasReparto();
-  return tbCab('Cuentas', '', (aiOn() ? '<button type="button" class="pill" data-foto>Cuadrar con captura</button>' : '') + (ajenaTotales().suya ? '<button type="button" class="pill" data-acomodar="">Acomodar la plata</button>' : '') + '<button type="button" class="pill" aria-pressed="true" data-newacc>+ Nueva cuenta</button>') +
+  return tbCab('Cuentas', plural(r.tops.length, 'cuenta activa', 'cuentas activas'), (aiOn() ? '<button type="button" class="pill" data-foto>Cuadrar con captura</button>' : '') + tbAcomodar() + TB_NUEVA) +
     '<div class="tb-cc tres"><div class="tb-gente"><div id="ctapila">' + cuentasPila() + '</div></div>' +
     (r.tops.length ? '<div class="tb-ctas"><div class="tb-pila">' + r.tops.map((a, i) => { const x = tuyoYAjeno(r.b, r.aj, a, true);
         return '<button type="button" class="folder tb-cta" style="--i:' + i % 2 + '" data-ctalado="' + esc(a.id) + '" aria-expanded="' + (a.id === ctaVista(r)) + '"><span class="ctan" title="' + esc(a.name) + '">' + esc(a.name) + '</span><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b>' + CHEV + '</button>'; }).join('') + '</div><section class="' + ctaClase() + '" id="ctapanel">' + (ctaVista(r) ? ctaPanel(ctaVista(r), r) : ctaReparto(r)) + '</section></div>'
@@ -9531,7 +9516,7 @@ function tbCabe(){
 function tbPersonas(){
   const l = personasLista(), ab = l.filter(personaAbierta), paz = l.filter(x => !personaAbierta(x) && x.key !== '_'), AT = ajenaTotales();
   const grupo = (t, aside, ps, nada) => '<section class="card' + (ps.length ? '' : ' nada') + '"><div class="card-h"><h2>' + t + '</h2>' + (ps.length ? '<span class="aside">' + aside + '</span>' : '') + '</div>' + (ps.length ? '<div class="prows">' + ps.map(personaFila).join('') + '</div>' : '<p class="insight">' + nada + '</p>') + '</section>';
-  return tbCab('Personas', 'Con quién tienes plata pendiente', (AT.suya ? '<button type="button" class="pill" data-acomodar="">Acomodar la plata</button>' : '') + '<button type="button" class="pill" aria-pressed="true" data-dnueva>+ Nuevo</button>') + deudasCierre() + personasSobrantes() +
+  return tbCab('Personas', 'Con quién tienes plata pendiente', tbAcomodar() + TB_NUEVO) + deudasCierre() + personasSobrantes() +
     '<div class="tb-cc"><div class="tb-gente"><div id="perspila">' + persPila() + '</div>' + ajenaDesglose(AT, cuentasReparto().otros) + '</div><div class="tb-grupos' + (paz.length ? '' : ' solo') + '">' +
     grupo('Con pendientes', plural(ab.length, 'persona', 'personas'), ab, 'No tienes nada pendiente con nadie. Con <b>+ Nuevo</b> registras lo que debes, lo que prestaste o la plata que te dejaron.') +
     (paz.length ? grupo('Sin pendientes', plural(paz.length, 'persona', 'personas'), paz, '') : '') + '</div></div>';
@@ -9583,21 +9568,16 @@ function tbAlto(){
   const f = document.querySelector('#main .tb-f.movs,#main .xwide'); if (!f) return;
   f.style.setProperty('--h', Math.max(f.matches('.movs') ? 290 : 420, Math.floor(window.innerHeight - TB_PIE - f.getBoundingClientRect().top - window.scrollY)) + 'px');
 }
-/* Análisis: el círculo, A este mismo día y Dónde cuidarte se despliegan sin cambiar de medida ni mover lo de al lado (opción elegida por
-   Yeferson, 31 dic). Se mide la tarjeta como si estuviera guardada (.mide) y con ese alto fijo (.fija) lo desplegado se desliza por dentro */
-const FIJAS = [['.circ', () => ui.circ, '.circ-d'], ['.mdia-k', () => ui.mdia, '.mdia-v'], ['.cuidar', c => ui.cuiTodo || c.contains(HOJA_EL), '.cuidar-l']];
-function tbFijas(){
-  if (!isDesk() || ui.view !== 'analisis') return;
-  const l = FIJAS.map(([q, si, caja]) => { const c = $('#main ' + q); return c && { c, si, caja:() => c.querySelector(caja) }; }).filter(Boolean);
-  for (const x of l) { const j = x.caja(); x.y = j ? j.scrollTop : 0; x.c.classList.remove('fija'); x.c.style.height = ''; x.c.classList.add('mide'); }
-  for (const x of l) x.h = x.c.getBoundingClientRect().height;
-  for (const x of l) { x.c.classList.remove('mide'); if (!x.si(x.c)) continue; x.c.classList.add('fija'); x.c.style.height = x.h + 'px'; const j = x.caja(); if (j) j.scrollTop = x.y; }
+/* A este mismo día se despliega sin cambiar de medida ni mover lo de al lado (31 dic): se mide como si estuviera guardada (.mide) y con ese
+   alto fijo (.fija) las barras se recogen y los periodos van al lado; si no caben, se deslizan por dentro */
+function tbFija(){
+  const c = isDesk() && ui.view === 'analisis' && $('#main .mdia-k'), l = c && c.querySelector('.mdia-v'); if (!c) return;
+  const y = l ? l.scrollTop : 0; c.classList.remove('fija'); c.style.height = ''; if (!l) return;
+  c.classList.add('mide'); const h = c.getBoundingClientRect().height; c.classList.remove('mide'); c.classList.add('fija'); c.style.height = h + 'px'; l.scrollTop = y;
 }
-/* dónde se desliza lo que hay dentro de una tarjeta fija; null si se mueve la página */
-const tbCaja = el => { const c = isDesk() && el.closest('.circ,.mdia-k,.cuidar'); return c ? c.querySelector(FIJAS.find(x => c.matches(x[0]))[2]) : null; };
 function tbAjustar(){
   if (!isDesk() || !TABLERO[ui.view]) return;
-  nombresCaben(); tbAlto(); tbCabe(); tbFijas();
+  nombresCaben(); tbAlto(); tbCabe(); tbFija();
   grAjustar();
   document.querySelectorAll('.tb-no').forEach(e => e.classList.remove('tb-no')); document.querySelectorAll('.tb-mas').forEach(e => { e.parentNode.style.minHeight = ''; e.remove(); });
   document.querySelectorAll(TB_FILAS).forEach((f, i) => {
@@ -9998,7 +9978,7 @@ const deTarjeta = el => el.closest('.card').querySelector('.card-h'), filaSet = 
 const LINEA_REGLAS = [
   ['plan', '[data-pbud],[data-bill],[data-ing]', 'en', 'blanca'],
   ['plan', '[data-newbill],[data-bsug],[data-ingnuevo],[data-ingsug]', 'tras', 'blanca', deTarjeta],
-  ['analisis', '.cats [data-cid],[data-pbud],.cui[data-cs]', 'en', 'blanca'],
+  /* en Análisis, el círculo, sus categorías y Dónde cuidarte abren su ventana, en celular y computador (pedido de Yeferson, 31 dic) */
   ['analisis', '[data-xcell]', 'tabla', 'blanca', el => el.closest('tr')],
   ['cuentas', '.ctab [data-accsheet],.ctab [data-accedit]', 'tras', 'sub', el => el.closest('.ctab')],
   ['cuentas', '.tb-acc [data-accsheet],.tb-acc [data-accedit]', 'tras', 'sub', el => el.closest('.card-h')],
@@ -10034,7 +10014,7 @@ function lineaPara(){
 /* pone la hoja en su lugar; false si ya no hay dónde */
 function lineaPone(nueva){
   const L = LINEA, sh = HOJA_EL, b = L && L.vista === ui.view && lineaBoton(L), d = b && (L.regla[4] ? L.regla[4](b) : b); if (!d) return false;
-  const caja = tbCaja(d), f = isDesk() && !caja && d.closest('.tb-f,.tb-cc'); /* en una tarjeta fija nada de al lado se mueve */
+  const f = isDesk() && d.closest('.tb-f,.tb-cc');
   if (f) for (const c of f.querySelectorAll(f.matches('.tb-f') ? ':scope>.card' : ':scope>.tb-gente,.tb-ctas>:not(.tb-panel)')) if (!c.contains(d) && c !== d) { c.style.height = c.getBoundingClientRect().height + 'px'; c.style.alignSelf = 'start'; LINEA_FIJAS.push(c); }
   if (f && L.modo === 'antes') { d.style.height = d.getBoundingClientRect().height + 'px'; d.style.flex = 'none'; LINEA_FIJAS.push(d); } /* las de al lado no cambian de tamaño */
   if (L.modo === 'tabla') { const tr = document.createElement('tr'), td = document.createElement('td'); tr.className = 'linea-tr'; td.colSpan = d.children.length; td.append(sh); tr.append(td); d.after(tr); }
@@ -10042,7 +10022,6 @@ function lineaPone(nueva){
   if (L.modo === 'en') d.classList.add('linea-no'); b.setAttribute('aria-expanded', 'true');
   sh.classList.add('linea', 'on'); if (L.estilo === 'blanca') sh.classList.add('folder', 'c-blanco', 'front'); else sh.classList.add(L.estilo);
   sh.setAttribute('role', 'region'); sh.removeAttribute('aria-modal');
-  if (caja) { tbFijas(); if (nueva) { caja.scrollTop += sh.getBoundingClientRect().top - caja.getBoundingClientRect().top - 2; sh.classList.remove('entra'); void sh.offsetWidth; sh.classList.add('entra'); } return true; }
   if (nueva) { const ref = L.modo === 'en' || L.modo === 'antes' ? sh : b, y = ref.getBoundingClientRect().top;
     if (L.modo !== 'antes' && L.y !== undefined && Math.abs(y - L.y) > 1) window.scrollBy(0, y - L.y); /* lo tocado no se mueve de su sitio aunque arriba se haya guardado otra cosa */
     sh.classList.remove('entra'); void sh.offsetWidth; sh.classList.add('entra'); lineaVer(sh, ref); }
@@ -10063,18 +10042,17 @@ function lineaQuita(queda){
 /* la usa closeSheet: guarda lo abierto y deja a la vista la fila desde donde se abrió */
 function lineaFuera(){
   if (!LINEA) return; const L = LINEA, b = lineaQuita(); LINEA = null; if (!b || L.modo === 'antes') return;
-  const caja = tbCaja(b); if (caja) { tbFijas(); const d = b.getBoundingClientRect().top - caja.getBoundingClientRect().top; if (d < 0) caja.scrollTop += d; return; }
   const y = b.getBoundingClientRect().top, tope = isDesk() ? 96 : 76; if (y < tope) window.scrollBy(0, y - tope);
 }
 const lineaCierra = () => { pilaFuera(); CQ_RET = null; closeSheet(); };
 /* alrededor de cualquier redibujo de la página */
 function lineaGuarda(){
   if (!LINEA) return null; const a = document.activeElement, y = window.scrollY, tr = HOJA_EL.closest('.linea-tr'); let s = null; try { s = [a.selectionStart, a.selectionEnd]; } catch (_) {}
-  const f = HOJA_EL.contains(a) ? a : null, cj = tbCaja(HOJA_EL), cy = cj && cj.scrollTop; LINEA_MUDA = true; HOJA_PADRE.insertBefore(HOJA_EL, LINEA_CASA); LINEA_MUDA = false; if (tr) tr.remove(); LINEA_FIJAS.splice(0).forEach(c => { c.style.height = c.style.alignSelf = c.style.flex = ''; }); return { f, s, y, cy };
+  const f = HOJA_EL.contains(a) ? a : null; LINEA_MUDA = true; HOJA_PADRE.insertBefore(HOJA_EL, LINEA_CASA); LINEA_MUDA = false; if (tr) tr.remove(); LINEA_FIJAS.splice(0).forEach(c => { c.style.height = c.style.alignSelf = c.style.flex = ''; }); return { f, s, y };
 }
 let LINEA_MUDA = false;
 function lineaRepone(g){
-  if (!g || !LINEA) return; if (!lineaPone(false)) return lineaCierra(); if (g.cy) { const cj = tbCaja(HOJA_EL); if (cj) cj.scrollTop = g.cy; }
+  if (!g || !LINEA) return; if (!lineaPone(false)) return lineaCierra();
   if (Math.abs(window.scrollY - g.y) > 1) window.scrollTo(0, g.y); if (g.f && document.activeElement !== g.f) { g.f.focus({ preventScroll:true }); try { if (g.s && g.s[0] !== null) g.f.setSelectionRange(...g.s); } catch (_) {} }
 }
 /* red de seguridad: si algo borró el pedazo de página donde estaba la hoja, vuelve a su casa para que siempre exista */
@@ -10120,7 +10098,7 @@ function hojaVuelve(clave, abre, estado){
 const conVuelta = (nombre, f, clave, estado) => { const abre = (...a) => { const k = nombre + ':' + (clave ? clave(a) : a.join('|')); if (PILA.some(x => x.clave === k)) hojaBaja(); /* se guardó y vuelve a la de atrás */
   const r = f(...a); if (!$('#sheet').hidden) hojaVuelve(k, x => abre(...(x || a)), estado); return r; }; return abre; };
 personaSheet = conVuelta('persona', personaSheet); deudaVerSheet = conVuelta('deuda', deudaVerSheet);
-catSheet = conVuelta('cat', catSheet); daySheet = conVuelta('dia', daySheet); mesSheet = conVuelta('mes', mesSheet);
+catSheet = conVuelta('cat', catSheet); daySheet = conVuelta('dia', daySheet); catsSheet = conVuelta('cats', catsSheet); mesSheet = conVuelta('mes', mesSheet);
 accSheet = conVuelta('cuenta', accSheet, a => a[0], () => [CQ && CQ.id, CQ ? CQ.real : null, CQ && CQ.modo]);
 budSheet = conVuelta('bud', budSheet); xCellSheet = conVuelta('celda', xCellSheet); /* también se abren en la misma pantalla (linea.js) */
 buscarSheet = conVuelta('buscar', buscarSheet, () => '', () => [{ ...BQ }]);
@@ -10170,7 +10148,7 @@ function go(v, sec){
   if (v === 'ajustes') { ui.setSec = sec || null; ui.setQ = '';
     if (from !== 'ajustes') { ui.ajFrom = from; navPush('aj'); if (sec) navPush('sec'); } else navTo(Math.min(NAVH.depth, sec ? 2 : 1)); }
   else if (from === 'ajustes') navTo(0);
-  if (v === 'cuentas') ui.cta = ui.ctd = ui.ctt = ''; if (v === 'personas') ui.pvt = ''; if (v === 'analisis') ui.circ = ui.mdia = ui.cuiTodo = ''; if (v === 'plan') ui.prsd = {}; if (v === 'inicio') PEND_MAS = false;
+  if (v === 'cuentas') ui.cta = ui.ctd = ui.ctt = ''; if (v === 'personas') ui.pvt = ''; if (v === 'analisis') ui.mdia = ''; if (v === 'plan') ui.prsd = {}; if (v === 'inicio') PEND_MAS = false;
   ui.view = v; render(); window.scrollTo({ top:0 });
   if (v === 'plan' && (sec === 'fijos' || sec === 'ingresos')) { const f = $(sec === 'fijos' ? '#pfijos' : '#pingresos'); if (f) f.scrollIntoView(); }
 }
@@ -10271,7 +10249,7 @@ $('#scrim').addEventListener('click', closeSheet);
 /* el botón de registrar va primero en la barra lateral (computador) y en el centro de la barra de abajo (celular) */
 (() => {
   const place = () => { const f = $('#fab'), n = $('.nav-in'); if (!f || !n) return;
-    n.insertBefore(f, isDesk() ? n.firstElementChild : n.querySelector('button[data-v="analisis"]')); };
+    n.insertBefore(f, isDesk() ? n.firstElementChild : n.querySelector('button[data-v="personas"]')); };
   place(); DESK_MQ.addEventListener ? DESK_MQ.addEventListener('change', place) : DESK_MQ.addListener(place);
 })();
 /* "Más": lo que no se usa a diario y por eso no está en la barra de abajo. Franjas con forma de carpeta, una por sección */

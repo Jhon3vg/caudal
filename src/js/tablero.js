@@ -4,6 +4,10 @@
    "Ver más" (tbAjustar): ninguna crece más que sus vecinas ni se desliza por dentro. Aquí solo se organiza: los cálculos y las
    gráficas son los del celular. Las usa render() cuando isDesk(). Una tarjeta nueva entra en una fila, nunca suelta. */
 const tbCab = (titulo, sub, acciones) => '<div class="hello con"><div><h1>' + titulo + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (acciones ? '<div class="tb-acc">' + acciones + '</div>' : '') + '</div>';
+/* Acomodar y + Nueva (Cuentas) o + Nuevo (Personas): siempre junto al título, iguales en celular y computador (pedido de Yeferson, 31 dic).
+   En un celular muy angosto, Acomodar queda solo con su ícono */
+const tbAcomodar = () => ajenaTotales().suya ? '<button type="button" class="pill" data-acomodar="" aria-label="Acomodar la plata">' + tipoIcono('transferencia', 16) + '<span>Acomodar</span></button>' : '';
+const TB_NUEVA = '<button type="button" class="pill" aria-pressed="true" data-newacc>+ Nueva</button>', TB_NUEVO = '<button type="button" class="pill" aria-pressed="true" data-dnueva>+ Nuevo</button>';
 /* cifra clave en su carpeta: nombre, valor y una línea de contexto; con attrs se puede tocar */
 function tbTile(color, nombre, valor, sub, attrs){
   const tag = attrs ? 'button' : 'div';
@@ -41,7 +45,7 @@ function tbPestanas(){
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-anv]'); if (!b) return; ui.anv = b.dataset.anv; go('analisis'); });
 function tbPeriodo(p){
-  return tbFila([mesCirculo(p), chartRitmo(p)], 'uno-dos libre') + tbFila([mismoDiaCard(p), cuidarCard(p, 4)], 'tres-dos libre') +
+  return tbFila([mesCirculo(p), chartRitmo(p)], 'uno-dos libre') + tbFila([mismoDiaCard(p), cuidarCard(p)], 'tres-dos libre') +
     tbFila([chartCalendario(p), diasCaros(p)], 'dias');
 }
 function tbHistoria(){ return tbFila([patrimonioCard()], 'libre') + tbFila([quedaCard()], 'libre') + tbFila([xWorth()], 'libre') + tbFila([xMonthly()], 'libre'); }
@@ -61,7 +65,7 @@ const tbCifra = (n, v, sub, cls) => '<div><span>' + n + '</span><b class="num' +
    reparte la plata; al tocar una, ese lugar lo toma la cuenta, en su mismo color. La pila no cambia de tamaño ----- */
 function tbCuentas(){
   const r = cuentasReparto();
-  return tbCab('Cuentas', '', (aiOn() ? '<button type="button" class="pill" data-foto>Cuadrar con captura</button>' : '') + (ajenaTotales().suya ? '<button type="button" class="pill" data-acomodar="">Acomodar la plata</button>' : '') + '<button type="button" class="pill" aria-pressed="true" data-newacc>+ Nueva cuenta</button>') +
+  return tbCab('Cuentas', plural(r.tops.length, 'cuenta activa', 'cuentas activas'), (aiOn() ? '<button type="button" class="pill" data-foto>Cuadrar con captura</button>' : '') + tbAcomodar() + TB_NUEVA) +
     '<div class="tb-cc tres"><div class="tb-gente"><div id="ctapila">' + cuentasPila() + '</div></div>' +
     (r.tops.length ? '<div class="tb-ctas"><div class="tb-pila">' + r.tops.map((a, i) => { const x = tuyoYAjeno(r.b, r.aj, a, true);
         return '<button type="button" class="folder tb-cta" style="--i:' + i % 2 + '" data-ctalado="' + esc(a.id) + '" aria-expanded="' + (a.id === ctaVista(r)) + '"><span class="ctan" title="' + esc(a.name) + '">' + esc(a.name) + '</span><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b>' + CHEV + '</button>'; }).join('') + '</div><section class="' + ctaClase() + '" id="ctapanel">' + (ctaVista(r) ? ctaPanel(ctaVista(r), r) : ctaReparto(r)) + '</section></div>'
@@ -101,7 +105,7 @@ function tbCabe(){
 function tbPersonas(){
   const l = personasLista(), ab = l.filter(personaAbierta), paz = l.filter(x => !personaAbierta(x) && x.key !== '_'), AT = ajenaTotales();
   const grupo = (t, aside, ps, nada) => '<section class="card' + (ps.length ? '' : ' nada') + '"><div class="card-h"><h2>' + t + '</h2>' + (ps.length ? '<span class="aside">' + aside + '</span>' : '') + '</div>' + (ps.length ? '<div class="prows">' + ps.map(personaFila).join('') + '</div>' : '<p class="insight">' + nada + '</p>') + '</section>';
-  return tbCab('Personas', 'Con quién tienes plata pendiente', (AT.suya ? '<button type="button" class="pill" data-acomodar="">Acomodar la plata</button>' : '') + '<button type="button" class="pill" aria-pressed="true" data-dnueva>+ Nuevo</button>') + deudasCierre() + personasSobrantes() +
+  return tbCab('Personas', 'Con quién tienes plata pendiente', tbAcomodar() + TB_NUEVO) + deudasCierre() + personasSobrantes() +
     '<div class="tb-cc"><div class="tb-gente"><div id="perspila">' + persPila() + '</div>' + ajenaDesglose(AT, cuentasReparto().otros) + '</div><div class="tb-grupos' + (paz.length ? '' : ' solo') + '">' +
     grupo('Con pendientes', plural(ab.length, 'persona', 'personas'), ab, 'No tienes nada pendiente con nadie. Con <b>+ Nuevo</b> registras lo que debes, lo que prestaste o la plata que te dejaron.') +
     (paz.length ? grupo('Sin pendientes', plural(paz.length, 'persona', 'personas'), paz, '') : '') + '</div></div>';
@@ -153,21 +157,16 @@ function tbAlto(){
   const f = document.querySelector('#main .tb-f.movs,#main .xwide'); if (!f) return;
   f.style.setProperty('--h', Math.max(f.matches('.movs') ? 290 : 420, Math.floor(window.innerHeight - TB_PIE - f.getBoundingClientRect().top - window.scrollY)) + 'px');
 }
-/* Análisis: el círculo, A este mismo día y Dónde cuidarte se despliegan sin cambiar de medida ni mover lo de al lado (opción elegida por
-   Yeferson, 31 dic). Se mide la tarjeta como si estuviera guardada (.mide) y con ese alto fijo (.fija) lo desplegado se desliza por dentro */
-const FIJAS = [['.circ', () => ui.circ, '.circ-d'], ['.mdia-k', () => ui.mdia, '.mdia-v'], ['.cuidar', c => ui.cuiTodo || c.contains(HOJA_EL), '.cuidar-l']];
-function tbFijas(){
-  if (!isDesk() || ui.view !== 'analisis') return;
-  const l = FIJAS.map(([q, si, caja]) => { const c = $('#main ' + q); return c && { c, si, caja:() => c.querySelector(caja) }; }).filter(Boolean);
-  for (const x of l) { const j = x.caja(); x.y = j ? j.scrollTop : 0; x.c.classList.remove('fija'); x.c.style.height = ''; x.c.classList.add('mide'); }
-  for (const x of l) x.h = x.c.getBoundingClientRect().height;
-  for (const x of l) { x.c.classList.remove('mide'); if (!x.si(x.c)) continue; x.c.classList.add('fija'); x.c.style.height = x.h + 'px'; const j = x.caja(); if (j) j.scrollTop = x.y; }
+/* A este mismo día se despliega sin cambiar de medida ni mover lo de al lado (31 dic): se mide como si estuviera guardada (.mide) y con ese
+   alto fijo (.fija) las barras se recogen y los periodos van al lado; si no caben, se deslizan por dentro */
+function tbFija(){
+  const c = isDesk() && ui.view === 'analisis' && $('#main .mdia-k'), l = c && c.querySelector('.mdia-v'); if (!c) return;
+  const y = l ? l.scrollTop : 0; c.classList.remove('fija'); c.style.height = ''; if (!l) return;
+  c.classList.add('mide'); const h = c.getBoundingClientRect().height; c.classList.remove('mide'); c.classList.add('fija'); c.style.height = h + 'px'; l.scrollTop = y;
 }
-/* dónde se desliza lo que hay dentro de una tarjeta fija; null si se mueve la página */
-const tbCaja = el => { const c = isDesk() && el.closest('.circ,.mdia-k,.cuidar'); return c ? c.querySelector(FIJAS.find(x => c.matches(x[0]))[2]) : null; };
 function tbAjustar(){
   if (!isDesk() || !TABLERO[ui.view]) return;
-  nombresCaben(); tbAlto(); tbCabe(); tbFijas();
+  nombresCaben(); tbAlto(); tbCabe(); tbFija();
   grAjustar();
   document.querySelectorAll('.tb-no').forEach(e => e.classList.remove('tb-no')); document.querySelectorAll('.tb-mas').forEach(e => { e.parentNode.style.minHeight = ''; e.remove(); });
   document.querySelectorAll(TB_FILAS).forEach((f, i) => {
