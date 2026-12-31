@@ -225,6 +225,13 @@ def pantallas(nav, puerto):
               lineaCierra(); r.push(sh.hidden && !LINEA && !document.querySelector('.linea-no,.linea-tr') && !document.body.classList.contains('lock'), foto === JSON.stringify([S.transactions, S.bills, S.budgets, S.accounts])); return r; }''', [v, antes, q])
             if x != [True, v != 'inicio', v == 'inicio', True, True, True, True]: mal.append((v, q, x))
         ok(not mal and not e.errores, f'{ancho} px: lo que se toca se despliega en la misma pantalla y se guarda sin cambiar datos', (mal, e.errores))
+        if ancho >= 1200: # en computador, lo que se despliega en Análisis no cambia de tamaño ni mueve ninguna otra tarjeta (pedido de Yeferson, 31 dic)
+            mal = []
+            for antes, q in (('', '[data-circ=gasto]'), ('[data-circ=gasto]', '.circ-d [data-cid]'), ('', '[data-circ=queda]'), ('', '[data-mdia]'), ('', '.cui')):
+                x = e.js('''([antes, q]) => { const m = () => JSON.stringify([...document.querySelectorAll('#main .tb-f>.card')].map(c => { const r = c.getBoundingClientRect(); return [r.left, r.top + scrollY, r.width, r.height].map(Math.round); }));
+                  closeSheet(); go('analisis'); const t = s => { const b = [...document.querySelectorAll('#main ' + s)].find(x => x.offsetParent); if (b) b.click(); return b; }; if (antes) t(antes); const a = m(); if (!t(q)) return 'no hay'; const r = m() === a && !!document.querySelector('.tb-vez'); closeSheet(); go('inicio'); return r; }''', [antes, q])
+                if x not in (True, 'no hay'): mal.append((q, x))
+            ok(not mal and not e.errores, f'{ancho} px: al desplegar en Análisis nada más cambia de tamaño', (mal, e.errores))
     # Pendientes: quitar uno no toca los datos; ingresos fijos: rendimiento, sin duplicar, ida y vuelta de la nube y nunca como pago
     r = e.js("""() => { const h = new Date(), hoy = iso(h), a = cuentasOrden()[0].id, cg = S.categories.find(c => c.type === 'gasto').id, ci = S.categories.find(c => c.type === 'ingreso').id, ay = new Date(h); ay.setDate(h.getDate() - 1);
       S.bills = [{ id:'p1', name:'Pago de prueba', categoryId:cg, accountId:a, dueDay:h.getDate(), lead:0, estimate:98765432, cycles:{}, active:true, every:1, desde:hoy },

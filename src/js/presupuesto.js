@@ -1,4 +1,5 @@
-/* ---------- Tu presupuesto: la carpeta de Plan donde se decide, que se abre ahí mismo (pedido de Yeferson, 30 dic) ----------
+/* ---------- Tu presupuesto: la tarjeta de Plan donde se decide (pedido de Yeferson, 30 dic). Siempre a la vista, como las demás tarjetas (31 dic) ----------
+   Solo va plegado lo que se usa poco: las categorías sin presupuesto y qué hacer si entra más de lo esperado.
    En orden: 1) cuánto esperas que entre en el periodo, 2) qué parte es para gastar, 3) lo que no se gasta: ahorro por cuenta y excedente,
    4) cuánto de lo de gastar va para cada categoría.
    - Viven en settings.avisos.mes, junto a plan (planOn), y se sincronizan sin una columna nueva: i ingreso, g para gastar, a { cuenta: ahorro },
@@ -58,28 +59,31 @@ function presVer(){
   if (!i) return h + '<p class="insight">Con ese valor defines cuánto es para gastar y lo repartes entre tus categorías.</p>';
   const m = mesPlan(), fila = (k, n, s, quita) => '<div class="prs-f' + (k.startsWith('a:') ? ' ah' : '') + '" data-prsf="' + esc(k) + '"><div class="prs-h"><span class="t"><b>' + n + '</b><small>' + (s || '') + '</small></span>' + prsInput(k, presVal(k), n) + (quita || '') + '</div>' + prsBarra(k, n) + '</div>';
   const libres = cuentasOrden().filter(a => esPropia(a) && !(a.id in m.a)), elige = (id, t, l, v) => '<select class="inp" id="' + id + '" aria-label="' + t + '"><option value="">' + t + '</option>' + l.map(a => '<option value="' + esc(a.id) + '"' + (a.id === v ? ' selected' : '') + '>' + esc(accShort(a.id)) + '</option>').join('') + '</select>';
-  const parte = (k, t, c) => '<details class="prs-d" data-prsd="' + k + '"' + ((ui.prsd || {})[k] ? ' open' : '') + '><summary><span class="t"><b>' + t + '</b><small></small></span><b class="num"></b>' + CHEV + '</summary><div class="prs-l' + (k === 'cat' ? ' cat' : '') + '">' + c + '</div></details>';
-  const regla = [['e', 'Al excedente'], ['a', 'Al ahorro'], ['p', 'A todo']];
-  return h + fila('_g', 'Para gastar') +
+  const parte = (k, t, c) => '<div class="prs-p2" data-prsh="' + k + '"><div class="prs-tt"><span class="t"><b>' + t + '</b><small></small></span><b class="num"></b></div>' + c + '</div>';
+  const pliega = (k, t, s, c) => '<details class="prs-d" data-prsd="' + k + '"' + ((ui.prsd || {})[k] ? ' open' : '') + '><summary><span class="t"><b>' + t + '</b><small' + (k === 'regla' ? ' id="prs-ex"' : '') + '>' + s + '</small></span>' + CHEV + '</summary>' + c + '</details>';
+  const regla = [['e', 'Al excedente'], ['a', 'Al ahorro'], ['p', 'A todo']], cats = presFilas(), con = cats.filter(x => presValor(x.k) > 0), sin = con.length ? cats.filter(x => !(presValor(x.k) > 0)) : [];
+  const filas = l => '<div class="prs-l cat">' + l.map(x => fila(x.k, esc((x.e || '•') + ' ' + x.n), esc(x.s)).replace('data-prsf', 'data-cats="' + esc(x.c.join(' ')) + '" data-s="' + esc(x.s) + '" data-prsf')).join('') + '</div>';
+  return '<div class="prs-cols"><div class="prs-col">' + h + fila('_g', 'Para gastar') +
     '<div class="prs-tot"><div class="prs-s" id="prs-s" aria-hidden="true"></div><div class="prs-lg" id="prs-lg"></div></div>' +
-    '<div class="prs-ex"><b>Si entra más de lo esperado</b><small id="prs-ex"></small><div class="pills">' + regla.map(([k, t]) => '<button type="button" class="pill" data-prsr="' + k + '" aria-pressed="' + (m.r === k) + '">' + t + '</button>').join('') + '</div></div>' +
-    parte('no', 'Ahorro y excedente', Object.keys(m.a).map(id => fila('a:' + id, esc(accShort(id)), '', '<button type="button" class="prs-x" data-prsx="' + esc(id) + '" aria-label="Quitar ' + esc(accShort(id)) + ' del ahorro">✕</button>')).join('') +
+    parte('no', 'Ahorro y excedente', '<div class="prs-l">' + Object.keys(m.a).map(id => fila('a:' + id, esc(accShort(id)), '', '<button type="button" class="prs-x" data-prsx="' + esc(id) + '" aria-label="Quitar ' + esc(accShort(id)) + ' del ahorro">✕</button>')).join('') +
       (libres.length ? elige('prs-a', '+ Ahorrar en una cuenta', libres) : '') +
-      '<div class="prs-f"><div class="prs-h"><span class="t"><b>Excedente disponible</b><small id="prs-e2"></small></span><b class="num" id="prs-e"></b></div>' + elige('prs-ec', 'Elige en qué cuenta queda', cuentasOrden().filter(esPropia), m.e) + '</div>') +
-    parte('cat', 'Gasto por categoría', (fijos ? '<small class="prs-fj">Tus pagos fijos suman ≈ ' + aprox(fijos) + ' al mes.</small>' : '') + presFilas().map(x => fila(x.k, esc((x.e || '•') + ' ' + x.n), esc(x.s)).replace('data-prsf', 'data-cats="' + esc(x.c.join(' ')) + '" data-s="' + esc(x.s) + '" data-prsf')).join('') +
-      (presTotal() ? '<button type="button" class="btn ghost block" data-presdel>Quitar todos los presupuestos</button>' : ''));
+      '<div class="prs-f"><div class="prs-h"><span class="t"><b>Excedente disponible</b><small id="prs-e2"></small></span><b class="num" id="prs-e"></b></div>' + elige('prs-ec', 'Elige en qué cuenta queda', cuentasOrden().filter(esPropia), m.e) + '</div></div>') +
+    pliega('regla', 'Si entra más de lo esperado', '', '<div class="pills">' + regla.map(([k, t]) => '<button type="button" class="pill" data-prsr="' + k + '" aria-pressed="' + (m.r === k) + '">' + t + '</button>').join('') + '</div>') + '</div><div class="prs-col">' +
+    parte('cat', 'Gasto por categoría', (fijos ? '<small class="prs-fj">Tus pagos fijos suman ≈ ' + aprox(fijos) + ' al mes.</small>' : '') + filas(con.length ? con : cats)) +
+      (sin.length ? pliega('sin', 'Sin presupuesto', plural(sin.length, 'categoría', 'categorías'), filas(sin)) : '') +
+      (presTotal() ? '<button type="button" class="btn ghost block" data-presdel>Quitar todos los presupuestos</button>' : '') + '</div></div>';
 }
-function presCarpeta(){
+function presCab(){
   const { i, g } = mesPlan(), t = presTotal(), falta = g - t;
-  return pilaCarpeta('data-prsver', 'p', 'blanco', 'Tu presupuesto', g || t ? money(g || t) : 'Sin definir',
-    !i ? (t ? 'Falta tu ingreso esperado' : 'Cuánto entra y cuánto va a cada cosa') : falta < 0 ? 'Repartiste ' + money(-falta) + ' de más' : falta ? 'Te falta repartir ' + money(falta) : pctTxt(g, i) + ' del ingreso, todo repartido', !!ui.prs, presVer);
+  return '<div class="card-h"><h2>Tu presupuesto</h2><b class="num">' + (g || t ? money(g || t) : 'Sin definir') + '</b></div><p class="insight">' +
+    (!i ? (t ? 'Falta tu ingreso esperado' : 'Cuánto entra y cuánto va a cada cosa') : falta < 0 ? 'Repartiste ' + money(-falta) + ' de más' : falta ? 'Te falta repartir ' + money(falta) : pctTxt(g, i) + ' del ingreso, todo repartido') + '</p>';
 }
-const presSeccion = () => '<div id="presu">' + presCarpeta() + '</div>';
+const presCuerpo = () => '<div id="prs-cab">' + presCab() + '</div>' + presVer();
+const presSeccion = () => '<div id="presu"><section class="card">' + presCuerpo() + '</section></div>';
 
 /* pone al día barras, porcentajes y totales sin rehacer los campos: así no se pierde lo que se está escribiendo */
 function presPinta(){
-  const el = $('#presu'); if (!el) return; const { i, g } = mesPlan(), t = presTotal(), cab = el.querySelector('.tb-pc-h');
-  if (cab) { const n = document.createElement('div'); n.innerHTML = presCarpeta(); const c = n.querySelector('.tb-pc-h'); if (c) cab.innerHTML = c.innerHTML; }
+  const el = $('#presu'); if (!el) return; const { i, g } = mesPlan(), t = presTotal(); $('#prs-cab').innerHTML = presCab();
   if (!$('#prs-s')) return;
   const m = mesPlan(), R = mesReal(period(0)), ah = ahorroDe(m), sobra = i - g - ah, p0 = period(0), extra = v => 'Este periodo: ' + money(v);
   for (const f of el.querySelectorAll('[data-prsf]')) {
@@ -91,7 +95,7 @@ function presPinta(){
       : k.startsWith('a:') ? 'Van ' + money(Math.max(0, pasadoA(k.slice(2), p0))) + ' de ' + money(R.a[k.slice(2)] || 0)
       : R.f > 1 && v ? extra(conExtra(v, R.f)) : f.dataset.s || '';
   }
-  const falta = g - t, base = Math.max(i, g + ah, 1), seg = [['g', 'Gasto', g], ['a', 'Ahorro', ah], ['e', 'Excedente', Math.max(0, sobra)]], pone = (k, s, v, mal) => { const d = el.querySelector('[data-prsd="' + k + '"] summary'); d.querySelector('small').textContent = s; d.querySelector('small').classList.toggle('neg', !!mal); d.querySelector('.num').textContent = v; };
+  const falta = g - t, base = Math.max(i, g + ah, 1), seg = [['g', 'Gasto', g], ['a', 'Ahorro', ah], ['e', 'Excedente', Math.max(0, sobra)]], pone = (k, s, v, mal) => { const d = el.querySelector('[data-prsh="' + k + '"] .prs-tt'); d.querySelector('small').textContent = s; d.querySelector('small').classList.toggle('neg', !!mal); d.querySelector('.num').textContent = v; };
   $('#prs-s').innerHTML = seg.filter(x => x[2] > 0).map(([k, , v]) => '<i class="' + k + '" style="flex:' + (v / base).toFixed(5) + ' 0 0"></i>').join('');
   const pg = Math.round(g / base * 100), pa = Math.round(ah / base * 100), pcs = { g:pg, a:pa, e:Math.max(0, 100 - pg - pa) }; /* suman 100 */
   $('#prs-lg').innerHTML = seg.map(([k, n]) => '<span><i class="' + k + '"></i>' + n + ' <b class="num">' + pcs[k] + ' %</b></span>').join('');
@@ -101,7 +105,7 @@ function presPinta(){
   $('#prs-e2').textContent = R.x && R.e > sobra ? extra(R.e) : 'Lo que sobra tras gastar y ahorrar';
   $('#prs-ex').textContent = R.x ? 'Entraron ' + money(R.x) + ' de más este periodo' + (m.r === 'a' && !ah ? '. Sin ahorro definido, van al excedente' : '') : 'Este periodo han entrado ' + money(R.entro) + ' de ' + money(i);
 }
-/* lo que rodea la carpeta (cifras, gráfica, lista) se vuelve a dibujar sin tocarla y sin que la pantalla salte */
+/* lo que rodea la tarjeta (cifras, gráfica, lista) se vuelve a dibujar sin tocarla y sin que la pantalla salte */
 function presAlrededor(){
   const el = $('#presu'), v = el && el.closest('.view'); if (!v || ui.view !== 'plan') return render();
   const enl = lineaGuarda(), y = el.getBoundingClientRect().top, n = document.createElement('div'), p = period(ui.offset); n.innerHTML = isDesk() ? tbPlan(p) : vPlan(p);
@@ -110,7 +114,7 @@ function presAlrededor(){
   while (nuevo.previousSibling) v.prepend(nuevo.previousSibling); while (nuevo.nextSibling) v.append(nuevo.nextSibling);
   if (isDesk()) tbAjustar(); const d = el.getBoundingClientRect().top - y; if (Math.abs(d) > 1 && !enl) window.scrollBy(0, d); lineaRepone(enl);
 }
-const presRehacer = () => { const el = $('#presu'); if (el) { const ds = el.querySelectorAll('[data-prsd]'); if (ds.length) ui.prsd = Object.fromEntries([...ds].map(x => [x.dataset.prsd, x.open])); el.innerHTML = presCarpeta(); presPinta(); } };
+const presRehacer = () => { const el = $('#presu'); if (el) { const ds = el.querySelectorAll('[data-prsd]'); if (ds.length) ui.prsd = Object.fromEntries([...ds].map(x => [x.dataset.prsd, x.open])); el.firstChild.innerHTML = presCuerpo(); presPinta(); } };
 
 /* un solo camino para todos los valores: ingreso (_i), para gastar (_g) o una categoría. antes = cómo estaba al empezar a editar */
 let PRSE = null;
@@ -159,16 +163,15 @@ document.addEventListener('pointerup', e => {
 });
 document.addEventListener('pointercancel', e => { if (!PRSB || e.pointerId !== PRSB.id) return; const { va, c } = PRSB; PRSB = null; c.classList.remove('va'); if (va) presFin(); });
 
-/* abre la carpeta desde cualquier parte y, si se pidió una categoría, la deja a la vista */
+/* lleva a la tarjeta desde cualquier parte y, si se pidió una categoría, la deja a la vista */
 function presAbrir(foco){
-  if (!$('#sheet').hidden) closeSheet(); if (ui.view !== 'plan') go('plan'); ui.prs = true; presRehacer(); const el = $('#presu'); if (!el) return; if (foco) { const c = el.querySelector('[data-prsd=cat]'); if (c) c.open = true; }
-  const f = foco && [...el.querySelectorAll('[data-cats]')].find(x => x.dataset.cats.split(' ').includes(foco) || x.dataset.prsf === foco);
+  if (!$('#sheet').hidden) closeSheet(); if (ui.view !== 'plan') go('plan'); presRehacer(); const el = $('#presu'); if (!el) return;
+  const f = foco && [...el.querySelectorAll('[data-cats]')].find(x => x.dataset.cats.split(' ').includes(foco) || x.dataset.prsf === foco); if (f && f.closest('details')) f.closest('details').open = true;
   setTimeout(() => { (f || el).scrollIntoView({ block:f ? 'center' : 'start', behavior:'smooth' }); if (f) { f.classList.add('foco'); setTimeout(() => f.classList.remove('foco'), 1600); } }, 60);
 }
 let PRES_DEL = false;
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-prsver],[data-prsug],[data-pedit],[data-presdel],[data-prsr],[data-prsx]'); if (!b) return; const d = b.dataset; e.stopPropagation(); if (d.presdel === undefined) PRES_DEL = false;
-  if (d.prsver) { ui.prs = !ui.prs; presRehacer(); const f = $('[data-prsver]'); if (f) f.focus({ preventScroll:true }); return; }
+  const b = e.target.closest('[data-prsug],[data-pedit],[data-presdel],[data-prsr],[data-prsx]'); if (!b) return; const d = b.dataset; e.stopPropagation(); if (d.presdel === undefined) PRES_DEL = false;
   if (d.prsr) { mesGuarda({ r:d.prsr }); return presFin(true); }
   if (d.prsx) { const a = { ...mesPlan().a }; delete a[d.prsx]; mesGuarda({ a }); return presFin(true); }
   if (d.pedit !== undefined) return presAbrir(d.pedit);
@@ -177,5 +180,5 @@ document.addEventListener('click', e => {
   PRES_DEL = false; const g = planGuardado(period(0)); if (g) g.items.forEach(i => { if (conValor(i)) i.amount = 0; }); presLimpiar(); presFin(true); toast('Presupuestos quitados. Tus movimientos no cambian', 0, 'plan');
 }, true);
 document.addEventListener('change', e => { const id = e.target.id, v = e.target.value; if (id === 'prs-ec') mesGuarda({ e:v }); else if (id === 'prs-a' && v) mesGuarda({ a:{ ...mesPlan().a, [v]:0 } }); else return; presFin(true); });
-/* las dos partes de adentro (ahorro, categorías) recuerdan si estaban abiertas */
+/* lo plegado recuerda si estaban abiertas */
 document.addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.prsd; if (k) ui.prsd = { ...(ui.prsd || {}), [k]:e.target.open }; }, true);

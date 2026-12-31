@@ -1,6 +1,6 @@
 /* ---------- Comparar (Análisis): cómo vas frente a otras veces, dónde cuidarte y tus días más caros ----------
-   Se traen del Caudal original (pedido de Yeferson, 28 dic). Solo leen. No repiten la lista de categorías, que se abre con el
-   segundo toque del círculo: Dónde cuidarte solo nombra las que se pasarían o gastan mucho más de lo normal. */
+   Se traen del Caudal original (pedido de Yeferson, 28 dic). Solo leen. No repiten la lista de categorías, que se abre al tocar
+   Salió bajo el círculo: Dónde cuidarte solo nombra las que se pasarían o gastan mucho más de lo normal. */
 
 /* hasta n periodos anteriores al que está a la vista, solo los que tienen movimientos */
 function previosConDatos(n){ const r = []; for (let o = 1; o <= n; o++) { const q = period(ui.offset - o); if (S.transactions.some(t => inP(t, q))) r.push(q); } return r; }
@@ -58,6 +58,8 @@ function cuidarCard(p, max){
   if (todayIdx(p) < 0) return '';
   const l = cuidarDatos(p), vivo = iso(new Date()) <= p.e, head = '<section class="card cuidar" data-tono="avisos"><div class="card-h"><h2>' + (vivo ? 'Dónde cuidarte' : 'Dónde te pasaste') + '</h2>' + (l.length > max ? '<button type="button" class="pill" data-cuidar aria-expanded="' + !!ui.cuiTodo + '">' + (ui.cuiTodo ? 'Ver menos' : 'Ver las ' + l.length) + '</button>' : '') + '</div>';
   if (!l.length) return isDesk() ? head + '<div class="empty"><span>' + (vivo ? 'Todo en orden: ninguna categoría va a pasarse.' : 'Ninguna categoría se pasó en este periodo.') + '</span></div></section>' : '';
+  /* en computador, las demás van aparte: en el lugar de la tarjeta de al lado (tbLados) */
+  if (isDesk()) return head + cuidarFilas(l.slice(0, max), p) + (ui.cuiTodo && l.length > max ? '<div class="cui-mas">' + cuidarFilas(l.slice(max), p) + '</div>' : '') + '</section>';
   return head + cuidarFilas(l.slice(0, ui.cuiTodo ? l.length : max), p) + '</section>';
 }
 
@@ -80,4 +82,4 @@ function diasCaros(p){
     return '<button type="button" class="caro" data-diacaro="' + f + '"><span class="fico">' + esc(c && c.emoji ? c.emoji : '•') + '</span><b>' + DIAL[dt.getDay()] + ' ' + dt.getDate() + ' ' + MES[dt.getMonth()] + '</b><span class="delta">' + esc(c ? c.name : 'Sin categoría') + '</span><b class="num">' + money(x.v) + '</b><i class="cbar"><i style="width:' + (x.v / l[0][1].v * 100).toFixed(1) + '%"></i></i>' + (cab ? que(f) : '') + '</button>'; }).join('') + '</div></section>';
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-diacaro],[data-mdia],[data-cuidar]'); if (!b) return; if (b.dataset.diacaro) return daySheet(b.dataset.diacaro);
-  if (b.dataset.mdia !== undefined) ui.mdia = !ui.mdia; else ui.cuiTodo = !ui.cuiTodo; render(); });
+  const k = b.dataset.mdia !== undefined ? 'mdia' : 'cuiTodo', on = !ui[k]; if (isDesk()) ui.mdia = ui.cuiTodo = ''; ui[k] = on; render(); /* las dos usan el lugar de la otra */ });

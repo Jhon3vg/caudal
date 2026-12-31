@@ -178,8 +178,8 @@ function giroCaer(G, v, giro){
     giroCaer(GIRO, giro && t > 0 && e.timeStamp - l[l.length - 1][0] < 60 ? l.slice(1).reduce((s, x) => s + x[1], 0) / t : 0, suma); };
   document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', fin);
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-circ]'); if (b) { giroSoltar(); ui.circ = ui.circ === b.dataset.circ ? '' : b.dataset.circ; $('#circ-v').innerHTML = circVer(period(ui.offset));
-      document.querySelectorAll('[data-circ]').forEach(x => x.setAttribute('aria-expanded', x.dataset.circ === ui.circ)); if (isDesk()) tbAjustar(); const d = $('.circ-d'); if (d) lineaVer(d, b); return; }
+    const b = e.target.closest('[data-circ]'); if (b) { giroSoltar(); ui.circ = ui.circ === b.dataset.circ ? '' : b.dataset.circ; document.querySelectorAll('.tb-vez.lado-d').forEach(tbLadoQuita); $('#circ-v').innerHTML = circVer(period(ui.offset));
+      document.querySelectorAll('[data-circ]').forEach(x => x.setAttribute('aria-expanded', x.dataset.circ === ui.circ)); if (isDesk()) tbAjustar(); const d = $('.circ-d'); if (d && !d.closest('.tb-vez')) lineaVer(d, b); return; }
     const z = e.target.closest('.circ-g [data-aro]'); if (!z) return; if (giro) { giro = false; return; }
     const k = z.dataset.aro, G = GIRO;
     if (G && k === G.k) return giroSoltar();
