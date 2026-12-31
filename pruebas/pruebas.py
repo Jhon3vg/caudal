@@ -252,6 +252,12 @@ def pantallas(nav, puerto):
           abre('[data-circ=gasto]'); sh.querySelector('[data-cid]').click(); r.push(!sh.hidden && !!sh.querySelector('.stats3')); closeSheet(); pilaFuera(); closeSheet(); go('analisis'); const h = () => ['.mdia-k', '.cuidar', '.ritmo'].map(q => Math.round(document.querySelector('#main ' + q).getBoundingClientRect().height)).join(), h0 = h();
           document.querySelector('[data-mdia]').click(); r.push(sh.hidden && !!document.querySelector('.mdia-v'), !isDesk() || h() === h0); document.querySelector('[data-mdia]').click(); r.push(!document.querySelector('.mdia-v'), h() === h0); return r; }''')
         ok(all(x) and not e.errores, f'{ancho} px: el círculo y Dónde cuidarte abren su ventana, y A este mismo día se despliega', (x, e.errores))
+        # un toque en el anillo lo activa para girar y otro lo suelta; el dibujo nunca abre nada (decisión de Yeferson, 31 dic). Con clics reales
+        x = []; e.js("() => { closeSheet(); go('analisis'); window.scrollTo(0, 0); }"); e.p.wait_for_timeout(500)
+        for k, r in (('gasto', .65), ('ingreso', .89), ('gasto', .65)):
+            m = e.js('''() => { const s = document.querySelector('.circ-g svg'); s.scrollIntoView({ block:'center' }); const b = s.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, b.width / 2]; }''')
+            for _ in range(2): e.p.mouse.click(m[0] - m[2] * r, m[1]); e.p.wait_for_timeout(500); x.append(e.js("() => [GIRO && GIRO.k, document.querySelector('#sheet').hidden]"))
+        ok(x == [['gasto', True], [None, True], ['ingreso', True], [None, True], ['gasto', True], [None, True]] and not e.errores, f'{ancho} px: un toque activa el anillo, otro lo suelta y el dibujo no abre nada', (x, e.errores))
         x = e.js('''() => ['cuentas', 'personas'].map(v => { go(v); const n = S.transactions.length; deudaNuevaAplicar({ tipo:'guardo', persona:'Gente', amt:1000, acc:cuentasOrden().find(a => esPropia(a)).id, note:'Algo', date:iso(new Date()) }); render(); const l = [...document.querySelectorAll('#main .hello .tb-acc button')].map(b => b.textContent.trim()).join('|'), otros = document.querySelectorAll('#main [data-acomodar]').length; S.transactions.splice(n); save(); return l + otros; })''')
         ok([y.split('|')[-2:] for y in x] == [['Acomodar', '+ Nueva1'], ['Acomodar', '+ Nuevo1']], f'{ancho} px: Acomodar y agregar van junto al título en Cuentas y Personas', x)
         if ancho >= 1200:

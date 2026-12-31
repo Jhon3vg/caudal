@@ -1,6 +1,6 @@
 /* ---------- Comparar (Análisis): cómo vas frente a otras veces, dónde cuidarte y tus días más caros ----------
-   Se traen del Caudal original (pedido de Yeferson, 28 dic). Solo leen. No repiten la lista de categorías, que se abre con el
-   segundo toque del círculo o al tocar Salió: Dónde cuidarte solo nombra las que se pasarían o gastan mucho más de lo normal. */
+   Se traen del Caudal original (pedido de Yeferson, 28 dic). Solo leen. No repiten la lista de categorías, que se abre al tocar
+   Salió bajo el círculo: Dónde cuidarte solo nombra las que se pasarían o gastan mucho más de lo normal. */
 
 /* hasta n periodos anteriores al que está a la vista, solo los que tienen movimientos */
 function previosConDatos(n){ const r = []; for (let o = 1; o <= n; o++) { const q = period(ui.offset - o); if (S.transactions.some(t => inP(t, q))) r.push(q); } return r; }
