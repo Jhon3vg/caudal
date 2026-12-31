@@ -1360,16 +1360,11 @@ html.pinon,html.pinon body{overflow:hidden}
   /* Personas: los totales en carpetas montadas y al lado la gente en dos columnas (una sobre otra si la ventana es mediana) */
   :is(#perspila,#ctapila){flex:1}
   :is(#perspila,#ctapila):not(:has(.on)){position:sticky;top:84px;max-height:830px} /* con muchísimas personas, las carpetas acompañan al bajar */
-  /* siempre lo que miden 4 personas en la lista, guardadas o abiertas y con cualquier número de personas; la abierta se desliza por dentro (pedido de Yeferson, 31 dic) */
-  #perspila{flex:none;height:var(--p4);--p4:402px}
-  #perspila .tb-pc{flex:1 1 0;min-height:0;max-height:none}
-  #perspila:has(.on) .tb-pc:not(.on){flex:none;padding-block:20px 28px}
-  #perspila:has(.on) .tb-pc:not(.on):last-child{padding-bottom:12px}
-  #perspila .tb-pc.on{display:flex;flex-direction:column;align-items:stretch;padding-top:20px;padding-bottom:12px}
-  #perspila .tb-pc.on:not(:last-child){padding-bottom:22px}
-  #perspila .tb-pc.on>.tb-pc-h{flex:none}
-  #perspila .tb-pc-c{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;margin:6px -12px 0;padding:0 12px 4px;scrollbar-width:thin}
-  #perspila .tb-pc-c>*{flex:none}
+  /* contraídas miden siempre lo mismo (las tres juntas, lo que 4 personas en la lista), sin importar cuántas haya; al abrir una crece lo que necesite y las otras no cambian (pedido de Yeferson, 31 dic) */
+  #perspila{flex:none;--p4:154px}
+  #perspila .tb-pc{flex:none;height:var(--p4);max-height:none}
+  #perspila .tb-pc:last-child{height:calc(var(--p4) - 20px)}
+  #perspila .tb-pc.on{height:auto!important;padding-top:46px} /* el nombre queda donde estaba al abrirla */
   .tb-pc{flex:1 0 auto;max-height:250px;align-content:center;padding:32px 22px 42px}
   .tb-pc+.tb-pc{margin-top:-20px}
   .tb-pc:last-child{padding-bottom:22px}
