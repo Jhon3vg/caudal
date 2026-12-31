@@ -226,6 +226,11 @@ def pantallas(nav, puerto):
               lineaCierra(); r.push(sh.hidden && !LINEA && !document.querySelector('.linea-no,.linea-tr') && !document.body.classList.contains('lock'), foto === JSON.stringify([S.transactions, S.bills, S.budgets, S.accounts])); return r; }''', [v, antes, q])
             if x != [True, v != 'inicio', v == 'inicio', True, True, True, True]: mal.append((v, q, x))
         ok(not mal and not e.errores, f'{ancho} px: lo que se toca se despliega en la misma pantalla y se guarda sin cambiar datos', (mal, e.errores))
+        # las carpetas generales de Cuentas y Personas, abiertas, solo informan: adentro no hay nada que tocar (pedido de Yeferson, 31 dic)
+        x = e.js('''() => { const n = S.transactions.length, r = []; for (const tipo of ['debo', 'guardo', 'preste']) deudaNuevaAplicar({ tipo, persona:'Gente ' + tipo, amt:1000, acc:tipo === 'debo' ? null : cuentasOrden().find(a => esPropia(a)).id, note:'Algo', date:iso(new Date()) });
+          for (const [v, s] of [['cuentas', 'data-ctasver'], ['personas', 'data-pvt']]) { go(v); const ks = [...document.querySelectorAll('#main [' + s + ']')].map(b => b.getAttribute(s)); for (const k of ks) { document.querySelector('#main [' + s + '="' + k + '"]').click(); const c = document.querySelector('.tb-pc-c'); r.push(!!c && c.textContent.length > 5 && !c.querySelector('button,a,[role=button]')); } }
+          S.transactions.splice(n); save(); go('inicio'); return r; }''')
+        ok(len(x) == 6 and all(x) and not e.errores, f'{ancho} px: los totales de Cuentas y Personas se abren y solo informan', (x, e.errores))
         if ancho >= 1200: # en computador, el círculo, A este mismo día y Dónde cuidarte siguen con ventana (decisión de Yeferson, 31 dic)
             x = e.js('''() => ['[data-circ=gasto]', '[data-circ=queda]', '[data-mdia]', '.cui'].map(q => { closeSheet(); go('analisis'); const b = document.querySelector('#main ' + q); if (!b) return true; b.click(); const r = !document.querySelector('#sheet').hidden && !LINEA; closeSheet(); return r; })''')
             ok(all(x) and not e.errores, f'{ancho} px: el círculo y las comparaciones abren su ventana', (x, e.errores))

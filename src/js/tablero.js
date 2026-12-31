@@ -97,7 +97,7 @@ function tbCabe(){
 }
 
 /* ----- Personas: a un lado los totales, en carpetas montadas como las cuentas, y al otro la gente, con y sin pendientes
-   (pedido de Yeferson, 29 dic). Tocar una carpeta la abre ahí mismo: quiénes son y el botón para pagar, devolver o cobrar ----- */
+   (pedido de Yeferson, 29 dic). Tocar una carpeta la abre ahí mismo: quiénes son, sin botones; lo demás se hace entrando a la persona ----- */
 function tbPersonas(){
   const l = personasLista(), ab = l.filter(personaAbierta), paz = l.filter(x => !personaAbierta(x) && x.key !== '_'), AT = ajenaTotales();
   const grupo = (t, aside, ps, nada) => '<section class="card' + (ps.length ? '' : ' nada') + '"><div class="card-h"><h2>' + t + '</h2>' + (ps.length ? '<span class="aside">' + aside + '</span>' : '') + '</div>' + (ps.length ? '<div class="prows">' + ps.map(personaFila).join('') + '</div>' : '<p class="insight">' + nada + '</p>') + '</section>';
