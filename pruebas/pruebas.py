@@ -219,19 +219,19 @@ def pantallas(nav, puerto):
         mal = []
         for v, antes, q in (('plan', '', '[data-pbud]'), ('plan', '', '[data-newbill]'), ('analisis', '[data-circ=gasto]', '.circ-d [data-cid]'), ('cuentas', '[data-ctaver],[data-ctalado]', '[data-cqm=cuadre]'),
                             ('cuentas', '[data-ctaver],[data-ctalado]', ':is(.ctab,.tb-acc) [data-accedit]'), ('cuentas', '', '[data-newacc]'), ('inicio', '', '[data-tx]')):
+            if v == 'analisis' and ancho >= 860: continue # ahí el círculo abre su ventana
             x = e.js('''([v, antes, q]) => { const toca = s => { const b = [...document.querySelectorAll('#main :is(' + s + ')')].find(x => x.offsetParent); if (b) b.click(); return !!b; }, sh = document.querySelector('#sheet');
               if (v === 'plan') { S.plans = []; S.budgets = { [S.categories.find(c => c.type === 'gasto').id]:100000 }; } go(v); if (antes) toca(antes); const foto = JSON.stringify([S.transactions, S.bills, S.budgets, S.accounts]);
               if (!toca(q)) return 'no hay ' + q; const r = [!sh.hidden, !!LINEA, document.body.classList.contains('lock')]; render(); r.push(!sh.hidden && !!sh.closest('#main') === !!LINEA, document.documentElement.scrollWidth <= innerWidth);
               lineaCierra(); r.push(sh.hidden && !LINEA && !document.querySelector('.linea-no,.linea-tr') && !document.body.classList.contains('lock'), foto === JSON.stringify([S.transactions, S.bills, S.budgets, S.accounts])); return r; }''', [v, antes, q])
             if x != [True, v != 'inicio', v == 'inicio', True, True, True, True]: mal.append((v, q, x))
         ok(not mal and not e.errores, f'{ancho} px: lo que se toca se despliega en la misma pantalla y se guarda sin cambiar datos', (mal, e.errores))
-        if ancho >= 1200: # en computador, lo que se despliega en Análisis no cambia de tamaño ni mueve ninguna otra tarjeta (pedido de Yeferson, 31 dic)
-            mal = []
-            for antes, q in (('', '[data-circ=gasto]'), ('[data-circ=gasto]', '.circ-d [data-cid]'), ('', '[data-circ=queda]'), ('', '[data-mdia]'), ('', '.cui')):
-                x = e.js('''([antes, q]) => { const m = () => JSON.stringify([...document.querySelectorAll('#main .tb-f>.card')].map(c => { const r = c.getBoundingClientRect(); return [r.left, r.top + scrollY, r.width, r.height].map(Math.round); }));
-                  closeSheet(); go('analisis'); const t = s => { const b = [...document.querySelectorAll('#main ' + s)].find(x => x.offsetParent); if (b) b.click(); return b; }; if (antes) t(antes); const a = m(); if (!t(q)) return 'no hay'; const r = m() === a && !!document.querySelector('.tb-vez'); closeSheet(); go('inicio'); return r; }''', [antes, q])
-                if x not in (True, 'no hay'): mal.append((q, x))
-            ok(not mal and not e.errores, f'{ancho} px: al desplegar en Análisis nada más cambia de tamaño', (mal, e.errores))
+        if ancho >= 1200: # en computador, el círculo, A este mismo día y Dónde cuidarte siguen con ventana (decisión de Yeferson, 31 dic)
+            x = e.js('''() => ['[data-circ=gasto]', '[data-circ=queda]', '[data-mdia]', '.cui'].map(q => { closeSheet(); go('analisis'); const b = document.querySelector('#main ' + q); if (!b) return true; b.click(); const r = !document.querySelector('#sheet').hidden && !LINEA; closeSheet(); return r; })''')
+            ok(all(x) and not e.errores, f'{ancho} px: el círculo y las comparaciones abren su ventana', (x, e.errores))
+            x = e.js('''() => { const n = S.transactions.length, m = () => document.querySelector('#perspila').offsetHeight, r = []; for (const k of [2, 9]) { for (let i = 0; i < k; i++) for (const tipo of ['debo', 'guardo']) deudaNuevaAplicar({ tipo, persona:'Gente ' + k + i, amt:1000 + i, acc:tipo === 'debo' ? null : cuentasOrden().find(a => esPropia(a)).id, note:'Algo', date:iso(new Date()) });
+              ui.pvt = ''; go('personas'); r.push(m()); document.querySelector('[data-pvt]').click(); r.push(m()); } S.transactions.splice(n); save(); go('inicio'); return r; }''')
+            ok(len(set(x)) == 1 and not e.errores, f'{ancho} px: las carpetas de Personas miden siempre lo mismo', (x, e.errores))
     # Pendientes: quitar uno no toca los datos; ingresos fijos: rendimiento, sin duplicar, ida y vuelta de la nube y nunca como pago
     r = e.js("""() => { const h = new Date(), hoy = iso(h), a = cuentasOrden()[0].id, cg = S.categories.find(c => c.type === 'gasto').id, ci = S.categories.find(c => c.type === 'ingreso').id, ay = new Date(h); ay.setDate(h.getDate() - 1);
       S.bills = [{ id:'p1', name:'Pago de prueba', categoryId:cg, accountId:a, dueDay:h.getDate(), lead:0, estimate:98765432, cycles:{}, active:true, every:1, desde:hoy },

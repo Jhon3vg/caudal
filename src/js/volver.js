@@ -26,7 +26,7 @@ function hojaVuelve(clave, abre, estado){
 const conVuelta = (nombre, f, clave, estado) => { const abre = (...a) => { const k = nombre + ':' + (clave ? clave(a) : a.join('|')); if (PILA.some(x => x.clave === k)) hojaBaja(); /* se guardó y vuelve a la de atrás */
   const r = f(...a); if (!$('#sheet').hidden) hojaVuelve(k, x => abre(...(x || a)), estado); return r; }; return abre; };
 personaSheet = conVuelta('persona', personaSheet); deudaVerSheet = conVuelta('deuda', deudaVerSheet);
-catSheet = conVuelta('cat', catSheet); daySheet = conVuelta('dia', daySheet); mesSheet = conVuelta('mes', mesSheet);
+catSheet = conVuelta('cat', catSheet); daySheet = conVuelta('dia', daySheet); catsSheet = conVuelta('cats', catsSheet); mesSheet = conVuelta('mes', mesSheet);
 accSheet = conVuelta('cuenta', accSheet, a => a[0], () => [CQ && CQ.id, CQ ? CQ.real : null, CQ && CQ.modo]);
 budSheet = conVuelta('bud', budSheet); xCellSheet = conVuelta('celda', xCellSheet); /* también se abren en la misma pantalla (linea.js) */
 buscarSheet = conVuelta('buscar', buscarSheet, () => '', () => [{ ...BQ }]);

@@ -630,15 +630,6 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .hojabajo{pointer-events:none;filter:brightness(.38)} /* la hoja de atrás mientras hay otra encima (volver.js) */
 /* la hoja puesta en la misma pantalla (linea.js): blanca, como una cuenta abierta; sub, dentro de una carpeta; gris, en Ajustes y Asistente */
 .par{display:contents}
-/* computador: lo que se despliega toma el lugar de la tarjeta de al lado, del mismo tamaño, y nada más se mueve (tbLado, tablero.js) */
-.tb-f>.tb-vez{position:absolute;inset:0;z-index:2;grid-row:1/2;overflow:auto;overscroll-behavior:contain;border-radius:26px;background:var(--surface);animation:ctain .22s ease-out;scrollbar-width:thin}
-.tb-vez.lado-d{padding:18px 22px 20px}
-.tb-vez.lado-h{background:var(--bg)}
-.tb-vez.lado-h>.sheet.linea.folder{margin:0;min-height:100%}
-.tb-vez .circ-d{padding-top:0;border-top:0;animation:none}
-.tb-vez .circ-d>h3{display:none}
-.tb-vez-h{display:flex;align-items:center;justify-content:space-between;min-height:32px;margin-bottom:8px}
-.tb-vez-h h2{margin:0;font-size:17px;font-weight:600}
 .sheet.linea{position:relative;inset:auto;z-index:auto;width:auto;max-width:none;height:auto;max-height:none;min-width:0;margin:0;padding:0;overflow:visible;border:0;border-radius:0;background:none;box-shadow:none;transform:none;transition:none;text-align:left}
 .sheet.linea.entra{animation:ctain .22s ease-out}
 .sheet.linea.hojabajo{filter:none}
@@ -1238,7 +1229,7 @@ html.pinon,html.pinon body{overflow:hidden}
   button.tile:hover{transform:translateY(-2px)}
   .tb .banner{padding:8px 8px 8px 18px}
   .tb .pasos>div:not(.bvbar,.card-h){display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px 18px;align-items:start}
-  .tb-f{position:relative;display:grid;gap:16px;height:var(--h);--h:480px}
+  .tb-f{display:grid;gap:16px;height:var(--h);--h:480px}
   .tb-f>*{min-width:0;min-height:0;margin:0!important}
   .tb-f>.card{height:100%;padding:20px 22px}
   .tb-f>.card>*{flex:none}
@@ -1369,7 +1360,16 @@ html.pinon,html.pinon body{overflow:hidden}
   /* Personas: los totales en carpetas montadas y al lado la gente en dos columnas (una sobre otra si la ventana es mediana) */
   :is(#perspila,#ctapila){flex:1}
   :is(#perspila,#ctapila):not(:has(.on)){position:sticky;top:84px;max-height:830px} /* con muchísimas personas, las carpetas acompañan al bajar */
-  #perspila{flex:none;height:auto} /* no crecen con la lista de personas (pedido de Yeferson, 31 dic) */
+  /* siempre lo que miden 4 personas en la lista, guardadas o abiertas y con cualquier número de personas; la abierta se desliza por dentro (pedido de Yeferson, 31 dic) */
+  #perspila{flex:none;height:var(--p4);--p4:402px}
+  #perspila .tb-pc{flex:1 1 0;min-height:0;max-height:none}
+  #perspila:has(.on) .tb-pc:not(.on){flex:none;padding-block:20px 28px}
+  #perspila:has(.on) .tb-pc:not(.on):last-child{padding-bottom:12px}
+  #perspila .tb-pc.on{display:flex;flex-direction:column;align-items:stretch;padding-top:20px;padding-bottom:12px}
+  #perspila .tb-pc.on:not(:last-child){padding-bottom:22px}
+  #perspila .tb-pc.on>.tb-pc-h{flex:none}
+  #perspila .tb-pc-c{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;margin:6px -12px 0;padding:0 12px 4px;scrollbar-width:thin}
+  #perspila .tb-pc-c>*{flex:none}
   .tb-pc{flex:1 0 auto;max-height:250px;align-content:center;padding:32px 22px 42px}
   .tb-pc+.tb-pc{margin-top:-20px}
   .tb-pc:last-child{padding-bottom:22px}

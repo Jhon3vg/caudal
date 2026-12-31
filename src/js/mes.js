@@ -68,7 +68,7 @@ function mesSheet(k){
     const l = quedaDatos(p, m);
     return openSheet(cab(m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : 'Gastaste de más', money(Math.abs(m.queda)), m.queda >= 0 ? 'que' : 'warn', '') +
       (l.length ? '<div>' + l.join('') + '</div>' : '') +
-      '<button class="btn ghost block" type="button" data-menugo="analisis">Ver cómo va el periodo</button>' + '</div>', m.queda >= 0 ? 'analisis' : 'avisos');
+      (ui.view === 'analisis' ? '' : '<button class="btn ghost block" type="button" data-menugo="analisis">Ver cómo va el periodo</button>') + '</div>', m.queda >= 0 ? 'analisis' : 'avisos');
   }
   const gasto = k === 'gasto', l = S.transactions.filter(t => t.type === k && inP(t, p) && (gasto || !esDeOtros(t)));
   const total = gasto ? m.exp : m.inc, porCat = {}, porDia = {};

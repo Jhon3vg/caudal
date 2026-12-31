@@ -153,26 +153,8 @@ function tbAlto(){
   const f = document.querySelector('#main .tb-f.movs,#main .xwide'); if (!f) return;
   f.style.setProperty('--h', Math.max(f.matches('.movs') ? 290 : 420, Math.floor(window.innerHeight - TB_PIE - f.getBoundingClientRect().top - window.scrollY)) + 'px');
 }
-/* En computador, lo que se despliega en Análisis no alarga su fila: toma el lugar de la tarjeta de al lado, del mismo tamaño, y se desliza por dentro
-   (pedido de Yeferson, 31 dic: nada más se mueve ni cambia de tamaño). Si las tarjetas van una sobre otra, se despliega en la suya, como en el celular */
-function tbVecina(c){
-  const f = isDesk() && c && c.parentNode; if (!f || !f.matches('.tb-f') || !c.matches('.card')) return null;
-  const v = [...f.children].find(x => x !== c && x.matches('.card')); return v && Math.abs(v.getBoundingClientRect().top - c.getBoundingClientRect().top) < 4 ? v : null;
-}
-function tbLado(v, cls){
-  const f = v.parentNode, n = document.createElement('div'); n.className = 'tb-vez ' + cls; const k = [...f.children].filter(x => x.matches('.card')).indexOf(v) + 1; n.style.gridColumn = k + '/' + (k + 1); f.append(n); v.inert = true; return n;
-}
-function tbLadoQuita(n){ const f = n.parentNode; n.remove(); if (f && !f.querySelector('.tb-vez')) for (const c of f.children) c.inert = false; }
-function tbLados(){
-  document.querySelectorAll('.tb-vez.lado-d').forEach(tbLadoQuita);
-  for (const [s, t] of [['.circ-d', ''], ['.mdia-v', 'Los periodos anteriores'], ['.cui-mas', 'También cuídate en']]) {
-    const e = document.querySelector('#main ' + s), v = e && tbVecina(e.closest('.card')); if (!v) continue;
-    const n = tbLado(v, 'lado-d'); n.innerHTML = '<div class="tb-vez-h"><h2>' + (t || e.querySelector('h3').textContent) + '</h2><button type="button" class="x" data-ladox aria-label="Cerrar">✕</button></div>'; n.append(e); }
-}
-document.addEventListener('click', e => { if (!e.target.closest('[data-ladox]')) return; ui.circ = ui.mdia = ui.cuiTodo = ''; render(); });
 function tbAjustar(){
   if (!isDesk() || !TABLERO[ui.view]) return;
-  tbLados();
   nombresCaben(); tbAlto(); tbCabe();
   grAjustar();
   document.querySelectorAll('.tb-no').forEach(e => e.classList.remove('tb-no')); document.querySelectorAll('.tb-mas').forEach(e => { e.parentNode.style.minHeight = ''; e.remove(); });
