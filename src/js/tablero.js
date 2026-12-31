@@ -109,12 +109,12 @@ function tbPersonas(){
 
 /* ----- Plan: lo que llevas y lo que queda, la gráfica, los presupuestos, lo que quedó por fuera y lo fijo ----- */
 function tbPlan(p){
-  const pl = planFor(p), fijos = tbFila([ingresosCard(), pagosCard(p)], 'libre'); if (!pl) return tbCab('Plan', 'Presupuestos, ingresos y pagos fijos') + tbFila([planVacio()], 'libre') + fijos;
+  const pl = planFor(p), fijos = tbFila([ingresosCard(), pagosCard(p)], 'libre'); if (!pl) { const v = planVacio(); return tbCab('Plan', 'Presupuestos, ingresos y pagos fijos') + (v ? tbFila([v], 'libre') : '') + presSeccion() + fijos; }
   const R = planReal(pl, p), c = planCifras(pl, p, R), n = pl.items.length;
-  return tbCab('Plan', 'Lo que planeaste contra lo que pasó', planEdit('Editar presupuestos') + planBtn()) +
+  return tbCab('Plan', 'Lo que planeaste contra lo que pasó', planBtn()) +
     tbTiles([tbTile('rojo', c.cur ? 'Llevas' : 'Gastaste', money(c.usado), Math.round(c.usado / (c.B || 1) * 100) + '% del plan'), tbTile(c.left < 0 ? 'falta' : 'gris', c.left < 0 ? 'Te pasaste' : c.cur ? 'Te queda por gastar' : 'Quedó sin gastar', money(Math.abs(c.left)), c.porDia ? aprox(c.porDia) + ' por día' : c.cur ? 'día ' + (todayIdx(p) + 1) + ' de ' + daysIn(p) : 'periodo cerrado'),
       tbTile('blanco', 'Tu plan', money(c.B), 'en ' + plural(n, 'presupuesto', 'presupuestos'))]) +
-    tbFila(['<section class="card"><div class="card-h"><h2>Cómo va</h2></div>' + planGrafica(pl, p, R) + planFrase(pl, p, R) + '</section>', planFuera(R)], 'dos-uno libre') + tbFila([presupuestosCard(pl, p, R)], 'libre') + fijos;
+    tbFila(['<section class="card"><div class="card-h"><h2>Cómo va</h2></div>' + planGrafica(pl, p, R) + planFrase(pl, p, R) + '</section>', planFuera(R)], 'dos-uno libre') + presSeccion() + tbFila([presupuestosCard(pl, p, R)], 'libre') + fijos;
 }
 
 /* ----- Asistente: la conversación a la izquierda y, al lado, lo de hoy siempre a la vista ----- */

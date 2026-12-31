@@ -2,7 +2,7 @@
 let toastT;
 /* el aviso lleva el color de lo que pasó: rojo (sale) gastos y lo que quedas debiendo, gris (movs, personas) plata que cambia
    de cuenta y plata de otros, y blanco lo demás. Lo que no se pudo o falta también va en rojo */
-const TOAST_ALERTA = /^(No |Elige|Escribe|Arma |Cuadra el|Hay cambios|Esa deuda|Esta deuda|Este (navegador|celular|recibo)|Ya (tienes|repartiste))/;
+const TOAST_ALERTA = /^(No |Elige|Escribe|Arma |Cuadra el|Hay cambios|Esa deuda|Esta deuda|Este (navegador|celular|recibo)|Ya (tienes|repartiste)|Hasta ahí|Primero di)/;
 function toast(m, ms, tono){ const t = $('#toast'); t.dataset.tono = TOAST_ALERTA.test(m) ? 'avisos' : tono || 'general'; t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 2000); }
 function scrollMovs(){ requestAnimationFrame(() => { const m = document.getElementById('movs'); if (m) window.scrollTo({ top:m.getBoundingClientRect().top + window.scrollY - 70, behavior:'smooth' }); }); }
 const EYE_ON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5C4.6 9.6 8 7.5 12 7.5s7.4 2.1 9.5 6"/><circle cx="12" cy="14" r="2.6"/></svg>';
@@ -26,7 +26,7 @@ function go(v, sec){
   if (v === 'ajustes') { ui.setSec = sec || null; ui.setQ = '';
     if (from !== 'ajustes') { ui.ajFrom = from; navPush('aj'); if (sec) navPush('sec'); } else navTo(Math.min(NAVH.depth, sec ? 2 : 1)); }
   else if (from === 'ajustes') navTo(0);
-  if (v === 'cuentas') ui.cta = ui.ctd = ui.ctt = ''; if (v === 'personas') ui.pvt = ''; if (v === 'inicio') PEND_MAS = false;
+  if (v === 'cuentas') ui.cta = ui.ctd = ui.ctt = ''; if (v === 'personas') ui.pvt = ''; if (v === 'plan') ui.prs = false; if (v === 'inicio') PEND_MAS = false;
   ui.view = v; render(); window.scrollTo({ top:0 });
   if (v === 'plan' && (sec === 'fijos' || sec === 'ingresos')) { const f = $(sec === 'fijos' ? '#pfijos' : '#pingresos'); if (f) f.scrollIntoView(); }
 }

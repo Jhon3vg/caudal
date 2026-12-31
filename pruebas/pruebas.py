@@ -236,6 +236,11 @@ def pantallas(nav, puerto):
       const lee = t => { const r = personaParse(numerosDichos(t)); return r.items.concat(r.resto ? localParse(r.resto) : []).map(i => (i.pt || i.type) + ' ' + i.amount); };
       return { uno, off, viejo, it, pres, voz:[lee('María me dejó cincuenta mil en Efectivo y treinta mil en ' + accById(a).name), lee('gasto almuerzo 20 mil taxi 10 mil'), lee('almuerzo, 20 mil, me pagaron 90 mil, mercado, 50 mil')] }; }""")
     ok(r['uno'] == 1 and r['off'] and r['viejo'] == [70000] and r['it'] == [80000, 9, 5000] and r['pres'], 'apagar el plan no cambia nada y uno de los de antes se edita sin perder lo demás', r)
+    # Tu presupuesto: ninguna categoría pasa de lo que queda por repartir, lo que ya estaba por encima no se recorta solo y sin ingreso no hay límite
+    u = e.js("""() => { const cs = S.categories.filter(c => c.type === 'gasto' && !c.parentId).slice(0, 3).map(c => c.id), pon = (k, v) => { PRSE = null; presCambia(k, v); return presValor(k); }; S.plans = []; S.budgets = { [cs[0]]:500000 };
+      const antes = JSON.stringify(S.transactions), libre = pon(cs[1], 700000); mesPoner(1000000, 800000); const pasado = presTotal(), baja = pon(cs[1], 200000), sube = pon(cs[1], 900000), nada = pon(cs[2], 50000); pon('_i', 2000000); const m = mesPlan(); pon('_g', 9e6);
+      return { libre, pasado, baja, sube, nada, m, g:mesPlan().g, igual:antes === JSON.stringify(S.transactions) }; }""")
+    ok(u == {'libre': 700000, 'pasado': 1200000, 'baja': 200000, 'sube': 300000, 'nada': 0, 'm': {'i': 2000000, 'g': 1600000}, 'g': 2000000, 'igual': True}, 'el presupuesto por categoría no pasa de lo que es para gastar', u)
     ok(r['voz'] == [['guardo 50000', 'guardo 30000'], ['gasto 20000', 'gasto 10000'], ['gasto 20000', 'ingreso 90000', 'gasto 50000']], 'el dictado separa varios movimientos', r['voz'])
     # plata de otros: pasarla entre cuentas propias nunca pregunta y sigue siendo suya; gastarla, toda o en parte, sí
     r = e.js("""() => { const foto = JSON.stringify([S.transactions, S.accounts]), h = iso(new Date()), cg = S.categories.find(c => c.type === 'gasto').id, tx = (o, i) => ({ id:'dq' + i, date:h, ts:Date.now() + i, note:'n', ...o });

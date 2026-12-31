@@ -207,6 +207,8 @@ document.addEventListener('submit', e => {
   const dup = S.categories.find(x => x !== c && x.type === tipo && (x.parentId || null) === parentId && norm(x.name) === norm(name));
   if (dup) { err.textContent = 'Ya tienes una categoría de ' + tipo + ' con ese nombre.'; return; }
   if (!c) {
+    const quiere = tipo === 'gasto' && $('#c-amt') ? leerPesos($('#c-amt').value) : 0, tope = presTope('');
+    if (quiere > tope) { err.textContent = tope ? 'En tu presupuesto solo quedan ' + money(tope) + ' por repartir.' : 'Ya repartiste todo tu presupuesto. Déjalo vacío o ajústalo en Plan.'; return; }
     const nueva = { id:uid(), name, emoji: emoji || (parent ? parent.emoji : '•'), type:tipo, parentId, order:999, hidden:false };
     S.categories.push(nueva); if (!emoji) catEmojiIA({ [nueva.id]:nueva.emoji });
     const monto = tipo === 'gasto' && $('#c-amt') ? leerPesos($('#c-amt').value) : 0, pl = monto;

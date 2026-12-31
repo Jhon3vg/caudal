@@ -872,6 +872,40 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 /* dos rojas seguidas se separan un poco: montadas parecerían una sola */
 .pfol.urge:has(+.pfol.urge){padding-bottom:14px}
 .pfol.urge+.pfol.urge{margin-top:6px}
+/* Tu presupuesto (presupuesto.js): cada valor con su barra; rojo lo puesto, gris lo que aún se puede, rayado lo que ya es de otras categorías */
+#presu{scroll-margin-top:84px}
+#presu .tb-pc{padding-bottom:18px}
+#presu .tb-pc-c{gap:18px}
+#presu small{opacity:1;color:var(--muted)}
+#presu .tb-pc-h small,#presu button.tb-pc small{color:inherit;opacity:.82}
+.prs-f{min-width:0;scroll-margin:90px;border-radius:14px}
+.prs-f>.pill{margin-top:10px}
+.prs-h{display:flex;align-items:center;gap:10px;min-height:42px}
+.prs-h .t{flex:1;min-width:0;line-height:1.3}
+.prs-h .t>b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prs-h .t>small{display:block;font-size:12.5px;line-height:1.35}
+.prs-pc{flex:none;min-width:42px;text-align:right;font-size:13.5px;font-weight:600;white-space:nowrap}
+.prs-in{flex:none;display:flex;align-items:center;gap:2px;width:134px;height:40px;padding:0 11px;border-radius:12px;background:var(--surface-2)}
+.prs-in i{font-style:normal;color:var(--muted)}
+.prs-in input{width:100%;min-width:0;padding:0;border:0;background:none;color:var(--ink);font-size:16px;font-weight:600;text-align:right;outline:0}
+.prs-in:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.prs-b{display:flex;align-items:center;gap:8px;padding:9px 0;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;border-radius:12px}
+.prs-b:focus-visible{outline:2px solid var(--ink)}
+.prs-c{flex:1;min-width:0;position:relative}
+.prs-b.cero .prs-pc{color:var(--muted);font-weight:500}
+.prs-t{display:block;position:relative;height:16px;border-radius:999px;overflow:hidden;background:repeating-linear-gradient(135deg,rgba(11,11,11,.13) 0 2px,transparent 2px 7px),rgba(11,11,11,.04)}
+.prs-t i{position:absolute;inset:0 auto 0 0;transition:width .18s ease-out}
+.prs-t .lib{width:var(--l,0%);background:#D3CECE}
+.prs-t .val{width:var(--v,0%);background:var(--rojo)}
+.prs-p{position:absolute;top:50%;left:clamp(11px,var(--v,0%),calc(100% - 11px));width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--on-c);border:3px solid var(--blanco);transition:left .18s ease-out;pointer-events:none}
+.prs-b.va .prs-t i,.prs-b.va .prs-p{transition:none}
+.prs-tot{padding-top:16px;border-top:1px solid var(--line);border-radius:0}
+.prs-s{display:flex;gap:2px;height:16px;margin:6px 0 8px;border-radius:999px;overflow:hidden;background:#D3CECE}
+.prs-s i{flex:none;box-shadow:2px 0 0 var(--blanco);background:var(--rojo)}
+.prs-l{display:grid;gap:12px}
+.prs-l .prs-f.foco{box-shadow:0 0 0 8px rgba(11,11,11,.07);background:rgba(11,11,11,.07)}
+@media (max-width:374px){.prs-h{gap:7px}.prs-in{width:118px;padding:0 9px}.prs-in input{font-size:14.5px}.prs-pc{font-size:12.5px}.prs-h .t>b{font-size:14px}}
+@media (min-width:860px){#presu .tb-pc:not(.on){max-height:none}.prs-l{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px 34px}}
 .planon[aria-pressed="true"]{background:var(--blanco)!important;color:var(--on-c)!important}
 @media (max-width:374px){.pl-r{gap:8px}.pl-r b{font-size:13px;letter-spacing:-.02em}}
 .vozon{padding:0;margin:0;color:var(--ink)}
