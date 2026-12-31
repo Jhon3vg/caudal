@@ -131,7 +131,7 @@ function ingDraw(nueva){
       (IG.auto ? '' : '<button class="btn block" type="button" data-ingllego>Ya llegó, registrarlo</button>') + (c.dIni <= 0 || IG.auto ? '<button class="btn ghost block" type="button" data-ingomite>Esta vez no llega</button>' : ''));
   h += IG.id ? '<details class="fold"' + (abierto ? ' open' : '') + '><summary>Cambiar todos<span>' + esc(ingFrec(IG)) + '</span></summary><div class="fold-b">' + ingCampos() + '</div></details>' : ingCampos();
   h += '<div class="err" id="ing-err"></div><button class="btn ' + (IG.id ? 'ghost ' : '') + 'block" type="submit">' + (IG.id ? 'Guardar cambios' : 'Crear ingreso fijo') + '</button>' +
-    (IG.id ? '<button class="btn ghost block" type="button" data-ingpausa>' + (pausa ? 'Reanudar' : 'Poner en pausa') + '</button><button class="btn ghost block" type="button" data-ingborra>Eliminar ingreso fijo</button>' : '') + '</form>';
+    (IG.id ? '<div class="par"><button class="btn ghost block" type="button" data-ingpausa>' + (pausa ? 'Reanudar' : 'Poner en pausa') + '</button><button class="btn ghost block" type="button" data-ingborra>Eliminar ingreso fijo</button></div>' : '') + '</form>';
   if (nueva || $('#sheet').hidden) openSheet(h, 'entra'); else { const y = $('#sheet').scrollTop; hojaTono('entra').innerHTML = '<div class="grab"></div>' + h; $('#sheet').scrollTop = y; }
   ingResumen();
 }

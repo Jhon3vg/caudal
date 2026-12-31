@@ -229,7 +229,7 @@ function personaPagar(k){
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
   if (d.persona) { e.stopPropagation(); PP = null; return personaSheet(d.persona); }
-  if (d.pnueva && PS) { e.stopPropagation(); const p = personasLista().find(x => x.key === PS.key); deudaNuevaSheet(); DN.tipo = d.pnueva; DN.persona = p ? p.nombre : ''; return deudaNuevaDraw(); }
+  if (d.pnueva && PS) { e.stopPropagation(); const p = personasLista().find(x => x.key === PS.key); deudaNuevaSheet(); DN.fijo = true; DN.tipo = d.pnueva; DN.persona = p ? p.nombre : ''; return deudaNuevaDraw(); }
   if (d.perspagar) { e.stopPropagation(); const i = d.perspagar.indexOf('|'); PS = { key:d.perspagar.slice(i + 1) }; return personaPagar(d.perspagar.slice(0, i)); }
   if (d.ppagar && PS) { e.stopPropagation(); return personaPagar(d.ppagar); }
   if (!PP || !el.closest('.ppago')) return;

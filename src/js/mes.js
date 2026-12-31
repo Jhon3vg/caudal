@@ -54,14 +54,18 @@ function mesSubio(m){
   const a = gastoPorCat(m.pAntes), x = Object.entries(gastoPorCat(m.p)).map(([id, v]) => [id, v - (a[id] || 0)]).sort((p, q) => q[1] - p[1])[0];
   return x && x[1] > 0 ? { n:(cat(x[0]) || {}).name || 'Sin categoría', v:x[1] } : null;
 }
+/* lo que ayuda a decidir con lo que queda, sin repetir Entró y Salió: lo usan la hoja de Inicio y el círculo de Análisis */
+function quedaDatos(p, m){
+  const pl = planFor(p), libre = pl ? planQueda(pl, p, planReal(pl, p)) : m.queda, l = [], subio = mesSubio(m);
+  if (m.actual && libre > 0) l.push(dato(m.dias > 1 ? 'Por día hasta el ' + fmtShort(p.end) : 'Para hoy, último día', aprox(libre / Math.max(1, m.dias))));
+  if (m.antes.inc || m.antes.exp) l.push(dato('El anterior' + (m.actual ? ' a hoy' : '') + (m.antes.inc >= m.antes.exp ? ' te quedaba' : ' te faltaba'), money(Math.abs(m.antes.inc - m.antes.exp))));
+  if (subio) l.push(dato('Subió más: ' + esc(subio.n), money(subio.v, true)));
+  return l;
+}
 function mesSheet(k){
   const p = period(ui.offset), m = mesDatos(p), cab = (t, v, cls, s) => '<div class="sheet-h"><b id="sheet-title">' + t + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><section class="card glow"><span class="label">' + esc(pLabel(p)) + '</span><div class="tile-v num ' + cls + '">' + v + '</div>' + (s ? '<span class="tile-s">' + s + '</span>' : '') + '</section>';
   if (k === 'queda') {
-    const pl = planFor(p), libre = pl ? planQueda(pl, p, planReal(pl, p)) : m.queda, l = [], subio = mesSubio(m);
-    /* nada de repetir Entró y Salió, que ya se ven en Inicio: solo lo que ayuda a decidir */
-    if (m.actual && libre > 0) l.push(dato(m.dias > 1 ? 'Por día hasta el ' + fmtShort(p.end) : 'Para hoy, último día', aprox(libre / Math.max(1, m.dias))));
-    if (m.antes.inc || m.antes.exp) l.push(dato('El periodo anterior' + (m.actual ? ' a hoy' : '') + (m.antes.inc >= m.antes.exp ? ', te quedaba' : ', te faltaba'), money(Math.abs(m.antes.inc - m.antes.exp))));
-    if (subio) l.push(dato('Subió más: ' + esc(subio.n), money(subio.v, true)));
+    const l = quedaDatos(p, m);
     return openSheet(cab(m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : 'Gastaste de más', money(Math.abs(m.queda)), m.queda >= 0 ? 'que' : 'warn', '') +
       (l.length ? '<div>' + l.join('') + '</div>' : '') +
       (ui.view === 'analisis' ? '' : '<button class="btn ghost block" type="button" data-menugo="analisis">Ver cómo va el periodo</button>') + '</div>', m.queda >= 0 ? 'analisis' : 'avisos');

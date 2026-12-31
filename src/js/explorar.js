@@ -38,7 +38,7 @@ function xCellSheet(k, i){
   const q = XM.ps[+i], c = cat(k), list = S.transactions.filter(t => { if (!xCuenta(t, XM.type) || !inP(t, q)) return false; const pc = parentOf(cat(t.categoryId)); return (pc ? pc.id : '_') === k; }).sort((a, b) => b.amount - a.amount);
   openSheet('<div class="sheet-h"><b id="sheet-title">' + esc((c ? c.name : 'Sin categoría') + ' · ' + pLabel(q)) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     '<section class="card glow"><span class="label">Total</span><div class="tile-v num ' + (XM.type === 'gasto' ? 'gas' : 'pos') + '">' + money(list.reduce((a, t) => a + t.amount, 0)) + '</div><span class="tile-s">' + plural(list.length, 'movimiento', 'movimientos') + '</span></section>' +
-    '<div>' + list.map(txRow).join('') + '</div></div>', XM.type === 'gasto' ? 'sale' : 'entra');
+    listaCorta(list, 5, 'movimientos') + '</div>', XM.type === 'gasto' ? 'sale' : 'entra');
 }
 
 /* ----- 2. explorador de movimientos ----- */

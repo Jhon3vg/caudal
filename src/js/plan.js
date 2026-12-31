@@ -174,7 +174,7 @@ function budSheet(id){
   openSheet('<div class="sheet-h"><b id="sheet-title">' + esc(it.name) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     '<section class="card glow" style="padding:16px"><span class="label">' + (q ? 'Se paga ' + everyTxt(it.every) + ' con lo apartado' : s > b ? 'Te pasaste' : 'Te queda') + '</span><div class="tile-v num ' + (s > b && !q ? 'neg' : '') + '">' + (q ? (s > 0 ? 'Pagado ✓' : 'Apartas ' + money(it.amount) + ' al mes') : money(Math.abs(b - s))) + '</div><span class="tile-s">Llevas ' + money(s) + ' de ' + money(b) + ' en ' + plural(list.length, 'gasto', 'gastos') + '</span></section>' +
     '<div class="set" style="border-top:0"><div class="t"><b>Presupuesto al mes</b></div>' + prsInput(it.id, presValor(it.id), 'Presupuesto de ' + it.name) + '</div>' +
-    (list.length ? '<div>' + list.map(txRow).join('') + '</div>' : '<div class="empty">Sin gastos en este presupuesto.</div>') + '</div>', 'plan');
+    (list.length ? listaCorta(list, 4, 'gastos') : '<div class="empty">Sin gastos en este presupuesto.</div>') + '</div>', 'plan');
 }
 
 /* ----- al registrar: cuánto queda en ese presupuesto antes de guardar ----- */

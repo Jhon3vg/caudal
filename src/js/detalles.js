@@ -35,7 +35,7 @@ function catSheet(id, sub){
   if (CS.sub) list = list.filter(t => CS.sub === '_self' ? !(cat(t.categoryId) || {}).parentId : t.categoryId === CS.sub);
   list.sort((a, b) => b.amount - a.amount);
   h += '<div class="field"><div class="card-h"><span class="label">' + list.length + (list.length === 1 ? ' movimiento' : ' movimientos') + (CS.sub ? ' · filtrado' : '') + ', de mayor a menor</span>' + (CS.sub ? '<button class="pill" data-csub="">Ver todos</button>' : '') + '</div>' +
-    (list.length ? '<div>' + list.map(txRow).join('') + '</div>' : '<div class="empty">Sin movimientos.</div>') + '</div>';
+    (list.length ? listaCorta(list, 4, 'movimientos') : '<div class="empty">Sin movimientos.</div>') + '</div>';
   h += (c ? '<button class="btn ghost block" type="button" data-buscar="catper:' + esc(c.id) + '">Buscar en otros periodos</button>' : '') + '</div>';
   tipHide(); openSheet(h, 'analisis');
 }
@@ -54,7 +54,7 @@ document.addEventListener('click', e => {
   const sh = () => $('#sheet'), sc = () => $('#scrim');
   const mobile = () => !isDesk();
   document.addEventListener('touchstart', e => {
-    const s = sh(); if (!s || s.hidden || !mobile() || e.touches.length > 1) return;
+    const s = sh(); if (!s || s.hidden || LINEA || !mobile() || e.touches.length > 1) return;
     if (!s.contains(e.target)) return;
     if (e.target.closest('input,textarea,select,.chart,.pills,.nsug') && !e.target.closest('.grab,.sheet-h')) return;
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; drag = false; track = [[Date.now(), y0]];
@@ -82,7 +82,7 @@ document.addEventListener('click', e => {
   document.addEventListener('touchend', end, { passive:true });
   document.addEventListener('touchcancel', end, { passive:true });
   /* el fondo no se mueve: los toques sobre la sombra no desplazan la página */
-  document.addEventListener('touchmove', e => { const s = sh(); if (s && !s.hidden && !s.contains(e.target)) e.preventDefault(); }, { passive:false });
+  document.addEventListener('touchmove', e => { const s = sh(); if (s && !s.hidden && !LINEA && !s.contains(e.target)) e.preventDefault(); }, { passive:false });
 })();
 
 /* ---------- detalle de un día ---------- */

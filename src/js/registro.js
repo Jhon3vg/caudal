@@ -10,7 +10,10 @@ function openSheet(html, tono){
   const sh = $('#sheet'), sc = $('#scrim');
   /* Android: atrás cierra la ventana. Si otra hoja se acaba de cerrar, su "atrás" pendiente se cancela aquí: si no, cerraba la nueva */
   if (sh.hidden || SHEET_POP) sheetPushed();
-  hojaTono(tono || document.body.dataset.tono); sh.className = 'sheet'; sh.innerHTML = '<div class="grab"></div>' + html; sh.hidden = false; sc.hidden = false; sh.scrollTop = 0;
+  if (sh.hidden) LINEA = lineaPara();
+  hojaTono(tono || document.body.dataset.tono); if (!LINEA || sh.hidden) sh.className = 'sheet'; sh.innerHTML = '<div class="grab"></div>' + html;
+  if (LINEA) { const nueva = sh.hidden; sh.hidden = false; if (!nueva || lineaPone(true)) { sc.classList.remove('on'); sc.hidden = true; return; } LINEA = null; } /* se despliega en la misma pantalla (linea.js) */
+  sh.hidden = false; sc.hidden = false; sh.scrollTop = 0;
   if (!document.body.classList.contains('lock')) { LOCKY = window.scrollY; document.body.style.top = -LOCKY + 'px'; document.body.classList.add('lock'); }
   requestAnimationFrame(() => { sh.classList.add('on'); sc.classList.add('on'); });
 }
@@ -21,16 +24,17 @@ function closeSheet(){
      lo que se ve bajar es una copia sin ids ni toques que se borra sola */
   const sh = $('#sheet'), sc = $('#scrim');
   clearTimeout(SHEET_T);
-  hojaBaja();
+  hojaBaja(); if (LINEA) lineaFuera();
   sh.hidden = true; sh.innerHTML = ''; sh.className = 'sheet'; sc.classList.remove('on');
   SHEET_T = setTimeout(() => { SHEET_T = null; if (sh.hidden) sc.hidden = true; }, 260);
   if (document.body.classList.contains('lock')) { document.body.classList.remove('lock'); document.body.style.top = ''; window.scrollTo(0, LOCKY); }
-  F = null; SM = null; BF = null; if (typeof MF !== 'undefined') MF = null; IG = null; CQ = null; CQ_RET = null; vozParar();
-  if (!sigue) hojaVolver(); else HOJA = null;
+  F = null; SM = null; BF = null; IG = null; CQ = null; CQ_RET = null; vozParar();
+  if (!sigue) hojaVolver(); else { HOJA = null; queueMicrotask(() => { if (!sigue.usado && sigue.l && sigue.l.vista === ui.view && sh.hidden) sigue(); }); } /* si se cerró sin guardar, también vuelve al cuadre */
 }
 document.addEventListener('toggle', e => { if (F && e.target.classList && e.target.classList.contains('masop')) F.masOpen = e.target.open; }, true);
 function lastAccount(){ return S.lastAccount && accById(S.lastAccount) ? S.lastAccount : (S.accounts.find(a => !a.hidden) || {}).id; }
 function txForm(t, tipo){
+  if (LINEA) lineaCierra(); /* registrar siempre es una ventana */
   ui.delArm = false;
   /* la parte ajena se edita desde su gasto */
   if (t && t.src === 'ajena' && t.grp) t = S.transactions.find(x => x.grp === t.grp && x.type === 'gasto') || t;
@@ -277,7 +281,7 @@ function submitForm(){
   const listo = () => {
   if (!esDeuda(accById(F.accountId))) S.lastAccount = F.accountId;
   sortTx(S); save();
-  const wasEdit = !!F.id, ret = CQ_RET; closeSheet();
+  const wasEdit = !!F.id, ret = CQ_RET; if (ret) ret.usado = true; closeSheet();
   if (ret) { render(); setTimeout(ret, 300); return toast(wasEdit ? 'Cambios guardados' : 'Registrado', 0, tonoTx(t)); }
   const p = period(ui.offset); if (!inP(t, p)) { for (let o = -24; o <= 1; o++) { if (inP(t, period(o))) { ui.offset = o; break; } } }
   render(); { const bm = budgetMsg(t); toast(bm || (wasEdit ? 'Cambios guardados' : 'Registrado'), bm ? 3400 : 2000, tonoTx(t)); }

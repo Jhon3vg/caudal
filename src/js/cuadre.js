@@ -12,22 +12,25 @@ function cuadreTxt(id){
 }
 const hiddenTx = t => (t.type === 'ajuste' && !t.amount) || t.src === 'dueno' || t.src === 'repone' || (t.lig && t.src === 'deuda'); // marcas de cuadre sin diferencia y el pago interno de un apartado (se ve como una sola línea)
 
-function accSheet(id, prefill){
+/* modo: 'cuadre' solo compara con el banco y 'movs' solo muestra los movimientos (los botones de la cuenta abierta); sin modo, todo */
+function accSheet(id, prefill, modo){
   const a = accById(id); if (!a) return;
   if (esDeuda(a)) return deudaCuentaSheet(a.debt); /* Por pagar y Por cobrar muestran cada concepto, no un cuadre con el banco */
   const bal = balances()[id] || 0;
-  CQ = { id, sign: bal < 0 ? -1 : 1 };
-  let h = '<div class="sheet-h"><b id="sheet-title">' + esc(a.name) + '</b><span style="display:flex;gap:8px;align-items:center"><button class="pill" data-accedit="' + esc(id) + '">Editar</button><button class="x" data-close aria-label="Cerrar">✕</button></span></div><div class="form cq">';
-  h += '<section class="card glow" style="padding:16px"><span class="label">Saldo en Caudal</span><div class="tile-v num ' + (bal < 0 ? 'neg' : '') + '">' + money(bal) + '</div><span class="tile-s">' + cuadreTxt(id) + '</span></section>';
+  CQ = { id, sign: bal < 0 ? -1 : 1, modo };
+  let h = '<div class="sheet-h"><b id="sheet-title">' + (modo === 'cuadre' ? 'Cuadrar con el banco' : modo ? 'Movimientos' : esc(a.name)) + '</b><span style="display:flex;gap:8px;align-items:center">' + (modo ? '' : '<button class="pill" data-accedit="' + esc(id) + '">Editar</button>') + '<button class="x" data-close aria-label="Cerrar">✕</button></span></div><div class="form cq">';
+  if (!modo) h += '<section class="card glow" style="padding:16px"><span class="label">Saldo en Caudal</span><div class="tile-v num ' + (bal < 0 ? 'neg' : '') + '">' + money(bal) + '</div><span class="tile-s">' + cuadreTxt(id) + '</span></section>';
   const ask = prefill == null;
-  if (ask) h += '<p class="insight" style="margin:0">¿Coincide con lo que ves en el banco?</p><div class="two" id="cq-ask"><button class="btn accent" type="button" data-cqok>Sí, coincide</button><button class="btn ghost" type="button" data-cqno>No, es otro</button></div>';
+  if (modo !== 'movs') {
+  if (ask) h += '<p class="insight" style="margin:0">' + (modo ? '¿En tu banco dice <b>' + money(bal) + '</b>?' : '¿Coincide con lo que ves en el banco?') + '</p><div class="two" id="cq-ask"><button class="btn accent" type="button" data-cqok>Sí, coincide</button><button class="btn ghost" type="button" data-cqno>No, es otro</button></div>';
   h += '<div id="cq-form"' + (ask ? ' hidden' : '') + ' style="display:' + (ask ? 'none' : 'flex') + ';flex-direction:column;gap:12px">';
   h += '<div class="field"><label class="label" for="cq-real">¿Cuánto tiene de verdad?</label><input class="inp num" id="cq-real" inputmode="numeric" autocomplete="off" placeholder="Mira el saldo en la app del banco" value="' + (prefill != null ? nf.format(Math.abs(prefill)) : '') + '"></div>';
   if (bal < 0) h += '<div class="seg" role="group" aria-label="Tipo de saldo"><button type="button" data-cqsign="-1" aria-pressed="true">Es deuda</button><button type="button" data-cqsign="1" aria-pressed="false">Saldo a favor</button></div>';
-  h += '<button class="btn accent block" type="button" data-cqgo>Comparar</button></div><div id="cq-res"></div>';
-  if (!isCard(a)) h += '<button type="button" class="pill" style="align-self:flex-start" data-accapart="' + esc(id) + '" aria-pressed="' + !a.apart + '">' + (a.apart ? '○ Apartada: no cuenta en tu disponible' : '● Cuenta en tu disponible') + '</button>';
+  h += '<button class="btn accent block" type="button" data-cqgo>Comparar</button></div><div id="cq-res"></div>'; }
+  if (!modo && !isCard(a)) h += '<button type="button" class="pill" style="align-self:flex-start" data-accapart="' + esc(id) + '" aria-pressed="' + !a.apart + '">' + (a.apart ? '○ Apartada: no cuenta en tu disponible' : '● Cuenta en tu disponible') + '</button>';
+  if (modo === 'cuadre') { openSheet(h + '</div>', 'cuentas'); if (prefill != null) { if (prefill < 0) CQ.sign = -1; cqCompare(); } return; }
   const recent = S.transactions.filter(t => (t.accountId === id || t.toAccountId === id) && !hiddenTx(t)).slice(0, 8);
-  if (recent.length) h += '<section class="card" style="padding:12px 16px"><div class="card-h"><h2 style="font-size:15px">Últimos movimientos</h2></div>' + recent.map(txRow).join('') + '</section>';
+  if (recent.length) h += '<section class="card" style="padding:12px 16px">' + (modo ? '' : '<div class="card-h"><h2 style="font-size:15px">Últimos movimientos</h2></div>') + recent.map(txRow).join('') + '</section>';
   h += '<button class="btn ghost block" type="button" data-cqlist="' + esc(id) + '">Ver todos sus movimientos</button></div>';
   openSheet(h, 'cuentas');
   if (prefill != null) { if (prefill < 0) CQ.sign = -1; cqCompare(); }
@@ -96,7 +99,7 @@ document.addEventListener('keydown', e => { if (e.target.id === 'cq-real' && e.k
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   const d = el.dataset;
-  if (d.accsheet) { e.stopPropagation(); return accSheet(d.accsheet); }
+  if (d.accsheet) { e.stopPropagation(); return accSheet(d.accsheet, null, d.cqm); }
   if (d.accapart) { e.stopPropagation(); const a = accById(d.accapart); if (a) { a.apart = !a.apart; save(); render(); accSheet(a.id); toast(a.apart ? 'Ya no cuenta en tu disponible' : 'Cuenta en tu disponible', 0, 'cuentas'); } return; }
   if (d.cqlater !== undefined) { e.stopPropagation(); try { localStorage.setItem('caudal.cqlater', iso(new Date())); } catch (_) {} return render(); }
   if (d.cqlist) { e.stopPropagation(); const id = d.cqlist; closeSheet(); if (isDesk()) { ui.xf = { ...xDefaults(), from:'', acc:id }; ui.anv = 'movs'; return go('analisis'); } ui.accFilter = id; ui.view = 'inicio'; render(); return scrollMovs(); }
@@ -114,5 +117,5 @@ document.addEventListener('click', e => {
     S.transactions.push({ id:uid(), type:'gasto', amount:-CQ.diff, date:iso(new Date()), ts:Date.now(), accountId:CQ.id, note:nota, src:'cuadre' });
     return cqMark(0, 'Anotado como gasto sin identificar');
   }
-  if (d.cqadd) { const id = CQ.id, D = Math.abs(CQ.diff); CQ_RET = ((real) => () => accSheet(id, real))(CQ.real); txForm(null); F.type = d.cqadd; F.amount = D; F.accountId = id; F.catOpen = true; return drawForm(); }
+  if (d.cqadd) { const id = CQ.id, D = Math.abs(CQ.diff); CQ_RET = ((real, modo, l) => () => { LINEA_SIG = l; accSheet(id, real, modo); LINEA_SIG = null; })(CQ.real, CQ.modo, LINEA_FLOTO); CQ_RET.l = LINEA_FLOTO; LINEA_FLOTO = null; txForm(null); F.type = d.cqadd; F.amount = D; F.accountId = id; F.catOpen = true; return drawForm(); }
 }, true);

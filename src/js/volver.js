@@ -9,9 +9,9 @@ let HOJA = null, PILA = [], HOJA_N = 0, HOJA_NUEVA = false;
 function hojaCopia(cls){ const sh = $('#sheet'), c = sh.cloneNode(true); c.removeAttribute('id'); c.setAttribute('aria-hidden', 'true'); c.inert = true; c.classList.add(cls); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
   if (cls === 'hojasale') sh.after(c); else sh.before(c); c.scrollTop = sh.scrollTop; return c; }
 /* lo que se ve bajar al cerrar una hoja */
-function hojaBaja(){ const sh = $('#sheet'); if (sh.hidden || !sh.classList.contains('on')) return; const fx = hojaCopia('hojasale'); requestAnimationFrame(() => fx.classList.remove('on')); setTimeout(() => fx.remove(), 340); }
+function hojaBaja(){ const sh = $('#sheet'); if (LINEA || sh.hidden || !sh.classList.contains('on')) return; const fx = hojaCopia('hojasale'); requestAnimationFrame(() => fx.classList.remove('on')); setTimeout(() => fx.remove(), 340); }
 /* la hoja que se dibuja encima de otra entra desde abajo */
-function hojaEntra(){ if (!HOJA_NUEVA) return; HOJA_NUEVA = false; const sh = $('#sheet'); if (sh.hidden) return;
+function hojaEntra(){ if (!HOJA_NUEVA) return; HOJA_NUEVA = false; const sh = $('#sheet'); if (sh.hidden || LINEA) return;
   sh.style.transition = 'none'; sh.classList.remove('on'); void sh.offsetWidth; sh.style.transition = ''; sh.scrollTop = 0; requestAnimationFrame(() => requestAnimationFrame(() => { if (!sh.hidden) sh.classList.add('on'); })); }
 const pilaSuelta = l => l.forEach(v => v.bajo && v.bajo.remove());
 function pilaFuera(){ pilaSuelta(PILA); PILA = []; }
@@ -27,18 +27,23 @@ const conVuelta = (nombre, f, clave, estado) => { const abre = (...a) => { const
   const r = f(...a); if (!$('#sheet').hidden) hojaVuelve(k, x => abre(...(x || a)), estado); return r; }; return abre; };
 personaSheet = conVuelta('persona', personaSheet); deudaVerSheet = conVuelta('deuda', deudaVerSheet);
 catSheet = conVuelta('cat', catSheet); daySheet = conVuelta('dia', daySheet); catsSheet = conVuelta('cats', catsSheet); mesSheet = conVuelta('mes', mesSheet);
-accSheet = conVuelta('cuenta', accSheet, a => a[0], () => [CQ && CQ.id, CQ ? CQ.real : null]);
+accSheet = conVuelta('cuenta', accSheet, a => a[0], () => [CQ && CQ.id, CQ ? CQ.real : null, CQ && CQ.modo]);
+budSheet = conVuelta('bud', budSheet); xCellSheet = conVuelta('celda', xCellSheet); /* también se abren en la misma pantalla (linea.js) */
 buscarSheet = conVuelta('buscar', buscarSheet, () => '', () => [{ ...BQ }]);
 window.addEventListener('click', e => {
-  const el = HOJA && e.target.closest && e.target.closest(VUELVE); if (!el || !el.closest('#sheet')) return;
-  const h = HOJA, n = HOJA_N, v = { clave:h.clave, abre:h.abre, e:h.estado && h.estado(), y:$('#sheet').scrollTop, det:hojaDet(), bajo:hojaCopia('hojabajo') }; PILA.push(v); HOJA = null; HOJA_NUEVA = true;
+  const el = e.target.closest && e.target.closest(LINEA ? VUELVE + ',' + FLOTA : VUELVE); if (!el || !el.closest('#sheet')) return;
+  const l = LINEA, flota = l && el.matches(FLOTA); if (flota && (!HOJA || el.dataset.cqadd)) { LINEA_FLOTO = l; $('#sheet').hidden = true; lineaQuita(); LINEA = null; HOJA = null; return; } /* sin a dónde volver, o vuelve sola (CQ_RET) */
+  if (!HOJA) return;
+  const h = HOJA, n = HOJA_N, v = { clave:h.clave, abre:h.abre, e:h.estado && h.estado(), y:$('#sheet').scrollTop, det:hojaDet(), bajo:l && !flota ? { remove(){} } : hojaCopia('hojabajo'), linea:l }; PILA.push(v); HOJA = null; HOJA_NUEVA = !l || flota;
+  if (flota) { $('#sheet').hidden = true; lineaQuita(true); LINEA = null; } /* la ventana sube y atrás queda la copia */
   /* si el botón no abrió nada, todo sigue como estaba */
-  setTimeout(() => { HOJA_NUEVA = false; if (HOJA_N === n && !$('#sheet').hidden && PILA[PILA.length - 1] === v) { PILA.pop(); v.bajo.remove(); HOJA = h; } }, 0);
+  setTimeout(() => { HOJA_NUEVA = false; if (flota && $('#sheet').hidden && PILA[PILA.length - 1] === v) { PILA.pop(); v.bajo.remove(); LINEA = l; $('#sheet').hidden = false; lineaPone(); HOJA = h; return; }
+    if (HOJA_N === n && !$('#sheet').hidden && PILA[PILA.length - 1] === v) { PILA.pop(); v.bajo.remove(); HOJA = h; } }, 0);
 }, true);
 /* la llama closeSheet: espera a que termine lo que la cerró (guardar, borrar) y, si no se abrió otra, vuelve */
 function hojaVolver(){
   HOJA = null; if (!PILA.length) return;
-  queueMicrotask(() => { const sh = $('#sheet'), sc = $('#scrim'); if (!sh.hidden || !PILA.length) return; const v = PILA.pop(); v.abre(v.e); v.bajo.remove(); if (sh.hidden) return;
+  queueMicrotask(() => { const sh = $('#sheet'), sc = $('#scrim'); if (!sh.hidden || !PILA.length) return; const v = PILA.pop(); LINEA_SIG = v.linea || null; TOQUE = null; v.abre(v.e); LINEA_SIG = null; v.bajo.remove(); if (sh.hidden) return; if (LINEA) return hojaComo(v);
     /* aparece de una vez debajo de la que baja, sin animación */
     sh.style.transform = ''; sh.style.transition = sc.style.transition = 'none'; sh.classList.add('on', 'hojavuelve'); sc.classList.add('on'); hojaComo(v); void sh.offsetWidth; sh.style.transition = sc.style.transition = ''; });
 }

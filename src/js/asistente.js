@@ -95,7 +95,7 @@ function cqAiResult(){
 /* ----- 5. cierre del periodo ----- */
 let CIE = null;
 async function cierreRun(){
-  const p = period(-1), pl = planFor(p);
+  const l = TOQUE || LINEA;   const p = period(-1), pl = planFor(p);
   aiLoading('Cierre del periodo', 'Armando el cierre del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '…');
   const ps = [p, period(-2), period(-3)];
   const L = ['Periodo que cerró: ' + p.s + ' a ' + p.e + '. Hoy: ' + iso(new Date()) + '.'];
@@ -118,8 +118,8 @@ async function cierreRun(){
   try {
     const r = await iaCall(prompt, true, null, 'ask');
     CIE = { p, texto:r.texto || '', ajustes:(r.ajustes || []).map(a => ({ ...a, nuevo:Math.round(+a.nuevo || 0), item:pl && pl.items.find(i => i.id === a.itemId) })).filter(a => a.item && a.nuevo > 0 && a.nuevo !== a.item.amount) };
-    aprAdd(r.aprendizajes, 'cierre'); lsSet('cierre', p.s); cierreGuardar(); render(); cierreDraw();
-  } catch (e) { openSheet('<div class="sheet-h"><b id="sheet-title">Cierre del periodo</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><div class="err">' + esc(aiErr(e)) + '</div><button class="btn block" data-cierre>Intentar de nuevo</button></div>', 'asistente'); }
+    aprAdd(r.aprendizajes, 'cierre'); lsSet('cierre', p.s); cierreGuardar(); render(); if (l && !LINEA) return toast('Tu cierre está listo en Tus análisis guardados', 0, 'asistente'); /* lo guardó mientras se armaba */ cierreDraw();
+  } catch (e) { if (l && !LINEA) return toast(aiErr(e), 0, 'asistente'); openSheet('<div class="sheet-h"><b id="sheet-title">Cierre del periodo</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><div class="err">' + esc(aiErr(e)) + '</div><button class="btn block" data-cierre>Intentar de nuevo</button></div>', 'asistente'); }
 }
 function cierreGuardar(){ if (CIE) iaGuardar('cierre-' + CIE.p.s, 'cierre', { ps:CIE.p.s, pe:CIE.p.e, texto:CIE.texto, ajustes:CIE.ajustes.map(({ itemId, nuevo, razon, done }) => ({ itemId, nuevo, razon, done:!!done })) }, CIE.p.s); }
 /* arma CIE desde un cierre guardado: los ajustes se vuelven a enlazar con los presupuestos de ese periodo */
