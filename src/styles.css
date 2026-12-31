@@ -1281,6 +1281,38 @@ html.pinon,html.pinon body{overflow:hidden}
   .tb .chart[data-gr] text{font-size:11px}
   .tb .ritmo .stats3 b{font-size:18px}
   .tb .ritmo .note{display:none}
+  /* tarjetas de Análisis desplegadas: mismo alto que guardadas, y lo de adentro se desliza (tbFijas, tablero.js) */
+  .mide #circ-v,.mide .mdia-v,.mide .sheet,.mide .cui:nth-of-type(n+5){display:none!important}
+  .mide .linea-no{display:flex!important}
+  .fija{overflow:hidden;align-self:start}
+  .fija :is(.circ-d,.mdia-v,.cuidar-l){min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--surface-3) transparent;padding-bottom:16px;-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent)} /* el borde de abajo se desvanece: dice que hay más */
+  .fija.circ{display:grid;grid-template-columns:minmax(120px,196px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:14px 18px;align-items:center}
+  .fija.circ>:is(.card-h,#circ-v){grid-column:1/-1}
+  .fija.circ>:is(.circ-t,.insight){display:none}
+  .tb .fija .circ-g{width:100%;margin:0;container-type:inline-size}
+  .tb .fija .circ-c .cp{font-size:12.6cqw}
+  .tb .fija .circ-c :is(small,span){font-size:max(9.5px,5.4cqw)}
+  .fija .circ-l{grid-template-columns:minmax(0,1fr);gap:7px;margin:0}
+  .fija .circ-l button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px 14px;text-align:left}
+  .fija .circ-l b{text-align:right}
+  .fija .circ-l small{min-width:32px;text-align:right}
+  .fija #circ-v{align-self:stretch;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+  .fija .circ-d{flex:1;border-top:0;margin-inline:-10px;padding-inline:10px}
+  .fija.mdia-k{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:26px}
+  .fija.mdia-k>.card-h{grid-column:1/-1}
+  .fija.mdia-k .mdia{min-height:0;height:100%;--alto:calc(100% - 51px);gap:10px}
+  .fija .mdia-c{min-height:0;grid-template-rows:minmax(0,1fr) 18px 23px}
+  .fija .mdia-c .delta{display:none}
+  .fija .mdia-c>b{font-size:12.5px}
+  .fija .mdia-n{font-size:11px}
+  .fija .mdia-v{padding-right:6px}
+  .fija .mdia-v .ctaparte{padding:7px 0}
+  @media (max-width:1199px){ /* angosta: las barras arriba y los periodos debajo */
+    .mdia-c .delta{padding-inline:4px;font-size:10px;letter-spacing:-.02em}
+    .fija.mdia-k{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,.8fr) minmax(0,1fr);row-gap:12px}
+  }
+  .fija .cuidar-l{justify-content:flex-start;margin-inline:-10px;padding-inline:10px}
+  .fija .cuidar-l>*{flex:none}
   .tb .circ-g{width:min(clamp(370px,25vw,430px),100%)}
   .tb .circ-c .cp{font-size:44px}
   .tb .circ-c small,.tb .circ-c span{font-size:14px}

@@ -153,9 +153,21 @@ function tbAlto(){
   const f = document.querySelector('#main .tb-f.movs,#main .xwide'); if (!f) return;
   f.style.setProperty('--h', Math.max(f.matches('.movs') ? 290 : 420, Math.floor(window.innerHeight - TB_PIE - f.getBoundingClientRect().top - window.scrollY)) + 'px');
 }
+/* Análisis: el círculo, A este mismo día y Dónde cuidarte se despliegan sin cambiar de medida ni mover lo de al lado (opción elegida por
+   Yeferson, 31 dic). Se mide la tarjeta como si estuviera guardada (.mide) y con ese alto fijo (.fija) lo desplegado se desliza por dentro */
+const FIJAS = [['.circ', () => ui.circ, '.circ-d'], ['.mdia-k', () => ui.mdia, '.mdia-v'], ['.cuidar', c => ui.cuiTodo || c.contains(HOJA_EL), '.cuidar-l']];
+function tbFijas(){
+  if (!isDesk() || ui.view !== 'analisis') return;
+  const l = FIJAS.map(([q, si, caja]) => { const c = $('#main ' + q); return c && { c, si, caja:() => c.querySelector(caja) }; }).filter(Boolean);
+  for (const x of l) { const j = x.caja(); x.y = j ? j.scrollTop : 0; x.c.classList.remove('fija'); x.c.style.height = ''; x.c.classList.add('mide'); }
+  for (const x of l) x.h = x.c.getBoundingClientRect().height;
+  for (const x of l) { x.c.classList.remove('mide'); if (!x.si(x.c)) continue; x.c.classList.add('fija'); x.c.style.height = x.h + 'px'; const j = x.caja(); if (j) j.scrollTop = x.y; }
+}
+/* dónde se desliza lo que hay dentro de una tarjeta fija; null si se mueve la página */
+const tbCaja = el => { const c = isDesk() && el.closest('.circ,.mdia-k,.cuidar'); return c ? c.querySelector(FIJAS.find(x => c.matches(x[0]))[2]) : null; };
 function tbAjustar(){
   if (!isDesk() || !TABLERO[ui.view]) return;
-  nombresCaben(); tbAlto(); tbCabe();
+  nombresCaben(); tbAlto(); tbCabe(); tbFijas();
   grAjustar();
   document.querySelectorAll('.tb-no').forEach(e => e.classList.remove('tb-no')); document.querySelectorAll('.tb-mas').forEach(e => { e.parentNode.style.minHeight = ''; e.remove(); });
   document.querySelectorAll(TB_FILAS).forEach((f, i) => {

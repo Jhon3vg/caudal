@@ -7,9 +7,9 @@
    2. Activado gira entero, con su mismo dibujo (también lo que queda o faltó): solo aparecen cortes finos entre categorías y un
       marcador arriba. Empieza en el total, pasa por las categorías de mayor a menor y por lo que queda, y la vuelta completa
       termina en el total. Vibra al cambiar y frena suave. Al salir vuelve solo a su posición original.
-   3. En computador, el segundo toque abre el detalle: en las categorías, su lista (catsSheet); en lo que queda o faltó, el suyo (mesSheet).
-      En el celular, otro toque en el mismo anillo lo suelta. El detalle ya no se abre desde el dibujo (pedido de Yeferson, 30 dic): se despliega al tocar
+   3. Otro toque en el mismo anillo lo suelta. El detalle ya no se abre desde el dibujo (pedido de Yeferson, 30 dic): se despliega al tocar
       Entró, Salió o Queda, los recuadros de abajo, en la misma tarjeta (circVer, ui.circ).
+      Igual en celular y computador (31 dic).
    El primer toque siempre es solo para girar, en cualquier parte del anillo (28 dic). El centro solo muestra el valor: tocarlo no hace nada.
    La separación más ancha marca el inicio, donde se ve el total. Tocar fuera o bajar por la pantalla lo desactiva. Solo lee. */
 const ARO = { ingreso:{ r:89, g:11, de:77, a:104 }, gasto:{ r:65, g:20, de:50, a:77 } }; /* radio, grosor y zona de toque */
@@ -35,14 +35,10 @@ function catsLista(p, tipo, max){
   const cambio = (id, v) => { const a = antes[id]; if (!a) return gasto ? 'nuevo' : 'nueva'; const d = Math.round((v - a) / a * 100); return Math.abs(d) < 5 ? 'igual que antes' : Math.abs(d) + '% ' + (d > 0 ? 'más' : 'menos') + ' que antes'; };
   return l.length ? '<div class="cats" data-kind="tree">' + l.slice(0, max || l.length).map(([id, v]) => catFila(id, v, total, cambio(id, v), tipo)).join('') + '</div>' : '<div class="empty">' + (gasto ? 'Sin gastos' : 'Sin ingresos') + ' en este periodo.</div>';
 }
-/* en computador la lista se abre en su ventana, como siempre (decisión de Yeferson, 31 dic) */
-function catsSheet(tipo){
-  const gasto = tipo === 'gasto';
-  openSheet('<div class="sheet-h"><b id="sheet-title">' + (gasto ? 'En qué se va' : 'De dónde entra') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' + catsLista(period(ui.offset), tipo) + '</div>', gasto ? 'sale' : 'entra');
-}
-/* solo en el celular: lo que se despliega bajo los tres recuadros: la lista de categorías o los datos de lo que queda. Cada categoría se abre ahí mismo (linea.js) */
+/* lo que se despliega en la tarjeta al tocar uno de los tres recuadros: la lista de categorías o los datos de lo que queda. Cada categoría se abre ahí
+   mismo (linea.js). En computador la tarjeta no cambia de medida: el círculo se encoge y la lista se desliza por dentro (tbFijas) */
 function circVer(p){
-  const k = ui.circ; if (!k || isDesk()) return ''; const m = mesDatos(p), l = k === 'queda' && quedaDatos(p, m);
+  const k = ui.circ; if (!k) return ''; const m = mesDatos(p), l = k === 'queda' && quedaDatos(p, m);
   return '<div class="circ-d"><h3>' + (k === 'gasto' ? 'En qué se va' : k === 'ingreso' ? 'De dónde entra' : m.queda >= 0 ? (m.actual ? 'Lo que te queda' : 'Lo que te quedó') : 'Lo que faltó') + '</h3>' + (l ? l.length ? '<div>' + l.join('') + '</div>' : '<div class="empty">Aún no hay con qué comparar.</div>' : catsLista(p, k)) + '</div>';
 }
 
@@ -60,7 +56,7 @@ function mesCirculo(p){
     const h = l.map(t => { const w = t.v / tope * 360, i = a, f = a + w; a = f; const q = Math.min(cap, w * .3); /* un tramo mínimo no desaparece */
       const x = t.k === 'queda' ? ' data-resto' : ' data-tramo'; return l.length > 1 ? aroTrazo(aroArco(r, i + q, f - q), g, t.c, x) : aroCirc(r, g, t.c, x); }).join('');
     return '<g data-arog="' + k + '">' + aroCirc(r, g, PAL.velo(.07)) + '<g class="aro-q">' + h + '</g></g>' + aroCirc(zona, hasta - de, 'transparent', ' pointer-events="stroke" data-aro="' + k + '"'); }; /* todo el anillo es una sola zona de toque, también lo que queda o faltó */
-  const dat = (k, cls, n, v, x) => '<button type="button" class="c-' + cls + '" data-circ="' + k + '"' + (isDesk() ? '' : ' aria-expanded="' + (ui.circ === k) + '"') + '><span>' + n + '</span><b class="num">' + v + '</b><small>' + x + '</small></button>', P = circPct(m);
+  const dat = (k, cls, n, v, x) => '<button type="button" class="c-' + cls + '" data-circ="' + k + '"' + ' aria-expanded="' + (ui.circ === k) + '"' + '><span>' + n + '</span><b class="num">' + v + '</b><small>' + x + '</small></button>', P = circPct(m);
   return '<section class="card circ"><div class="card-h"><h2>Cómo va el periodo</h2><em class="est ' + e.k + '">' + e.t + '</em></div>' +
     '<div class="circ-g"><svg viewBox="-4 -4 208 208" role="img" aria-label="' + (!m.inc ? 'Sin ingresos en el periodo' : sobra ? 'Salió el ' + P.exp + ' de lo que entró' : 'Faltó el ' + P.resto + ' de lo que salió') + '">' +
     '<circle cx="100" cy="100" r="50" fill="transparent"/>' +
@@ -125,7 +121,7 @@ function giroActivar(k){
   /* con el dedo en el anillo activo la pantalla no se mueve; touch-action no basta en un trazo transparente. Se quita al soltarlo */
   const quieto = e => { if (e.cancelable) e.preventDefault(); }; zona.addEventListener('touchmove', quieto, { passive:false });
   GIRO = { k, P, u:0, sel:0, y:window.scrollY, q, sv, limpiar(){ capa.remove(); ini.remove(); marca.remove(); if (tr) tr.removeAttribute('style'); q.removeAttribute('transform'); if (re) { re.removeAttribute('style'); re.removeAttribute('data-tr'); } }, libre:() => zona.removeEventListener('touchmove', quieto) };
-  $('.circ-t').textContent = isDesk() ? 'Gíralo, o toca otra vez para ver el detalle' : 'Gíralo para ver cada categoría'; giroCentro(); pinVibrar(18);
+  $('.circ-t').textContent = 'Gíralo para ver cada categoría'; giroCentro(); pinVibrar(18);
   GIRO.vaiven = true; giroAnimar(GIRO, 420, x => 8 * Math.sin(Math.PI * x), () => { if (GIRO) GIRO.vaiven = false; }); /* un vaivén corto: dice que se puede girar */
 }
 /* al salir, el anillo vuelve a su posición por el lado más corto. ya = sin animación (se va a activar otro) */
@@ -184,14 +180,11 @@ function giroCaer(G, v, giro){
     giroCaer(GIRO, giro && t > 0 && e.timeStamp - l[l.length - 1][0] < 60 ? l.slice(1).reduce((s, x) => s + x[1], 0) / t : 0, suma); };
   document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', fin);
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-circ]'); if (b) { giroSoltar(); const c = b.dataset.circ; if (isDesk()) return c === 'queda' ? mesSheet('queda') : catsSheet(c);
-      ui.circ = ui.circ === c ? '' : c; $('#circ-v').innerHTML = circVer(period(ui.offset)); document.querySelectorAll('[data-circ]').forEach(x => x.setAttribute('aria-expanded', x.dataset.circ === ui.circ)); const d = $('.circ-d'); if (d) lineaVer(d, b); return; }
+    const b = e.target.closest('[data-circ]'); if (b) { giroSoltar(); const c = b.dataset.circ;
+      ui.circ = ui.circ === c ? '' : c; $('#circ-v').innerHTML = circVer(period(ui.offset)); document.querySelectorAll('[data-circ]').forEach(x => x.setAttribute('aria-expanded', x.dataset.circ === ui.circ)); if (isDesk()) return tbFijas(); const d = $('.circ-d'); if (d) lineaVer(d, b); return; }
     const z = e.target.closest('.circ-g [data-aro]'); if (!z) return; if (giro) { giro = false; return; }
     const k = z.dataset.aro, G = GIRO;
-    if (G && k === G.k && !isDesk()) return giroSoltar();
-    /* segundo toque: abre lo de la parte que tocaste (gire como esté); bajo el marcador, lo que muestra el centro */
-    if (G && k === G.k) { const u = G.P[G.P.length - 1], top = -ang(e, G.sv) - 90, v = ((giroDibujo(G.P, G.u) + top) % 360 + 360) % 360;
-      const r = u.resto && (G.sel && Math.abs(((top + 540) % 360) - 180) < 12 ? G.sel === G.P.length - 1 || !u.i : v >= u.i); giroSoltar(); return r ? mesSheet('queda') : catsSheet(G.k); }
+    if (G && k === G.k) return giroSoltar();
     giroActivar(k);
   });
   window.addEventListener('scroll', () => { if (GIRO && !d && Math.abs(window.scrollY - GIRO.y) > 40) giroSoltar(); }, { passive:true });
