@@ -132,7 +132,7 @@ function catPlanBloque(c){
   const pl = c.type === 'gasto' && planFor(period(0)); if (!pl) return '';
   const it = itemOfCat(pl, c.id);
   if (!it) return '<div class="field"><span class="label">En tu plan</span><p class="insight" style="margin:0 0 8px">No tiene presupuesto: lo que gastes aquí sale como Fuera del plan.</p><button class="btn block ghost" data-pedit="' + esc(c.id) + '">Ponerle presupuesto</button></div>';
-  return '<div class="field"><span class="label">En tu plan</span><button class="brow" data-pedit="' + esc(c.id) + '"><span class="ico">' + esc(c.emoji || '•') + '</span><span class="t"><b>' + esc(it.name) + '</b><span>' + money(it.amount) + ' al mes'  + '</span></span>' + CHEV + '</button></div>';
+  return '<div class="field"><span class="label">En tu plan</span><button class="brow" data-pedit="' + esc(c.id) + '"><span class="ico">' + esc(c.emoji || '•') + '</span><span class="t"><b>' + esc(it.name) + '</b><span>' + money(presValor(it.id)) + ' al mes'  + '</span></span>' + CHEV + '</button></div>';
 }
 
 /* a dónde se puede unir: otra categoría del mismo tipo */

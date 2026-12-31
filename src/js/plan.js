@@ -23,7 +23,8 @@ function planFor(p){
   if (!planOn()) return null;
   const v = planGuardado(p), items = v ? v.items.filter(conValor)
     : Object.entries(S.budgets || {}).map(([id, amount]) => ({ c:cat(id), amount })).filter(x => x.c && x.c.type === 'gasto' && !x.c.parentId && x.amount > 0).map(({ c, amount }) => ({ id:c.id, name:c.name, amount, cats:[c.id] }));
-  return items.length ? { id:v ? v.id : 'presupuestos', start:v ? v.start : '', items } : null;
+  const f = mesPlan().r === 'p' && items.length ? mesReal(p).f : 1; /* entró más de lo esperado y se reparte por igual: solo en ese periodo */
+  return items.length ? { id:v ? v.id : 'presupuestos', start:v ? v.start : '', items:f > 1 ? items.map(i => ({ ...i, amount:conExtra(i.amount, f) })) : items } : null;
 }
 /* cambia (o quita, con 0) el presupuesto de una categoría, donde esté guardado. k = la categoría o el id de lo que ya había */
 function presPoner(k, v){
@@ -172,7 +173,7 @@ function budSheet(id){
   const s = list.reduce((a, t) => a + enRubro(t, p), 0), b = itemBudget(pl, it, p), q = quietItem(it);
   openSheet('<div class="sheet-h"><b id="sheet-title">' + esc(it.name) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     '<section class="card glow" style="padding:16px"><span class="label">' + (q ? 'Se paga ' + everyTxt(it.every) + ' con lo apartado' : s > b ? 'Te pasaste' : 'Te queda') + '</span><div class="tile-v num ' + (s > b && !q ? 'neg' : '') + '">' + (q ? (s > 0 ? 'Pagado ✓' : 'Apartas ' + money(it.amount) + ' al mes') : money(Math.abs(b - s))) + '</div><span class="tile-s">Llevas ' + money(s) + ' de ' + money(b) + ' en ' + plural(list.length, 'gasto', 'gastos') + '</span></section>' +
-    '<div class="set" style="border-top:0"><div class="t"><b>Presupuesto al mes</b></div>' + prsInput(it.id, it.amount, 'Presupuesto de ' + it.name) + '</div>' +
+    '<div class="set" style="border-top:0"><div class="t"><b>Presupuesto al mes</b></div>' + prsInput(it.id, presValor(it.id), 'Presupuesto de ' + it.name) + '</div>' +
     (list.length ? '<div>' + list.map(txRow).join('') + '</div>' : '<div class="empty">Sin gastos en este presupuesto.</div>') + '</div>', 'plan');
 }
 
