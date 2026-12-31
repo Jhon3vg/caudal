@@ -1378,16 +1378,11 @@ html.pinon,html.pinon body{overflow:hidden}
   /* Personas: los totales en carpetas montadas y al lado la gente en dos columnas (una sobre otra si la ventana es mediana) */
   :is(#perspila,#ctapila){flex:1}
   :is(#perspila,#ctapila):not(:has(.on)){position:sticky;top:84px;max-height:830px} /* con muchísimas personas, las carpetas acompañan al bajar */
-  /* siempre lo que miden 4 personas en la lista, guardadas o abiertas y con cualquier número de personas; la abierta se desliza por dentro (pedido de Yeferson, 31 dic) */
-  #perspila{flex:none;height:var(--p4);--p4:402px}
-  #perspila .tb-pc{flex:1 1 0;min-height:0;max-height:none}
-  #perspila:has(.on) .tb-pc:not(.on){flex:none;padding-block:20px 28px}
-  #perspila:has(.on) .tb-pc:not(.on):last-child{padding-bottom:12px}
-  #perspila .tb-pc.on{display:flex;flex-direction:column;align-items:stretch;padding-top:20px;padding-bottom:12px}
-  #perspila .tb-pc.on:not(:last-child){padding-bottom:22px}
-  #perspila .tb-pc.on>.tb-pc-h{flex:none}
-  #perspila .tb-pc-c{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;margin:6px -12px 0;padding:0 12px 4px;scrollbar-width:thin}
-  #perspila .tb-pc-c>*{flex:none}
+  /* contraídas miden siempre lo mismo (las tres juntas, lo que 4 personas en la lista), sin importar cuántas haya; al abrir una crece lo que necesite y las otras no cambian (pedido de Yeferson, 31 dic) */
+  #perspila{flex:none;--p4:154px}
+  #perspila .tb-pc{flex:none;height:var(--p4);max-height:none}
+  #perspila .tb-pc:last-child{height:calc(var(--p4) - 20px)}
+  #perspila .tb-pc.on{height:auto!important;padding-top:46px} /* el nombre queda donde estaba al abrirla */
   .tb-pc{flex:1 0 auto;max-height:250px;align-content:center;padding:32px 22px 42px}
   .tb-pc+.tb-pc{margin-top:-20px}
   .tb-pc:last-child{padding-bottom:22px}
@@ -1571,7 +1566,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261231071913';
+const BUILD = '20261231073622';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* Movimiento al soltar con el dedo, traído del Caudal original: lo que se suelta sigue con la velocidad que traía y frena solo, sin
    rebotar. Solo se mueve transform, que no pide recalcular la página, y con "reducir movimiento" no hay animación. */
