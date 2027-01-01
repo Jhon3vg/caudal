@@ -17,7 +17,7 @@ function cloudAI(){ return !!(sb && session); }
 
 /* filas ↔ estado */
 /* lo propio de un pago fijo (automático, segundo día, desde cuándo) y de un ingreso fijo (ingresos.js) va dentro de cycles._: así no hizo falta cambiar la base */
-function cyclesFila(b){ const x = {}; if (b.auto) x.auto = true; if (b.day2) x.day2 = Math.round(b.day2); if (b.desde) x.desde = b.desde; if (b.tipo) for (const k of ['tipo', 'on', 'clase', 'hasta', 'tasa', 'per', 'creado']) if (b[k] !== undefined && b[k] !== null) x[k] = b[k]; return Object.keys(x).length ? { _:x, ...(b.cycles || {}) } : b.cycles || {}; }
+function cyclesFila(b){ const x = {}; if (b.auto) x.auto = true; if (b.day2) x.day2 = Math.round(b.day2); if (b.desde) x.desde = b.desde; if (b.tipo) for (const k of ['tipo', 'on', 'clase', 'hasta', 'tasa', 'per', 'creado', 'nota']) if (b[k] !== undefined && b[k] !== null) x[k] = b[k]; return Object.keys(x).length ? { _:x, ...(b.cycles || {}) } : b.cycles || {}; }
 function cyclesLee(c){ const { _:x, ...cycles } = c || {}; return { cycles, ...(x || {}) }; }
 function snapshot(st){
   const m = {}, put = (t, k, row) => { (m[t] = m[t] || new Map()).set(k, JSON.stringify(row)); };
