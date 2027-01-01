@@ -10,6 +10,7 @@ function parseInboxSrc(src){
 }
 function inboxAdd(rowId, raw, src, at){
   S.inbox = S.inbox || [];
+  if (src && src.kind === 'nota' && src.t) return S.inbox.push(apunteFila(rowId, src)); /* nota de Pendientes (apuntes.js) */
   const items = parseInboxSrc(src || {});
   if (!items.length) items.push({ type:'gasto', amount:0, date:(src && src.date) || iso(new Date()), note:String(raw || '').slice(0, 60), categoryId:null, accountId:lastAccount(), src:'atajo' });
   items.forEach((it, k) => S.inbox.push({ id:rowId + '#' + k, rowId, raw, src, at:at || Date.now(), item:it }));
@@ -27,13 +28,13 @@ function intake(){
   setTimeout(openInbox, 450);
 }
 function openInbox(){
-  const box = S.inbox || []; if (!box.length) return;
+  const box = delBanco(); if (!box.length) return;
   SM = { text:'', files:[], items:box.map(x => ({ ...x.item, inboxId:x.id })), origin:'inbox', engine:'local', discarded:[] };
   drawReview();
 }
 /* al abrir la app con movimientos nuevos de los atajos, la revisión se abre sola */
 function autoInbox(){
-  const box = S.inbox || []; if (!box.length || SM || F || BF || IG) return;
+  const box = delBanco(); if (!box.length || SM || F || BF || IG) return;
   let seen = []; try { seen = JSON.parse(localStorage.getItem('caudal.seenInbox') || '[]'); } catch (_) {}
   const fresh = box.filter(x => !seen.includes(x.id)); if (!fresh.length) return;
   try { localStorage.setItem('caudal.seenInbox', JSON.stringify(box.map(x => x.id).slice(-200))); } catch (_) {}

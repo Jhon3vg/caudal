@@ -172,7 +172,7 @@ function personaPagoDraw(){
   const tit = { debes:'Pagarle a ', suya:'Devolverle a ', teDebe:'Te pagó ', apartar:'Apartar para ' }[PP.k] + p.nombre;
   const h = '<div class="sheet-h"><b id="sheet-title">' + esc(tit) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form ppago">' +
     '<section class="card glow" style="padding:16px"><span class="label">' + { debes:'Le debes en total', suya:'Tienes suyo en total', teDebe:'Te debe en total', apartar:'Le debes en total' }[PP.k] + '</span><div class="tile-v num">' + money(total) + '</div><span class="tile-s">' + (ap ? 'La plata no sale de la cuenta: queda apartada como de ' + esc(p.nombre) + ' hasta que se la entregues. Baja lo que le debes y sube lo que tienes suyo.' : 'Puedes pagar todo o una parte; lo que falte sigue en su total.') + '</span></section>' +
-    '<div class="field"><label class="label" for="pp-amt">Valor</label><div class="amount" style="padding:10px 16px"><span>$</span><input id="pp-amt" inputmode="numeric" class="num" value="' + nf.format(PP.v || total) + '" style="font-size:28px"></div></div>' +
+    '<div class="field"><label class="label" for="pp-amt">Valor</label><div class="amount" style="padding:10px 16px"><span>$</span><input id="pp-amt" inputmode="numeric" class="num" ' + pesosVal(PP.v || total) + ' style="font-size:28px"></div></div>' +
     '<div class="field"><span class="label">' + (ap ? 'Se queda en' : sale ? 'Sale de' : 'Llega a') + '</span><div class="cgrid">' + opts.map(a => cuentaTile(a, 'data-ppacc="' + esc(a.id) + '"', PP.acc === a.id, b, aj)).join('') + '</div></div>' +
     notaPersonaCampo('pp-note', PP.k, p.nombre, PP.note) +
     '<div class="err" id="pp-err"></div><button class="btn accent block" type="button" data-ppgo>' + (ap ? 'Apartar' : 'Registrar') + '</button></div>';
@@ -185,7 +185,7 @@ function personaPagoAplicar(key, k, v, acc, fecha, nota){
   const ap = k === 'apartar', K = ap ? 'debes' : k, p = personasLista().find(x => x.key === key);
   if (!p) return { err:'No encontré a esa persona.' };
   if (!v) return { err:'Escribe el valor.' }; /* al devolver de más, el resto paga la suya que gastaste */
-  const deUso = f => p.items.reduce((s, x) => s + (x.usada && f(x) ? x.falta : 0), 0), gastada = deUso(() => true), tope = p[K] + (k === 'suya' ? gastada : 0);
+  const deUso = f => p.items.reduce((s, x) => s + (x.usada && f(x) ? x.falta : 0), 0), gastada = deUso(() => true), tope = p[K] + (k === 'suya' ? gastada : 0); v = justo(justo(v, p[K]), tope);
   if (v > tope) return { err:'Es más del total (' + money(tope) + ').' }; if (!accById(acc)) return { err:'Elige la cuenta.' };
   if (ap) { const b = balances(), propia = (b[acc] || 0) - ((ajenaPorCuenta()[acc] || {}).v || 0);
     if (v > propia) return { err:'En ' + accShort(acc) + ' solo tienes ' + money(Math.max(0, propia)) + ' tuyos (el resto es de otras personas). Elige otra cuenta, o acomoda la plata primero (Personas › Acomodar).' }; }
@@ -214,7 +214,7 @@ function personaPagoAplicar(key, k, v, acc, fecha, nota){
 }
 function personaPagoGuardar(){
   const nota = notaPersonaLeer('pp-note'); if (!nota) { $('#pp-err').textContent = 'Escribe el comentario.'; return; }
-  const { key, k, acc, suelto } = PP, v = leerPesos($('#pp-amt').value);
+  const { key, k, acc, suelto } = PP, v = leerPesos($('#pp-amt'));
   const e = conReglas(() => personaPagoAplicar(key, k, v, acc, null, nota), r => { PP = null; sortTx(S); save(); render(); if (suelto) closeSheet(); else personaSheet(r.key); toast(r.msg, 0, TONO_CLASE[k]); }, { libres:k === 'suya' ? [key] : [] });
   if (e) $('#pp-err').textContent = e;
 }
@@ -234,7 +234,7 @@ document.addEventListener('click', e => {
   if (d.ppagar && PS) { e.stopPropagation(); return personaPagar(d.ppagar); }
   if (!PP || !el.closest('.ppago')) return;
   e.stopPropagation();
-  if (d.ppacc) { PP.v = leerPesos($('#pp-amt').value); PP.note = ($('#pp-note') || {}).value || ''; PP.acc = d.ppacc; return personaPagoDraw(); }
+  if (d.ppacc) { PP.v = leerPesos($('#pp-amt')); PP.note = ($('#pp-note') || {}).value || ''; PP.acc = d.ppacc; return personaPagoDraw(); }
   if (d.ppgo !== undefined) return personaPagoGuardar();
 }, true);
 document.addEventListener('input', e => { if (e.target.id === 'pp-amt') pesosCampo(e.target); });

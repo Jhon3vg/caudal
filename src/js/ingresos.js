@@ -21,7 +21,7 @@ function rendCalc(g, o){
     if (t.type === 'gasto') pon(t.accountId, -t.amount, t.date); else if (t.type !== 'transferencia') pon(t.accountId, t.amount, t.date); else if (!t.pending) { pon(t.accountId, -t.amount, t.date); pon(t.toAccountId, t.amount, t.date); } }
   for (const x = new Date(ini); iso(x) < iso(o.base); x.setDate(x.getDate() + 1)) { const f = iso(x); if (f > s0) bal += dia[f] || 0; suma += Math.max(0, bal); n++; }
   /* mensual: la tasa completa por cada mes sobre el saldo promedio; anual: la parte de un día por cada día */
-  return Math.round(g.per === 'mes' ? (n ? suma / n : 0) * g.tasa / 100 * (+g.every || 1) : suma * (Math.pow(1 + g.tasa / 100, 1 / 365) - 1));
+  return redondo(g.per === 'mes' ? (n ? suma / n : 0) * g.tasa / 100 * (+g.every || 1) : suma * (Math.pow(1 + g.tasa / 100, 1 / 365) - 1));
 }
 const ingHecho = o => !!(o.cy.got || o.cy.reg || o.cy.omit);
 /* el último día en que puede llegar, si es entre dos fechas; el rango puede pasar al mes siguiente (del 28 al 3) */
@@ -64,7 +64,7 @@ function runIngresos(){
   const ids = new Set(S.transactions.map(t => t.id));
   for (const g of S.bills || []) { if (!esIngFijo(g) || !g.auto || g.on === false || !g.desde) continue; const [y, m] = g.desde.split('-').map(Number);
     for (let k = Math.max(y * 12 + m - 1, k1 - 24); k <= k1; k++) for (const o of pagosDelMes(g, k)) { const f = iso(o.due); if (f > hoy || ingHecho(o)) continue;
-      const amount = o.cy.amount || (g.clase === 'rend' ? rendCalc(g, o) : g.estimate), t = ingTx(g, o.key, amount, f); g.cycles = g.cycles || {};
+      const amount = redondo(o.cy.amount || (g.clase === 'rend' ? rendCalc(g, o) : g.estimate)), t = ingTx(g, o.key, amount, f); g.cycles = g.cycles || {};
       if (!amount) { g.cycles[o.key] = { ...o.cy, reg:true }; continue; } /* la cuenta estuvo vacía: no hay nada que registrar */
       if (!ids.has(t.id)) { S.transactions.push(t); ids.add(t.id); n++; }
       g.cycles[o.key] = { ...o.cy, amount, got:true, gotOn:f, txId:t.id, reg:true }; } }
@@ -105,7 +105,7 @@ function ingCampos(){
   return (IG.id ? '' : '<div class="field"><span class="label">Qué es</span>' + ingSeg('ingclase', [['fijo', 'Un ingreso'], ['rend', 'Rendimiento de una cuenta']], IG.clase) + '</div>') +
     (rend ? cuentas + '<div class="two"><div class="field"><label class="label" for="ing-tasa">Tasa (%)</label><input class="inp num" id="ing-tasa" inputmode="decimal" value="' + (IG.tasa ? String(IG.tasa).replace('.', ',') : '') + '" placeholder="Ej. 9"></div><div class="field"><span class="label">Es</span>' + ingSeg('ingper', [['anual', 'Anual'], ['mes', 'Mensual']], IG.per) + '</div></div>'
       : '<div class="field"><label class="label" for="ing-name">Nombre</label><input class="inp" id="ing-name" value="' + esc(IG.name) + '" placeholder="Ej. Nómina" autocomplete="off" autocapitalize="sentences">' + (!IG.id && !IG.name ? '<div class="pills" id="ing-ideas">' + ING_IDEAS.map(n => '<button type="button" class="pill" data-ingidea="' + n + '">' + n + '</button>').join('') + '</div>' : '') + '</div>' +
-        '<div class="field"><label class="label" for="ing-est">Valor</label><input class="inp num" id="ing-est" inputmode="numeric" value="' + (IG.estimate ? nf.format(IG.estimate) : '') + '" placeholder="Si cambia, lo que suele llegar"></div>' +
+        '<div class="field"><label class="label" for="ing-est">Valor</label><input class="inp num" id="ing-est" inputmode="numeric" ' + pesosVal(IG.estimate) + ' placeholder="Si cambia, lo que suele llegar"></div>' +
         '<div class="field"><span class="label">Cuándo llega</span>' + ingSeg('ingrango', [['', 'Un día'], ['1', 'Entre dos fechas']], IG._rango ? '1' : '') + '</div>') +
     '<div class="two"><div class="field"><label class="label" for="ing-fecha">' + (rend ? 'Próximo pago' : IG._rango ? 'Desde' : 'Próxima fecha') + '</label><input class="inp" type="date" id="ing-fecha" value="' + IG._fecha + '"></div>' +
     (IG._rango ? '<div class="field"><label class="label" for="ing-hasta">Hasta</label><input class="inp" type="date" id="ing-hasta" value="' + IG._hasta + '"></div></div><div>' : '') +
@@ -126,7 +126,7 @@ function ingDraw(nueva){
   const c = IG._c, pausa = IG.on === false, hoy = iso(new Date()), abierto = !nueva && $('#sheet details.fold') && $('#sheet details.fold').open;
   let h = '<div class="sheet-h"><b id="sheet-title">' + (IG.id ? esc(ingIco(IG) + ' ' + IG.name) : 'Nuevo ingreso fijo') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><form class="form" id="ingf" novalidate>';
   if (c) h += '<section class="card glow" style="padding:16px"><span class="label">' + (pausa ? 'En pausa' : c.label) + '</span><div class="tile-v num">' + (c.amount ? (c.cy.amount || (IG.auto && IG.clase !== 'rend') ? money(c.amount) : '≈\u00a0' + aprox(c.amount)) : 'Sin valor') + '</div>' + (IG.clase === 'rend' ? '<span class="tile-s">Con el saldo de cada día y tu tasa del ' + esc(ingFrec(IG)) + '</span>' : '') + '</section>' +
-    (pausa ? '' : '<div class="two"><div class="field"><label class="label" for="ing-amt">' + (IG.auto ? 'Valor de este' : 'Valor que llegó') + '</label><input class="inp num" id="ing-amt" inputmode="numeric" value="' + (c.cy.amount ? nf.format(c.cy.amount) : '') + '" placeholder="' + (c.amount ? nf.format(c.amount) : '0') + '"></div>' +
+    (pausa ? '' : '<div class="two"><div class="field"><label class="label" for="ing-amt">' + (IG.auto ? 'Valor de este' : 'Valor que llegó') + '</label><input class="inp num" id="ing-amt" inputmode="numeric" ' + pesosVal(c.cy.amount) + ' placeholder="' + (c.amount ? cifra(c.amount) : '0') + '"></div>' +
       '<div class="field"><label class="label" for="ing-cuando">' + (IG.auto ? 'Fecha de este' : 'Cuándo llegó') + '</label><input class="inp" type="date" id="ing-cuando" value="' + (IG.auto ? c.due : c.due < hoy ? c.due : hoy) + '"></div></div>' +
       (IG.auto ? '' : '<button class="btn block" type="button" data-ingllego>Ya llegó, registrarlo</button>') + (c.dIni <= 0 || IG.auto ? '<button class="btn ghost block" type="button" data-ingomite>Esta vez no llega</button>' : ''));
   h += IG.id ? '<details class="fold"' + (abierto ? ' open' : '') + '><summary>Cambiar todos<span>' + esc(ingFrec(IG)) + '</span></summary><div class="fold-b">' + ingCampos() + '</div></details>' : ingCampos();
@@ -168,7 +168,7 @@ function ingValida(){
   } else if (IG.auto && !IG._eraAuto) IG.desde = v;
   if (IG._rango) IG.hasta = +IG._hasta.slice(8); else delete IG.hasta;
   /* valor y fecha solo de este */
-  if (IG.auto && !IG._movio && $('#ing-amt')) { const cy = { ...cs[IG._key] }, a = leerPesos($('#ing-amt').value), q = $('#ing-cuando').value; if (a) cy.amount = a; else delete cy.amount;
+  if (IG.auto && !IG._movio && $('#ing-amt')) { const cy = { ...cs[IG._key] }, a = leerPesos($('#ing-amt')), q = $('#ing-cuando').value; if (a) cy.amount = a; else delete cy.amount;
     if (q && q !== IG._ini) { if (q < hoy) return 'La fecha de este ingreso ya pasó.'; cy.due = q; } else delete cy.due; if (Object.keys(cy).length) cs[IG._key] = cy; else delete cs[IG._key]; }
   return '';
 }
@@ -190,7 +190,7 @@ document.addEventListener('click', e => {
     if (d.ingrango !== undefined) { IG._rango = !!d.ingrango; if (IG._rango) { if (!IG.id) delete IG.day2; if (!IG._hasta && IG._fecha) { const x = parseISO(IG._fecha); x.setDate(x.getDate() + 3); IG._hasta = iso(x); } } }
     return ingDraw(); }
   if (d.ingidea) { $('#ing-name').value = d.ingidea; $('#ing-ideas').hidden = true; const s = $('#ing-cat'), c = d.ingidea === 'Nómina' ? salaryCat() : S.categories.find(c => c.type === 'ingreso' && !c.hidden && norm(c.name) === norm(d.ingidea)); if (c && !s.value) s.value = c.id; return; }
-  if (d.ingllego !== undefined) { const a = leerPesos($('#ing-amt').value) || IG._c.amount, q = $('#ing-cuando').value; if (!a) return err('Escribe el valor que llegó.'); if (!q || q > iso(new Date())) return err('Elige la fecha en que llegó.');
+  if (d.ingllego !== undefined) { const a = redondo(leerPesos($('#ing-amt')) || IG._c.amount), q = $('#ing-cuando').value; if (!a) return err('Escribe el valor que llegó.'); if (!q || q > iso(new Date())) return err('Elige la fecha en que llegó.');
     const key = IG._key, t = ingTx(IG, key, a, q); if (S.transactions.some(x => x.id === t.id)) return err('Ya está registrado.'); const g = S.bills.find(b => b.id === IG.id); if (!g) return;
     S.transactions.push(t); g.cycles = { ...g.cycles, [key]:{ ...(g.cycles || {})[key], amount:a, got:true, gotOn:q, txId:t.id } }; sortTx(S); save(); return fin(g.name + ' registrado', 2600); }
   if (d.ingomite !== undefined) { const key = IG._key, g0 = S.bills.find(b => b.id === IG.id); if (!g0) { const m = ingValida(); if (m) return err(m); } const g = g0 || ingGuarda(); g.cycles = { ...g.cycles, [key]:{ ...(g.cycles || {})[key], omit:true } }; save(); return fin('Listo, espero el siguiente', 2600); }

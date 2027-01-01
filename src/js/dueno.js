@@ -41,7 +41,7 @@ const cambiados = f => S.transactions.filter(t => f.m.get(t.id) !== JSON.stringi
 function problema(f, libres, permitidas){
   libres = libres || []; permitidas = permitidas || [];
   const b = balances(), propias = S.accounts.filter(esPropia);
-  for (const a of propias) { const antes = f.bal[a.id] || 0, ahora = b[a.id] || 0; if (ahora < 0 && ahora < antes) return { tipo:'fondos', acc:a.id, hay:Math.max(0, antes), saca:antes - ahora }; }
+  for (const a of propias) { const antes = f.bal[a.id] || 0, ahora = b[a.id] || 0; if (redondo(ahora) < 0 && ahora < antes) return { tipo:'fondos', acc:a.id, hay:Math.max(0, antes), saca:antes - ahora }; }
   const aj = plataAjena(); let peor = null;
   /* solo cuenta lo que esa persona dejó de tener en total: lo que salió de una cuenta y llegó a otra tuya no se gastó */
   const suma = (x, k) => Object.values(x).reduce((s, c) => s + (c[k] || 0), 0), gasto = k => suma(f.aj, k) - suma(aj, k);
@@ -49,7 +49,7 @@ function problema(f, libres, permitidas){
     if (permitidas.includes(a.id)) continue;
     const de = Object.entries(f.aj[a.id] || {}).filter(([k]) => !libres.includes(k)).map(([k, v]) => [k, Math.min(v - ((aj[a.id] || {})[k] || 0), gasto(k))]).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1]);
     const falta = de.reduce((s, [, v]) => s + v, 0);
-    if (falta > 0 && (!peor || falta > peor.falta)) peor = { tipo:'ajena', acc:a.id, falta, de };
+    if (redondo(falta) > 0 && (!peor || falta > peor.falta)) peor = { tipo:'ajena', acc:a.id, falta, de };
   }
   return peor;
 }
@@ -198,7 +198,7 @@ function acomodarDraw(){
   else h += '<div class="field"><span class="label">Está en</span><div class="chips">' + fuentes.map(([id, x]) => chip('data-acde', id, (id === '_todas' ? 'Toda junta' : esc(accShort(id))) + ' · ' + money(x), id === AC.de)).join('') + '</div></div>' +
     '<div class="field"><span class="label">Que quede en</span><div class="chips">' + cuentas.filter(a => a.id !== AC.de).map(a => chip('data-aca', a.id, esc(accShort(a.id)) + enDestino(a.id), a.id === AC.a)).join('') + '</div></div>' +
     (todas ? '<p class="note">Junta en la cuenta que elijas toda la plata ' + esc(quien) + '. ' + (yo ? 'La plata de otros de esa cuenta pasa a las otras.' : 'Tu plata de esa cuenta pasa a las otras.') + '</p>' :
-      '<div class="field"><label class="label" for="ac-amt">Valor</label><div class="amount ac-amt"><span>$</span><input id="ac-amt" inputmode="numeric" class="num" value="' + nf.format(v) + '"></div></div>') +
+      '<div class="field"><label class="label" for="ac-amt">Valor</label><div class="amount ac-amt"><span>$</span><input id="ac-amt" inputmode="numeric" class="num" ' + pesosVal(v) + '></div></div>') +
     (todas ? '' : '<div class="field"><div class="seg" role="group" aria-label="Cómo"><button type="button" data-acb="0" aria-pressed="' + !AC.banco + '">Solo cambiar de dueño</button><button type="button" data-acb="1" aria-pressed="' + AC.banco + '">La paso en el banco</button></div>' +
       '<span class="tile-s">' + (AC.banco ? 'Registra la transferencia: cambian los saldos y la plata se va ' + (yo ? 'como tuya.' : 'con ' + esc(p.nombre) + ' como dueña.') : 'Los saldos no cambian. ' + (yo ? 'La plata de otros de la cuenta de destino pasa a la cuenta de origen.' : 'Tu plata de la cuenta de destino pasa a la cuenta de origen.')) + '</span></div>') +
     (AC.banco ? notaPersonaCampo('ac-note', 'mover', yo ? '' : p.nombre, AC.nota) : '') +
@@ -229,7 +229,7 @@ function acomodarGuardar(){
       S.transactions.push(...nuevos); if (yo) aj2 = plataAjena(); }
     return fin('Toda ' + nombre + ' quedó en ' + accShort(dest));
   }
-  const v = leerPesos($('#ac-amt').value), tope = yo ? miaEn(AC.de, b, aj) : p.acc[AC.de] || 0;
+  const tope = yo ? miaEn(AC.de, b, aj) : p.acc[AC.de] || 0, v = justo(leerPesos($('#ac-amt')), tope);
   if (!v) return err('Escribe el valor.');
   if (v > tope) return err('Ahí solo hay ' + money(tope) + (yo ? ' tuyos.' : ' de ' + p.nombre + '.'));
   const listo = () => fin(money(v) + (yo ? ' tuyos quedan' : ' de ' + p.nombre + ' quedan') + ' en ' + accShort(dest));
@@ -253,7 +253,7 @@ document.addEventListener('click', e => {
   if (d.acomodar !== undefined) { e.stopPropagation(); const [k, de] = d.acomodar.split('|'); return acomodarSheet({ k, de }); }
   if (!AC || !el.closest('.acom')) return;
   e.stopPropagation();
-  AC.v = $('#ac-amt') ? leerPesos($('#ac-amt').value) : 0; AC.nota = ($('#ac-note') || {}).value || AC.nota;
+  AC.v = $('#ac-amt') ? leerPesos($('#ac-amt')) : 0; AC.nota = ($('#ac-note') || {}).value || AC.nota;
   if (d.ack) { AC.k = d.ack; AC.de = null; AC.v = 0; }
   else if (d.acde) { AC.de = d.acde; AC.v = 0; if (AC.a === AC.de) AC.a = null; }
   else if (d.aca) AC.a = d.aca;

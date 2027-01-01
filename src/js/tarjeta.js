@@ -97,7 +97,7 @@ async function fsRun(){
   try {
     const r = await iaCall(prompt, true, await Promise.all(FS.files.map(shrink))), bal = balances(), seen = new Set();
     FS.res = (r.saldos || []).filter(x => accById(x.accountId) && !seen.has(x.accountId) && seen.add(x.accountId)).map(x => {
-      const cau = bal[x.accountId] || 0, real = Math.round(+x.saldo || 0); return { a:accById(x.accountId), cau, real, diff:real - cau };
+      const cau = bal[x.accountId] || 0, real = redondo(+x.saldo || 0), igual = real === redondo(cau) || Math.abs(real - cau) < 800; return { a:accById(x.accountId), cau, real, diff:igual ? 0 : real - cau, resto:real - cau };
     }).filter(r => FS.modo !== 'int' || (!isCard(r.a) && !esEfectivo(r.a.id)));
     FS.missing = [];
     if (!FS.res.length) { FS.res = null; FS.busy = false; return fsDraw('No pude leer saldos en esas capturas. Prueba con la pantalla donde se ven los bolsillos.'); }
@@ -105,7 +105,7 @@ async function fsRun(){
   FS.busy = false; fsDraw();
 }
 function fsMark(r){
-  S.transactions.push({ id:uid(), type:'ajuste', amount:r.diff, date:iso(new Date()), ts:Date.now(), accountId:r.a.id, note:(r.diff && FS.nota) || 'Cuadre de cuenta', src:'cuadre' });
+  S.transactions.push({ id:uid(), type:'ajuste', amount:r.resto, date:iso(new Date()), ts:Date.now(), accountId:r.a.id, note:(r.diff && FS.nota) || 'Cuadre de cuenta', src:'cuadre' });
   r.done = true;
 }
 
@@ -129,7 +129,7 @@ document.addEventListener('click', e => {
   if (d.fsadj) { fsMark(FS.res[+d.fsadj]); lsSet('foto', iso(new Date())); sortTx(S); save(); render(); return fsDraw(); }
   if (d.fsint !== undefined) { const si = FS.res.filter(r => !r.done && intCreible(r.cau, r.diff));
     intRegistrar(Object.fromEntries(si.map(r => [r.a.id, r.diff])));
-    FS.res.filter(r => !r.done && (!r.diff || si.includes(r))).forEach(r => { r.diff = 0; fsMark(r); }); /* quedan cuadrados */
+    FS.res.filter(r => !r.done && (!r.diff || si.includes(r))).forEach(r => { if (r.diff) r.resto -= redondo(r.diff); r.diff = 0; fsMark(r); }); /* quedan cuadrados */
     sortTx(S); save(); render(); return fsDraw(); }
   if (d.fsver) { const r = FS.res[+d.fsver]; FS = null; return accSheet(r.a.id, r.real); } /* el cuadre de esa cuenta trae las pistas */
   if (d.fsall !== undefined) { const pend = FS.res.filter(r => !r.done && fsGrande(r)).length; FS.res.filter(r => !r.done && !fsGrande(r)).forEach(fsMark); lsSet('foto', iso(new Date())); sortTx(S); save(); FS = null; closeSheet(); render(); toast(pend ? 'Cuadradas. Quedan ' + pend + ' por revisar' : 'Cuentas cuadradas'); return }

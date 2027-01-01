@@ -153,7 +153,7 @@ function vPlan(p){
   if (!pl) return cab + planVacio() + presSeccion() + ingresosCard() + pagosCard(p);
   const R = planReal(pl, p), c = planCifras(pl, p, R);
   return cab + '<section class="card glow"><div class="card-h"><span class="label">' + (c.left < 0 ? 'Te pasaste del plan' : c.cur ? 'Te queda por gastar' : 'Quedó sin gastar') + '</span>' + planBtn() + '</div>' +
-    '<div class="big num ' + (c.left < 0 ? 'neg' : '') + '"><small>$</small>' + nf.format(Math.abs(c.left)) + '</div>' +
+    '<div class="big num ' + (c.left < 0 ? 'neg' : '') + '"><small>$</small>' + nf.format(Math.abs(redondo(c.left))) + '</div>' +
     '<div class="stats3 pl-r' + (c.porDia ? '' : ' two-col') + '"><div><span>' + (c.cur ? 'Llevas' : 'Gastaste') + '</span><b class="num">' + money(c.usado) + '</b></div><div><span>Tu plan</span><b class="num">' + money(c.B) + '</b></div>' + (c.porDia ? '<div><span>Por día</span><b class="num">' + aprox(c.porDia) + '</b></div>' : '') + '</div>' +
     planGrafica(pl, p, R) + planFrase(pl, p, R) + '</section>' + presSeccion() + presupuestosCard(pl, p, R) + planFuera(R) + ingresosCard() + pagosCard(p);
 }

@@ -27,7 +27,7 @@ function runRecurring(){
   const today = iso(new Date()); let n = 0;
   const ya = new Set((S.bills || []).map(b => b.id)); /* los que ya pasaron a pagos fijos no se registran dos veces */
   for (const r of (S.recurring || [])) { if (!r.active || ya.has(r.id)) continue; let guard = 0;
-    while (r.next <= today && guard++ < 24) { S.transactions.push({ id:uid(), type:r.type || 'gasto', amount:r.amount, date:r.next, ts:Date.now(), accountId:r.accountId, categoryId:r.categoryId, note:r.name, src:'programado', auto:r.id }); r.next = addMonths(r.next, 1, r.day); n++; } }
+    while (r.next <= today && guard++ < 24) { S.transactions.push({ id:uid(), type:r.type || 'gasto', amount:redondo(r.amount), date:r.next, ts:Date.now(), accountId:r.accountId, categoryId:r.categoryId, note:r.name, src:'programado', auto:r.id }); r.next = addMonths(r.next, 1, r.day); n++; } }
   try { n += runPagos(); } catch (_) {} /* un error aquí nunca impide abrir la app */
   try { n += runIngresos(); } catch (e) { console.warn('ingresos fijos', e); }
   if (n) { sortTx(S); save(); setTimeout(() => toast(n + (n === 1 ? ' movimiento fijo registrado' : ' movimientos fijos registrados'), 3000), 700); }

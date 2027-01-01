@@ -23,7 +23,7 @@ document.addEventListener('change', e => {
   if (t.id === 'sm-photo' && t.files && t.files.length && SM) { const ta = $('#sm-text'); if (ta) SM.text = ta.value; SM.files = SM.files.concat(Array.from(t.files)).slice(0, 4); drawSmart(aiOn() ? '' : 'Leer fotos necesita la IA, que no está disponible en esta vista.'); return; }
   if (t.dataset && t.dataset.rv !== undefined && SM && SM.items) {
     const it = SM.items[+t.dataset.rv], f = t.dataset.f; if (!it) return;
-    if (f === 'amount') it.amount = leerPesos(t.value);
+    if (f === 'amount') it.amount = leerPesos(t);
     else if (f === 'persona') it.persona = t.value.trim();
     else if (f === 'type') { rvCambiar(it, t.value); drawReview(); }
     else it[f] = t.value || null;

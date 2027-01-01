@@ -46,7 +46,7 @@ function runPagos(){
   for (const b of S.bills || []) { if (!b.auto || b.active === false || !b.desde || esIngFijo(b)) continue;
     const [y, m] = b.desde.split('-').map(Number);
     for (let k = Math.max(y * 12 + m - 1, k1 - 25); k <= k1; k++) for (const o of pagosDelMes(b, k)) {
-      const f = iso(o.due), amount = o.cy.amount || b.estimate; if (f > hoy || pagoHecho(b, o) || !amount) continue;
+      const f = iso(o.due), amount = redondo(o.cy.amount || b.estimate); if (f > hoy || pagoHecho(b, o) || !amount) continue;
       const id = 'pf-' + b.id + '-' + o.key;
       if (!ids.has(id)) { S.transactions.push({ id, type:'gasto', amount, date:f, ts:Date.now(), accountId:b.accountId, categoryId:b.categoryId, note:b.name, src:'programado', auto:b.id }); ids.add(id); n++; }
       b.cycles = b.cycles || {}; b.cycles[o.key] = { ...o.cy, amount, paid:true, paidOn:f, txId:id, reg:true }; } }
@@ -126,7 +126,7 @@ function billFields(){
   BF._fecha = c ? iso(c.base) : BF._ini || '';
   return '<div class="field"><label class="label" for="b-name">Nombre</label><input class="inp" id="b-name" value="' + esc(BF.name) + '" placeholder="Ej. Arriendo, Netflix, Gimnasio" autocomplete="off" autocapitalize="sentences">' +
       (nuevo && !BF.name ? '<div class="pills" id="b-ideas">' + PAGO_IDEAS.filter(n => !pagosFijos().some(b => norm(b.name) === norm(n))).map(n => '<button type="button" class="pill" data-bidea="' + n + '">' + n + '</button>').join('') + '</div>' : '') + '</div>' +
-    '<div class="field"><label class="label" for="b-est">Valor</label><input class="inp num" id="b-est" inputmode="numeric" value="' + (BF.estimate ? nf.format(BF.estimate) : '') + '" placeholder="Si cambia, lo que suele llegar"></div>' +
+    '<div class="field"><label class="label" for="b-est">Valor</label><input class="inp num" id="b-est" inputmode="numeric" ' + pesosVal(BF.estimate) + ' placeholder="Si cambia, lo que suele llegar"></div>' +
     '<div class="two"><div class="field"><label class="label" for="b-frec">Cada cuánto</label><select class="inp" id="b-frec">' + opciones(frec, f) + '</select></div>' +
     '<div class="field"><label class="label" for="b-fecha">Próximo pago</label><input class="inp" type="date" id="b-fecha" value="' + BF._fecha + '"></div></div>' +
     '<div class="field" id="b-day2f"' + (f === .5 ? '' : ' hidden') + '><label class="label" for="b-day2">El otro pago del mes, el día</label><select class="inp" id="b-day2">' + opciones(Array.from({ length:31 }, (_, i) => [i + 1, i + 1]), otro) + '</select></div>' +
@@ -146,8 +146,8 @@ function billSheet(b){
   BF._key = c ? c.key : null; BF._auto = !!BF.auto; /* el pago que muestra la ficha: es el que se paga o se mueve */
   let h = '<div class="sheet-h"><b id="sheet-title">' + (BF.id ? esc(billEmoji(BF) + ' ' + BF.name) : 'Nuevo pago fijo') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><form class="form" id="billf" novalidate>';
   if (c) h += '<section class="card glow" style="padding:16px"><span class="label">' + (pausa ? 'En pausa' : 'El ' + c.due.getDate() + ' de ' + MESL[c.due.getMonth()]) + '</span><div class="tile-v">' + (pausa ? 'Sin avisos' : c.label) + '</div>' +
-    (y >= 500 ? '<span class="tile-s">Tu dinero rinde ≈ ' + aprox(y) + ' mientras tanto</span>' : '') + '</section>' +
-    (pausa ? '' : '<div class="two"><div class="field"><label class="label" for="b-amt">Valor de este pago</label><input class="inp num" id="b-amt" inputmode="numeric" value="' + (c.cy.amount ? nf.format(c.cy.amount) : '') + '" placeholder="' + (BF.estimate ? nf.format(BF.estimate) : '0') + '"></div>' +
+    (redondo(y) ? '<span class="tile-s">Tu dinero rinde ≈ ' + aprox(y) + ' mientras tanto</span>' : '') + '</section>' +
+    (pausa ? '' : '<div class="two"><div class="field"><label class="label" for="b-amt">Valor de este pago</label><input class="inp num" id="b-amt" inputmode="numeric" ' + pesosVal(c.cy.amount) + ' placeholder="' + (BF.estimate ? cifra(BF.estimate) : '0') + '"></div>' +
       '<div class="field"><label class="label" for="b-mueve">Fecha de este pago</label><input class="inp" type="date" id="b-mueve" value="' + iso(c.due) + '"></div></div><p class="note" style="padding:0;margin-top:-6px">Cambian solo este pago. Los siguientes siguen igual.</p>' +
       (BF.auto ? '' : (BF.url ? '<button class="btn block" type="button" id="b-go">Ir a pagar ↗' + (BF.ref ? ' · copio la cuenta' : '') + '</button>' : '') +
         '<button class="btn ' + (BF.url ? 'ghost ' : '') + 'block" type="button" id="b-pay">Ya lo pagué</button>'));
@@ -171,14 +171,14 @@ function billLive(){
 function billPick(){
   const name = $('#b-name').value.trim(); if (!name || BF.id) return;
   const g = billGuess(name), pon = (id, v) => { const e = $(id); if (v && !e.value) e.value = v; };
-  pon('#b-cat', g.categoryId); pon('#b-est', g.estimate ? nf.format(g.estimate) : ''); pon('#b-fecha', g.dueDay ? nextOn(g.dueDay) : '');
+  pon('#b-cat', g.categoryId); pon('#b-est', cifra(g.estimate)); pon('#b-fecha', g.dueDay ? nextOn(g.dueDay) : '');
   if (g.accountId) $('#b-acc').value = g.accountId; if (g.every > 1) $('#b-frec').value = g.every;
   const i = $('#b-ideas'); if (i) i.hidden = true;
   billLive();
 }
 function readBill(){
   const hoy = iso(new Date());
-  if ($('#b-name')) { BF.name = $('#b-name').value.trim(); BF.lead = +$('#b-lead').value; BF.estimate = leerPesos($('#b-est').value); BF.categoryId = $('#b-cat').value; BF.accountId = $('#b-acc').value;
+  if ($('#b-name')) { BF.name = $('#b-name').value.trim(); BF.lead = +$('#b-lead').value; BF.estimate = leerPesos($('#b-est')); BF.categoryId = $('#b-cat').value; BF.accountId = $('#b-acc').value;
     BF.url = billUrl($('#b-url').value); BF.ref = $('#b-ref').value.trim(); }
   if (!BF.name) return 'Escribe el nombre del pago.';
   if (pagosFijos().some(b => b.id !== BF.id && norm(b.name) === norm(BF.name))) return 'Ya tienes un pago fijo que se llama ' + BF.name + '.';
@@ -190,7 +190,7 @@ function readBill(){
   if (BF.auto && (cambia || !BF._auto) && v < hoy) return 'Esa fecha ya pasó: elige de hoy en adelante o regístralo primero.';
   /* valor y fecha de este pago */
   const a = $('#b-amt'), mv = $('#b-mueve'), cs = BF.cycles = BF.cycles || {};
-  if (a) { const cy = { ...cs[BF._key] }, x = leerPesos(a.value), base = BF._fecha;
+  if (a) { const cy = { ...cs[BF._key] }, x = leerPesos(a), base = BF._fecha;
     if (x && x !== cy.amount) { cy.amount = x; cy.arrived = cy.arrived || hoy; } else if (!x) delete cy.amount;
     if (mv.value && mv.value !== base) cy.due = mv.value; else delete cy.due;
     if (BF.auto && cy.due && cy.due < hoy) return 'La fecha de este pago ya pasó.';
@@ -247,7 +247,7 @@ function payBill(b, key){
   const c = billCycle(b), done = key && (b.cycles || {})[key];
   if (done && done.paid) { save(); closeSheet(); render(); return toast(b.name + ' ya estaba pagado' + (done.auto ? ': lo registró el banco' : '') + (done.paidOn ? ' el ' + fmtShort(parseISO(done.paidOn)) : ''), 3500); }
   if (key && c.key !== key) return toast('Este pago cambió, ábrelo de nuevo');
-  const amount = c.amount;
+  const amount = redondo(c.amount);
   if (!amount) { billSheet(b); setTimeout(() => { const e = $('#b-err'); if (e) e.textContent = 'Escribe el valor para registrarlo.'; const i = $('#b-amt'); if (i) i.focus(); }, 300); return; }
   const t = { id:uid(), type:'gasto', amount, date:iso(new Date()), ts:Date.now(), accountId:b.accountId || lastAccount(), categoryId:b.categoryId, note:'Pago ' + b.name.toLowerCase(), src:'recibo' };
   moverPlata(() => { S.transactions.push({ ...t }); }, () => {
@@ -256,7 +256,7 @@ function payBill(b, key){
     Object.assign(cy, { amount, paid:true, paidOn:t.date, txId:t.id, arrived:cy.arrived || null });
     save(); closeSheet(); render();
     const y = cy.arrived ? yieldOn(amount, Math.round((parseISO(t.date) - parseISO(cy.arrived)) / 864e5), t.accountId) : 0;
-    toast(b.name + ' pagado' + (y >= 500 ? ' · rindió ≈ ' + aprox(y) : '') , 3000, 'sale');
+    toast(b.name + ' pagado' + (redondo(y) ? ' · rindió ≈ ' + aprox(y) : '') , 3000, 'sale');
   });
 }
 let BSUG = [];

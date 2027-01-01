@@ -24,6 +24,7 @@ ORDEN = [
     'recibos.js', 'categorias.js', 'teclado.js',
     'plan.js', 'presupuesto.js', 'preguntar.js', 'explorar.js', 'cuadre.js', 'asistente.js', 'tarjeta.js', 'deudas.js', 'personas.js', 'mes.js', 'circulo.js', 'constancia.js', 'comparar.js', 'voz-personas.js', 'voz-frase.js', 'intereses.js',
     'ingresos.js',           # ingresos fijos y rendimientos, en Plan
+    'apuntes.js',            # movimientos temporales que esperan en Pendientes
     'pendientes.js',         # la bandeja de Inicio y su gesto
     'aprendizaje.js', 'avisos.js', 'mezcla.js', 'nube.js', 'biometria.js', 'clave.js', 'empezar-cero.js',
     'registro.js', 'importacion.js',

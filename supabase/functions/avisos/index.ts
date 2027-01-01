@@ -27,7 +27,7 @@ Deno.serve(async () => {
       // resumen de lo registrado hoy, para que salte a la vista lo que falta
       const { data: hoy } = await admin.from("transactions").select("amount,note,type").eq("user_id", q.user_id).eq("date", bogota()).eq("type", "gasto");
       const n = (hoy ?? []).length, tot = (hoy ?? []).reduce((a: number, t: { amount: number }) => a + Number(t.amount), 0);
-      const fmt = (v: number) => "$" + String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      const fmt = (v: number) => "$" + String(Math.floor((Math.round(Math.abs(v)) + 200) / 1000) * 1000 * Math.sign(v) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
       if (!n) { q.title = "¿Qué gastaste hoy?"; q.body = "Aún no registras nada hoy. Anótalo ahora que te acuerdas."; }
       else {
         const names = (hoy ?? []).map((t: { note: string | null }) => t.note).filter(Boolean).slice(0, 4).join(", ");

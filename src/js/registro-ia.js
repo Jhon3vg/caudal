@@ -248,14 +248,14 @@ function isDup(it){
   return S.transactions.some(t => t.type === it.type && t.amount === it.amount && Math.abs(parseISO(t.date) - d) <= 864e5 * 1.5);
 }
 function drawReview(msg){
-  const n = SM.items.length;
+  const n = SM.items.length; for (const it of SM.items) it.amount = redondo(it.amount); /* lo leído por voz, la IA o el banco, en miles cerrados */
   const src = SM.origin === 'inbox' ? 'Llegaron del banco' : SM.engine === 'ia' ? 'Leído con IA' : 'Leído con tu historial';
   let h = '<div class="sheet-h"><b id="sheet-title">Revisa y guarda</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     '<p class="insight" style="margin-top:-6px">' + n + (n === 1 ? ' movimiento' : ' movimientos') + ' · ' + src + '. Corrige lo que haga falta.</p>';
   SM.items.forEach((it, i) => {
     if (it.type === 'persona') { h += rvPersona(it, i); return; }
     h += '<div class="rv' + (it.err ? ' bad' : '') + '"><select class="inp" data-rv="' + i + '" data-f="type" aria-label="Tipo">' + rvTipos(it) + '</select><div class="rv-top">' +
-      '<div class="rv-amt"><span>$</span><input inputmode="numeric" class="num" data-rv="' + i + '" data-f="amount" value="' + (it.amount ? nf.format(it.amount) : '') + '" aria-label="Valor"></div>' +
+      '<div class="rv-amt"><span>$</span><input inputmode="numeric" class="num" data-rv="' + i + '" data-f="amount" ' + pesosVal(it.amount) + ' aria-label="Valor"></div>' +
       '<button class="x" data-rvdel="' + i + '" aria-label="Descartar">✕</button></div>' +
       (it.type !== 'transferencia' ? '<button type="button" class="pill pendt" data-rvpend="' + i + '" aria-pressed="' + !!it.pending + '">' + (it.pending ? '◐ Por confirmar' : '◐ Marcar por confirmar') + '</button>' : '') +
       '<input class="inp" data-rv="' + i + '" data-f="note" value="' + esc(it.note) + '" placeholder="Escribe tu comentario" aria-label="Comentario" autocapitalize="sentences">' + rvSugerencias(it, i) +
@@ -299,7 +299,7 @@ function guardarItems(items){
   S.cardMap = S.cardMap || {};
   const hechos = [];
   for (const it of items) {
-    if (it.type === 'persona') continue; /* lo de personas se guarda aparte (voz-personas.js) */
+    it.amount = redondo(it.amount); if (!it.amount || it.type === 'persona') continue; /* lo de personas se guarda aparte (voz-personas.js) */
     const t = { id:uid(), type:it.type, amount:it.amount, date:it.date, ts:Date.now(), accountId:it.accountId, note:(it.note || '').trim(), src:it.src || 'ia' };
     if (it.type === 'transferencia') t.toAccountId = it.toAccountId; else { t.categoryId = it.categoryId; if (it.pending) t.pending = true; }
     if (it.type === 'gasto' && it.fund && cardOf(it.accountId)) t.fund = it.fund;
@@ -324,7 +324,7 @@ function txBorrar(ids){
 }
 function reviewSave(){
   let bad = false;
-  SM.items.forEach(it => { it.err = '';
+  SM.items.forEach(it => { it.err = ''; it.amount = redondo(it.amount);
     if (!it.amount) it.err = 'Falta el valor.';
     else if (it.type === 'persona') { if (!(it.persona || '').trim()) it.err = 'Escribe con quién es.'; else if (it.pt !== 'debo' && !accById(it.accountId)) it.err = 'Elige la cuenta.'; else if (!String(it.note || '').trim()) it.err = 'Escribe el comentario.'; }
     else if (it.type !== 'transferencia' && !it.categoryId) it.err = 'Elige una categoría.';
