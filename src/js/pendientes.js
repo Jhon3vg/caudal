@@ -8,7 +8,8 @@ const PEND_ICO = {
   plan:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'), card:SI('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h2"/>'),
   moves:SI('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'), nota:SI('<path d="M5 4h14v10l-6 6H5z"/><path d="M19 14h-6v6M9 9h6"/>'), pend:SI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>') };
 /* k tipo, t nombre, sub una línea, val cifra, q su llave (cambia con lo que dice), ir a dónde lleva (el mismo atributo que
-   usa ese botón en el resto de la app), verbo con qué palabra, alerta si urge. */
+   usa ese botón en el resto de la app), verbo con qué palabra, alerta si urge. listo: solo informa (el cierre del periodo), así que en vez de ir
+   al final se termina y sale de aquí. */
 function pendDatos(){
   const G = [], limpio = h => h.replace(/<[^>]*>/g, '').trim(), mete = o => G.push(o);
   try {
@@ -22,7 +23,7 @@ function pendDatos(){
     for (const b of [iaBanner(), interesesBanner(), aiNudges()]) { if (!b) continue;
       const [, t, sub] = b.match(/<b>(.*?)<\/b>(.*?)<\/span>/) || [, 'Aviso', ''], ir = b.match(/data-(cierre|foto|go="[^"]*" data-sec="[^"]*")(?=>)/);
       /* los que ofrecen "Aún no" u "Hoy no" vuelven mañana; los demás, si cambia lo que dicen o en otro periodo */
-      mete({ k:'aviso', t:t.replace(/[.:]$/, ''), sub:limpio(sub), verbo:'Abrir', ir:ir ? 'data-' + ir[1] : 'data-pendver="intereses"', q:['av:' + avHash(t.replace(/\d/g, '')) + ':' + (/luego|fotoskip/.test(b) ? iso(new Date()) : period(0).s)] }); }
+      mete({ k:'aviso', t:t.replace(/[.:]$/, ''), sub:limpio(sub), verbo:ir && ir[1] === 'cierre' ? 'Ver cierre' : 'Abrir', listo:ir && ir[1] === 'cierre' ? period(-1).s : '', ir:ir ? 'data-' + ir[1] : 'data-pendver="intereses"', q:['av:' + avHash(t.replace(/\d/g, '')) + ':' + (/luego|fotoskip/.test(b) ? iso(new Date()) : period(0).s)] }); }
     const turno = g => (g.k === 'bill' || g.k === 'card' ? 0 : g.k === 'ing' ? 2 : g.k === 'nota' || g.k === 'pend' ? 4 : 6) + (g.alerta ? 0 : 1);
     G.sort((a, b) => alFinal(a.q[0]).localeCompare(alFinal(b.q[0])) || turno(a) - turno(b)); /* primero los pagos, luego los ingresos fijos y después lo demás; en cada grupo, lo que urge arriba. Lo que mandó al final, de último */
   } catch (e) { console.warn('pendientes', e); } /* si algo falla aquí, Inicio abre igual con lo que alcanzó a reunir */
@@ -36,9 +37,9 @@ let PBAN = [], PEND_MAS = false, PEND_TONO = new Map();
 /* cada carpeta conserva su gris; al mover una, solo cambia la que quedaría pegada a otra igual */
 const pendTonos = l => l.forEach((g, i) => { const a = l[i - 1] && PEND_TONO.get(l[i - 1].q[0]), t = PEND_TONO.get(g.q[0]); if (t === undefined || t === a) PEND_TONO.set(g.q[0], a === 0 ? 1 : 0); });
 /* lo vencido y lo de hoy, la carpeta entera en rojo; lo demás, oscura. El círculo del ícono siempre en negro, como en las demás carpetas (pedido de Yeferson, 30 dic) */
-const PEND_FIN = SI('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>');
+const PEND_LISTO = SI('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), PEND_FIN = SI('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>');
 const pendCarpeta = (g, sola) => '<div class="folder pfol ' + (g.alerta ? 'c-rojo front urge' : PEND_TONO.get(g.q[0]) ? 'c-gray2' : 'c-gray') + '" data-quita="' + esc(g.q[0]) + '"><button type="button" class="pfol-b" ' + g.ir + '><span class="fico" aria-hidden="true">' + (g.ico ? esc(g.ico) : PEND_ICO[g.k]) + '</span>' +
-  '<span class="pfol-n"><b>' + g.t + '</b><small>' + g.sub + '</small></span>' + (g.val ? '<b class="num">' + g.val + '</b>' : '') + '</button>' + (sola ? '' : '<button type="button" class="pfol-x" data-pendx aria-label="Mandar al final" title="Mandar al final">' + PEND_FIN + '</button>') + '</div>';
+  '<span class="pfol-n"><b>' + g.t + '</b><small>' + g.sub + '</small></span>' + (g.val ? '<b class="num">' + g.val + '</b>' : '') + '</button>' + (g.listo ? '<button type="button" class="pfol-x listo" data-pendx aria-label="Listo, quitar de Pendientes" title="Listo, quitar de Pendientes">' + PEND_LISTO + '</button>' : sola ? '' : '<button type="button" class="pfol-x" data-pendx aria-label="Mandar al final" title="Mandar al final">' + PEND_FIN + '</button>') + '</div>';
 function pendientesCard(){
   const G = PBAN = pendDatos(), l = PEND_MAS || isDesk() ? G : G.slice(0, 3), mas = isDesk() ? 0 : G.length - 3; /* en computador la tarjeta mide siempre lo mismo y lo demás se baja por dentro */ pendTonos(l);
   const cab = '<div class="card-h"><h2>' + (G.length || isDesk() ? 'Pendientes' : 'Nada pendiente') + (G.length ? '<i class="pcount">' + G.length + '</i>' : '') + '</h2><button type="button" class="pill" data-apunte="" aria-label="Agregar un movimiento temporal">+ Temporal</button></div>';
@@ -73,8 +74,9 @@ let pendSaca = () => {};
   const trazo = d => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
   let el = null, x0 = 0, y0 = 0, dx = 0, on = false, pista = [], fondo = null, lado = 0, vuelta = null, calla = 0;
   const dato = f => PBAN.find(g => g.q[0] === f.dataset.quita);
+  const queda = () => PBAN.length < 2 && !(dato(el) || {}).listo;
   const poner = s => { if (s === lado) return; lado = s; fondo.className = 'hueco folder pfol' + (el.classList.contains('urge') ? ' urge' : '') + (s > 0 ? ' entra' : '');
-    fondo.innerHTML = '<b>' + (s > 0 ? esc((dato(el) || {}).verbo || 'Abrir') + trazo('M5 12h14M13 6l6 6-6 6') : trazo('M12 4v11M7 10.5l5 5 5-5M5 20h14') + 'Al final') + '</b>'; };
+    fondo.innerHTML = '<b>' + (s > 0 ? esc((dato(el) || {}).verbo || 'Abrir') + trazo('M5 12h14M13 6l6 6-6 6') : (dato(el) || {}).listo ? trazo('M5 12.5l4.5 4.5L19 7.5') + 'Listo' : trazo('M12 4v11M7 10.5l5 5 5-5M5 20h14') + 'Al final') + '</b>'; };
   const quieto = () => { if (vuelta) { vuelta.onfinish = null; vuelta.cancel(); vuelta = null; } if (fondo) fondo.remove(); if (el) { el.classList.remove('mueve'); el.style.transform = el.style.marginTop = ''; } el = fondo = null; on = false; lado = 0; };
   const inicia = (f, x, y, ms) => { quieto(); el = f; x0 = x; y0 = y; dx = 0; pista = [[ms, x]]; };
   /* devuelve true cuando el gesto ya es de la carpeta */
@@ -82,11 +84,11 @@ let pendSaca = () => {};
     if (!el) return false; dx = x - x0; const dy = y - y0;
     if (!on) {
       if (Math.abs(dy) > 6 && Math.abs(dy) * 1.3 >= Math.abs(dx)) { el = null; return false; }
-      if (Math.abs(dx) < 10) return false; if (dx < 0 && PBAN.length < 2) { el = null; return false; } /* sola, no hay a dónde mandarla */
+      if (Math.abs(dx) < 10) return false; if (dx < 0 && queda()) { el = null; return false; } /* sola, no hay a dónde mandarla */
       const s = Math.sign(dx); on = true; x0 += s * 10; dx -= s * 10; el.style.marginTop = getComputedStyle(el).marginTop; el.classList.add('mueve');
       fondo = document.createElement('span'); fondo.setAttribute('aria-hidden', 'true'); poner(s); fondo.style.cssText = 'position:absolute;left:0;right:0;margin-top:0;top:' + el.offsetTop + 'px;height:' + el.offsetHeight + 'px'; el.before(fondo);
     }
-    if (PBAN.length < 2) dx = Math.max(0, dx); el.style.transform = 'translateX(' + dx + 'px)'; if (dx) poner(Math.sign(dx)); fondo.classList.toggle('ya', Math.abs(dx) > el.offsetWidth * .4);
+    if (queda()) dx = Math.max(0, dx); el.style.transform = 'translateX(' + dx + 'px)'; if (dx) poner(Math.sign(dx)); fondo.classList.toggle('ya', Math.abs(dx) > el.offsetWidth * .4);
     pista.push([ms, x]); if (pista.length > 5) pista.shift(); return true;
   };
   /* la carpeta sigue de largo con la velocidad del dedo (en una copia fija) mientras lo demás cierra su lugar */
@@ -99,7 +101,7 @@ let pendSaca = () => {};
     cop.style.cssText = 'position:absolute;margin:0;left:' + (r.left - (on ? dx : 0) - sec.getBoundingClientRect().left) + 'px;top:' + (r.top - sec.getBoundingClientRect().top) + 'px;width:' + r.width + 'px;height:' + r.height + 'px;transform:none;pointer-events:none';
     const cr = sec.getBoundingClientRect(), marco = document.createElement('div'); marco.setAttribute('aria-hidden', 'true'); /* no se sale de la tarjeta, igual que al arrastrarla */
     marco.style.cssText = 'position:fixed;z-index:4;overflow:hidden;pointer-events:none;border-radius:26px;left:' + cr.left + 'px;top:' + cr.top + 'px;width:' + cr.width + 'px;height:' + cr.height + 'px';
-    const ini = on ? dx : 0; quieto(); mandarAlFinal(f.dataset.quita); pendRepinta(); toast('Al final por hoy. Sigue pendiente', 2200);
+    const ini = on ? dx : 0, g = dato(f) || {}; quieto(); if (g.listo) cierreTermina(g.listo); else mandarAlFinal(f.dataset.quita); pendRepinta(); toast(g.listo ? 'Listo. Ya no está en Pendientes' : 'Al final por hoy. Sigue pendiente', 2200);
     if (!puedeMover(document.body)) return; marco.append(cop); document.body.append(marco); const a = resorte(cop, ini, -(r.width + 60), -Math.max(.6, Math.min(-v, 3)), { eje:'X', queda:true }); if (a) a.onfinish = () => marco.remove(); else marco.remove();
     const n1 = $('#pend'); if (!n1) return;
     for (const n of n1.querySelectorAll('[data-quita]')) { const t = de.get(n.dataset.quita), z = tono.get(n.dataset.quita); if (t === undefined) { n.animate([{ opacity:0 }, { opacity:1 }], { duration:260 }); continue; }
