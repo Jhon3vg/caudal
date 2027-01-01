@@ -1011,9 +1011,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .apops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .apop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:9px 8px;border-radius:18px;background:var(--surface-2);text-align:center;line-height:1.3}
 .apop b{font-size:14px;font-weight:600}
-.apop span{font-size:12px;color:var(--muted)}
 .apop[aria-pressed="true"]{background:var(--blanco);color:var(--on-c)}
-.apop[aria-pressed="true"] span{color:inherit;opacity:.75}
 .apres{display:flex;flex-direction:column;padding:18px;border-radius:26px;background:var(--surface)}
 .apres-t{margin-top:4px;font-size:17px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
 .apres .tile-v{margin:4px 0 10px}

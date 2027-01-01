@@ -1,6 +1,6 @@
 /* ---------- Desplegar en la misma pantalla (pedido de Yeferson, 30 dic) ----------
    Las ventanas que suben quedan solo en Inicio, el historial y al agregar o editar un movimiento. En lo demás, lo que se toca se abre ahí
-   mismo, uno a la vez; tocarlo otra vez, o tocar otra cosa, lo guarda. Personas sigue con su ventana hasta que se decida cómo cambia.
+   mismo, uno a la vez; tocarlo otra vez, o tocar otra cosa, lo guarda. En Personas, Acomodar y + Nuevo también; la hoja de cada persona sigue con su ventana.
    Cómo funciona: es la misma hoja (#sheet) con sus mismos campos y botones, pero puesta dentro de la página. Así nada de lo que guarda,
    valida o calcula cambia. LINEA_REGLAS dice qué botones de cada sección se abren así y dónde; un botón nuevo se agrega ahí.
    - modo: 'en' toma el lugar de la fila, 'tras' va debajo de ella, 'antes' va encima, 'tabla' es un renglón nuevo de la tabla.
@@ -19,6 +19,7 @@ const LINEA_REGLAS = [
   ['cuentas', '.tb-acc [data-accsheet],.tb-acc [data-accedit]', 'tras', 'sub', el => el.closest('.card-h')],
   ['cuentas', '[data-accsheet]', 'tras', 'sub'],
   ['cuentas', '[data-newacc],[data-acomodar],[data-foto]', 'antes', 'blanca', () => $('#ctapila')],
+  ['personas', '[data-dnueva],[data-acomodar]', 'antes', 'blanca', () => $('#perspila')], /* igual que en Cuentas (pedido del 1 ene); lo de una persona sigue en su ventana */
   ['ajustes', '[data-cated],[data-accedit]:not([data-accedit=""]),[data-avedit],[data-avpedit],#copias,#pastejson', 'tras', 'gris', filaSet],
   ['ajustes', '[data-newcat],[data-accedit=""]', 'tras', 'gris', deTarjeta],
   ['ajustes', '[data-avnuevo]', 'tras', 'gris', el => el.closest('.pgroup')],
