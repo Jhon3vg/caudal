@@ -1607,7 +1607,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20270101063724';
+const BUILD = '20270101170217';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* Movimiento al soltar con el dedo, traído del Caudal original: lo que se suelta sigue con la velocidad que traía y frena solo, sin
    rebotar. Solo se mueve transform, que no pide recalcular la página, y con "reducir movimiento" no hay animación. */
@@ -5557,7 +5557,7 @@ function fsDraw(msg){
       (r.done ? '<span class="pos">Listo ✓</span>' : !r.diff ? '<span class="tile-s">Sin cambio</span>' : intCreible(r.cau, r.diff) ? '<b class="num pos">' + money(r.diff, true) + '</b>' :
         '<span style="display:flex;gap:6px;align-items:center"><b class="num">' + money(r.diff, true) + '</b><button class="btn sm" type="button" data-fsver="' + i + '">Revisar</button></span>') + '</div>').join('') + '</section>' +
       '<p class="note" style="padding:0">Lo que se sale de un interés normal' + (S.settings.rate ? ' (más del doble de lo que da tu ' + S.settings.rate + '% anual)' : '') + ' no se registra como interés: revísalo, casi siempre es un movimiento sin anotar.</p>' +
-      (si.length ? '<button class="btn accent block" type="button" data-fsint>Registrar ' + money(tot) + ' en intereses</button>' : '');
+      (si.length ? intQueda(FS) + '<button class="btn accent block" type="button" data-fsint>Registrar ' + money(tot) + ' en intereses</button>' : '');
   } else if (FS.res) {
     const rows = FS.res, ok = rows.filter(r => !r.diff && !r.done), bad = rows.filter(r => r.diff && !r.done);
     h += '<section class="card" style="padding:12px 16px">' + rows.map((r, i) => '<div class="set"><div class="t"><b>' + esc(r.a.name) + '</b><span>Caudal ' + money(r.cau) + ' · banco ' + money(r.real) + '</span></div>' +
@@ -5615,8 +5615,8 @@ document.addEventListener('click', e => {
   if ($('#fs-note')) FS.nota = notaCanon($('#fs-note').value);
   if ((d.fsadj || (d.fsall !== undefined && FS.res.some(r => !r.done && r.diff && !fsGrande(r)))) && !FS.nota) return fsDraw('Escribe el comentario del ajuste.');
   if (d.fsadj) { fsMark(FS.res[+d.fsadj]); lsSet('foto', iso(new Date())); sortTx(S); save(); render(); return fsDraw(); }
-  if (d.fsint !== undefined) { const si = FS.res.filter(r => !r.done && intCreible(r.cau, r.diff));
-    intRegistrar(Object.fromEntries(si.map(r => [r.a.id, r.diff])));
+  if (d.fsint !== undefined) { const si = FS.res.filter(r => !r.done && intCreible(r.cau, r.diff)), m = intLee(FS); if (m) return fsDraw(m);
+    intRegistrar(Object.fromEntries(si.map(r => [r.a.id, r.diff])), FS);
     FS.res.filter(r => !r.done && (!r.diff || si.includes(r))).forEach(r => { if (r.diff) r.resto -= redondo(r.diff); r.diff = 0; fsMark(r); }); /* quedan cuadrados */
     sortTx(S); save(); render(); return fsDraw(); }
   if (d.fsver) { const r = FS.res[+d.fsver]; FS = null; return accSheet(r.a.id, r.real); } /* el cuadre de esa cuenta trae las pistas */
@@ -7350,25 +7350,27 @@ function rvSugerencias(it, i){
 
 /* ---------- Intereses del mes ----------
    El banco paga el rendimiento de los bolsillos el día 3 de cada mes (INT_DIA). Del 3 al 12, Inicio lo recuerda
-   hasta que haya un ingreso de Rendimientos desde ese día, y el día 3 llega un aviso push.
+   hasta que se registren (o haya un ingreso de Rendimientos) desde ese día, y el día 3 llega un aviso push.
    Se registran con una captura (cada bolsillo contra Caudal: la diferencia es el interés) o a mano, con un
    estimado según la tasa de Ajustes (S.settings.rate, % efectivo anual). Una diferencia muy por encima de lo
    esperado no se toma como interés: casi siempre es un movimiento sin registrar, y se revisa con el cuadre. */
 const INT_DIA = 3;
 let INT = null;
 const intCat = () => S.categories.find(c => c.type === 'ingreso' && !c.parentId && /rendim|inter[eé]s/i.test(c.name)) || null;
-function intCatCrear(){
-  let c = intCat();
-  if (!c) { c = { id:uid(), name:'Rendimientos', emoji:'📈', type:'ingreso', parentId:null, order:999, hidden:false }; S.categories.push(c); }
-  return c;
+/* comentario y categoría los decide la persona (pedido del 1 ene): salen los de la última vez. Nunca se crea una categoría sola */
+function intQueda(o){
+  const u = S.transactions.filter(t => t.src === 'intereses').sort((a, b) => b.ts - a.ts)[0], c = intCat(); if (o.nota === undefined) o.nota = u ? u.note || '' : ''; if (o.cid === undefined) o.cid = u ? u.categoryId : c ? c.id : '';
+  return '<div class="field"><label class="label" for="int-nota">Comentario</label><input class="inp" id="int-nota" value="' + esc(o.nota) + '" placeholder="Escribe tu comentario" maxlength="160" autocomplete="off" autocapitalize="sentences"></div>' +
+    '<div class="field"><label class="label" for="int-cat">Categoría</label><select class="inp" id="int-cat">' + catOptions('ingreso', o.cid) + '</select></div>';
 }
+function intLee(o){ o.nota = notaCanon($('#int-nota').value); o.cid = $('#int-cat').value; return !o.nota ? 'Escribe el comentario.' : !o.cid ? 'Elige una categoría.' : ''; }
 /* bolsillos que rinden: cuentas con saldo que no son tarjeta, deuda, efectivo ni de paso */
 const intCuentas = () => { const B = balances(); return S.accounts.filter(a => !a.hidden && !isCard(a) && !esDeuda(a) && !esEfectivo(a.id) && (B[a.id] || 0) > 0); };
 const intEstimado = bal => S.settings.rate ? redondo(bal * (Math.pow(1 + S.settings.rate / 100, 1 / 12) - 1)) : 0;
 /* parece interés si no pasa del doble de lo esperado (o de $20.000 si no hay tasa) */
 const intCreible = (bal, v) => v > 0 && v <= Math.max(intEstimado(bal) * 2, S.settings.rate ? 1000 : 20000);
 const intDesde = () => { const d = new Date(); return iso(new Date(d.getFullYear(), d.getMonth(), INT_DIA)); };
-const intHechos = () => { const c = intCat(), desde = intDesde(); return c ? S.transactions.filter(t => t.type === 'ingreso' && t.categoryId === c.id && t.date >= desde) : []; };
+const intHechos = () => { const c = intCat(), desde = intDesde(); return S.transactions.filter(t => t.type === 'ingreso' && (t.src === 'intereses' || (c && t.categoryId === c.id)) && t.date >= desde); };
 
 function interesesBanner(){
   const hoy = new Date().getDate();
@@ -7388,13 +7390,13 @@ function intDraw(){
   let h = '<div class="sheet-h"><b id="sheet-title">Intereses del mes</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form int">' +
     '<p class="insight" style="margin:0">Escribe lo que pagó cada bolsillo.' + (S.settings.rate ? ' Viene sugerido con tu tasa del ' + S.settings.rate + '% anual; cámbialo por lo que dice el banco.' : '') + '</p>';
   h += intCuentas().map(a => '<div class="set"><div class="t"><b>' + esc(accShort(a.id)) + '</b><span>Tiene ' + money(B[a.id] || 0) + '</span></div><div class="rv-amt" style="max-width:150px"><span>$</span><input inputmode="numeric" class="num" data-intacc="' + esc(a.id) + '" ' + pesosVal(INT.amt[a.id]) + ' placeholder="0"></div></div>').join('');
-  h += '<button class="btn accent block" data-intgo' + (tot ? '' : ' disabled') + '>Registrar ' + money(tot) + '</button></div>';
+  h += intQueda(INT) + '<div class="err" id="int-err"></div><button class="btn accent block" data-intgo' + (tot ? '' : ' disabled') + '>Registrar ' + money(tot) + '</button></div>';
   if ($('#sheet').hidden) openSheet(h, 'cuentas'); else hojaTono('cuentas').innerHTML = '<div class="grab"></div>' + h;
 }
-/* deja cada interés como un ingreso de Rendimientos en su bolsillo */
-function intRegistrar(montos){
-  const c = intCatCrear(); let n = 0;
-  for (const [acc, v] of Object.entries(montos)) if (redondo(v) > 0) { S.transactions.push({ id:uid(), type:'ingreso', amount:redondo(v), date:iso(new Date()), ts:Date.now() + n, accountId:acc, categoryId:c.id, note:'Intereses del mes', src:'intereses' }); n++; }
+/* deja cada interés como un ingreso en su bolsillo */
+function intRegistrar(montos, { nota, cid }){
+  let n = 0;
+  for (const [acc, v] of Object.entries(montos)) if (redondo(v) > 0) { S.transactions.push({ id:uid(), type:'ingreso', amount:redondo(v), date:iso(new Date()), ts:Date.now() + n, accountId:acc, categoryId:cid, note:nota, src:'intereses' }); n++; }
   if (n) { sortTx(S); save(); render(); toast(n === 1 ? 'Interés registrado' : n + ' intereses registrados', 0, 'entra'); }
   return n;
 }
@@ -7410,7 +7412,7 @@ document.addEventListener('click', e => {
   if (d.intluego !== undefined) { e.stopPropagation(); lsSet('int.luego', iso(new Date())); return render(); }
   if (d.intmano !== undefined) { e.stopPropagation(); return intOpen(); }
   if (d.intfoto !== undefined) { e.stopPropagation(); FS = { files:[], res:null, busy:false, modo:'int' }; return fsDraw(); }
-  if (d.intgo !== undefined && INT) { e.stopPropagation(); const m = INT.amt; INT = null; closeSheet(); intRegistrar(m); }
+  if (d.intgo !== undefined && INT) { e.stopPropagation(); const e2 = intLee(INT); if (e2) { $('#int-err').textContent = e2; return; } const o = INT; INT = null; closeSheet(); intRegistrar(o.amt, o); }
 }, true);
 
 /* Ingresos fijos: lo que entra cada cierto tiempo, en su propia tarjeta de Plan (pedido de Yeferson, 30 dic; antes iba dentro de Pagos fijos).
@@ -7422,6 +7424,8 @@ document.addEventListener('click', e => {
 const ingDe = r => ({ id:r.id, tipo:'ingreso', active:false, on:r.active !== false, clase:'fijo', name:r.name, categoryId:r.categoryId, accountId:r.accountId, dueDay:r.day, lead:0, estimate:r.amount, cycles:{}, every:1, anchor:null, auto:true, desde:r.next, _rec:true });
 const ingresosTodos = () => { const bs = (S.bills || []).filter(esIngFijo), ids = new Set((S.bills || []).map(b => b.id)); return bs.concat((S.recurring || []).filter(r => r.type === 'ingreso' && !ids.has(r.id)).map(ingDe)); };
 const ingreso = id => ingresosTodos().find(g => g.id === id);
+/* el comentario con que queda cada ingreso lo decide la persona (pedido del 1 ene); uno creado antes de eso sigue con su nombre hasta que lo cambie */
+const ingNota = g => g.nota || g.name;
 const rendimientos = () => (S.bills || []).filter(g => esIngFijo(g) && g.clase === 'rend' && g.on !== false);
 /* la tasa siempre se compara en efectivo anual */
 const tasaEA = g => g.per === 'mes' ? (Math.pow(1 + g.tasa / 100, 12) - 1) * 100 : +g.tasa || 0;
@@ -7466,14 +7470,14 @@ function ingAutoMatch(){
   const hoy = iso(new Date());
   for (const g of l) { if (g.on === false) continue; const c = ingCiclo(g); if (!c || ingHecho(c)) continue;
     const de = new Date(c.due), a = new Date(c.fin); de.setDate(de.getDate() - (g.day2 ? 4 : 7)); a.setDate(a.getDate() + (g.day2 ? 7 : 20)); const s = iso(de), e = iso(a) < hoy ? iso(a) : hoy; if (s > hoy) continue;
-    const nom = ' ' + norm(g.name) + ' ', solo = !l.some(x => x.id !== g.id && x.on !== false && x.categoryId === g.categoryId && x.accountId === g.accountId);
+    const noms = [g.name, ingNota(g)].map(x => ' ' + norm(x) + ' '), solo = !l.some(x => x.id !== g.id && x.on !== false && x.categoryId === g.categoryId && x.accountId === g.accountId);
     const t = S.transactions.find(t => t.type === 'ingreso' && !t.pending && t.date >= s && t.date <= e && !usados.has(t.id) && !esDeOtros(t) && t.categoryId === g.categoryId && (t.src !== 'programado' || t.auto === g.id) && (!g.creado || t.date > g.creado || iso(c.due) <= g.creado) && /* lo que entró antes de crearlo no cuenta como el próximo */
-      ((' ' + norm(t.note || '') + ' ').includes(nom) || (solo && t.accountId === g.accountId && (g.clase === 'rend' || !c.amount || (t.amount >= c.amount * .5 && t.amount <= c.amount * 2)))));
+      (noms.some(x => (' ' + norm(t.note || '') + ' ').includes(x)) || (solo && t.accountId === g.accountId && (g.clase === 'rend' || !c.amount || (t.amount >= c.amount * .5 && t.amount <= c.amount * 2)))));
     if (!t) continue; g.cycles = g.cycles || {}; g.cycles[c.key] = { ...c.cy, amount:t.amount, got:true, gotOn:t.date, txId:t.id }; usados.add(t.id); n++; }
   return n;
 }
 /* el id sale del ingreso y su mes: si dos aparatos lo registran, es el mismo movimiento */
-const ingTx = (g, key, amount, date) => ({ id:'if-' + g.id + '-' + key, type:'ingreso', amount, date, ts:Date.now(), accountId:g.accountId, categoryId:g.categoryId, note:g.name, src:'programado', auto:g.id });
+const ingTx = (g, key, amount, date) => ({ id:'if-' + g.id + '-' + key, type:'ingreso', amount, date, ts:Date.now(), accountId:g.accountId, categoryId:g.categoryId, note:ingNota(g), src:'programado', auto:g.id });
 function runIngresos(){
   const hoy = iso(new Date()), h = new Date(), k1 = h.getFullYear() * 12 + h.getMonth(); let n = 0; ingAutoMatch();
   const ids = new Set(S.transactions.map(t => t.id));
@@ -7514,6 +7518,9 @@ let IG = null;
 const ING_IDEAS = ['Nómina', 'Arriendo', 'Pensión', 'Honorarios'];
 const ingSeg = (attr, ops, v) => '<div class="seg" role="group">' + ops.map(([k, t]) => '<button type="button" data-' + attr + '="' + k + '" aria-pressed="' + (String(v) === String(k)) + '">' + t + '</button>').join('') + '</div>';
 const ingEnB = () => String(IG._key || '').endsWith('-b');
+/* cómo queda en el historial: comentario y categoría. Con n = '1' son los de uno solo, al registrarlo */
+const ingQueda = (n, nota, cid, ph) => '<div class="field"><label class="label" for="ing-nota' + n + '">Comentario</label><input class="inp" id="ing-nota' + n + '" value="' + esc(nota) + '" placeholder="' + ph + '" maxlength="160" autocomplete="off" autocapitalize="sentences"></div>' +
+  '<div class="field"><label class="label" for="ing-cat' + n + '">Categoría</label><select class="inp" id="ing-cat' + n + '">' + catOptions('ingreso', cid) + '</select></div>';
 function ingCampos(){
   const rend = IG.clase === 'rend', f = frecDe(IG), otro = ingEnB() ? IG.dueDay : IG.day2 || (IG.dueDay > 15 ? IG.dueDay - 15 : IG.dueDay + 15);
   const cuentas = '<div class="field"><label class="label" for="ing-acc">' + (rend ? 'Cuenta que rinde' : 'Llega a') + '</label><select class="inp" id="ing-acc">' + accOptions(IG.accountId) + '</select></div>';
@@ -7526,7 +7533,7 @@ function ingCampos(){
     (IG._rango ? '<div class="field"><label class="label" for="ing-hasta">Hasta</label><input class="inp" type="date" id="ing-hasta" value="' + IG._hasta + '"></div></div><div>' : '') +
     '<div class="field"><label class="label" for="ing-frec">Cada cuánto</label><select class="inp" id="ing-frec">' + opciones(PAGO_FREC.filter(x => x[0] >= 1 || (!rend && !IG._rango)), f) + '</select></div></div>' +
     '<div class="field" id="ing-day2f"' + (f === .5 ? '' : ' hidden') + '><label class="label" for="ing-day2">El otro día del mes</label><select class="inp" id="ing-day2">' + opciones(Array.from({ length:31 }, (_, i) => [i + 1, i + 1]), otro) + '</select></div>' +
-    (rend ? '' : '<div class="two">' + cuentas + '<div class="field"><label class="label" for="ing-cat">Categoría</label><select class="inp" id="ing-cat">' + catOptions('ingreso', IG.categoryId) + '</select></div></div>') +
+    (rend ? '' : cuentas) + ingQueda('', rend ? IG.nota || IG.name : IG.nota || '', IG.categoryId, rend ? 'Escribe tu comentario' : 'Si lo dejas vacío, el nombre') +
     (IG._rango ? '' : '<div class="field"><span class="label">Cuando llegue la fecha</span>' + ingSeg('ingauto', [['', 'Solo avisarme'], ['1', 'Registrarlo solo']], IG.auto ? '1' : '') + '</div>') +
     '<p class="bsum" id="ing-sum"></p>';
 }
@@ -7540,10 +7547,10 @@ function ingSheet(g){
 function ingDraw(nueva){
   const c = IG._c, pausa = IG.on === false, hoy = iso(new Date()), abierto = !nueva && $('#sheet details.fold') && $('#sheet details.fold').open;
   let h = '<div class="sheet-h"><b id="sheet-title">' + (IG.id ? esc(ingIco(IG) + ' ' + IG.name) : 'Nuevo ingreso fijo') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><form class="form" id="ingf" novalidate>';
-  if (c) h += '<section class="card glow" style="padding:16px"><span class="label">' + (pausa ? 'En pausa' : c.label) + '</span><div class="tile-v num">' + (c.amount ? (c.cy.amount || (IG.auto && IG.clase !== 'rend') ? money(c.amount) : '≈\u00a0' + aprox(c.amount)) : 'Sin valor') + '</div>' + (IG.clase === 'rend' ? '<span class="tile-s">Con el saldo de cada día y tu tasa del ' + esc(ingFrec(IG)) + '</span>' : '') + '</section>' +
+  if (c) h += '<section class="card glow" style="padding:16px"><span class="label">' + (pausa ? 'En pausa' : c.label) + '</span><div class="tile-v num">' + (c.amount ? (c.cy.amount || (IG.auto && IG.clase !== 'rend') ? money(c.amount) : '≈\u00a0' + aprox(c.amount)) : 'Sin valor') + '</div>' + (IG.clase === 'rend' ? '<span class="tile-s">Con el saldo de cada día y tu tasa del ' + esc(ingFrec(IG)) + '</span>' : '') + (IG.auto ? '<span class="tile-s">Queda como ' + esc(ingNota(IG)) + ', en ' + esc((cat(IG.categoryId) || { name:'sin categoría' }).name) + '</span>' : '') + '</section>' +
     (pausa ? '' : '<div class="two"><div class="field"><label class="label" for="ing-amt">' + (IG.auto ? 'Valor de este' : 'Valor que llegó') + '</label><input class="inp num" id="ing-amt" inputmode="numeric" ' + pesosVal(c.cy.amount) + ' placeholder="' + (c.amount ? cifra(c.amount) : '0') + '"></div>' +
       '<div class="field"><label class="label" for="ing-cuando">' + (IG.auto ? 'Fecha de este' : 'Cuándo llegó') + '</label><input class="inp" type="date" id="ing-cuando" value="' + (IG.auto ? c.due : c.due < hoy ? c.due : hoy) + '"></div></div>' +
-      (IG.auto ? '' : '<button class="btn block" type="button" data-ingllego>Ya llegó, registrarlo</button>') + (c.dIni <= 0 || IG.auto ? '<button class="btn ghost block" type="button" data-ingomite>Esta vez no llega</button>' : ''));
+      (IG.auto ? '' : ingQueda('1', IG._n1 !== undefined ? IG._n1 : ingNota(IG), IG._c1 || IG.categoryId, 'Escribe tu comentario') + '<button class="btn block" type="button" data-ingllego>Ya llegó, registrarlo</button>') + (c.dIni <= 0 || IG.auto ? '<button class="btn ghost block" type="button" data-ingomite>Esta vez no llega</button>' : ''));
   h += IG.id ? '<details class="fold"' + (abierto ? ' open' : '') + '><summary>Cambiar todos<span>' + esc(ingFrec(IG)) + '</span></summary><div class="fold-b">' + ingCampos() + '</div></details>' : ingCampos();
   h += '<div class="err" id="ing-err"></div><button class="btn ' + (IG.id ? 'ghost ' : '') + 'block" type="submit">' + (IG.id ? 'Guardar cambios' : 'Crear ingreso fijo') + '</button>' +
     (IG.id ? '<div class="par"><button class="btn ghost block" type="button" data-ingpausa>' + (pausa ? 'Reanudar' : 'Poner en pausa') + '</button><button class="btn ghost block" type="button" data-ingborra>Eliminar ingreso fijo</button></div>' : '') + '</form>';
@@ -7553,7 +7560,7 @@ function ingDraw(nueva){
 /* lo escrito pasa a IG sin validar, para poder redibujar la ficha */
 function ingLee(){
   const v = k => { const e = $('#ing-' + k); return e ? e.value : null; }, pon = (k, f) => { const x = v(k); if (x !== null) f(x); };
-  pon('name', x => IG.name = x.trim()); pon('est', x => IG.estimate = leerPesos(x)); pon('acc', x => IG.accountId = x); pon('cat', x => IG.categoryId = x); pon('tasa', x => IG.tasa = parseFloat(x.replace(',', '.')) || 0);
+  pon('name', x => IG.name = x.trim()); pon('est', x => IG.estimate = leerPesos(x)); pon('acc', x => IG.accountId = x); pon('cat', x => IG.categoryId = x); pon('nota', x => { x = notaCanon(x); if (x) IG.nota = x; else delete IG.nota; }); pon('nota1', x => IG._n1 = x); pon('cat1', x => IG._c1 = x); pon('tasa', x => IG.tasa = parseFloat(x.replace(',', '.')) || 0);
   pon('fecha', x => IG._fecha = x); pon('hasta', x => IG._hasta = x); pon('frec', x => { IG._f = +x; }); pon('day2', x => { IG._otro = +x; });
 }
 function ingResumen(){
@@ -7567,10 +7574,10 @@ function ingResumen(){
 function ingValida(){
   ingLee(); const rend = IG.clase === 'rend', hoy = iso(new Date()), cs = IG.cycles = IG.cycles || {};
   if (rend) { if (!(IG.tasa > 0 && IG.tasa < 100)) return 'Escribe la tasa que paga la cuenta, por ejemplo 9.'; const a = accById(IG.accountId); if (!a || isCard(a) || esDeuda(a)) return 'Elige una cuenta tuya que no sea tarjeta.';
-    if (ingresosTodos().some(g => g.id !== IG.id && g.clase === 'rend' && g.accountId === IG.accountId)) return 'Esa cuenta ya tiene su rendimiento.'; IG.name = 'Rendimiento ' + accShort(IG.accountId); }
+    if (ingresosTodos().some(g => g.id !== IG.id && g.clase === 'rend' && g.accountId === IG.accountId)) return 'Esa cuenta ya tiene su rendimiento.'; if (!IG.nota) return 'Escribe el comentario con que va a quedar.'; IG.name = 'Rendimiento ' + accShort(IG.accountId); }
   if (!IG.name) return 'Escribe el nombre del ingreso.';
   if (!rend && ingresosTodos().some(g => g.id !== IG.id && norm(g.name) === norm(IG.name))) return 'Ya tienes un ingreso fijo que se llama ' + IG.name + '.';
-  if (!rend && !IG.categoryId) return 'Elige una categoría.';
+  if (!IG.categoryId || !cat(IG.categoryId)) return 'Elige una categoría.';
   if (IG._rango) IG.auto = false; if (IG.auto && !rend && !IG.estimate) return 'Para registrarlo solo, escribe el valor.';
   const v = IG._fecha, f = IG._f, every = f === .5 ? 1 : f, otro = f === .5 ? IG._otro : null, dia = +v.slice(8); if (!v) return 'Elige la fecha.'; if (otro === dia) return 'Los dos días del mes no pueden ser el mismo.';
   if (IG._rango) { if (!IG._hasta) return 'Elige hasta qué fecha puede llegar.'; const n = Math.round((parseISO(IG._hasta) - parseISO(v)) / 864e5); if (n < 1 || n > 20) return 'Entre las dos fechas debe haber de 1 a 20 días.'; }
@@ -7588,7 +7595,7 @@ function ingValida(){
   return '';
 }
 function ingGuarda(){
-  if (IG.clase === 'rend') IG.categoryId = intCatCrear().id; else { delete IG.tasa; delete IG.per; }
+  if (IG.clase !== 'rend') { delete IG.tasa; delete IG.per; }
   const g = {}; for (const k of Object.keys(IG)) if (k[0] !== '_') g[k] = IG[k]; g.active = false; if (!g.auto) delete g.auto; if (!g.id) g.id = IG.id = uid();
   S.bills = S.bills || []; const i = S.bills.findIndex(b => b.id === g.id); if (i < 0) S.bills.push(g); else S.bills[i] = g;
   S.recurring = (S.recurring || []).filter(r => r.id !== g.id); save(); return g;
@@ -7606,7 +7613,8 @@ document.addEventListener('click', e => {
     return ingDraw(); }
   if (d.ingidea) { $('#ing-name').value = d.ingidea; $('#ing-ideas').hidden = true; const s = $('#ing-cat'), c = d.ingidea === 'Nómina' ? salaryCat() : S.categories.find(c => c.type === 'ingreso' && !c.hidden && norm(c.name) === norm(d.ingidea)); if (c && !s.value) s.value = c.id; return; }
   if (d.ingllego !== undefined) { const a = redondo(leerPesos($('#ing-amt')) || IG._c.amount), q = $('#ing-cuando').value; if (!a) return err('Escribe el valor que llegó.'); if (!q || q > iso(new Date())) return err('Elige la fecha en que llegó.');
-    const key = IG._key, t = ingTx(IG, key, a, q); if (S.transactions.some(x => x.id === t.id)) return err('Ya está registrado.'); const g = S.bills.find(b => b.id === IG.id); if (!g) return;
+    const nota = notaCanon($('#ing-nota1').value), cid = $('#ing-cat1').value; if (!nota) return err('Escribe el comentario.'); if (!cid) return err('Elige una categoría.');
+    const key = IG._key, t = { ...ingTx(IG, key, a, q), note:nota, categoryId:cid }; if (S.transactions.some(x => x.id === t.id)) return err('Ya está registrado.'); const g = S.bills.find(b => b.id === IG.id); if (!g) return;
     S.transactions.push(t); g.cycles = { ...g.cycles, [key]:{ ...(g.cycles || {})[key], amount:a, got:true, gotOn:q, txId:t.id } }; sortTx(S); save(); return fin(g.name + ' registrado', 2600); }
   if (d.ingomite !== undefined) { const key = IG._key, g0 = S.bills.find(b => b.id === IG.id); if (!g0) { const m = ingValida(); if (m) return err(m); } const g = g0 || ingGuarda(); g.cycles = { ...g.cycles, [key]:{ ...(g.cycles || {})[key], omit:true } }; save(); return fin('Listo, espero el siguiente', 2600); }
   if (d.ingpausa !== undefined) { const on = IG.on === false; IG._f = frecDe(IG); IG.on = on; if (on) { const hoy = iso(new Date()); if (!IG.desde || IG.desde < hoy) IG.desde = hoy; } ingGuarda(); return fin(on ? 'Ingreso fijo activo otra vez' : 'Ingreso fijo en pausa'); }
@@ -8304,7 +8312,7 @@ function cloudAI(){ return !!(sb && session); }
 
 /* filas ↔ estado */
 /* lo propio de un pago fijo (automático, segundo día, desde cuándo) y de un ingreso fijo (ingresos.js) va dentro de cycles._: así no hizo falta cambiar la base */
-function cyclesFila(b){ const x = {}; if (b.auto) x.auto = true; if (b.day2) x.day2 = Math.round(b.day2); if (b.desde) x.desde = b.desde; if (b.tipo) for (const k of ['tipo', 'on', 'clase', 'hasta', 'tasa', 'per', 'creado']) if (b[k] !== undefined && b[k] !== null) x[k] = b[k]; return Object.keys(x).length ? { _:x, ...(b.cycles || {}) } : b.cycles || {}; }
+function cyclesFila(b){ const x = {}; if (b.auto) x.auto = true; if (b.day2) x.day2 = Math.round(b.day2); if (b.desde) x.desde = b.desde; if (b.tipo) for (const k of ['tipo', 'on', 'clase', 'hasta', 'tasa', 'per', 'creado', 'nota']) if (b[k] !== undefined && b[k] !== null) x[k] = b[k]; return Object.keys(x).length ? { _:x, ...(b.cycles || {}) } : b.cycles || {}; }
 function cyclesLee(c){ const { _:x, ...cycles } = c || {}; return { cycles, ...(x || {}) }; }
 function snapshot(st){
   const m = {}, put = (t, k, row) => { (m[t] = m[t] || new Map()).set(k, JSON.stringify(row)); };
