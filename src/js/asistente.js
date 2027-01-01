@@ -75,7 +75,7 @@ async function cqAiRun(){
     const imgs = CQAI.files.length ? await Promise.all(CQAI.files.map(shrink)) : null;
     const r = await iaCall(prompt, true, imgs), L = learn();
     const faltan = (r.faltan || []).map(x => clean1(x, L)).filter(Boolean).map(x => ({ ...x, accountId:id, src:'cuadre', pending:false }));
-    const distintos = (r.distintos || []).map(d => ({ t:S.transactions.find(t => t.id === d.id), amount:Math.round(Math.abs(+d.amount || 0)) })).filter(d => d.t && d.amount && d.amount !== d.t.amount);
+    const distintos = (r.distintos || []).map(d => ({ t:S.transactions.find(t => t.id === d.id), amount:redondo(Math.abs(+d.amount || 0)) })).filter(d => d.t && d.amount && d.amount !== redondo(d.t.amount));
     const sobran = (r.sobran || []).map(i => S.transactions.find(t => t.id === i)).filter(Boolean);
     CQAI.res = { faltan, distintos, sobran, rango:r.rango || '', nota:r.nota || '' };
   } catch (e) { CQAI.busy = false; return cqAiRedraw(aiErr(e)); }

@@ -14,7 +14,7 @@ function intCatCrear(){
 }
 /* bolsillos que rinden: cuentas con saldo que no son tarjeta, deuda, efectivo ni de paso */
 const intCuentas = () => { const B = balances(); return S.accounts.filter(a => !a.hidden && !isCard(a) && !esDeuda(a) && !esEfectivo(a.id) && (B[a.id] || 0) > 0); };
-const intEstimado = bal => S.settings.rate ? Math.round(bal * (Math.pow(1 + S.settings.rate / 100, 1 / 12) - 1)) : 0;
+const intEstimado = bal => S.settings.rate ? redondo(bal * (Math.pow(1 + S.settings.rate / 100, 1 / 12) - 1)) : 0;
 /* parece interés si no pasa del doble de lo esperado (o de $20.000 si no hay tasa) */
 const intCreible = (bal, v) => v > 0 && v <= Math.max(intEstimado(bal) * 2, S.settings.rate ? 1000 : 20000);
 const intDesde = () => { const d = new Date(); return iso(new Date(d.getFullYear(), d.getMonth(), INT_DIA)); };
@@ -37,21 +37,21 @@ function intDraw(){
   const B = balances(), tot = Object.values(INT.amt).reduce((a, v) => a + v, 0);
   let h = '<div class="sheet-h"><b id="sheet-title">Intereses del mes</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form int">' +
     '<p class="insight" style="margin:0">Escribe lo que pagó cada bolsillo.' + (S.settings.rate ? ' Viene sugerido con tu tasa del ' + S.settings.rate + '% anual; cámbialo por lo que dice el banco.' : '') + '</p>';
-  h += intCuentas().map(a => '<div class="set"><div class="t"><b>' + esc(accShort(a.id)) + '</b><span>Tiene ' + money(B[a.id] || 0) + '</span></div><div class="rv-amt" style="max-width:150px"><span>$</span><input inputmode="numeric" class="num" data-intacc="' + esc(a.id) + '" value="' + (INT.amt[a.id] ? nf.format(INT.amt[a.id]) : '') + '" placeholder="0"></div></div>').join('');
+  h += intCuentas().map(a => '<div class="set"><div class="t"><b>' + esc(accShort(a.id)) + '</b><span>Tiene ' + money(B[a.id] || 0) + '</span></div><div class="rv-amt" style="max-width:150px"><span>$</span><input inputmode="numeric" class="num" data-intacc="' + esc(a.id) + '" ' + pesosVal(INT.amt[a.id]) + ' placeholder="0"></div></div>').join('');
   h += '<button class="btn accent block" data-intgo' + (tot ? '' : ' disabled') + '>Registrar ' + money(tot) + '</button></div>';
   if ($('#sheet').hidden) openSheet(h, 'cuentas'); else hojaTono('cuentas').innerHTML = '<div class="grab"></div>' + h;
 }
 /* deja cada interés como un ingreso de Rendimientos en su bolsillo */
 function intRegistrar(montos){
   const c = intCatCrear(); let n = 0;
-  for (const [acc, v] of Object.entries(montos)) if (v > 0) { S.transactions.push({ id:uid(), type:'ingreso', amount:Math.round(v), date:iso(new Date()), ts:Date.now() + n, accountId:acc, categoryId:c.id, note:'Intereses del mes', src:'intereses' }); n++; }
+  for (const [acc, v] of Object.entries(montos)) if (redondo(v) > 0) { S.transactions.push({ id:uid(), type:'ingreso', amount:redondo(v), date:iso(new Date()), ts:Date.now() + n, accountId:acc, categoryId:c.id, note:'Intereses del mes', src:'intereses' }); n++; }
   if (n) { sortTx(S); save(); render(); toast(n === 1 ? 'Interés registrado' : n + ' intereses registrados', 0, 'entra'); }
   return n;
 }
 
 document.addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.intacc; if (!k || !INT) return;
-  const v = leerPesos(e.target.value); INT.amt[k] = v; e.target.value = v ? nf.format(v) : '';
+  INT.amt[k] = pesosCampo(e.target);
   const tot = Object.values(INT.amt).reduce((a, x) => a + x, 0), b = document.querySelector('[data-intgo]');
   if (b) { b.disabled = !tot; b.textContent = 'Registrar ' + money(tot); }
 });

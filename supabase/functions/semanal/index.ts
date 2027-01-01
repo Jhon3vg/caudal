@@ -12,7 +12,7 @@ const adminKey = (): string => {
 const MODEL = Deno.env.get("CLAUDE_MODEL_ASK") ?? "claude-sonnet-5-5";
 const PRICE: Record<string, [number, number]> = { "claude-haiku-5-5": [0.10, 0.50], "claude-sonnet-5-5": [2, 10], "claude-opus-5-5": [4, 20] };
 const bogota = (d = 0) => new Date(Date.now() - 5 * 3600_000 - d * 864e5).toISOString().slice(0, 10);
-const cop = (v: number) => "$" + String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const cop = (v: number) => "$" + String(Math.floor((Math.round(Math.abs(v)) + 200) / 1000) * 1000 * Math.sign(v) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
 const RULES = "Eres el asistente financiero personal de __NOMBRE__ en Bogotá. Es domingo y le escribes el resumen de su semana: corto, útil y cercano, en español de Colombia, sin la raya larga. Cifras como $1.234.567.\n" +
   "Abajo tienes su contexto (perfil, metas, memoria de lo que le has recomendado y el estado del mes, puede tener unos días) y los gastos reales de los últimos 7 días (lo más nuevo manda).\n" +

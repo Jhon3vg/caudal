@@ -1,5 +1,5 @@
 /* ---------- Preguntar: Caudal hace las cuentas, la IA interpreta ---------- */
-const COP = v => '$' + nf.format(Math.round(v));
+const COP = v => '$' + nf.format(redondo(v));
 /* compact: versión corta para el asistente del día y el resumen semanal (6 periodos y 21 días de detalle) */
 function askContext(compact){
   const p0 = period(0), N = daysIn(p0), ti = todayIdx(p0);

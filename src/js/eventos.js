@@ -153,7 +153,7 @@ document.addEventListener('input', e => {
   if (F && (t.id === 'f-amt' || t.dataset.xamt !== undefined)) {
     /* escribir el valor de una parte pasa a valores exactos; cambiar el total reparte de nuevo si van iguales */
     if (t.dataset.xamt !== undefined) { F.parts[+t.dataset.xamt].amount = pesosCampo(t); F.igual = false; document.querySelectorAll('[data-xigual]').forEach(b => b.setAttribute('aria-pressed', b.dataset.xigual === '0')); $('#f-err').textContent = ''; }
-    if (t.id === 'f-amt') { F.amount = readAmt(); splitIgual(); (F.parts || []).forEach((p, i) => { const el = document.querySelector('[data-xamt="' + i + '"]'); if (el && F.igual) el.value = p.amount ? nf.format(p.amount) : ''; }); }
+    if (t.id === 'f-amt') { F.amount = readAmt(); splitIgual(); (F.parts || []).forEach((p, i) => { const el = document.querySelector('[data-xamt="' + i + '"]'); if (el && F.igual) el.value = cifra(p.amount); }); }
     const r = $('#f-rest'); if (r) r.innerHTML = splitMainTxt();
     const xr = $('#f-xres'); if (xr) xr.innerHTML = splitCuentas();
     fbudRefrescar();

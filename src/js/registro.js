@@ -67,7 +67,7 @@ function drawForm(){
   h += '<div class="seg tabs" role="group" aria-label="Tipo" style="--n:' + types.length + ';--i:' + types.findIndex(([k]) => k === F.type) + '"><i class="seg-ind" aria-hidden="true"></i>' +
     types.map(([k, l]) => '<button type="button" data-ft="' + k + '" aria-pressed="' + (F.type === k) + '">' + l + '</button>').join('') + '</div><div class="fpage">';
   h += freqChips();
-  h += '<div class="amount"><span>' + (F.type === 'ajuste' ? (F.amount < 0 ? '−' : '+') : TIPOS[F.type].signo) + '$' + '</span><input id="f-amt" class="num" inputmode="numeric" autocomplete="off" placeholder="0" value="' + (F.amount ? nf.format(Math.abs(F.amount)) : '') + '" aria-label="Valor"></div><div class="err" id="f-err"></div>';
+  h += '<div class="amount"><span>' + (F.type === 'ajuste' ? (F.amount < 0 ? '−' : '+') : TIPOS[F.type].signo) + '$' + '</span><input id="f-amt" class="num" inputmode="numeric" autocomplete="off" placeholder="0" ' + pesosVal(F.amount) + ' aria-label="Valor"></div><div class="err" id="f-err"></div>';
   let mas = '', masOn = false; /* opciones avanzadas: van al final, en "Más opciones" */
   if (F.type === 'gasto' || F.type === 'ingreso') {
     const g = F.type === 'gasto', m = g ? F.splitMode : null;
@@ -138,7 +138,7 @@ function splitMainTxt(){ const rest = Math.abs(F.amount) - ajenaMonto() - partsS
    escribir el valor de una parte pasa a valores exactos, y la principal se queda con lo que falte. */
 function splitIgual(){
   if (!F || !F.splitMode || !F.igual || !(F.parts || []).length) return;
-  const each = Math.floor((Math.abs(F.amount) - ajenaMonto()) / (F.parts.length + 1));
+  const each = Math.floor((Math.abs(F.amount) - ajenaMonto()) / (F.parts.length + 1) / 1000) * 1000;
   F.parts.forEach(p => p.amount = each);
 }
 /* cuánto sale de cada cuenta en un gasto dividido */
@@ -159,7 +159,7 @@ function splitField(){
   F.parts.forEach((p, i) => { const c = cat(p.cat);
     h += '<div class="xrow' + (i === abierta ? ' on' : '') + '"><span class="em">' + esc((c && c.emoji) || '＋') + '</span><div class="xt"><button type="button" class="xname' + (c ? '' : ' vacio') + '" data-xpick="' + i + '">' + esc(c ? c.name : 'Elige la categoría') + '</button>' +
       '<span class="xacc"><select class="xsub" data-xacc="' + i + '" aria-label="Cuenta de la parte ' + (i + 2) + '">' + accOpts(p.acc) + '</select></span></div>' +
-      '<input class="num xv" inputmode="numeric" autocomplete="off" placeholder="$ 0" data-xamt="' + i + '" value="' + (p.amount ? nf.format(p.amount) : '') + '" aria-label="Valor de la parte ' + (i + 2) + '">' +
+      '<input class="num xv" inputmode="numeric" autocomplete="off" placeholder="$ 0" data-xamt="' + i + '" ' + pesosVal(p.amount) + ' aria-label="Valor de la parte ' + (i + 2) + '">' +
       '<button type="button" class="xdel" data-xdel="' + i + '" aria-label="Quitar esta parte">✕</button></div>';
   });
   if (abierta >= 0) { const p = F.parts[abierta], c = cat(p.cat);
@@ -216,9 +216,9 @@ function cambiarTipo(tipo){
   document.addEventListener('touchend', end, { passive:true });
   document.addEventListener('touchcancel', end, { passive:true });
 })();
-function readAmt(){ return leerPesos($('#f-amt').value); }
+function readAmt(){ return leerPesos($('#f-amt')); }
 function syncForm(){ const a = $('#f-amt'); if (!a) return; const v = readAmt(); F.amount = F.type === 'ajuste' && F.amount < 0 ? -v : v; F.date = $('#f-date').value || F.date; F.note = $('#f-note').value;
-  const aj = $('#f-aj'); if (aj && F.ajena) F.ajena.monto = leerPesos(aj.value); }
+  const aj = $('#f-aj'); if (aj && F.ajena) F.ajena.monto = leerPesos(aj); }
 function submitForm(){
   syncForm();
   const err = m => { $('#f-err').textContent = m; };

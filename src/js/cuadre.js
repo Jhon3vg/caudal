@@ -10,7 +10,7 @@ function cuadreTxt(id){
   const l = lastCuadre(id); if (!l) return 'Sin cuadrar';
   const d = daysAgo(l.date); return d <= 0 ? 'Cuadrada hoy' : d === 1 ? 'Cuadrada ayer' : 'Cuadrada hace ' + d + ' días';
 }
-const hiddenTx = t => (t.type === 'ajuste' && !t.amount) || t.src === 'dueno' || t.src === 'repone' || (t.lig && t.src === 'deuda'); // marcas de cuadre sin diferencia y el pago interno de un apartado (se ve como una sola línea)
+const hiddenTx = t => (t.type === 'ajuste' && (!t.amount || (t.src === 'cuadre' && !redondo(t.amount)))) || t.src === 'dueno' || t.src === 'repone' || (t.lig && t.src === 'deuda'); // marcas de cuadre sin diferencia y el pago interno de un apartado (se ve como una sola línea)
 
 /* modo: 'cuadre' solo compara con el banco y 'movs' solo muestra los movimientos (los botones de la cuenta abierta); sin modo, todo */
 function accSheet(id, prefill, modo){
@@ -24,7 +24,7 @@ function accSheet(id, prefill, modo){
   if (modo !== 'movs') {
   if (ask) h += '<p class="insight" style="margin:0">' + (modo ? '¿En tu banco dice <b>' + money(bal) + '</b>?' : '¿Coincide con lo que ves en el banco?') + '</p><div class="two" id="cq-ask"><button class="btn accent" type="button" data-cqok>Sí, coincide</button><button class="btn ghost" type="button" data-cqno>No, es otro</button></div>';
   h += '<div id="cq-form"' + (ask ? ' hidden' : '') + ' style="display:' + (ask ? 'none' : 'flex') + ';flex-direction:column;gap:12px">';
-  h += '<div class="field"><label class="label" for="cq-real">¿Cuánto tiene de verdad?</label><input class="inp num" id="cq-real" inputmode="numeric" autocomplete="off" placeholder="Mira el saldo en la app del banco" value="' + (prefill != null ? nf.format(Math.abs(prefill)) : '') + '"></div>';
+  h += '<div class="field"><label class="label" for="cq-real">¿Cuánto tiene de verdad?</label><input class="inp num" id="cq-real" inputmode="numeric" autocomplete="off" placeholder="Mira el saldo en la app del banco" value="' + (prefill != null ? cifra(prefill) || '0' : '') + '"></div>';
   if (bal < 0) h += '<div class="seg" role="group" aria-label="Tipo de saldo"><button type="button" data-cqsign="-1" aria-pressed="true">Es deuda</button><button type="button" data-cqsign="1" aria-pressed="false">Saldo a favor</button></div>';
   h += '<button class="btn accent block" type="button" data-cqgo>Comparar</button></div><div id="cq-res"></div>'; }
   if (!modo && !isCard(a)) h += '<button type="button" class="pill" style="align-self:flex-start" data-accapart="' + esc(id) + '" aria-pressed="' + !a.apart + '">' + (a.apart ? '○ Apartada: no cuenta en tu disponible' : '● Cuenta en tu disponible') + '</button>';
@@ -40,8 +40,8 @@ function cqCompare(){
   const res = $('#cq-res'); if (!res || !CQ) return;
   const raw = ($('#cq-real').value || '').replace(/\D/g, '');
   if (!raw) { res.innerHTML = '<div class="err">Escribe el saldo que ves en el banco.</div>'; return; }
-  const id = CQ.id, bal = balances()[id] || 0, real = parseInt(raw, 10) * CQ.sign, diff = real - bal;
-  CQ.real = real; CQ.diff = diff;
+  const id = CQ.id, bal = balances()[id] || 0, real = leerPesos(raw) * CQ.sign, resto = real - bal, diff = real === redondo(bal) || Math.abs(resto) < 800 ? 0 : resto;
+  CQ.real = real; CQ.diff = resto; /* menos de un mil por dentro no es una diferencia: al marcarla como cuadrada queda en el valor cerrado del banco */
   const l = lastCuadre(id), since = l ? l.date : iso(new Date(Date.now() - 30 * 864e5));
   const mv = S.transactions.filter(t => t.date >= since && (t.accountId === id || t.toAccountId === id) && !hiddenTx(t));
   let h = '';
@@ -109,13 +109,13 @@ document.addEventListener('click', e => {
   if (d.cqsign) { CQ.sign = +d.cqsign; el.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)); if (CQ.real != null) cqCompare(); return; }
   if (d.cqgo !== undefined) return cqCompare();
   if (d.cqno !== undefined) { const f = $('#cq-form'), q = $('#cq-ask'); if (q) q.remove(); if (f) { f.hidden = false; f.style.display = 'flex'; } const i = $('#cq-real'); if (i) i.focus(); return; }
-  if (d.cqok !== undefined) return cqMark(0, 'Cuenta cuadrada');
+  if (d.cqok !== undefined) { const b = balances()[CQ.id] || 0; return cqMark((CQ.real == null ? redondo(b) : CQ.real) - b, 'Cuenta cuadrada'); }
   const nota = notaCanon(($('#cq-note') || {}).value), sinNota = () => { $('#cq-err').textContent = 'Escribe el comentario.'; const i = $('#cq-note'); if (i) i.focus(); };
   if (d.cqadj !== undefined) return nota ? cqMark(CQ.diff, 'Saldo ajustado y cuenta cuadrada', nota) : sinNota();
   if (d.cqunk !== undefined) {
     if (!nota) return sinNota();
-    S.transactions.push({ id:uid(), type:'gasto', amount:-CQ.diff, date:iso(new Date()), ts:Date.now(), accountId:CQ.id, note:nota, src:'cuadre' });
+    S.transactions.push({ id:uid(), type:'gasto', amount:redondo(-CQ.diff), date:iso(new Date()), ts:Date.now(), accountId:CQ.id, note:nota, src:'cuadre' });
     return cqMark(0, 'Anotado como gasto sin identificar');
   }
-  if (d.cqadd) { const id = CQ.id, D = Math.abs(CQ.diff); CQ_RET = ((real, modo, l) => () => { LINEA_SIG = l; accSheet(id, real, modo); LINEA_SIG = null; })(CQ.real, CQ.modo, LINEA_FLOTO); CQ_RET.l = LINEA_FLOTO; LINEA_FLOTO = null; txForm(null); F.type = d.cqadd; F.amount = D; F.accountId = id; F.catOpen = true; return drawForm(); }
+  if (d.cqadd) { const id = CQ.id, D = Math.abs(CQ.diff); CQ_RET = ((real, modo, l) => () => { LINEA_SIG = l; accSheet(id, real, modo); LINEA_SIG = null; })(CQ.real, CQ.modo, LINEA_FLOTO); CQ_RET.l = LINEA_FLOTO; LINEA_FLOTO = null; txForm(null); F.type = d.cqadd; F.amount = redondo(D); F.accountId = id; F.catOpen = true; return drawForm(); }
 }, true);

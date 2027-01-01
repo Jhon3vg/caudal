@@ -6,13 +6,30 @@ const DESK_MQ = window.matchMedia('(min-width:860px)');
 const isDesk = () => DESK_MQ.matches;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf = new Intl.NumberFormat('es-CO', {maximumFractionDigits:0});
-const money = (n, sign) => (sign && n > 0 ? '+' : n < 0 ? '−' : '') + '$\u00a0' + nf.format(Math.abs(Math.round(n))); /* espacio duro: el signo nunca queda solo en otra línea */
-/* valores calculados (promedios, ideales, proyecciones, por día): al mil más cercano, nunca pesos sueltos (pedido de Yeferson, 28 dic).
-   Saldos, movimientos, sumas y deudas van exactos con money */
-const aprox = (n, sign) => n && Math.abs(n) < 500 ? 'menos de ' + money(1000) : money(Math.round(n / 1000) * 1000, sign);
+/* toda la plata va en miles cerrados, al mostrarla y al anotarla (pedido de Yeferson, 1 ene): sube al mil siguiente solo desde 800; con menos, baja.
+   1.800 es 2.000 y 1.750 es 1.000. Lo ya guardado no se toca: conserva su valor exacto por dentro y solo se ve redondo */
+const redondo = n => { const a = Math.round(Math.abs(n || 0)), v = (Math.floor(a / 1000) + (a % 1000 >= 800 ? 1 : 0)) * 1000; return v ? (n < 0 ? -v : v) : 0; };
+/* lo escrito contra un tope que por dentro puede tener pesos sueltos: si es el total que se ve, vale el total exacto, para que no quede un resto */
+const justo = (v, tope) => v && v === redondo(tope) ? tope : v;
+const money = (x, sign) => { const n = redondo(x); return (sign && n > 0 ? '+' : n < 0 ? '−' : '') + '$\u00a0' + nf.format(Math.abs(n)); }; /* espacio duro: el signo nunca queda solo en otra línea */
+/* valores calculados (promedios, ideales, proyecciones, por día): la misma regla, pero uno muy pequeño se dice en vez de salir en cero */
+const aprox = (n, sign) => n && !redondo(n) ? 'menos de ' + money(1000) : money(n, sign);
 /* valores en pesos: se leen sin puntos y se muestran con separador de miles mientras se escriben */
-const leerPesos = v => parseInt(String(v || '').replace(/\D/g, ''), 10) || 0;
-const pesosCampo = el => { const v = leerPesos(el.value); el.value = v ? nf.format(v) : ''; return v; };
+const soloCifras = v => parseInt(String(v || '').replace(/\D/g, ''), 10) || 0, cifra = v => redondo(v) ? nf.format(Math.abs(redondo(v))) : '';
+/* lee un campo (o un texto) en miles cerrados. Un campo que salió lleno con un valor viejo de pesos sueltos (pesosVal) lo conserva si no se cambió */
+const leerPesos = x => { const el = x && x.nodeType === 1 ? x : null, n = soloCifras(el ? el.value : x), ex = el ? +el.dataset.exacto || 0 : 0; return ex && n === redondo(ex) ? ex : redondo(n); };
+const pesosVal = v => 'value="' + cifra(v) + '"' + (v && v !== redondo(v) ? ' data-exacto="' + Math.abs(Math.round(v)) + '"' : '');
+const pesosCampo = el => { const n = soloCifras(el.value); el.value = n ? nf.format(n) : ''; el.dataset.pesos = ''; return leerPesos(el); };
+/* al salir del campo, o con Enter, lo escrito queda en miles cerrados y se avisa. Si se iba a guardar, ese toque no guarda: primero se ve cómo quedó */
+let PESOS_T = 0;
+function pesosCierra(el){
+  const n = soloCifras(el.value), v = redondo(n); if (n === v) return false;
+  el.value = cifra(v); el.dispatchEvent(new Event('input', { bubbles:true })); PESOS_T = Date.now();
+  toast(v ? 'Quedó en ' + money(v) + '. Solo se usan valores cerrados de ' + money(1000) : 'El valor más pequeño es ' + money(1000), 3400); return true;
+}
+document.addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.pesos !== undefined) pesosCierra(e.target); });
+window.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.pesos !== undefined && pesosCierra(e.target)) { e.preventDefault(); e.stopPropagation(); } }, true);
+window.addEventListener('click', e => { if (Date.now() - PESOS_T < 500 && e.target.closest && e.target.closest('#sheet .btn.block,#sheet .btn.accent,#sheet [type=submit]')) { PESOS_T = 0; e.preventDefault(); e.stopPropagation(); } }, true);
 const pad = n => String(n).padStart(2, '0');
 const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };

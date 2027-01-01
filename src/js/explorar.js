@@ -54,7 +54,7 @@ function xExplorer(){
     '<label>Tipo<select class="inp" data-xf="type">' + [['','Todos'],['ingreso','Ingresos'],['gasto','Gastos'],['transferencia','Transferencias']].map(([k, l]) => '<option value="' + k + '"' + (f.type === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
     '<label>Categoría<select class="inp" data-xf="cat">' + cats + '</select></label>' +
     '<label>Cuenta<select class="inp" data-xf="acc"><option value="">Todas</option>' + S.accounts.filter(a => !a.hidden && !esDeuda(a)).map(a => '<option value="' + esc(a.id) + '"' + (f.acc === a.id ? ' selected' : '') + '>' + esc(accShort(a.id)) + '</option>').join('') + '</select></label>' +
-    '<label>Monto mínimo<input class="inp num" inputmode="numeric" data-xf="min" value="' + (f.min ? nf.format(f.min) : '') + '" placeholder="0"></label>' +
+    '<label>Monto mínimo<input class="inp num" inputmode="numeric" data-xf="min" ' + pesosVal(f.min) + ' placeholder="0"></label>' +
     '<label class="xq">Buscar en el comentario<input class="inp" data-xf="q" value="' + esc(f.q) + '" placeholder="Ej. almuerzo, tienda" autocomplete="off"></label>' +
     '</div><div id="xtable">' + xTable() + '</div></section>';
 }
@@ -87,7 +87,7 @@ function xTable(){
 function xCsv(){
   const rows = [['Fecha','Tipo','Descripción','Categoría','Cuenta','Cuenta destino','Valor']];
   for (const t of xFiltered()) { const c = cat(t.categoryId), pc = parentOf(c);
-    rows.push([t.date, t.type, t.note || '', pc ? pc.name : '', accShort(t.accountId), t.toAccountId ? accShort(t.toAccountId) : '', t.amount]); }
+    rows.push([t.date, t.type, t.note || '', pc ? pc.name : '', accShort(t.accountId), t.toAccountId ? accShort(t.toAccountId) : '', redondo(t.amount)]); }
   const csv = '﻿' + rows.map(r => r.map(v => { const s = String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(';')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' })); a.download = 'caudal-movimientos-' + iso(new Date()) + '.csv'; a.click();
   toast('Archivo descargado: ábrelo con Excel');
@@ -142,6 +142,6 @@ document.addEventListener('click', e => {
 });
 function xRedraw(){ const el = $('#xtable'); if (el) el.innerHTML = xTable(); }
 let xT = null;
-const xUpd = el => { const k = el.dataset.xf; let v = el.value; if (k === 'min') { const n = leerPesos(v); v = n; if (el.value) el.value = n ? nf.format(n) : ''; } ui.xf[k] = v; ui.xf.limit = 150; };
+const xUpd = el => { const k = el.dataset.xf; let v = el.value; if (k === 'min') { v = pesosCampo(el); } ui.xf[k] = v; ui.xf.limit = 150; };
 document.addEventListener('input', e => { const el = e.target; if (!el.dataset || el.dataset.xf === undefined) return; xUpd(el); clearTimeout(xT); xT = setTimeout(xRedraw, 220); });
 document.addEventListener('change', e => { const el = e.target; if (!el.dataset || el.dataset.xf === undefined) return; xUpd(el); xRedraw(); });

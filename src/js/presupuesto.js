@@ -29,7 +29,7 @@ function mesReal(p){
 const pasadoA = (id, p) => S.transactions.reduce((s, t) => t.type !== 'transferencia' || t.pending || !inP(t, p) || t.accountId === t.toAccountId || !esPropia(accById(t.accountId)) || !esPropia(accById(t.toAccountId)) ? s : s + (t.toAccountId === id ? t.amount : t.accountId === id ? -t.amount : 0), 0);
 /* saltos redondos: el primero de la lista que sea al menos el 1 % del total de la barra */
 const presSalto = tot => [1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000].find(s => s >= tot / 100) || 1e6;
-const alMil = v => v >= 1000 ? Math.round(v / 1000) * 1000 : v;
+const alMil = redondo;
 const pctTxt = (v, t) => { const x = t ? v / t * 100 : 0; return x > 0 && x < 1 ? '< 1 %' : Math.round(x) + ' %'; };
 /* lo que queda disponible para una categoría: lo de gastar menos lo de las demás */
 const presTope = k => { const m = mesPlan(), { i, g } = m;
@@ -51,7 +51,7 @@ function presFilas(){
   return l;
 }
 
-const prsInput = (k, v, n, ph) => '<span class="prs-in"><i>$</i><input inputmode="numeric" class="num" autocomplete="off" data-presup="' + esc(k) + '" value="' + (v ? nf.format(v) : '') + '" placeholder="' + (ph || '0') + '" aria-label="' + esc(n) + '"></span>';
+const prsInput = (k, v, n, ph) => '<span class="prs-in"><i>$</i><input inputmode="numeric" class="num" autocomplete="off" data-presup="' + esc(k) + '" ' + pesosVal(v) + ' placeholder="' + (ph || '0') + '" aria-label="' + esc(n) + '"></span>';
 const prsBarra = (k, n) => '<div class="prs-b" data-pbar="' + esc(k) + '" role="slider" tabindex="0" aria-label="' + esc(n) + '" aria-valuemin="0"><span class="prs-c"><span class="prs-t"><i class="lib"></i><i class="val"></i></span><i class="prs-p"></i></span><b class="prs-pc num"></b></div>';
 function presVer(){
   const { i } = mesPlan(), sug = i ? 0 : ingSugerido(), fijos = pagosMes();
@@ -90,7 +90,7 @@ function presPinta(){
     const k = f.dataset.prsf, tot = presBase(k), v = presVal(k), lim = Math.max(v, Math.min(tot, presTope(k))), w = x => (tot > 0 ? Math.min(100, x / tot * 100) : 0).toFixed(2) + '%', b = f.querySelector('.prs-b');
     b.style.setProperty('--v', w(v)); b.style.setProperty('--l', w(lim)); b.classList.toggle('cero', !v);
     b.setAttribute('aria-valuemax', lim); b.setAttribute('aria-valuenow', v); b.setAttribute('aria-valuetext', money(v) + ', ' + pctTxt(v, tot));
-    f.querySelector('.prs-pc').textContent = pctTxt(v, tot); const inp = f.querySelector('input'); if (inp !== document.activeElement) inp.value = v ? nf.format(v) : '';
+    f.querySelector('.prs-pc').textContent = pctTxt(v, tot); const inp = f.querySelector('input'); if (inp !== document.activeElement) inp.value = cifra(v);
     f.querySelector('small').textContent = k === '_g' ? (R.g > g ? extra(R.g) : i > g ? 'Quedan ' + money(i - g) : 'Todo el ingreso')
       : k.startsWith('a:') ? 'Van ' + money(Math.max(0, pasadoA(k.slice(2), p0))) + ' de ' + money(R.a[k.slice(2)] || 0)
       : R.f > 1 && v ? extra(conExtra(v, R.f)) : f.dataset.s || '';
@@ -135,7 +135,7 @@ document.addEventListener('focusin', e => { const k = e.target.dataset && e.targ
 document.addEventListener('input', e => { const k = e.target.dataset.presup; if (k === undefined) return; presCambia(k, pesosCampo(e.target)); save(); });
 document.addEventListener('change', e => {
   const t = e.target, k = t.dataset.presup; if (k === undefined) return;
-  const antes = !!$('#prs-s'), tope = presCambia(k, alMil(leerPesos(t.value))), v = presFoto(k).v; t.value = v ? nf.format(v) : ''; presAviso(k, tope);
+  const antes = !!$('#prs-s'), tope = presCambia(k, alMil(leerPesos(t))), v = presFoto(k).v; t.value = cifra(v); presAviso(k, tope);
   presFin(antes !== !!mesPlan().i && k === '_i');
 });
 document.addEventListener('keydown', e => {
