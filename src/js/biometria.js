@@ -12,6 +12,7 @@ const deB64url = s => deB64(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slic
 
 /* ¿este celular tiene huella, rostro o bloqueo de pantalla para esto? (se averigua una vez) */
 (async () => {
+  await null; /* sin huella en el navegador no hay espera, y la clave (PIN) se crea en un módulo posterior */
   try { BIO.ok = !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }
   catch (_) { BIO.ok = false; }
   if (ui.view === 'ajustes') { SETIDX = null; render(); }
