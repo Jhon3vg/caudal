@@ -565,8 +565,8 @@ document.addEventListener('click', e => {
   if (d.dngo !== undefined) {
     const nota = notaPersonaLeer('dn-note');
     if (DN.persona && DN.amt && !nota) { $('#dn-err').textContent = 'Escribe el comentario.'; return; }
-    const o = { ...DN, note:nota };
-    const e2 = conReglas(() => deudaNuevaAplicar(o), r => { sortTx(S); save(); DN = null; closeSheet(); render(); toast(r.msg, 0, TONO_CLASE[o.tipo]); }, { libres:o.tipo === 'preste' && o.de ? [normP(o.de)] : [] });
+    const o = { ...DN, note:nota, date:DN.fecha };
+    const e2 = conReglas(() => deudaNuevaAplicar(o), r => { apunteQuita(o.apunte); sortTx(S); save(); DN = null; closeSheet(); render(); toast(r.msg, 0, TONO_CLASE[o.tipo]); }, { libres:o.tipo === 'preste' && o.de ? [normP(o.de)] : [] });
     if (e2) $('#dn-err').textContent = e2; return;
   }
 }, true);

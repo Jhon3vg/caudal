@@ -20,7 +20,13 @@ function perAbrir(){
   const s = c.querySelector('[aria-current]'); if (s) { c.scrollTop = s.offsetTop - (c.clientHeight - s.offsetHeight) / 2; s.focus({ preventScroll:true }); }
   $('#plabel').setAttribute('aria-expanded', 'true');
 }
+/* dos toques seguidos en las fechas: al periodo actual (pedido de Yeferson, 1 ene). El primero ya abrió la lista, que tapa las fechas: el
+   segundo se reconoce por el lugar. Así un solo toque responde de una vez, sin esperar por si viene otro */
+let PER_TOQUE = 0;
 document.addEventListener('click', e => {
+  const r = $('#plabel').getBoundingClientRect(), ahi = e.target.closest('#plabel,#permenu') && e.detail && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  if (ahi && e.timeStamp - PER_TOQUE < 400) { PER_TOQUE = 0; perCerrar(); if (ui.offset) { ui.offset = 0; render(); } return; }
+  PER_TOQUE = ahi ? e.timeStamp : 0;
   if (e.target.closest('#plabel')) return document.getElementById('permenu') ? perCerrar() : perAbrir();
   if (!e.target.closest('#permenu')) return;
   const b = e.target.closest('[data-irper]'); if (!b) { if (!e.target.closest('.per-l')) perCerrar(); return; } /* tocar afuera solo cierra */

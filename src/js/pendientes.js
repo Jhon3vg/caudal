@@ -1,12 +1,12 @@
 /* Pendientes, en Inicio: todo lo que espera algo de la persona, cada cosa en su carpeta y todas dentro de una sola tarjeta con su título.
-   Reúne pagos e ingresos fijos, lo que llega del banco, traslados, valores por confirmar, la tarjeta, presupuestos que se pasan y avisos.
+   Reúne pagos e ingresos fijos, notas rápidas (apuntes.js), lo que llega del banco, traslados, valores por confirmar, la tarjeta, presupuestos que se pasan y avisos.
    Nada se quita de aquí hasta que se resuelve (pedido de Yeferson, 30 dic): deslizar a la izquierda, o la flecha en el computador, lo manda al
    final de la fila por hoy; a la derecha, o tocarlo, entra a donde se resuelve o se pospone. La notificación Pagos pendientes sale de aquí
    (pendAviso, avisos.js). Un aviso nuevo se agrega con mete en pendDatos, nunca como tarjeta suelta en Inicio. */
 const PEND_ICO = {
   aviso:SI('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>'), inbox:SI('<path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h4l1.5 3h5L16 13h4"/>'),
   plan:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'), card:SI('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h2"/>'),
-  moves:SI('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'), pend:SI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>') };
+  moves:SI('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'), nota:SI('<path d="M5 4h14v10l-6 6H5z"/><path d="M19 14h-6v6M9 9h6"/>'), pend:SI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>') };
 /* k tipo, t nombre, sub una línea, val cifra, q su llave (cambia con lo que dice), ir a dónde lleva (el mismo atributo que
    usa ese botón en el resto de la app), verbo con qué palabra, alerta si urge. */
 function pendDatos(){
@@ -14,7 +14,8 @@ function pendDatos(){
   try {
     for (const { b, c } of billList()) if (pagoAvisa(c)) mete({ k:'bill', ico:billEmoji(b), t:esc(b.name), sub:c.label, val:c.amount ? pagoValor(c) : '', alerta:c.state === 'vencida' || (!b.auto && c.dDue === 0), verbo:'Ver pago', ir:'data-bill="' + esc(b.id) + '"', q:['bill:' + b.id + ':' + c.key + (c.state === 'vencida' ? ':vencida' : '')] });
     for (const { g, c } of ingLista()) if (ingAvisa(g, c)) mete({ k:'ing', ico:ingIco(g), t:esc(g.name), sub:c.label, val:c.amount ? ingValor(c) : '', verbo:'Ver ingreso', ir:'data-ing="' + esc(g.id) + '"', q:['ing:' + g.id + ':' + c.key + (c.dFin < 0 ? ':tarde' : '')] });
-    for (const { id, item:x } of S.inbox || []) mete({ k:'inbox', t:esc((x && x.note) || 'Movimiento'), sub:'Por revisar, llegó del banco', val:x && x.amount ? money(x.amount) : '', verbo:'Revisar', ir:'data-inbox', q:['in:' + id] });
+    for (const { rowId, src } of apuntes()) mete({ k:'nota', t:esc(src.t), sub:'Nota del ' + fmtShort(parseISO(src.date)) + (accById(src.cuenta) ? ' · ' + esc(accShort(src.cuenta)) : ''), val:src.monto ? money(src.monto) : '', verbo:'Revisar', ir:'data-apunte="' + esc(rowId) + '"', q:['nt:' + rowId] });
+    for (const { id, item:x } of delBanco()) mete({ k:'inbox', t:esc((x && x.note) || 'Movimiento'), sub:'Por revisar, llegó del banco', val:x && x.amount ? money(x.amount) : '', verbo:'Revisar', ir:'data-inbox', q:['in:' + id] });
     for (const t of S.transactions) if (t.pending && t.type !== 'transferencia') mete({ k:'pend', t:esc(t.note || (cat(t.categoryId) || {}).name || 'Movimiento'), sub:'Valor por confirmar', val:'≈\u00a0' + money(t.amount), verbo:'Confirmar', ir:'data-tx="' + esc(t.id) + '"', q:['pe:' + t.id] });
     for (const t of pendingMoves()) mete({ k:'moves', t:'De ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)), sub:'Por mover', val:money(t.amount), verbo:'Mover', ir:'data-pendver="' + esc(t.id) + '"', q:['mv:' + t.id] });
     for (const x of hoyPuntos()) if (x.sub) mete({ k:x.k.split(':')[0], t:esc(x.n), sub:x.sub, val:x.val, alerta:x.t === 'alerta', verbo:x.rub ? 'Ver gastos' : 'Pagar', ir:x.rub ? 'data-pbud="' + esc(x.rub) + '"' : 'data-cardpay="' + esc(x.card) + '"', q:[x.k] });
@@ -22,7 +23,7 @@ function pendDatos(){
       const [, t, sub] = b.match(/<b>(.*?)<\/b>(.*?)<\/span>/) || [, 'Aviso', ''], ir = b.match(/data-(cierre|foto|go="[^"]*" data-sec="[^"]*")(?=>)/);
       /* los que ofrecen "Aún no" u "Hoy no" vuelven mañana; los demás, si cambia lo que dicen o en otro periodo */
       mete({ k:'aviso', t:t.replace(/[.:]$/, ''), sub:limpio(sub), verbo:'Abrir', ir:ir ? 'data-' + ir[1] : 'data-pendver="intereses"', q:['av:' + avHash(t.replace(/\d/g, '')) + ':' + (/luego|fotoskip/.test(b) ? iso(new Date()) : period(0).s)] }); }
-    const turno = g => (g.k === 'bill' || g.k === 'card' ? 0 : g.k === 'ing' ? 2 : 4) + (g.alerta ? 0 : 1);
+    const turno = g => (g.k === 'bill' || g.k === 'card' ? 0 : g.k === 'ing' ? 2 : g.k === 'nota' ? 4 : 6) + (g.alerta ? 0 : 1);
     G.sort((a, b) => alFinal(a.q[0]).localeCompare(alFinal(b.q[0])) || turno(a) - turno(b)); /* primero los pagos, luego los ingresos fijos y después lo demás; en cada grupo, lo que urge arriba. Lo que mandó al final, de último */
   } catch (e) { console.warn('pendientes', e); } /* si algo falla aquí, Inicio abre igual con lo que alcanzó a reunir */
   return G;
@@ -40,9 +41,9 @@ const pendCarpeta = (g, sola) => '<div class="folder pfol ' + (g.alerta ? 'c-roj
   '<span class="pfol-n"><b>' + g.t + '</b><small>' + g.sub + '</small></span>' + (g.val ? '<b class="num">' + g.val + '</b>' : '') + '</button>' + (sola ? '' : '<button type="button" class="pfol-x" data-pendx aria-label="Mandar al final" title="Mandar al final">' + PEND_FIN + '</button>') + '</div>';
 function pendientesCard(){
   const G = PBAN = pendDatos(), l = PEND_MAS ? G : G.slice(0, 3), mas = G.length - 3; pendTonos(l);
-  const cab = '<div class="card-h"><h2>Pendientes' + (G.length ? '<i class="pcount">' + G.length + '</i>' : '') + '</h2>';
-  if (!G.length) return '<section id="pend" class="card pend">' + cab + (isDesk() ? '' : '<span class="aside">Nada pendiente</span>') + '</div>' + (isDesk() ? '<div class="empty">Nada pendiente</div>' : '') + '</section>';
-  return '<section id="pend" class="card pend">' + cab + '</div><div class="pfols">' + l.map(g => pendCarpeta(g, G.length < 2)).join('') + '</div>' +
+  const cab = '<div class="card-h"><h2>' + (G.length || isDesk() ? 'Pendientes' : 'Nada pendiente') + (G.length ? '<i class="pcount">' + G.length + '</i>' : '') + '</h2><button type="button" class="pill" data-apunte="" aria-label="Agregar una nota por revisar">+ Nota</button></div>';
+  if (!G.length) return '<section id="pend" class="card pend">' + cab + (isDesk() ? '<div class="empty">Nada pendiente</div>' : '') + '</section>';
+  return '<section id="pend" class="card pend">' + cab + '<div class="pfols">' + l.map(g => pendCarpeta(g, G.length < 2)).join('') + '</div>' +
     (mas > 0 ? '<button type="button" class="pill" data-pendmas>' + (PEND_MAS ? 'Ver menos' : 'Ver ' + mas + ' más') + '</button>' : '') + '</section>';
 }
 /* cambia solo Pendientes: repintar todo Inicio frenaría el gesto */

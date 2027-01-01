@@ -280,7 +280,7 @@ function submitForm(){
   };
   const listo = () => {
   if (!esDeuda(accById(F.accountId))) S.lastAccount = F.accountId;
-  sortTx(S); save();
+  apunteQuita(F.apunte); sortTx(S); save();
   const wasEdit = !!F.id, ret = CQ_RET; if (ret) ret.usado = true; closeSheet();
   if (ret) { render(); setTimeout(ret, 300); return toast(wasEdit ? 'Cambios guardados' : 'Registrado', 0, tonoTx(t)); }
   const p = period(ui.offset); if (!inP(t, p)) { for (let o = -24; o <= 1; o++) { if (inP(t, period(o))) { ui.offset = o; break; } } }

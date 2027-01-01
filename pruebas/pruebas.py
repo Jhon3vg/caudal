@@ -29,7 +29,7 @@ GRANDE = r'''() => { const st = document.createElement('style'); st.textContent 
   const c = S.categories.filter(c => c.type === 'gasto').slice(0, 9), a = cuentasOrden().filter(a => esPropia(a)); let k = 1; const pon = (type, amount, o, cat, note) => S.transactions.push({ id:'gg' + k, type, amount, date:period(o).s, ts:k++, accountId:a[0].id, categoryId:cat, note });
   pon('ingreso', 187654321, 0, S.categories.find(c => c.type === 'ingreso').id, 'Venta de la casa de los abuelos'); for (const o of [0, -1, -2]) c.forEach((x, i) => pon('gasto', 12345678 + i * 987654 + (o ? 0 : 3e6), o, x.id, 'Mercado completo para toda la familia'));
   for (const [persona, tipo] of [['Maria Fernanda Rodriguez', 'debo'], ['Maria Fernanda Rodriguez', 'guardo'], ['Juan', 'preste']]) deudaNuevaAplicar({ tipo, persona, amt:18765432, acc:tipo === 'debo' ? null : a[0].id, note:'Algo prestado', date:iso(new Date()) });
-  a[0].name = 'Cuenta de ahorros del banco'; sortTx(S); save(); }'''
+  S.inbox.push(apunteFila('ngg', { kind:'nota', t:'Pagué el almuerzo de todos y falta que me den su parte', monto:187654321, cuenta:a[0].id, date:iso(new Date()), ts:1 })); a[0].name = 'Cuenta de ahorros del banco'; sortTx(S); save(); }'''
 
 def ok(cond, nombre, detalle=''):
     print(('  bien  ' if cond else '  FALLA ') + nombre + ('' if cond else '  → ' + str(detalle)[:300]), flush=True)
@@ -148,6 +148,11 @@ def sincronizacion(nav, puerto):
     b.traer(); a.cambia("S.accounts.push({ id:'extra', name:'Extra', group:'Otros', order:99 })"); a.listo(); b.traer()
     a.red(False); b.cambia("S.accounts = S.accounts.filter(x => x.id !== 'extra')"); b.listo(); a.cambia(PON % ('n6', 666) + "; S.transactions.find(t => t.id === 'n6').accountId = 'extra'"); a.red(True); a.listo()
     ok(a.js("() => S.accounts.some(x => x.id === 'extra')") and 'extra' in n.t['accounts'], 'cuenta borrada en uno y usada en el otro: vuelve con su movimiento')
+    # notas rápidas de Pendientes: cada equipo anota sin ver la del otro y quedan las dos; una corregida no se pierde y una descartada no vuelve
+    nota = "S.inbox = S.inbox.concat(apunteFila('%s', { kind:'nota', t:'%s', monto:%d, cuenta:null, date:iso(new Date()), ts:%d }))"; lee = "() => apuntes().map(x => x.src.t).sort()"
+    b.traer(); a.red(False); b.cambia(nota % ('na', 'La del computador', 5000, 1)); b.listo(); a.cambia(nota % ('nb', 'La del celular', 0, 2)); a.red(True); a.listo(); b.traer()
+    x = [a.js(lee), b.js(lee)]; a.red(False); b.cambia("apunteQuita('na')"); b.listo(); a.cambia("apunteQuita('nb'); " + nota % ('nb', 'Corregida', 7, 2)); a.red(True); a.listo(); b.traer()
+    ok(x == [['La del celular', 'La del computador']] * 2 and a.js(lee) == b.js(lee) == ['Corregida'] and b.js('() => delBanco().length') == 0, 'notas hechas en los dos equipos: quedan las dos, y lo corregido o descartado llega al otro', (x, a.js(lee), b.js(lee)))
     b.traer(); ok(a.estado() == b.estado(), 'al final los dos equipos tienen exactamente lo mismo')
     ok(not a.errores + b.errores, 'sin errores', a.errores + b.errores)
 
@@ -264,10 +269,25 @@ def pantallas(nav, puerto):
             x = e.js('''() => { const n = S.transactions.length, m = () => [...document.querySelectorAll('#perspila .tb-pc')].map(c => c.offsetHeight), r = []; for (const k of [2, 9]) { for (let i = 0; i < k; i++) for (const tipo of ['debo', 'guardo']) deudaNuevaAplicar({ tipo, persona:'Gente ' + k + i, amt:1000 + i, acc:tipo === 'debo' ? null : cuentasOrden().find(a => esPropia(a)).id, note:'Algo', date:iso(new Date()) });
               ui.pvt = ''; go('personas'); r.push(m()); document.querySelector('[data-pvt]').click(); const c = document.querySelector('.tb-pc-c'); r.push([...m(), c.scrollHeight <= c.clientHeight + 1]); } S.transactions.splice(n); save(); go('inicio'); return r; }''')
             ok(x[0] == x[2] and x[1][1:3] == x[0][1:] == x[3][1:3] and x[3][0] > x[1][0] > x[0][0] and x[1][3] and x[3][3] and not e.errores, f'{ancho} px: contraídas, las carpetas de Personas miden siempre lo mismo; abierta, crece solo esa', (x, e.errores))
+        # nota rápida en Pendientes, con toques reales: se anota, no cambia saldos, cancelar el registro no la quita y solo sale al guardarlo o descartarla
+        p, foto, x = e.p, "() => JSON.stringify([S.transactions, balances()])", []; e.js("() => { closeSheet(); go('inicio'); window.scrollTo(0, 0); }"); f0 = e.js(foto); rica = e.js("() => { const b = balances(); return cuentasOrden().filter(a => esPropia(a) && !isCard(a)).sort((x, y) => b[y.id] - b[x.id])[0].id }")
+        def anota(t, v): p.click('#pend [data-apunte=""]'); p.fill('#ap-t', t); p.fill('#ap-v', v); p.select_option('#ap-c', rica); p.click('[data-apguarda]'); p.wait_for_timeout(400)
+        def abre(t): p.locator('#pend .pfol-b', has_text=t).click(); p.wait_for_timeout(400)
+        n = "() => apuntes().map(x => x.src.t)"; p.click('#pend [data-apunte=""]'); p.click('[data-apguarda]'); x.append(bool(p.inner_text('#ap-err')) and not e.js(n)); p.click('#sheet [data-close]'); p.wait_for_timeout(400)
+        anota('Almuerzo con Ana, me debe', '45000'); anota('Revisar el recargo', ''); x += [len(e.js(n)) == 2, e.js(foto) == f0, e.js("() => { openInbox(); return $('#sheet').hidden }")]
+        abre('Almuerzo'); p.click('[data-apcomo=gasto]'); p.wait_for_timeout(350); x.append(e.js("() => [F.type, F.amount, $('#f-note').value]") == ['gasto', 45000, 'Almuerzo con Ana, me debe']); p.click('#sheet [data-close]'); p.wait_for_timeout(400); x += [len(e.js(n)) == 2, e.js(foto) == f0]
+        abre('Almuerzo'); p.click('[data-apcomo=persona]'); p.wait_for_timeout(350); x.append(e.js("() => [DN.tipo, DN.persona, DN.amt]") == ['preste', 'Ana', 45000]); p.click('[data-dngo]'); p.wait_for_timeout(400)
+        x += [e.js(n) == ['Revisar el recargo'], e.js("() => S.transactions.some(t => t.persona === 'Ana' && t.amount === 45000 && t.note === 'Almuerzo con Ana, me debe')")]
+        f1 = e.js(foto); e.js("go('inicio')"); abre('recargo'); p.click('[data-apdescarta]'); x.append(len(e.js(n)) >= 1); p.click('[data-apdescarta]'); p.wait_for_timeout(400); x += ['Revisar el recargo' not in e.js(n), e.js(foto) == f1]
+        ok(all(x) and len(x) == 13 and not e.errores, f'{ancho} px: una nota rápida espera en Pendientes sin cambiar nada hasta registrarla o descartarla', (x, e.errores))
+        # las fechas: un toque abre la lista y dos seguidos vuelven al periodo actual
+        x = []; e.js("() => { ui.offset = -3; go('inicio'); window.scrollTo(0, 0); }"); m = p.locator('#plabel').bounding_box(); c = (m['x'] + m['width'] / 2, m['y'] + m['height'] / 2); est = "() => [ui.offset, !!document.getElementById('permenu')]"
+        p.mouse.click(*c); x.append(e.js(est)); p.wait_for_timeout(600); p.mouse.click(*c); x.append(e.js(est)); p.wait_for_timeout(600); p.mouse.dblclick(*c); x.append(e.js(est)); p.wait_for_timeout(600); p.mouse.dblclick(*c); x.append(e.js(est))
+        ok(x == [[-3, True], [-3, False], [0, False], [0, False]] and not e.errores, f'{ancho} px: dos toques en las fechas vuelven al periodo actual', (x, e.errores))
         # ningún texto se monta sobre otro ni se sale de su cuadro, con cifras grandes y nombres largos (pedido de Yeferson, 31 dic). Va de último porque llena los datos
         e.js(GRANDE); mal = []
-        for v, q in [(v, '') for v in ('inicio', 'cuentas', 'personas', 'analisis', 'plan', 'ajustes')] + [('inicio', '[data-mesver]'), ('analisis', '[data-circ=gasto]'), ('analisis', '[data-circ=queda]'), ('analisis', '.cui'), ('analisis', '[data-circ=gasto]>cat'), ('personas', '[data-persona]'), ('personas', '[data-pvt]'), ('cuentas', '[data-ctasver]'), ('cuentas', '[data-ctaver],[data-ctalado]')]:
-            e.js('''([v, q]) => { closeSheet(); pilaFuera(); closeSheet(); go(v); const [a, c] = q.split('>'); if (a) document.querySelector(a.split(',').map(x => '#main ' + x).join(','))?.click(); if (c) document.querySelector('#sheet [data-cid]').click(); }''', [v, q])
+        for v, q in [(v, '') for v in ('inicio', 'cuentas', 'personas', 'analisis', 'plan', 'ajustes')] + [('inicio', '[data-apunte]'), ('inicio', '[data-quita^=nt] .pfol-b'), ('inicio', '[data-mesver]'), ('analisis', '[data-circ=gasto]'), ('analisis', '[data-circ=queda]'), ('analisis', '.cui'), ('analisis', '[data-circ=gasto]>cat'), ('personas', '[data-persona]'), ('personas', '[data-pvt]'), ('cuentas', '[data-ctasver]'), ('cuentas', '[data-ctaver],[data-ctalado]')]:
+            e.js('''([v, q]) => { closeSheet(); pilaFuera(); closeSheet(); go(v); if (v === 'inicio') { PEND_MAS = true; pendRepinta(); } const [a, c] = q.split('>'); if (a) document.querySelector(a.split(',').map(x => '#main ' + x).join(','))?.click(); if (c) document.querySelector('#sheet [data-cid]').click(); }''', [v, q])
             e.p.wait_for_timeout(80); mal += [(v, q, y) for y in e.js(MONTADOS)]
         ok(not mal and not e.errores, f'{ancho} px: ningún texto se monta ni se sale, con cifras grandes', (mal[:8], e.errores))
     # Pendientes: quitar uno no toca los datos; ingresos fijos: rendimiento, sin duplicar, ida y vuelta de la nube y nunca como pago
