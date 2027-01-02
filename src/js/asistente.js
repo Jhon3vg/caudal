@@ -9,7 +9,7 @@ function cierrePeriod(){ const p0 = period(0); return { prev:period(-1), day:day
 /* el cierre sigue en Pendientes, en todos los equipos, hasta que la persona lo termina dentro de su ventana (pedido de Yeferson, 1 ene).
    Terminarlo en uno lo quita en los demás (marcas.js) */
 const cierreListo = ps => !!marca('cierre:' + ps);
-const cierreBoton = ps => ps !== period(-1).s || S.demo || cierreListo(ps) || !aiNudges().includes('data-cierre') ? '' : '<button class="btn block ghost" type="button" data-cielisto="' + esc(ps) + '">Ya lo vi, quitar de Pendientes</button>';
+const cierreBoton = ps => ps !== period(-1).s || S.demo || cierreListo(ps) || !aiNudges().includes('data-cierre') ? '' : '<button class="btn block ghost" type="button" data-cielisto="' + esc(ps) + '">Quitar de Pendientes</button>';
 function aiNudges(){
   if (S.demo || !aiOn() || !(S.transactions || []).length || ui.offset !== 0) return '';
   const { prev, day } = cierrePeriod();

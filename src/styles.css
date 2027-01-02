@@ -647,8 +647,6 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .sheet.linea.sub{margin:4px -4px 0;padding:12px 14px 14px;border-radius:18px;background:rgba(11,11,11,.06)}
 .ctaparte+.sheet.linea.sub,.dato+.sheet.linea.sub{margin:2px 0 10px}
 .sheet.linea.gris{margin:2px 0 14px;padding:14px;border-radius:20px;background:var(--surface-2)}
-.linea-tr>td{padding:0 6px!important;text-align:left;white-space:normal}
-.linea-tr:hover{background:none}
 [aria-expanded="true"]>.chev{transform:rotate(90deg)}
 /* dentro de la blanca y del recuadro: campos y botones en gris sobre claro, lo elegido en negro */
 .sheet.linea:is(.front,.sub) .card{padding:0!important;border-radius:0;background:none;overflow:visible}

@@ -665,8 +665,6 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .sheet.linea.sub{margin:4px -4px 0;padding:12px 14px 14px;border-radius:18px;background:rgba(11,11,11,.06)}
 .ctaparte+.sheet.linea.sub,.dato+.sheet.linea.sub{margin:2px 0 10px}
 .sheet.linea.gris{margin:2px 0 14px;padding:14px;border-radius:20px;background:var(--surface-2)}
-.linea-tr>td{padding:0 6px!important;text-align:left;white-space:normal}
-.linea-tr:hover{background:none}
 [aria-expanded="true"]>.chev{transform:rotate(90deg)}
 /* dentro de la blanca y del recuadro: campos y botones en gris sobre claro, lo elegido en negro */
 .sheet.linea:is(.front,.sub) .card{padding:0!important;border-radius:0;background:none;overflow:visible}
@@ -1604,7 +1602,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20270102022312';
+const BUILD = '20270102025212';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Efectivo", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* Movimiento al soltar con el dedo, traído del Caudal original: lo que se suelta sigue con la velocidad que traía y frena solo, sin
    rebotar. Solo se mueve transform, que no pide recalcular la página, y con "reducir movimiento" no hay animación. */
@@ -4852,7 +4850,7 @@ function xCellSheet(k, i){
   const q = XM.ps[+i], c = cat(k), list = S.transactions.filter(t => { if (!xCuenta(t, XM.type) || !inP(t, q)) return false; const pc = parentOf(cat(t.categoryId)); return (pc ? pc.id : '_') === k; }).sort((a, b) => b.amount - a.amount);
   openSheet('<div class="sheet-h"><b id="sheet-title">' + esc((c ? c.name : 'Sin categoría') + ' · ' + pLabel(q)) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     '<section class="card glow"><span class="label">Total</span><div class="tile-v num ' + (XM.type === 'gasto' ? 'gas' : 'pos') + '">' + money(list.reduce((a, t) => a + t.amount, 0)) + '</div><span class="tile-s">' + plural(list.length, 'movimiento', 'movimientos') + '</span></section>' +
-    listaCorta(list, 5, 'movimientos') + '</div>', XM.type === 'gasto' ? 'sale' : 'entra');
+    '<div>' + list.map(txRow).join('') + '</div></div>', XM.type === 'gasto' ? 'sale' : 'entra');
 }
 
 /* ----- 2. explorador de movimientos ----- */
@@ -5093,7 +5091,7 @@ function cierrePeriod(){ const p0 = period(0); return { prev:period(-1), day:day
 /* el cierre sigue en Pendientes, en todos los equipos, hasta que la persona lo termina dentro de su ventana (pedido de Yeferson, 1 ene).
    Terminarlo en uno lo quita en los demás (marcas.js) */
 const cierreListo = ps => !!marca('cierre:' + ps);
-const cierreBoton = ps => ps !== period(-1).s || S.demo || cierreListo(ps) || !aiNudges().includes('data-cierre') ? '' : '<button class="btn block ghost" type="button" data-cielisto="' + esc(ps) + '">Ya lo vi, quitar de Pendientes</button>';
+const cierreBoton = ps => ps !== period(-1).s || S.demo || cierreListo(ps) || !aiNudges().includes('data-cierre') ? '' : '<button class="btn block ghost" type="button" data-cielisto="' + esc(ps) + '">Quitar de Pendientes</button>';
 function aiNudges(){
   if (S.demo || !aiOn() || !(S.transactions || []).length || ui.offset !== 0) return '';
   const { prev, day } = cierrePeriod();
@@ -10147,7 +10145,7 @@ setTimeout(lanzarAccion, 500);
    sugerencias) y Acomodar abren ventana, porque desplegados parecían una carpeta salida de la nada (pedido de Yeferson, 1 ene).
    Cómo funciona: es la misma hoja (#sheet) con sus mismos campos y botones, pero puesta dentro de la página. Así nada de lo que guarda,
    valida o calcula cambia. LINEA_REGLAS dice qué botones de cada sección se abren así y dónde; un botón nuevo se agrega ahí.
-   - modo: 'en' toma el lugar de la fila, 'tras' va debajo de ella, 'tabla' es un renglón nuevo de la tabla.
+   - modo: 'en' toma el lugar de la fila, 'tras' va debajo de ella.
    - estilo: 'blanca' (carpeta), 'sub' (recuadro dentro de una carpeta abierta), 'gris' (el tono de la tarjeta: Ajustes y Asistente).
    render() redibuja la página, así que antes la hoja se guarda (lineaGuarda) y después vuelve a su lugar (lineaRepone). Si su fila ya
    no existe o se cambió de sección, se cierra. */
@@ -10156,8 +10154,7 @@ let LINEA = null, TOQUE = null, LINEA_SIG = null, LINEA_FLOTO = null;
 const filaSet = el => el.closest('.set,.catord');
 const LINEA_REGLAS = [
   ['plan', '[data-pbud],[data-bill],[data-ing]', 'en', 'blanca'],
-  /* en Análisis, el círculo, sus categorías y Dónde cuidarte abren su ventana, en celular y computador (pedido de Yeferson, 31 dic) */
-  ['analisis', '[data-xcell]', 'tabla', 'blanca', el => el.closest('tr')],
+  /* en Análisis, el círculo, sus categorías, Dónde cuidarte y los valores de Mes a mes abren su ventana (pedidos de Yeferson, 31 dic y 1 ene) */
   ['cuentas', '.ctab [data-accsheet],.ctab [data-accedit]', 'tras', 'sub', el => el.closest('.ctab')],
   ['cuentas', '.tb-acc [data-accsheet],.tb-acc [data-accedit]', 'tras', 'sub', el => el.closest('.card-h')],
   ['cuentas', '[data-accsheet]', 'tras', 'sub'],
@@ -10191,8 +10188,7 @@ function lineaPone(nueva){
   const L = LINEA, sh = HOJA_EL, b = L && L.vista === ui.view && lineaBoton(L), d = b && (L.regla[4] ? L.regla[4](b) : b); if (!d) return false;
   const f = isDesk() && d.closest('.tb-f,.tb-cc');
   if (f) for (const c of f.querySelectorAll(f.matches('.tb-f') ? ':scope>.card' : ':scope>.tb-gente,.tb-ctas>:not(.tb-panel)')) if (!c.contains(d) && c !== d) { c.style.height = c.getBoundingClientRect().height + 'px'; c.style.alignSelf = 'start'; LINEA_FIJAS.push(c); }
-  if (L.modo === 'tabla') { const tr = document.createElement('tr'), td = document.createElement('td'); tr.className = 'linea-tr'; td.colSpan = d.children.length; td.append(sh); tr.append(td); d.after(tr); }
-  else d.after(sh);
+  d.after(sh);
   if (L.modo === 'en') d.classList.add('linea-no'); b.setAttribute('aria-expanded', 'true');
   sh.classList.add('linea', 'on'); if (L.estilo === 'blanca') sh.classList.add('folder', 'c-blanco', 'front'); else sh.classList.add(L.estilo);
   sh.setAttribute('role', 'region'); sh.removeAttribute('aria-modal');
@@ -10208,7 +10204,7 @@ function lineaVer(sh, ref){
 }
 /* saca la hoja de la página. queda = deja la fila como está (hay una ventana encima y se va a volver) */
 function lineaQuita(queda){
-  const sh = HOJA_EL, tr = sh.closest('.linea-tr'); HOJA_PADRE.insertBefore(sh, LINEA_CASA); if (tr && !queda) tr.remove();
+  const sh = HOJA_EL; HOJA_PADRE.insertBefore(sh, LINEA_CASA);
   if (!queda) LINEA_FIJAS.splice(0).forEach(c => { c.style.height = c.style.alignSelf = c.style.flex = ''; });
   sh.classList.remove('linea', 'folder', 'c-blanco', 'front', 'sub', 'gris', 'entra'); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
   if (queda) return; document.querySelectorAll('.linea-no').forEach(x => x.classList.remove('linea-no')); const b = LINEA && lineaBoton(LINEA); if (b) b.setAttribute('aria-expanded', 'false'); return b;
@@ -10221,8 +10217,8 @@ function lineaFuera(){
 const lineaCierra = () => { pilaFuera(); CQ_RET = null; closeSheet(); };
 /* alrededor de cualquier redibujo de la página */
 function lineaGuarda(){
-  if (!LINEA) return null; const a = document.activeElement, y = window.scrollY, tr = HOJA_EL.closest('.linea-tr'); let s = null; try { s = [a.selectionStart, a.selectionEnd]; } catch (_) {}
-  const f = HOJA_EL.contains(a) ? a : null; LINEA_MUDA = true; HOJA_PADRE.insertBefore(HOJA_EL, LINEA_CASA); LINEA_MUDA = false; if (tr) tr.remove(); LINEA_FIJAS.splice(0).forEach(c => { c.style.height = c.style.alignSelf = c.style.flex = ''; }); return { f, s, y };
+  if (!LINEA) return null; const a = document.activeElement, y = window.scrollY; let s = null; try { s = [a.selectionStart, a.selectionEnd]; } catch (_) {}
+  const f = HOJA_EL.contains(a) ? a : null; LINEA_MUDA = true; HOJA_PADRE.insertBefore(HOJA_EL, LINEA_CASA); LINEA_MUDA = false; LINEA_FIJAS.splice(0).forEach(c => { c.style.height = c.style.alignSelf = c.style.flex = ''; }); return { f, s, y };
 }
 let LINEA_MUDA = false;
 function lineaRepone(g){
@@ -10274,7 +10270,7 @@ const conVuelta = (nombre, f, clave, estado) => { const abre = (...a) => { const
 personaSheet = conVuelta('persona', personaSheet); deudaVerSheet = conVuelta('deuda', deudaVerSheet);
 catSheet = conVuelta('cat', catSheet); daySheet = conVuelta('dia', daySheet); catsSheet = conVuelta('cats', catsSheet); mesSheet = conVuelta('mes', mesSheet);
 accSheet = conVuelta('cuenta', accSheet, a => a[0], () => [CQ && CQ.id, CQ ? CQ.real : null, CQ && CQ.modo]);
-budSheet = conVuelta('bud', budSheet); xCellSheet = conVuelta('celda', xCellSheet); /* también se abren en la misma pantalla (linea.js) */
+budSheet = conVuelta('bud', budSheet); xCellSheet = conVuelta('celda', xCellSheet);
 buscarSheet = conVuelta('buscar', buscarSheet, () => '', () => [{ ...BQ }]);
 window.addEventListener('click', e => {
   const el = e.target.closest && e.target.closest(LINEA ? VUELVE + ',' + FLOTA : VUELVE); if (!el || !el.closest('#sheet')) return;

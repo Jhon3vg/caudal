@@ -4,7 +4,7 @@
    sugerencias) y Acomodar abren ventana, porque desplegados parecían una carpeta salida de la nada (pedido de Yeferson, 1 ene).
    Cómo funciona: es la misma hoja (#sheet) con sus mismos campos y botones, pero puesta dentro de la página. Así nada de lo que guarda,
    valida o calcula cambia. LINEA_REGLAS dice qué botones de cada sección se abren así y dónde; un botón nuevo se agrega ahí.
-   - modo: 'en' toma el lugar de la fila, 'tras' va debajo de ella, 'tabla' es un renglón nuevo de la tabla.
+   - modo: 'en' toma el lugar de la fila, 'tras' va debajo de ella.
    - estilo: 'blanca' (carpeta), 'sub' (recuadro dentro de una carpeta abierta), 'gris' (el tono de la tarjeta: Ajustes y Asistente).
    render() redibuja la página, así que antes la hoja se guarda (lineaGuarda) y después vuelve a su lugar (lineaRepone). Si su fila ya
    no existe o se cambió de sección, se cierra. */
@@ -13,8 +13,7 @@ let LINEA = null, TOQUE = null, LINEA_SIG = null, LINEA_FLOTO = null;
 const filaSet = el => el.closest('.set,.catord');
 const LINEA_REGLAS = [
   ['plan', '[data-pbud],[data-bill],[data-ing]', 'en', 'blanca'],
-  /* en Análisis, el círculo, sus categorías y Dónde cuidarte abren su ventana, en celular y computador (pedido de Yeferson, 31 dic) */
-  ['analisis', '[data-xcell]', 'tabla', 'blanca', el => el.closest('tr')],
+  /* en Análisis, el círculo, sus categorías, Dónde cuidarte y los valores de Mes a mes abren su ventana (pedidos de Yeferson, 31 dic y 1 ene) */
   ['cuentas', '.ctab [data-accsheet],.ctab [data-accedit]', 'tras', 'sub', el => el.closest('.ctab')],
   ['cuentas', '.tb-acc [data-accsheet],.tb-acc [data-accedit]', 'tras', 'sub', el => el.closest('.card-h')],
   ['cuentas', '[data-accsheet]', 'tras', 'sub'],
@@ -48,8 +47,7 @@ function lineaPone(nueva){
   const L = LINEA, sh = HOJA_EL, b = L && L.vista === ui.view && lineaBoton(L), d = b && (L.regla[4] ? L.regla[4](b) : b); if (!d) return false;
   const f = isDesk() && d.closest('.tb-f,.tb-cc');
   if (f) for (const c of f.querySelectorAll(f.matches('.tb-f') ? ':scope>.card' : ':scope>.tb-gente,.tb-ctas>:not(.tb-panel)')) if (!c.contains(d) && c !== d) { c.style.height = c.getBoundingClientRect().height + 'px'; c.style.alignSelf = 'start'; LINEA_FIJAS.push(c); }
-  if (L.modo === 'tabla') { const tr = document.createElement('tr'), td = document.createElement('td'); tr.className = 'linea-tr'; td.colSpan = d.children.length; td.append(sh); tr.append(td); d.after(tr); }
-  else d.after(sh);
+  d.after(sh);
   if (L.modo === 'en') d.classList.add('linea-no'); b.setAttribute('aria-expanded', 'true');
   sh.classList.add('linea', 'on'); if (L.estilo === 'blanca') sh.classList.add('folder', 'c-blanco', 'front'); else sh.classList.add(L.estilo);
   sh.setAttribute('role', 'region'); sh.removeAttribute('aria-modal');
@@ -65,7 +63,7 @@ function lineaVer(sh, ref){
 }
 /* saca la hoja de la página. queda = deja la fila como está (hay una ventana encima y se va a volver) */
 function lineaQuita(queda){
-  const sh = HOJA_EL, tr = sh.closest('.linea-tr'); HOJA_PADRE.insertBefore(sh, LINEA_CASA); if (tr && !queda) tr.remove();
+  const sh = HOJA_EL; HOJA_PADRE.insertBefore(sh, LINEA_CASA);
   if (!queda) LINEA_FIJAS.splice(0).forEach(c => { c.style.height = c.style.alignSelf = c.style.flex = ''; });
   sh.classList.remove('linea', 'folder', 'c-blanco', 'front', 'sub', 'gris', 'entra'); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
   if (queda) return; document.querySelectorAll('.linea-no').forEach(x => x.classList.remove('linea-no')); const b = LINEA && lineaBoton(LINEA); if (b) b.setAttribute('aria-expanded', 'false'); return b;
@@ -78,8 +76,8 @@ function lineaFuera(){
 const lineaCierra = () => { pilaFuera(); CQ_RET = null; closeSheet(); };
 /* alrededor de cualquier redibujo de la página */
 function lineaGuarda(){
-  if (!LINEA) return null; const a = document.activeElement, y = window.scrollY, tr = HOJA_EL.closest('.linea-tr'); let s = null; try { s = [a.selectionStart, a.selectionEnd]; } catch (_) {}
-  const f = HOJA_EL.contains(a) ? a : null; LINEA_MUDA = true; HOJA_PADRE.insertBefore(HOJA_EL, LINEA_CASA); LINEA_MUDA = false; if (tr) tr.remove(); LINEA_FIJAS.splice(0).forEach(c => { c.style.height = c.style.alignSelf = c.style.flex = ''; }); return { f, s, y };
+  if (!LINEA) return null; const a = document.activeElement, y = window.scrollY; let s = null; try { s = [a.selectionStart, a.selectionEnd]; } catch (_) {}
+  const f = HOJA_EL.contains(a) ? a : null; LINEA_MUDA = true; HOJA_PADRE.insertBefore(HOJA_EL, LINEA_CASA); LINEA_MUDA = false; LINEA_FIJAS.splice(0).forEach(c => { c.style.height = c.style.alignSelf = c.style.flex = ''; }); return { f, s, y };
 }
 let LINEA_MUDA = false;
 function lineaRepone(g){
