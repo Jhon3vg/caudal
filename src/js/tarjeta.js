@@ -126,11 +126,11 @@ document.addEventListener('click', e => {
   if (d.fsgo !== undefined) return fsRun();
   if ($('#fs-note')) FS.nota = notaCanon($('#fs-note').value);
   if ((d.fsadj || (d.fsall !== undefined && FS.res.some(r => !r.done && r.diff && !fsGrande(r)))) && !FS.nota) return fsDraw('Escribe el comentario del ajuste.');
-  if (d.fsadj) { fsMark(FS.res[+d.fsadj]); lsSet('foto', iso(new Date())); sortTx(S); save(); render(); return fsDraw(); }
+  if (d.fsadj) { fsMark(FS.res[+d.fsadj]); marcar(['foto']); sortTx(S); save(); render(); return fsDraw(); }
   if (d.fsint !== undefined) { const si = FS.res.filter(r => !r.done && intCreible(r.cau, r.diff)), m = intLee(FS); if (m) return fsDraw(m);
     intRegistrar(Object.fromEntries(si.map(r => [r.a.id, r.diff])), FS);
     FS.res.filter(r => !r.done && (!r.diff || si.includes(r))).forEach(r => { if (r.diff) r.resto -= redondo(r.diff); r.diff = 0; fsMark(r); }); /* quedan cuadrados */
     sortTx(S); save(); render(); return fsDraw(); }
   if (d.fsver) { const r = FS.res[+d.fsver]; FS = null; return accSheet(r.a.id, r.real); } /* el cuadre de esa cuenta trae las pistas */
-  if (d.fsall !== undefined) { const pend = FS.res.filter(r => !r.done && fsGrande(r)).length; FS.res.filter(r => !r.done && !fsGrande(r)).forEach(fsMark); lsSet('foto', iso(new Date())); sortTx(S); save(); FS = null; closeSheet(); render(); toast(pend ? 'Cuadradas. Quedan ' + pend + ' por revisar' : 'Cuentas cuadradas'); return }
+  if (d.fsall !== undefined) { const pend = FS.res.filter(r => !r.done && fsGrande(r)).length; FS.res.filter(r => !r.done && !fsGrande(r)).forEach(fsMark); marcar(['foto']); sortTx(S); save(); FS = null; closeSheet(); render(); toast(pend ? 'Cuadradas. Quedan ' + pend + ' por revisar' : 'Cuentas cuadradas'); return }
 }, true);

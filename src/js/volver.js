@@ -28,7 +28,7 @@ const conVuelta = (nombre, f, clave, estado) => { const abre = (...a) => { const
 personaSheet = conVuelta('persona', personaSheet); deudaVerSheet = conVuelta('deuda', deudaVerSheet);
 catSheet = conVuelta('cat', catSheet); daySheet = conVuelta('dia', daySheet); catsSheet = conVuelta('cats', catsSheet); mesSheet = conVuelta('mes', mesSheet);
 accSheet = conVuelta('cuenta', accSheet, a => a[0], () => [CQ && CQ.id, CQ ? CQ.real : null, CQ && CQ.modo]);
-budSheet = conVuelta('bud', budSheet); xCellSheet = conVuelta('celda', xCellSheet); /* también se abren en la misma pantalla (linea.js) */
+budSheet = conVuelta('bud', budSheet); xCellSheet = conVuelta('celda', xCellSheet);
 buscarSheet = conVuelta('buscar', buscarSheet, () => '', () => [{ ...BQ }]);
 window.addEventListener('click', e => {
   const el = e.target.closest && e.target.closest(LINEA ? VUELVE + ',' + FLOTA : VUELVE); if (!el || !el.closest('#sheet')) return;

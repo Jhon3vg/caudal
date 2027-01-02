@@ -6,20 +6,19 @@ const aiLoading = (title, msg) => openSheet('<div class="sheet-h"><b id="sheet-t
 
 /* ----- avisos de la IA en Inicio (uno a la vez) ----- */
 function cierrePeriod(){ const p0 = period(0); return { prev:period(-1), day:daysAgo(p0.s) }; }
-/* el cierre sigue en Pendientes, en todos los equipos, hasta que la persona lo termina (pedido de Yeferson, 1 ene). Antes lo recordaba cada
-   equipo por su cuenta: verlo en uno no lo quitaba en el otro, y ahí no había cómo */
-const cierreListo = ps => !!(IAN.hoyOff || {})['cierre:' + ps];
-function cierreTermina(ps){ hoyOffPoner({ ...IAN.hoyOff, ['cierre:' + ps]:iso(new Date()) }); }
-const cierreBoton = ps => ps !== period(-1).s || S.demo || cierreListo(ps) || !aiNudges().includes('data-cierre') ? '' : '<button class="btn block ghost" type="button" data-cielisto="' + esc(ps) + '">Listo, quitar de Pendientes</button>';
+/* el cierre sigue en Pendientes, en todos los equipos, hasta que la persona lo termina dentro de su ventana (pedido de Yeferson, 1 ene).
+   Terminarlo en uno lo quita en los demás (marcas.js) */
+const cierreListo = ps => !!marca('cierre:' + ps);
+const cierreBoton = ps => ps !== period(-1).s || S.demo || cierreListo(ps) || !aiNudges().includes('data-cierre') ? '' : '<button class="btn block ghost" type="button" data-cielisto="' + esc(ps) + '">Quitar de Pendientes</button>';
 function aiNudges(){
   if (S.demo || !aiOn() || !(S.transactions || []).length || ui.offset !== 0) return '';
   const { prev, day } = cierrePeriod();
   if (day <= 6 && !cierreListo(prev.s) && S.transactions.some(t => inP(t, prev) && t.type === 'gasto'))
     return '<div class="banner"><span><b>Cerró tu periodo.</b> Del ' + fmtShort(prev.start) + ' al ' + fmtShort(prev.end) + ': cómo te fue y qué ajustar.</span><span style="display:flex;gap:6px"><button class="btn sm" data-cierre>Ver cierre</button></span></div>';
   const card = S.accounts.find(a => isCard(a) && !a.hidden && a.card.due);
-  if (card) { const due = nextDay(card.card.due), left = Math.round((due - new Date()) / 864e5), lf = lsGet('foto');
-    if (left <= 5 && (!lf || daysAgo(lf) >= 15) && lsGet('fotoskip') !== iso(new Date()))
-      return '<div class="banner"><span><b>Antes de pagar la tarjeta</b> (' + due.getDate() + ' ' + MES[due.getMonth()] + '), cuadra tus cuentas con una captura de tu banco. Es un minuto.</span><span style="display:flex;gap:6px"><button class="btn sm ghost" data-ainot="fotoskip:' + iso(new Date()) + '">Hoy no</button><button class="btn sm" data-foto>Cuadrar</button></span></div>'; }
+  if (card) { const due = nextDay(card.card.due), left = Math.round((due - new Date()) / 864e5), lf = marca('foto');
+    if (left <= 5 && (!lf || daysAgo(lf) >= 15))
+      return '<div class="banner"><span><b>Antes de pagar la tarjeta</b> (' + due.getDate() + ' ' + MES[due.getMonth()] + '), cuadra tus cuentas con una captura de tu banco. Es un minuto.</span><span style="display:flex;gap:6px"><button class="btn sm" data-foto>Cuadrar</button></span></div>'; }
   return '';
 }
 function aiCard(){
@@ -161,8 +160,7 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   const d = el.dataset;
-  if (d.ainot) { e.stopPropagation(); const [k, v] = d.ainot.split(':'); lsSet(k, v); return render(); }
-  if (d.cielisto) { e.stopPropagation(); cierreTermina(d.cielisto); closeSheet(); render(); return toast('Listo. Ya no está en Pendientes', 2200); }
+  if (d.cielisto) { e.stopPropagation(); marcar(['cierre:' + d.cielisto]); closeSheet(); render(); return toast('Listo. Ya no está en Pendientes', 2200); }
   if (d.cierre !== undefined) { e.stopPropagation(); const ps = period(-1).s, g = IAN.guardados.find(r => r.id === 'cierre-' + ps);
     if (!(CIE && CIE.p.s === ps) && g) cierreCargar(g); return (CIE && CIE.p.s === ps) ? cierreDraw() : cierreRun(); }
   if (d.iaver) { e.stopPropagation(); return iaVer(d.iaver); }
@@ -222,17 +220,8 @@ document.addEventListener('click', e => {
 }, true);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && TTS.on) ttsStop(); });
 
-/* ----- notas guardadas en Supabase (tabla ia_notas): lo aprendido, el resumen semanal, los cierres
-   y lo que marcaste como "no aplica" en Para hoy (se comparte entre dispositivos) ----- */
-let IAN = { semanal:null, guardados:[], hoyOff:{}, loaded:false };
-/* lo que ya viste y quitaste en Para hoy, y lo que mandaste al final en Pendientes: vive en la nube y se guarda también aquí, para que no reaparezca al abrir ni sin
-   internet. sin: todavía no subió, así que se suma a lo que traiga la nube */
-const hoyOffAqui = () => { try { return JSON.parse(lsGet('hoyoff') || '') || {}; } catch (_) { return {}; } };
-IAN.hoyOff = hoyOffAqui().off || {};
-async function hoyOffPoner(off){
-  IAN.hoyOff = off; lsSet('hoyoff', JSON.stringify({ off, sin:1 }));
-  if (await iaNoteSet([{ id:'hoy-off', kind:'hoy', date:iso(new Date()), data:{ off }, status:'nueva' }]) && IAN.hoyOff === off) lsSet('hoyoff', JSON.stringify({ off }));
-}
+/* ----- notas guardadas en Supabase (tabla ia_notas): lo aprendido, el resumen semanal y los cierres ----- */
+let IAN = { semanal:null, guardados:[], loaded:false };
 /* análisis que se guardan para volver a leerlos sin gastar: resumen semanal y cierre */
 const IA_GUARDA = { semanal:'Resumen de la semana', cierre:'Cierre del periodo' };
 /* solo se conservan los del periodo anterior y el actual; lo más viejo se borra para no llenar la app.
@@ -240,12 +229,10 @@ const IA_GUARDA = { semanal:'Resumen de la semana', cierre:'Cierre del periodo' 
 const iaViejo = r => ((r.kind === 'cierre' && r.data && r.data.ps) || r.date) < period(-1).s;
 async function iaNotesLoad(){
   if (typeof sb === 'undefined' || !sb || !session) return;
-  const { data } = await sb.from('ia_notas').select('id,kind,date,sig,data,status').in('kind', ['aprendido', 'hoy', ...Object.keys(IA_GUARDA)]).order('date', { ascending:false }).order('id', { ascending:false }).limit(60);
+  const { data } = await sb.from('ia_notas').select('id,kind,date,sig,data,status').in('kind', ['aprendido', ...Object.keys(IA_GUARDA)]).order('date', { ascending:false }).order('id', { ascending:false }).limit(60);
   if (!data) return;
   const g = data.filter(r => IA_GUARDA[r.kind]), viejos = g.filter(iaViejo);
-  const nube = ((data.find(r => r.kind === 'hoy') || {}).data || {}).off || {}, aqui = hoyOffAqui();
-  IAN = { semanal:data.find(r => r.kind === 'semanal') || null, guardados:g.filter(r => !iaViejo(r)), hoyOff:nube, loaded:true };
-  if (aqui.sin) hoyOffPoner({ ...nube, ...aqui.off }); else lsSet('hoyoff', JSON.stringify({ off:nube }));
+  IAN = { semanal:data.find(r => r.kind === 'semanal') || null, guardados:g.filter(r => !iaViejo(r)), loaded:true };
   const fa = data.find(r => r.kind === 'aprendido'); aprSet(fa); aprInicial(!!fa);
   if (viejos.length && S.transactions.length) sb.from('ia_notas').delete().in('id', viejos.map(r => r.id)).then(() => {}, () => {});
   render();
@@ -315,7 +302,7 @@ function hoyPuntos(){
 }
 function paraHoyCard(){
   ctxDiario();
-  const p = period(0), pl = planFor(p), off = IAN.hoyOff || {}, todos = hoyPuntos(), P = todos.filter(x => !off[x.k] || /^(bill|card):/.test(x.k));
+  const p = period(0), pl = planFor(p), todos = hoyPuntos(), P = todos.filter(x => !marca(x.k) || /^(bill|card):/.test(x.k));
   let titular = '';
   if (pl) { const c = planCifras(pl, p, planReal(pl, p)); titular = c.left < 0 ? 'Te pasaste <b>' + money(-c.left) + '</b> del plan.' : 'Te quedan <b>' + money(c.left) + '</b> del plan para ' + plural(c.dias, 'día', 'días') + '.'; }
   const ico = { alerta:['!', 'var(--neg)'], aviso:['!', 'var(--warn)'], pendiente:['○', 'var(--muted)'] }, ver = { plan:'Ver plan', inicio:'Ver en Inicio' };
@@ -331,14 +318,11 @@ function paraHoyCard(){
 const avisoInforma = k => /^plan:/.test(k), quitarTxt = k => avisoInforma(k) ? 'Visto' : 'Quitar';
 /* se guardan con su fecha y se olvidan a los 60 días, no apenas dejan de aplicar: una proyección que sube y baja volvería a avisar lo mismo */
 function quitarAvisos(ks){
-  const hoy = iso(new Date()), off = {}; if (!ks.length) return;
-  for (const [k, v] of Object.entries(IAN.hoyOff || {})) { if (k.startsWith('fin:')) { off[k] = v; continue; } const f = typeof v === 'string' ? v : hoy; if (daysAgo(f) < 60) off[k] = f; }
-  for (const k of ks) off[k] = hoy;
-  hoyOffPoner(off); render(); toast(ks.every(avisoInforma) ? 'Visto. Vuelve si hay algo nuevo' : 'Quitado de aquí. Nada se borró', 2600);
+  if (!ks.length) return; marcar(ks); render(); toast(ks.every(avisoInforma) ? 'Visto. Vuelve si hay algo nuevo' : 'Quitado de aquí. Nada se borró', 2600);
 }
 /* Pendientes, en Inicio: mandar algo al final de la fila. Vale por hoy (mañana vuelve a su lugar) y va con lo demás, así llega a los otros equipos */
-const alFinal = k => { const v = (IAN.hoyOff || {})['fin:' + k]; return v && iso(new Date(v)) === iso(new Date()) ? v : ''; };
-function mandarAlFinal(k){ const off = {}; for (const [x, v] of Object.entries(IAN.hoyOff || {})) if (!x.startsWith('fin:') || alFinal(x.slice(4))) off[x] = v; off['fin:' + k] = new Date().toISOString(); hoyOffPoner(off); }
+const alFinal = k => { const v = marca('fin:' + k); return v && iso(new Date(v)) === iso(new Date()) ? v : ''; };
+const mandarAlFinal = k => marcar(['fin:' + k], new Date().toISOString());
 document.addEventListener('click', e => { const b = e.target.closest('[data-hoyoff]'); if (!b) return; e.stopPropagation(); quitarAvisos([b.dataset.hoyoff]); }, true);
 
 /* ----- resumen semanal (lo arma el servidor el domingo y llega por notificación) ----- */
