@@ -1272,8 +1272,8 @@ html.pinon,html.pinon body{overflow:hidden}
   /* una tarjeta manda el alto y la lista de al lado se acomoda a ella, con Ver más */
   .tb-f.dias{height:auto}
   /* Inicio y Análisis › Movimientos: hasta el borde de la ventana (tbAlto); en la tabla solo se mueve la lista */
-  .tb-f>.card.xwide{height:var(--h)}
-  .tb-f>.card.xwide:has(.sheet.linea){height:auto;min-height:var(--h)}
+  .tb-f>.card.xwide{min-height:var(--h)} /* las tablas crecen con sus filas; solo la de Movimientos tiene alto fijo, porque su lista se baja por dentro */
+  .tb-f>.card.xwide:has(#xtable){height:var(--h);min-height:0}
   .xwide #xtable{flex:1;min-height:0;display:flex;flex-direction:column}
   .xwide #xtable>*{flex:none}
   .xwide #xtable>.xscroll{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain}
