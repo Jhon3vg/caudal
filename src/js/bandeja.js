@@ -10,6 +10,7 @@ function parseInboxSrc(src){
 }
 function inboxAdd(rowId, raw, src, at){
   S.inbox = S.inbox || [];
+  if (src && src.kind === 'marca') return S.inbox.push({ id:rowId + '#0', rowId, raw, src, at:at || Date.now(), item:{} }); /* marcas.js */
   if (src && src.kind === 'nota' && src.t) return S.inbox.push(apunteFila(rowId, src)); /* nota de Pendientes (apuntes.js) */
   const items = parseInboxSrc(src || {});
   if (!items.length) items.push({ type:'gasto', amount:0, date:(src && src.date) || iso(new Date()), note:String(raw || '').slice(0, 60), categoryId:null, accountId:lastAccount(), src:'atajo' });

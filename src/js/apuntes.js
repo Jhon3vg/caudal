@@ -5,7 +5,7 @@
    Lo del banco se lee siempre con delBanco(), que las deja por fuera. Al tocarlo (temporalSheet) se aprueba, se modifica o se elimina; solo sale
    de Pendientes cuando el movimiento queda guardado. La misma ventana revisa los movimientos con valor por confirmar (pending), que sí cuentan. */
 const esApunte = x => !!(x && x.src && x.src.kind === 'nota');
-const delBanco = () => (S.inbox || []).filter(x => !esApunte(x)), apuntes = () => (S.inbox || []).filter(esApunte);
+const delBanco = () => (S.inbox || []).filter(x => !esApunte(x) && !esMarca(x)), apuntes = () => (S.inbox || []).filter(esApunte);
 const apunteFila = (id, src) => ({ id:id + '#0', rowId:id, raw:src.t.slice(0, 160), src, at:src.ts, item:{ type:src.tipo === 'ingreso' ? 'ingreso' : 'gasto', amount:src.monto || 0, date:src.date, note:src.t.slice(0, 60), categoryId:src.cat || null, accountId:src.cuenta || lastAccount(), src:'nota' } });
 const apunteQuita = id => { if (id) S.inbox = (S.inbox || []).filter(x => x.rowId !== id); };
 let AP = null;

@@ -1006,8 +1006,6 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
 .pfol-n small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;line-height:1.35;color:var(--muted)}
 .pfol-b>.num{flex:none;font-size:15px;font-weight:600;white-space:nowrap}
 .pfol-x{display:none}
-.pfol-x.listo{position:relative;display:grid;place-items:center;flex:none;width:32px;height:32px;margin-left:8px;border-radius:50%;background:var(--surface-3);color:var(--ink)}
-.pfol-x.listo::after{content:"";position:absolute;inset:-6px}
 /* movimientos temporales (apuntes.js): dos opciones lado a lado y, al revisarlo, una sola lista con las respuestas */
 .apops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .apop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:9px 8px;border-radius:18px;background:var(--surface-2);text-align:center;line-height:1.3}

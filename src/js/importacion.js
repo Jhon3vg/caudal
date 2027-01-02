@@ -18,7 +18,7 @@ async function importMM(file){
     const db = new SQL.Database(new Uint8Array(await file.arrayBuffer()));
     const st = mmImport(db); db.close();
     if (!st.transactions.length && !st.accounts.length) throw new Error('El archivo no tiene movimientos.');
-    const keep = S.demo ? {} : { bills:S.bills, recurring:S.recurring, cardMap:S.cardMap, plans:S.plans, notas:apuntes() };
+    const keep = S.demo ? {} : { bills:S.bills, recurring:S.recurring, cardMap:S.cardMap, plans:S.plans, notas:apuntes().concat(S.inbox.filter(esMarca)) };
     const nm = S.settings && S.settings.name, rt = S.settings && S.settings.rate;
     S = st; S.plans = keep.plans || []; S.bills = keep.bills || []; S.recurring = keep.recurring || []; S.cardMap = keep.cardMap || {}; S.inbox = keep.notas || [];
     if (nm) S.settings.name = nm; if (rt) S.settings.rate = rt; save(); ui.offset = 0; ui.accFilter = null; ui.view = 'inicio'; render();

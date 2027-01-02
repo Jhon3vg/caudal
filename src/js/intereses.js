@@ -24,7 +24,7 @@ const intHechos = () => { const c = intCat(), desde = intDesde(); return S.trans
 
 function interesesBanner(){
   const hoy = new Date().getDate();
-  if (S.demo || !S.settings.rate || rendimientos().length /* cada cuenta tiene ya el suyo (ingresos.js) */ || hoy < INT_DIA || hoy > 12 || intHechos().length || lsGet('int.luego') === iso(new Date()) || !intCuentas().length) return '';
+  if (S.demo || !S.settings.rate || rendimientos().length /* cada cuenta tiene ya el suyo (ingresos.js) */ || hoy < INT_DIA || hoy > 12 || intHechos().length || marca('int.luego') === iso(new Date()) || !intCuentas().length) return '';
   return '<div class="banner"><span><b>Llegaron los intereses del mes.</b> Regístralos para que tus bolsillos sigan cuadrados.</span><span style="display:flex;gap:6px;flex-wrap:wrap">' +
     '<button class="btn sm ghost" data-intluego>Aún no</button>' + (aiOn() ? '<button class="btn sm" data-intfoto>Con captura</button>' : '') + '<button class="btn sm' + (aiOn() ? ' ghost' : '') + '" data-intmano>A mano</button></span></div>';
 }
@@ -59,7 +59,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
-  if (d.intluego !== undefined) { e.stopPropagation(); lsSet('int.luego', iso(new Date())); return render(); }
+  if (d.intluego !== undefined) { e.stopPropagation(); marcar(['int.luego']); closeSheet(); return render(); }
   if (d.intmano !== undefined) { e.stopPropagation(); return intOpen(); }
   if (d.intfoto !== undefined) { e.stopPropagation(); FS = { files:[], res:null, busy:false, modo:'int' }; return fsDraw(); }
   if (d.intgo !== undefined && INT) { e.stopPropagation(); const e2 = intLee(INT); if (e2) { $('#int-err').textContent = e2; return; } const o = INT; INT = null; closeSheet(); intRegistrar(o.amt, o); }
