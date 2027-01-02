@@ -6,7 +6,7 @@ const avancePct = p => Math.round((todayIdx(p) + 1) / daysIn(p) * 100);
 function calDatos(p, x){
   const hoy = iso(new Date()), l = [
     ['Un día normal', aprox(x.normal), x.normal ? 'es lo usual' : 'sin gastos'],
-    x.dia ? ['Gastas más los', x.dia.replace(/([^s])$/, '$1s'), 'unos ' + aprox(x.prom)] : ['Gastas más los', 'Sin dato', 'sin gastos'],
+    x.dia ? ['Gastas más los', x.dia.replace(/([^s])$/, '$1s'), 'unos ' + aprox(x.prom)] : ['Gastas más los', '-', 'sin gastos'],
     ['Sin gastos', plural(x.zero, 'día', 'días'), 'del periodo'],
     ['Avance', avancePct(p) + '%', hoy < p.s ? 'no ha empezado' : hoy > p.e ? 'periodo cerrado' : 'día ' + (todayIdx(p) + 1) + ' de ' + daysIn(p)]];
   return '<div class="cdatos">' + l.map(([n, v, s]) => '<div><span>' + n + '</span><b class="num">' + v + '</b><small>' + s + '</small></div>').join('') + '</div>';

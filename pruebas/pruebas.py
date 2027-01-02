@@ -411,8 +411,8 @@ def pantallas(nav, puerto):
       S.transactions = [g('v', -1, 50000)]; const nada = de(0), cerrado = de(-1), futuro = de(1); S.transactions = [g('v', -1, 50000), g('h', 0, 23900)]; const uno = de(0);
       S.transactions = tx; ui.offset = o; DCACHE = null; return { nada, cerrado, futuro, uno, n, N, pct:Math.round(n / N * 100) + '%' }; }""")
     av = ['Avance', r['pct'], f"día {r['n']} de {r['N']}"]; dias = lambda n: f"{n} {'día' if n == 1 else 'días'}"
-    ok(r['nada'] == [['Un día normal', '$ 0', 'sin gastos'], ['Gastas más los', 'Sin dato', 'sin gastos'], ['Sin gastos', dias(r['n']), 'del periodo'], av]
-       and r['uno'][0][1:] == ['$ 24.000', 'es lo usual'] and r['uno'][1][1] != 'Sin dato' and r['uno'][2][1] == dias(r['n'] - 1) and r['uno'][3] == av
+    ok(r['nada'] == [['Un día normal', '$ 0', 'sin gastos'], ['Gastas más los', '-', 'sin gastos'], ['Sin gastos', dias(r['n']), 'del periodo'], av]
+       and r['uno'][0][1:] == ['$ 24.000', 'es lo usual'] and r['uno'][1][1] != '-' and r['uno'][2][1] == dias(r['n'] - 1) and r['uno'][3] == av
        and r['cerrado'][0][1] == '$ 50.000' and r['cerrado'][3] == ['Avance', '100%', 'periodo cerrado'] and r['futuro'][3] == ['Avance', '0%', 'no ha empezado'], 'el calendario dice siempre sus cuatro datos y el avance del periodo', r)
     pct = lambda t: float(re.sub(r'[^\d.]', '', t) or 0); mal = []
     for i, s in ((1000000, 650000), (1000000, 1650000), (60000, 149900), (1000000, 1000000), (300000, 290000), (1000000, 0)):
