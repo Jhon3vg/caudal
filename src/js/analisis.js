@@ -106,7 +106,7 @@ function chartCalendario(p){
   const zero = daily.slice(0, ti + 1).filter(v => !v).length;
   return '<section class="card"><div class="card-h"><h2>Cuándo gastas</h2><span class="aside">toca un día</span></div>' +
     '<div class="chart cal" data-kind="cal">' + cells + '</div>' + '<div class="scale"><span>Menos</span>' + CAL_TONOS.map(x => '<i style="background:' + x + '"></i>').join('') + '<span>Más</span></div>' +
-    calDatos(p, { normal:gastos.length > 2 ? normal : 0, dia:avg[top] > 0 ? DIAL[top] : '', prom:avg[top], zero:ti < 0 ? null : zero }) + '</section>';
+    calDatos(p, { normal, dia:gastos.length && avg[top] > 0 ? DIAL[top] : '', prom:avg[top], zero }) + '</section>';
 }
 
 /* ----- entra y sale, periodo a periodo: seis en el celular, doce en el tablero ----- */

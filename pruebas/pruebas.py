@@ -405,6 +405,15 @@ def pantallas(nav, puerto):
       const [t, a] = JSON.parse(foto); S.transactions = t; S.accounts = a; DCACHE = null; return { mueve, donde, gasta }; }""")
     ok(r['mueve'] == [True, False] and r['donde'] == [50000, 50000, 0] and r['gasta'] == [False, True], 'pasar plata de otro entre cuentas no pregunta; gastarla sí', r)
     r = e.js('() => { const r = cuentasReparto(); return [r.total, r.disp + r.otros + r.apartado + r.debe] }'); ok(r[0] == r[1], 'en tus cuentas = disponible + de otros + apartado + por pagar', r)
+    # los cuatro datos del calendario salen siempre: sin gastos, con uno solo, en un periodo cerrado y en uno que no ha empezado
+    r = e.js("""() => { const tx = S.transactions, o = ui.offset, de = k => { ui.offset = k; DCACHE = null; const d = document.createElement('div'); d.innerHTML = chartCalendario(period(k)); return [...d.querySelectorAll('.cdatos div')].map(x => [...x.children].map(y => y.textContent.replace(/\\s/g, ' '))); };
+      const p = period(0), n = todayIdx(p) + 1, N = daysIn(p), g = (id, k, amount) => ({ id, type:'gasto', amount, date:period(k).s, ts:1, accountId:cuentasOrden().filter(esPropia)[0].id, categoryId:S.categories.find(c => c.type === 'gasto').id, note:'x' });
+      S.transactions = [g('v', -1, 50000)]; const nada = de(0), cerrado = de(-1), futuro = de(1); S.transactions = [g('v', -1, 50000), g('h', 0, 23900)]; const uno = de(0);
+      S.transactions = tx; ui.offset = o; DCACHE = null; return { nada, cerrado, futuro, uno, n, N, pct:Math.round(n / N * 100) + '%' }; }""")
+    av = ['Avance', r['pct'], f"día {r['n']} de {r['N']}"]; dias = lambda n: f"{n} {'día' if n == 1 else 'días'}"
+    ok(r['nada'] == [['Un día normal', '$ 0', 'sin gastos'], ['Gastas más los', 'Sin dato', 'sin gastos'], ['Sin gastos', dias(r['n']), 'del periodo'], av]
+       and r['uno'][0][1:] == ['$ 24.000', 'es lo usual'] and r['uno'][1][1] != 'Sin dato' and r['uno'][2][1] == dias(r['n'] - 1) and r['uno'][3] == av
+       and r['cerrado'][0][1] == '$ 50.000' and r['cerrado'][3] == ['Avance', '100%', 'periodo cerrado'] and r['futuro'][3] == ['Avance', '0%', 'no ha empezado'], 'el calendario dice siempre sus cuatro datos y el avance del periodo', r)
     pct = lambda t: float(re.sub(r'[^\d.]', '', t) or 0); mal = []
     for i, s in ((1000000, 650000), (1000000, 1650000), (60000, 149900), (1000000, 1000000), (300000, 290000), (1000000, 0)):
         c = e.js(CIRCULO, [i, s]); ent, sal, falta = map(pct, c['l']); dib = lambda l, k: l[k] if len(l) > k else 0
