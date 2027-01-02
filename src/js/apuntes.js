@@ -30,7 +30,7 @@ function apunteCampos(){
   const valor = campo('ap-v', 'Valor', '<input class="inp num" id="ap-v" inputmode="numeric" autocomplete="off" placeholder="$ 0" ' + pesosVal(v.monto) + '>'), par = (a, b) => '<div class="two">' + a + b + '</div>', solo = '<p class="note" style="padding:0">Queda en Pendientes y no cambia nada hasta que lo apruebes.</p>';
   if (tipo === 'transferencia') return valor + par(cta('ap-c', 'Desde', v.cuenta), cta('ap-a', 'Hacia', v.a)) + solo;
   if (tipo === 'persona') return campo('ap-q', '¿Qué pasó?', '<select class="inp" id="ap-q">' + opciones(AP_QUE, v.que || 'preste') + '</select>') +
-    campo('ap-p', '¿Con quién?', '<input class="inp" id="ap-p" list="ap-gente" value="' + esc(v.quien || '') + '" placeholder="Nombre" maxlength="60" autocomplete="off" autocapitalize="words"><datalist id="ap-gente">' + personasUsadas().map(p => '<option value="' + esc(p) + '">').join('') + '</datalist>') + par(valor, cta('ap-c', 'Cuenta', v.cuenta)) + solo;
+    campo('ap-p', '¿Con quién?', '<select class="inp" id="ap-p">' + personaOpciones(v.quien || '', 'Sin definir') + '</select>') + par(valor, cta('ap-c', 'Cuenta', v.cuenta)) + solo;
   return par(valor, cta('ap-c', 'Cuenta', v.cuenta)) + campo('ap-k', 'Categoría', '<select class="inp" id="ap-k">' + apunteCats(tipo, v.cat) + '</select>') + solo;
 }
 function apunteLee(){ const v = AP.v, pon = (id, k, f) => { const e = $('#ap-' + id); if (e) v[k] = f ? f(e) : e.value || null; }; pon('v', 'monto', leerPesos); pon('c', 'cuenta'); pon('a', 'a'); pon('k', 'cat'); pon('q', 'que'); pon('p', 'quien', e => notaCanon(e.value) || null); return v; }

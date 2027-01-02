@@ -52,7 +52,7 @@ function bqDibujar(){
     '<div class="bqs">' + sel('per', 'Periodo', op('', 'Todos', BQ.per) + pers + op('fechas', 'Elegir fechas…', BQ.per)) +
     sel('cat', 'Categoría', op('', 'Todas', BQ.cat) + (BQ.cat === '_' ? op('_', 'Sin categoría', '_') : '') + '<optgroup label="Gastos">' + cats('gasto') + '</optgroup><optgroup label="Ingresos">' + cats('ingreso') + '</optgroup>') +
     sel('persona', 'Persona', op('', 'Todas', BQ.persona) + personasLista().filter(p => p.key !== '_').map(p => op(p.key, p.nombre, BQ.persona)).join('')) +
-    sel('cuenta', 'Cuenta', op('', 'Todas', BQ.cuenta) + S.accounts.filter(a => !esDeuda(a) && (!a.hidden || a.id === BQ.cuenta)).map(a => op(a.id, accShort(a.id), BQ.cuenta)).join('')) + '</div>' +
+    sel('cuenta', 'Cuenta', op('', 'Todas', BQ.cuenta) + S.accounts.filter(a => !esDeuda(a) && (!a.hidden || a.id === BQ.cuenta || usoCuenta(a.id))).map(a => op(a.id, accShort(a.id), BQ.cuenta)).join('')) + '</div>' +
     '<div class="two" id="bq-fechas"' + (BQ.per === 'fechas' ? '' : ' hidden') + '><label class="bqf"><span class="label">Desde</span><input class="inp" type="date" data-bqsel="desde" value="' + esc(BQ.desde) + '"></label><label class="bqf"><span class="label">Hasta</span><input class="inp" type="date" data-bqsel="hasta" value="' + esc(BQ.hasta) + '"></label></div>' +
     '<div id="bq-res"></div>';
   bqPintar();
@@ -104,7 +104,7 @@ document.addEventListener('click', e => {
   if (d.buscar !== undefined) { /* vacío, "persona:clave", "tipo:gasto" y "cat:id" (en el periodo que se está mirando) o "catper:id" (todos, juntos por periodo) */
     const i = d.buscar.indexOf(':'), k = d.buscar.slice(0, i), v = d.buscar.slice(i + 1);
     if (d.foco) setTimeout(() => { const q = $('#bq-q'); if (q) q.focus(); }, 280);
-    return buscarSheet(i < 1 ? null : k === 'persona' ? { persona:v } : k === 'catper' ? { cat:v, ver:'periodo' } : { [k]:v, per:ui.offset }); }
+    return buscarSheet(i < 1 ? null : k === 'persona' ? { persona:v } : k === 'cuenta' ? { cuenta:v } : k === 'catper' ? { cat:v, ver:'periodo' } : { [k]:v, per:ui.offset }); }
   if (!BQ) return;
   if (d.bqs !== undefined) { const s = BQ.sug[+d.bqs]; if (!s) return; BQ[s.k] = s.v; BQ.q = ''; return bqDibujar(); }
   if (d.bqx !== undefined) { const ver = BQ.ver; Object.assign(BQ, { q:'', tipo:'', per:'', desde:'', hasta:'', cat:'', persona:'', cuenta:'', ver, lim:60 }); return bqDibujar(); }

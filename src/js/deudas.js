@@ -310,7 +310,6 @@ const deudaFilas = ab => '<div>' + ab.map(it => { const { t, falta, pagado, mont
   '<span class="num">' + money(falta) + '</span><button class="pill solid" data-dpay="' + esc(t.id) + '">' + deudaBoton(it) + '</button></div>'; }).join('') + '</div>';
 
 /* personas ya usadas, de la más reciente a la más vieja, para elegirlas con un toque */
-const personasUsadas = () => { const v = new Map(); for (const t of S.transactions.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0))) if (t.persona) { const k = t.persona.trim().toLowerCase(); if (!v.has(k)) v.set(k, t.persona.trim()); } return [...v.values()].slice(0, 8); };
 
 /* ----- tarjeta en Inicio, encima del saldo: revisar deudas antes del cierre del periodo.
    Sale siempre que haya deudas abiertas; sin deudas, solo en los últimos 5 días como confirmación. ----- */
@@ -485,7 +484,7 @@ document.addEventListener('input', e => {
   F.ajena.monto = leerPesos($('#f-aj')); box.innerHTML = ajenaNota(leerPesos($('#f-amt'))); fbudRefrescar();
 });
 
-/* ----- nueva deuda con persona: los tres casos de Personas › + Nuevo -----
+/* ----- algo nuevo con una persona: los tres casos de la hoja de una persona. Solo se elige entre las que ya existen (se crean en Ajustes) -----
    debo:   le debes a alguien y esa plata no está en tus cuentas: queda en pausa (no resta del disponible).
    presto: le debes a alguien porque te prestó y la plata sí entró a una de tus cuentas. Es la otra respuesta de "Le debo":
            en la hoja es una pregunta más (DN_ENTRO), no un cuarto caso.
@@ -503,11 +502,11 @@ const DN_ENTRO = [
 let DN = null;
 /* lo que ya registraste con personas, para repetirlo con un toque (el valor queda listo para cambiarlo): lo más reciente de cada tipo y persona */
 function deudaRepetir(){
-  const P = deudaAcc('pagar'), C = deudaAcc('cobrar'), Z = deudaAcc('pausa'), vistos = new Set(), r = [];
+  const P = deudaAcc('pagar'), C = deudaAcc('cobrar'), Z = deudaAcc('pausa'), vistos = new Set(), r = [], vivas = new Set(personasActivas().map(p => p.key));
   for (const t of S.transactions.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0))) {
     if (!t.persona || t.src === 'deuda' || t.lig) continue;
     const tipo = Z && t.type === 'ajuste' && t.accountId === Z.id && t.amount < 0 ? 'debo' : Z && t.type === 'transferencia' && t.accountId === Z.id ? 'presto' : P && t.type === 'transferencia' && t.accountId === P.id ? 'guardo' : C && t.type === 'transferencia' && t.toAccountId === C.id ? 'preste' : null;
-    if (!tipo) continue; const k = tipo + '|' + normP(t.persona); if (vistos.has(k)) continue; vistos.add(k);
+    if (!tipo || !vivas.has(normP(t.persona))) continue; const k = tipo + '|' + normP(t.persona); if (vistos.has(k)) continue; vistos.add(k);
     r.push({ tipo, persona:t.persona.trim(), amt:Math.abs(t.amount), acc:tipo === 'guardo' || tipo === 'presto' ? t.toAccountId : tipo === 'preste' ? t.accountId : null, de:t.de || '' });
   }
   return r.slice(0, 3);
@@ -520,13 +519,13 @@ function deudaNuevaSheet(k){
 function deudaNuevaDraw(){
   const debe = DN.tipo === 'debo' || DN.tipo === 'presto', [, , ayuda] = (debe ? DN_ENTRO : DN_TIPOS).find(x => x[0] === DN.tipo), cuenta = DN.tipo !== 'debo';
   const chips = l => '<div class="chips">' + l.map(([id, t]) => '<button type="button" class="chip" data-dntipo="' + id + '" aria-pressed="' + (DN.tipo === id || (l === DN_TIPOS && debe && id === 'debo')) + '">' + t + '</button>').join('') + '</div>', pie = '<span class="tile-s">' + ayuda + '</span>';
-  const b = balances(), aj = ajenaPorCuenta(b), opts = cuentasElegibles(b, DN.acc).filter(a => !isCard(a)), gente = personasUsadas();
-  const h = '<div class="sheet-h"><b id="sheet-title">' + (DN.fijo ? (debe ? 'Le debo' : DN.tipo === 'guardo' ? 'Me dejó plata' : 'Le presté') : 'Con una persona') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form dnueva">' +
+  const b = balances(), aj = ajenaPorCuenta(b), opts = cuentasElegibles(b, DN.acc).filter(a => !isCard(a)), gente = personasActivas();
+  const h = '<div class="sheet-h"><b id="sheet-title">' + (DN.fijo ? (debe ? 'Le debo' : DN.tipo === 'guardo' ? 'Me dejó plata' : 'Le presté') + ' · ' + esc(DN.persona) : 'Con una persona') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form dnueva">' +
     (DN.rep.length && !DN.fijo ? '<div class="field"><span class="label">Rápidos</span><div class="pills">' + DN.rep.map((q, i) => '<button type="button" class="pill" data-dnrep="' + i + '">' + esc(q.persona) + ' · ' + DN_CORTO[q.tipo] + '</button>').join('') + '</div></div>' : '') +
     (DN.fijo ? (debe ? '' : pie) : '<div class="field"><span class="label">¿Qué pasó?</span>' + chips(DN_TIPOS) + (debe ? '' : pie) + '</div>') + /* desde una persona ya se eligió qué pasó */
     (debe ? '<div class="field"><span class="label">¿Esa plata entró a tus cuentas?</span>' + chips(DN_ENTRO) + pie + '</div>' : '') +
-    '<div class="field"><label class="label" for="dn-persona">¿Con quién?</label><input class="inp" id="dn-persona" value="' + esc(DN.persona) + '" placeholder="Nombre de la persona" autocomplete="off" autocapitalize="words"><span class="tile-s" id="dn-sum">' + dnSuma() + '</span>' +
-      (gente.length ? '<div class="chips" style="margin-top:8px">' + gente.map(g => '<button type="button" class="chip" data-dnper="' + esc(g) + '" aria-pressed="' + (DN.persona.toLowerCase() === g.toLowerCase()) + '">' + esc(g) + '</button>').join('') + '</div>' : '') + '</div>' +
+    (DN.fijo ? '<span class="tile-s" id="dn-sum">' + dnSuma() + '</span>' : '<div class="field"><span class="label">¿Con quién?</span>' + (gente.length ? '<div class="chips">' + gente.map(g => '<button type="button" class="chip" data-dnper="' + esc(g.nombre) + '" aria-pressed="' + (normP(DN.persona) === g.key) + '">' + esc(g.nombre) + '</button>').join('') + '</div>' : '<p class="note" style="padding:0;margin:0">Aún no tienes personas. Se agregan en Ajustes.</p>' + IR_AJUSTES) +
+      '<span class="tile-s" id="dn-sum">' + (DN.persona && !personaExiste(DN.persona) ? esc(PERSONA_FALTA(DN.persona)) : dnSuma()) + '</span></div>') +
     '<div class="field"><label class="label" for="dn-amt">Valor</label><div class="amount" style="padding:10px 16px"><span>$</span><input id="dn-amt" inputmode="numeric" class="num" ' + pesosVal(DN.amt) + ' placeholder="0" style="font-size:28px"></div></div>' +
     dnDeField() +
     (cuenta ? '<div class="field"><span class="label">' + (DN.tipo === 'guardo' ? '¿En qué cuenta está?' : DN.tipo === 'presto' ? '¿A qué cuenta entró?' : '¿De qué cuenta salió?') + '</span><div class="cgrid">' + opts.map(a => cuentaTile(a, 'data-dnacc="' + esc(a.id) + '"', DN.acc === a.id, b, aj)).join('') + '</div></div>' : '') +
@@ -535,7 +534,7 @@ function deudaNuevaDraw(){
   if ($('#sheet').hidden) openSheet(h, 'personas'); else hojaTono('personas').innerHTML = '<div class="grab"></div>' + h;
 }
 /* lo escrito en los campos sobrevive a redibujar la hoja al elegir otra opción */
-const dnLeer = () => { const p = $('#dn-persona'), n = $('#dn-note'), a = $('#dn-amt'); if (p) DN.persona = p.value.trim(); if (n) DN.note = n.value.trim(); if (a) DN.amt = leerPesos(a); };
+const dnLeer = () => { const n = $('#dn-note'), a = $('#dn-amt'); if (n) DN.note = n.value.trim(); if (a) DN.amt = leerPesos(a); };
 /* crea el movimiento de una deuda nueva (lo usan la hoja de Personas y el registro por voz): devuelve { err } o { msg } y no guarda ni dibuja */
 function deudaNuevaAplicar(o){
   if (!o.persona) return { err:'Escribe con quién es la deuda.' };
@@ -559,12 +558,12 @@ document.addEventListener('click', e => {
   if (!DN || !el.closest('.dnueva')) return;
   e.stopPropagation(); dnLeer();
   if (d.dntipo) { DN.tipo = d.dntipo; return deudaNuevaDraw(); }
-  if (d.dnrep !== undefined) { const q = DN.rep[+d.dnrep]; if (!q) return; DN.tipo = q.tipo; DN.persona = q.persona; DN.de = q.tipo === 'preste' ? q.de : ''; if (q.acc && accById(q.acc)) DN.acc = q.acc; deudaNuevaDraw(); return setTimeout(() => { const i = $('#dn-amt'); if (i) { i.focus(); try { i.select(); } catch (_) {} } }, 60); }
+  if (d.dnrep !== undefined) { const q = DN.rep[+d.dnrep]; if (!q) return; DN.tipo = q.tipo; DN.persona = q.persona; DN.de = q.tipo === 'preste' ? q.de : ''; if (q.acc && cuentaViva(q.acc)) DN.acc = q.acc; deudaNuevaDraw(); return setTimeout(() => { const i = $('#dn-amt'); if (i) { i.focus(); try { i.select(); } catch (_) {} } }, 60); }
   if (d.dnper) { DN.persona = d.dnper; return deudaNuevaDraw(); }
   if (d.dnacc) { DN.acc = d.dnacc; return deudaNuevaDraw(); }
   if (d.dnde !== undefined) { DN.de = d.dnde; if (DN.de) { const l = ajenaLibre(DN.de); if (l.acc) DN.acc = l.acc; } return deudaNuevaDraw(); }
   if (d.dngo !== undefined) {
-    const nota = notaPersonaLeer('dn-note');
+    const nota = notaPersonaLeer('dn-note'); if (!personaExiste(DN.persona)) { $('#dn-err').textContent = PERSONA_FALTA(DN.persona); return; }
     if (DN.persona && DN.amt && !nota) { $('#dn-err').textContent = 'Escribe el comentario.'; return; }
     const o = { ...DN, note:nota, date:DN.fecha };
     const e2 = conReglas(() => deudaNuevaAplicar(o), r => { apunteQuita(o.apunte); sortTx(S); save(); DN = null; closeSheet(); render(); toast(r.msg, 0, TONO_CLASE[o.tipo]); }, { libres:o.tipo === 'preste' && o.de ? [normP(o.de)] : [] });
@@ -572,7 +571,7 @@ document.addEventListener('click', e => {
   }
 }, true);
 document.addEventListener('input', e => { if (e.target.id === 'dn-amt') pesosCampo(e.target);
-  if ((e.target.id === 'dn-amt' || e.target.id === 'dn-persona') && DN) { dnLeer(); const x = $('#dn-sum'); if (x) x.innerHTML = dnSuma(); } });
+  if (e.target.id === 'dn-amt' && DN) { dnLeer(); const x = $('#dn-sum'); if (x) x.innerHTML = dnSuma(); } });
 /* al prestar: ¿la plata es tuya o de alguien de quien tienes plata? Solo sale si tienes plata de alguien sin prestar */
 function dnDeField(){
   if (DN.tipo !== 'preste') return '';
@@ -594,5 +593,5 @@ function dnSuma(){
 }
 
 /* ----- persona en el formulario de registro, cuando el gasto lo pagó otra persona o la transferencia es un préstamo ----- */
-const deudaPersonaField = () => '<input class="inp" id="f-persona" value="' + esc(F.persona || '') + '" placeholder="¿Con quién? (opcional)" autocomplete="off" style="margin-top:8px">';
+const deudaPersonaField = () => '<select class="inp" id="f-persona" aria-label="¿Con quién?" style="margin-top:8px">' + personaOpciones(F.persona || '', '¿Con quién? (opcional)') + (F.persona && !personasActivas().some(p => p.key === normP(F.persona)) ? '<option selected>' + esc(F.persona) + '</option>' : '') + '</select>';
 document.addEventListener('input', e => { if (e.target.id === 'f-persona' && F) F.persona = e.target.value; });

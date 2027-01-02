@@ -32,7 +32,7 @@ function closeSheet(){
   if (!sigue) hojaVolver(); else { HOJA = null; queueMicrotask(() => { if (!sigue.usado && sigue.l && sigue.l.vista === ui.view && sh.hidden) sigue(); }); } /* si se cerró sin guardar, también vuelve al cuadre */
 }
 document.addEventListener('toggle', e => { if (F && e.target.classList && e.target.classList.contains('masop')) F.masOpen = e.target.open; }, true);
-function lastAccount(){ return S.lastAccount && accById(S.lastAccount) ? S.lastAccount : (S.accounts.find(a => !a.hidden) || {}).id; }
+function lastAccount(){ return cuentaViva(S.lastAccount) ? S.lastAccount : (S.accounts.find(a => !a.hidden && !esDeuda(a)) || S.accounts.find(a => !a.hidden) || {}).id; }
 function txForm(t, tipo){
   if (LINEA) lineaCierra(); /* registrar siempre es una ventana */
   ui.delArm = false;
@@ -293,4 +293,3 @@ function submitForm(){
   if (e) err(e);
 }
 
-function accForm(){ accEditSheet(null); } /* cuentas-editar.js */

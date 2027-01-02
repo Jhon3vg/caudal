@@ -1,10 +1,12 @@
 /* ---------- Editar cuentas: dónde guardas la plata ----------
-   Crear y editar una cuenta en la misma hoja: nombre, si cuenta en el disponible, si es tarjeta de crédito
-   (de qué cuenta se paga, día de corte y día de pago) y su lugar en la lista. Ocultar, volver a mostrar y
-   eliminar (solo si no la usa nada; si no, se oculta). Las cuentas no se agrupan en pantalla: el grupo se
+   Solo desde Ajustes › Cuentas y personas (pedido de Yeferson, 2 ene): crear, cambiar el nombre, subcuentas, orden y eliminar.
+   Crear y editar van en la misma hoja: nombre, si es tarjeta de crédito (de qué cuenta se paga, día de corte y día de pago) y sus subcuentas.
+   El orden se cambia únicamente con las flechas de la lista, nunca dentro de una cuenta. Las cuentas no se agrupan en pantalla: el grupo se
    asigna solo por dentro (grupoAuto), porque la IA y algunos cálculos reconocen el efectivo y el ahorro por él.
-   Una cuenta puede ir dentro de otra como subcuenta (parentAcc): solo un nivel, y nunca una tarjeta.
-   Las deudas se manejan en Personas. */
+   Dividir una cuenta se hace con subcuentas (parentAcc): un solo nivel, y nunca una tarjeta. Ya no se apartan cuentas del disponible ni se mete
+   una dentro de otra; las que ya estaban apartadas siguen igual y pueden volver a contar.
+   Eliminar una cuenta con historial no pasa sus movimientos a otra: queda inactiva (hidden), sin salir en totales, listas ni registros, y se puede
+   volver a activar. Si nada la usa, se borra. Las deudas se manejan en Personas. */
 let AE = null;
 const usoCuenta = id => S.transactions.filter(t => t.accountId === id || t.toAccountId === id || t.fund === id).length;
 /* lo que impide borrar: movimientos, recibos, pagos fijos o una tarjeta que se paga desde ella */
@@ -15,40 +17,39 @@ function cuentaEnUso(id){
   if (S.accounts.some(a => a.card && a.card.pocket === id)) return 'una tarjeta que se paga desde ella';
   return '';
 }
-/* a dónde pueden pasar los movimientos de una cuenta que se borra: otra del mismo tipo (tarjeta con tarjeta), sin deudas */
-const cuentasDestino = id => { const a = accById(id); return S.accounts.filter(x => x.id !== id && !esDeuda(x) && x.parentAcc !== id && !!isCard(x) === !!isCard(a)); };
-/* pasa todo lo de una cuenta a otra: movimientos, recibos, pagos fijos, plan y tarjetas que se pagan desde ella.
-   Las transferencias entre las dos se quitan (quedarían de la cuenta a sí misma); devuelve cuántos movimientos pasaron */
-function cuentaPasar(de, a){
-  let n = 0; const fuera = new Set();
-  for (const t of S.transactions) { const x = t.accountId === de, y = t.toAccountId === de;
-    if (t.type === 'transferencia' && ((x && t.toAccountId === a) || (y && t.accountId === a))) { fuera.add(t.id); continue; }
-    if (x) t.accountId = a; if (y) t.toAccountId = a; if (t.fund === de) t.fund = a; if (x || y) n++; }
-  if (fuera.size) S.transactions = S.transactions.filter(t => !fuera.has(t.id));
-  for (const b of S.bills || []) if (b.accountId === de) b.accountId = a;
-  for (const r of S.recurring || []) if (r.accountId === de) r.accountId = a;
-  for (const p of S.plans || []) { if (p.from === de) p.from = a; if (p.surplus === de) p.surplus = a; for (const i of p.items || []) if (i.acc === de) i.acc = a; }
-  { const m = mesPlan(), x = {}; if (de in m.a) { x.a = { ...m.a, [a]:(m.a[a] || 0) + m.a[de] }; delete x.a[de]; } if (m.e === de) x.e = a; if (x.a || x.e) mesGuarda(x); } /* el ahorro y el excedente del presupuesto */
-  for (const c of S.accounts) if (c.card && c.card.pocket === de) c.card.pocket = a;
-  return n;
+/* lo que se iría con una cuenta: ella y sus subcuentas */
+const cuentaYSubs = id => [accById(id), ...subsDe(id)].filter(Boolean);
+/* una tarjeta que se paga desde ella sí la detiene: sin esa cuenta no se sabría de dónde pagarla */
+const cuentaTarjeta = id => { const ids = cuentaYSubs(id).map(x => x.id); return S.accounts.find(c => !c.hidden && c.card && ids.includes(c.card.pocket) && !ids.includes(c.id)) || null; };
+/* pagos e ingresos fijos activos que usan esas cuentas */
+function cuentaFijos(id){ const ids = cuentaYSubs(id).map(x => x.id), ya = new Set((S.bills || []).map(b => b.id));
+  return (S.bills || []).filter(b => ids.includes(b.accountId) && (esIngFijo(b) ? b.on !== false : b.active !== false)).concat((S.recurring || []).filter(r => ids.includes(r.accountId) && r.active !== false && !ya.has(r.id))); }
+/* la elimina: con historial queda inactiva y conserva todo; si nada la usa, se borra. Lo fijo nunca sigue entrando a una cuenta inactiva:
+   un pago o ingreso que se registraba solo pasa a avisar, y el rendimiento de la cuenta queda en pausa. Devuelve true si quedó inactiva */
+function cuentaRetirar(id){
+  const l = cuentaYSubs(id), ids = new Set(l.map(x => x.id)), fijos = cuentaFijos(id); S.accounts.forEach(x => { if (ids.has(x.id)) x.hidden = true; });
+  if (ids.has(S.lastAccount)) delete S.lastAccount; const otra = lastAccount();
+  for (const b of fijos) { if ((S.recurring || []).includes(b)) b.active = false; else if (esIngFijo(b) && b.clase === 'rend') b.on = false; else { b.auto = false; b.accountId = otra; } }
+  const m = mesPlan(), a = Object.fromEntries(Object.entries(m.a).filter(([k]) => !ids.has(k))); if (Object.keys(a).length < Object.keys(m.a).length || ids.has(m.e)) mesGuarda({ a, ...(ids.has(m.e) ? { e:'' } : {}) });
+  /* primero las subcuentas: la principal solo se borra si no le queda ninguna */
+  for (const x of l.slice().reverse()) if (!cuentaEnUso(x.id) && !S.accounts.some(y => y.parentAcc === x.id)) S.accounts = S.accounts.filter(y => y !== x);
+  return S.accounts.some(x => x.id === id);
 }
 /* grupo interno según el nombre y el tipo */
 const grupoAuto = (nombre, tarjeta) => tarjeta ? 'Tarjetas' : /efectivo|billete/i.test(nombre) ? 'Efectivo' : /ahorro|cdt|bolsillo/i.test(nombre) ? 'Ahorro' : 'Cuentas';
 
 function accEditSheet(id, madre){
   const a = id ? accById(id) : null;
-  AE = a ? { f:{}, id, name:a.name, apart:!!a.apart, tarjeta:isCard(a), pocket:a.card && a.card.pocket || null, cut:a.card && a.card.cut || '', due:a.card && a.card.due || '', madre:a.parentAcc || null }
-         : { f:{}, id:null, name:'', apart:false, tarjeta:false, pocket:null, cut:'', due:'', bal:'', madre:madre && accById(madre) ? madre : null };
+  AE = a ? { id, name:a.name, apart:!!a.apart, tarjeta:isCard(a), pocket:a.card && a.card.pocket || null, cut:a.card && a.card.cut || '', due:a.card && a.card.due || '', madre:a.parentAcc || null }
+         : { id:null, name:'', apart:!!(madre && (accById(madre) || {}).apart), tarjeta:false, pocket:null, cut:'', due:'', bal:'', madre:madre && accById(madre) ? madre : null };
   accEditDraw();
 }
+const accHoja = h => { if ($('#sheet').hidden) openSheet(h, 'cuentas'); else hojaTono('cuentas').innerHTML = '<div class="grab"></div>' + h; };
 function accEditDraw(){
-  const nuevo = !AE.id, a = nuevo ? null : accById(AE.id);
+  const nuevo = !AE.id, a = nuevo ? null : accById(AE.id); if (a && a.hidden) return accInactiva(a);
   const opts = S.accounts.filter(x => !x.hidden && !esDeuda(x) && !isCard(x) && x.id !== AE.id);
   const dia = (k, t) => '<div class="field"><label class="label" for="ae-' + k + '">' + t + '</label><input class="inp num" id="ae-' + k + '" inputmode="numeric" maxlength="2" value="' + esc(String(AE[k] || '')) + '" placeholder="1 a 31"></div>';
-  const misSubs = AE.id ? subsDe(AE.id) : [], madres = S.accounts.filter(x => !x.hidden && !esDeuda(x) && !isCard(x) && !x.parentAcc && x.id !== AE.id).sort(ordenCuenta);
-  /* partes que se despliegan: en Ajustes salen abiertas, como siempre */
-  document.querySelectorAll('#sheet details[data-aef]').forEach(d => { AE.f[d.dataset.aef] = d.open; });
-  const parte = (k, t, s, c) => '<details class="fold" data-aef="' + k + '"' + ((k in AE.f ? AE.f[k] : ui.view === 'ajustes') ? ' open' : '') + '><summary>' + t + '<span>' + s + '</span></summary><div class="fold-b">' + c + '</div></details>';
+  const misSubs = AE.id ? subsDe(AE.id) : [];
   const saldo = !nuevo ? '' : '<div class="field"><label class="label" for="ae-bal">' + (AE.tarjeta ? 'Lo que debes hoy en la tarjeta' : 'Saldo actual') + '</label><input class="inp num" id="ae-bal" inputmode="numeric" value="' + esc(AE.bal || '') + '" placeholder="0"></div>';
   let h = '<div class="sheet-h"><b id="sheet-title">' + (nuevo ? (AE.madre ? 'Nueva subcuenta' : 'Nueva cuenta') : AE.madre ? 'Editar subcuenta' : 'Editar cuenta') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form aedit">' +
     '<div class="field"><label class="label" for="ae-name">Nombre</label><input class="inp" id="ae-name" value="' + esc(AE.name) + '" placeholder="' + (AE.madre ? 'Ej. Ahorro, Gastos del mes, Moto' : 'Ej. Nequi, Bancolombia, Efectivo') + '" autocomplete="off"></div>' +
@@ -56,30 +57,34 @@ function accEditDraw(){
   if (AE.tarjeta) h += '<div class="field"><span class="label">¿Desde qué cuenta la pagas?</span>' + (opts.length ? '<div class="cgrid">' + opts.map(x => '<button type="button" class="ctile sm" data-aepk="' + esc(x.id) + '" aria-pressed="' + (AE.pocket === x.id) + '"><span class="nm">' + esc(accShort(x.id)) + '</span></button>').join('') + '</div>' : '<p class="note" style="padding:0">Primero crea la cuenta desde la que pagas la tarjeta.</p>') + '</div>' +
     '<div class="two">' + dia('cut', 'Día de corte') + dia('due', 'Día de pago') + '</div>' +
     '<p class="note" style="padding:0;margin:0">Lo que compres con la tarjeta queda como deuda en ella, y la app te recuerda pasar la plata a la cuenta desde la que la pagas.</p>';
-  else { h += saldo; let mas = misSubs.length ? '' : '<div class="field"><span class="label">¿Va dentro de otra cuenta?</span><div class="chips"><button type="button" class="chip" data-aemadre="" aria-pressed="' + !AE.madre + '">No, es una cuenta</button>' +
-      madres.map(x => '<button type="button" class="chip" data-aemadre="' + esc(x.id) + '" aria-pressed="' + (AE.madre === x.id) + '">Dentro de ' + esc(x.name) + '</button>').join('') + '</div>' +
-      '<span class="tile-s">Una subcuenta es un bolsillo de la cuenta: por ejemplo, la parte de ahorro y la parte de gastos de tu banco.</span></div>';
-    mas += '<button type="button" class="pill" style="align-self:flex-start" data-aeapart aria-pressed="' + !AE.apart + '">' + (AE.apart ? '○ Apartada: no cuenta en tu disponible' : '● Cuenta en tu disponible') + '</button>' +
-    '<p class="note" style="padding:0;margin:0">Apártala si es plata que no quieres tocar, como un ahorro o un CDT.</p>';
-    h += parte('mas', nuevo ? 'Más opciones' : 'Bolsillo y disponible', nuevo ? 'bolsillo, apartarla' : AE.madre ? 'Dentro de ' + esc(accShort(AE.madre)) : AE.apart ? 'Apartada' : 'Cuenta en tu disponible', mas);
+  else { h += saldo;
+    if (AE.apart && AE.id) h += '<div class="set" style="border-top:0;padding:0"><div class="t"><b>Apartada</b><span>No cuenta en tu disponible.</span></div><button type="button" class="btn sm ghost" data-aeapart>Volver a contarla</button></div>';
     if (AE.id && !AE.madre) { const b = balances();
-      h += parte('subs', 'Subcuentas', misSubs.length || 'Ninguna', '<div class="field">' + (misSubs.length ? '<div>' + misSubs.map((x, k) => '<div class="set deuda"' + (k ? '' : ' style="border-top:0"') + '><button class="t" data-accedit="' + esc(x.id) + '"><b>' + esc(x.name) + '</b><span>' + (x.apart ? 'Apartada · ' : '') + money(b[x.id] || 0) + '</span></button>' + ordenBtns('data-accmove', x.id, x.name, k, misSubs.length) + '</div>').join('') + '</div>' : '<p class="note" style="padding:0;margin:0">Divide esta cuenta en bolsillos, como ahorro y gastos. El total de la cuenta es la suma de todos.</p>') +
-        '<button class="btn block ghost" type="button" data-accedit="" data-madre="' + esc(AE.id) + '">+ Nueva subcuenta</button></div>'); } }
+      h += '<div class="field"><span class="label">Subcuentas</span>' + (misSubs.length ? '<div>' + misSubs.map((x, k) => '<div class="set deuda"' + (k ? '' : ' style="border-top:0"') + '><button class="t" data-accedit="' + esc(x.id) + '"><b>' + esc(x.name) + '</b><span>' + (x.apart ? 'Apartada · ' : '') + money(b[x.id] || 0) + '</span></button></div>').join('') + '</div>' : '<p class="note" style="padding:0;margin:0">Divide esta cuenta en partes, como ahorro y gastos. El total de la cuenta es la suma de todas.</p>') +
+        '<button class="btn block ghost" type="button" data-accedit="" data-madre="' + esc(AE.id) + '">+ Nueva subcuenta</button></div>'; } }
   if (AE.tarjeta) h += saldo;
   h += '<div class="err" id="ae-err"></div><button class="btn accent block" type="button" data-aego>' + (nuevo ? 'Crear cuenta' : 'Guardar cambios') + '</button>';
-  if (!nuevo) { const uso = cuentaEnUso(AE.id) || (misSubs.length ? plural(misSubs.length, 'subcuenta', 'subcuentas') : ''), l = hermanas(AE.id), i = l.findIndex(x => x.id === AE.id);
-    if (l.length > 1 && i >= 0) h += parte('lugar', 'Lugar en la lista', (i + 1) + ' de ' + l.length, '<div class="field"><div class="two">' +
-      '<button class="btn ghost" type="button" data-accmove="' + esc(AE.id) + '" data-dir="-1"' + (i ? '' : ' disabled') + '>' + ICO_SUBIR + ' Subir</button><button class="btn ghost" type="button" data-accmove="' + esc(AE.id) + '" data-dir="1"' + (i < l.length - 1 ? '' : ' disabled') + '>' + ICO_BAJAR + ' Bajar</button></div></div>'); let fin = '';
-    /* con movimientos u otros usos no se borra a ciegas: se pasan a otra cuenta y el historial queda igual */
-    const mover = uso && !misSubs.length, dest = mover ? cuentasDestino(AE.id) : [], d0 = dest.find(x => x.id === AE.mover);
-    if (mover) fin += '<div class="field"><span class="label">Para eliminarla, ¿a qué cuenta pasan sus movimientos?</span><div class="chips">' +
-      dest.map(x => '<button type="button" class="chip" data-aemover="' + esc(x.id) + '" aria-pressed="' + (AE.mover === x.id) + '">' + esc(accShort(x.id)) + '</button>').join('') + '</div>' +
-      '<span class="tile-s">La usa ' + uso + '. Todo pasa a la cuenta que elijas, con las mismas fechas y valores, y su saldo (' + money(balances()[AE.id] || 0) + ') se suma allá. Las transferencias entre las dos se quitan porque quedarían de una cuenta a sí misma.</span></div>';
-    fin += '<div class="two"><button class="btn ghost" type="button" data-aehide>' + (a.hidden ? 'Volver a mostrar' : 'Ocultar') + '</button>' +
-      '<button class="btn ghost' + (AE.del ? ' danger' : '') + '" type="button" data-aedel' + ((mover ? !d0 : uso) ? ' disabled' : '') + '>' + (AE.del ? '¿Seguro? Eliminar' : mover ? 'Pasar y eliminar' : 'Eliminar') + '</button></div>' +
-      '<p class="note" style="padding:0;margin:0">' + (AE.del && d0 ? 'Sus movimientos quedan en ' + esc(accShort(d0.id)) + ' y la cuenta se borra. ' : '') + (uso && !mover ? 'Primero elimina o mueve sus subcuentas. ' : '') + 'Ocultarla la quita de tus listas sin borrar nada.' + '</p>'; h += parte('fin', 'Ocultar o eliminar', '', fin); }
+  if (!nuevo) { const tj = cuentaTarjeta(AE.id);
+    h += '<div class="field"><span class="label">Eliminar</span>' + (tj ? '<p class="note" style="padding:0;margin:0">Desde aquí pagas la tarjeta ' + esc(tj.name) + '. Abre la tarjeta, elige otra cuenta para pagarla y vuelve.</p>'
+      : (AE.del ? accAviso(AE.id) : '') + '<button class="btn block ' + (AE.del ? 'danger' : 'ghost') + '" type="button" data-aedel>' + (AE.del ? '¿Seguro? Toca para eliminar' : 'Eliminar ' + (AE.madre ? 'subcuenta' : 'cuenta')) + '</button>') + '</div>'; }
   h += '</div>';
-  if ($('#sheet').hidden) openSheet(h, 'cuentas'); else hojaTono('cuentas').innerHTML = '<div class="grab"></div>' + h;
+  accHoja(h);
+}
+/* qué pasa al eliminarla, antes de confirmar: el historial, la plata que tenga y lo fijo que la usa */
+function accAviso(id){
+  const l = cuentaYSubs(id), n = new Set(S.transactions.filter(t => l.some(x => [t.accountId, t.toAccountId, t.fund].includes(x.id))).map(t => t.id)).size, b = balances(), x = tuyoYAjeno(b, ajenaPorCuenta(b), accById(id), true), v = Math.round(x.tot), fijos = cuentaFijos(id), p = [];
+  p.push(n ? 'Queda inactiva: sus ' + plural(n, 'movimiento se conserva', 'movimientos se conservan') + ' y deja de salir en tus listas' + (l.length > 1 ? ', con ' + (l.length === 2 ? 'su subcuenta' : 'sus ' + (l.length - 1) + ' subcuentas') : '') + '.' : 'No tiene movimientos, así que se borra del todo.');
+  if (v) p.push((v > 0 ? 'Tiene <b>' + money(v) + '</b>' + (x.ajeno ? ', de eso ' + money(x.ajeno) + ' de ' + esc(x.quien.join(' y ') || 'otra persona') : '') : isCard(accById(id)) ? 'Debes <b>' + money(-v) + '</b> en ella' : 'Está en <b>' + signo(v) + '</b>') + ' y eso deja de sumar en tus cuentas.' + (v > 0 ? ' Si esa plata sigue siendo tuya, pásala antes a otra cuenta con una transferencia.' : ''));
+  if (fijos.length) p.push(esc(fijos.map(f => f.name).join(', ')) + (fijos.length > 1 ? ' dejan' : ' deja') + ' de registrarse en esta cuenta. Revísalo en Plan.');
+  return p.map(t => '<p class="note" style="padding:0;margin:0">' + t + '</p>').join('');
+}
+/* una cuenta inactiva: qué historial guarda y volver a activarla */
+function accInactiva(a){
+  const n = usoCuenta(a.id), v = balances()[a.id] || 0;
+  accHoja('<div class="sheet-h"><b id="sheet-title">' + esc(a.name) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form aedit"><div>' +
+    dato('Estado', 'Inactiva') + dato('Movimientos', nf.format(n)) + dato('Saldo con que quedó', signo(v)) + '</div>' +
+    (n ? '<button class="btn block ghost" type="button" data-buscar="cuenta:' + esc(a.id) + '">Ver sus movimientos</button>' : '') +
+    '<button class="btn accent block" type="button" data-aevuelve>Volver a activarla</button><div class="err" id="ae-err"></div></div>');
 }
 /* lo escrito sobrevive a redibujar la hoja al tocar una opción */
 const aeLeer = () => { const v = id => { const el = $('#ae-' + id); return el ? el.value.trim() : null; };
@@ -112,23 +117,18 @@ function accEditGuardar(){
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
   if (d.accedit !== undefined) { e.stopPropagation(); if (AE && el.closest('.aedit')) aeLeer(); return accEditSheet(d.accedit || null, d.madre); }
-  if (d.accmove) { e.stopPropagation(); if (AE) aeLeer(); moverCuenta(d.accmove, +d.dir); if (AE && !$('#sheet').hidden) accEditDraw(); return; }
+  if (d.accmove) { e.stopPropagation(); return moverCuenta(d.accmove, +d.dir); }
   if (!AE || !el.closest('.aedit')) return;
   e.stopPropagation(); aeLeer();
   if (d.aetipo) { AE.tarjeta = d.aetipo === '1'; return accEditDraw(); }
   if (d.aepk) { AE.pocket = d.aepk; return accEditDraw(); }
-  if (d.aemadre !== undefined) { AE.madre = d.aemadre || null; return accEditDraw(); }
-  if (d.aeapart !== undefined) { AE.apart = !AE.apart; return accEditDraw(); }
+  if (d.aeapart !== undefined) { const a = accById(AE.id); delete a.apart; AE.apart = false; save(); render(); accEditDraw(); return toast(a.name + ' vuelve a contar en tu disponible', 0, 'cuentas'); }
   if (d.aego !== undefined) return accEditGuardar();
-  if (d.aehide !== undefined) { const a = accById(AE.id); a.hidden = !a.hidden; save(); AE = null; closeSheet(); render(); return toast(a.hidden ? 'Cuenta oculta' : 'Cuenta visible de nuevo', 0, 'cuentas'); }
-  if (d.aemover) { AE.mover = d.aemover; AE.del = false; return accEditDraw(); }
-  if (d.aedel !== undefined) { const uso = cuentaEnUso(AE.id), to = uso ? AE.mover : null;
-    if (subsDe(AE.id).length || (uso && !cuentasDestino(AE.id).some(x => x.id === to))) return;
-    if (!AE.del) { AE.del = true; return accEditDraw(); }
-    const n = to ? cuentaPasar(AE.id, to) : 0;
-    S.accounts = S.accounts.filter(x => x.id !== AE.id); if (S.lastAccount === AE.id) S.lastAccount = to || undefined;
-    if (!S.lastAccount) delete S.lastAccount;
-    save(); AE = null; closeSheet(); render(); return toast(to ? 'Cuenta eliminada: ' + plural(n, 'movimiento pasó', 'movimientos pasaron') + ' a ' + accShort(to) : 'Cuenta eliminada', 0, 'cuentas'); }
+  if (d.aevuelve !== undefined) { const a = accById(AE.id), igual = S.accounts.some(x => x !== a && !x.hidden && !esDeuda(x) && (x.parentAcc || null) === (a.parentAcc || null) && normP(x.name) === normP(a.name));
+    if (igual) { $('#ae-err').textContent = 'Ya tienes una cuenta activa con ese nombre. Cámbiale el nombre a esa primero.'; return; }
+    a.hidden = false; save(); AE = null; closeSheet(); render(); return toast(a.name + ' está activa otra vez', 0, 'cuentas'); }
+  if (d.aedel !== undefined) { if (cuentaTarjeta(AE.id)) return; if (!AE.del) { AE.del = true; return accEditDraw(); }
+    const n = accById(AE.id).name, queda = cuentaRetirar(AE.id); save(); AE = null; closeSheet(); render(); return toast(queda ? n + ' quedó inactiva, con su historial' : 'Cuenta eliminada', 0, 'cuentas'); }
 }, true);
 document.addEventListener('input', e => { if (e.target.id === 'ae-bal') pesosCampo(e.target); });
 
@@ -141,14 +141,15 @@ function moverCuenta(id, dir){
   save(); render();
 }
 
-/* ----- Ajustes › Cuentas ----- */
+/* ----- Ajustes › Cuentas y personas: la parte de las cuentas (la de personas está en personas-editar.js) ----- */
 function cuentasAdminCard(){
-  const b = balances(), vis = cuentasOrden().filter(a => !madreDe(a)), ocultas = S.accounts.filter(a => a.hidden && !esDeuda(a));
-  const fila = (a, k, n, sub) => '<div class="set deuda' + (sub ? ' subacc' : '') + '"' + (k || sub ? '' : ' style="border-top:0"') + '><button class="t" data-accedit="' + esc(a.id) + '"><b>' + esc(accShort(a.id)) + '</b><span>' + (isCard(a) ? 'Tarjeta · se paga desde ' + esc(accShort(a.card.pocket)) : a.apart ? 'Apartada' : 'En tu disponible') + ' · ' + money(b[a.id] || 0) + '</span></button>' +
-    ordenBtns('data-accmove', a.id, a.name, k, n) + '</div>';
-  let h = '<section class="card"><div class="card-h"><h2>Tus cuentas</h2><button class="pill" data-accedit>Nueva cuenta</button></div>' +
-    '<p class="insight">Toca una cuenta para cambiarle el nombre o el tipo. Con las flechas cambias el orden en que aparecen.</p>' +
-    '<div>' + vis.map((a, k) => fila(a, k, vis.length) + subsDe(a.id).map((x, i, l) => fila(x, i, l.length, true)).join('')).join('') + '</div>';
-  if (ocultas.length) h += '<div class="pgroup">Ocultas<span class="num">' + ocultas.length + '</span></div><div>' + ocultas.map((a, k) => fila(a, k, 1)).join('') + '</div>';
-  return h + '<p class="note" style="padding:0">Lo que debes, lo que te deben y la plata de otros se maneja en Personas.</p></section>';
+  const b = balances(), vis = cuentasOrden().filter(a => !madreDe(a) || madreDe(a).hidden), fuera = S.accounts.filter(inactiva);
+  const fila = (a, k, n, sub) => '<div class="set deuda' + (sub ? ' subacc' : '') + '"' + (k || sub ? '' : ' style="border-top:0"') + '><button class="t" data-accedit="' + esc(a.id) + '"><b>' + esc(sub ? a.name : accShort(a.id).replace(' (inactiva)', '')) + '</b><span>' +
+    (a.hidden ? 'Inactiva · ' + plural(usoCuenta(a.id), 'movimiento', 'movimientos') : (isCard(a) ? 'Tarjeta · se paga desde ' + esc(accShort(a.card.pocket)) + ' · ' : a.apart ? 'Apartada · ' : '') + money(b[a.id] || 0)) + '</span></button>' + (a.hidden ? CHEV : ordenBtns('data-accmove', a.id, a.name, k, n)) + '</div>';
+  return '<section class="card"><div class="card-h"><h2>Cuentas</h2><button class="pill" data-accedit="">+ Nueva</button></div>' +
+    '<p class="insight">Toca una para editarla, dividirla en subcuentas o eliminarla. Con las flechas cambias el orden.</p>' +
+    '<div>' + vis.map((a, k) => fila(a, k, vis.length) + subsDe(a.id).map((x, i, l) => fila(x, i, l.length, true)).join('')).join('') + '</div>' +
+    (fuera.length ? '<details class="fold"' + (ui.ctaInac ? ' open' : '') + ' data-inac="cta"><summary>Inactivas<span>' + fuera.length + '</span></summary><div>' + fuera.map((a, k) => fila(a, k, 1)).join('') + '</div></details>' : '') + '</section>';
 }
+/* las listas de inactivas recuerdan si estaban abiertas al redibujar */
+document.addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.inac; if (k) ui[k + 'Inac'] = e.target.open; }, true);

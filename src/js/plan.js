@@ -73,7 +73,8 @@ function planQueda(pl, p, R){
   return pl.items.reduce((a, i) => { const b = itemBudget(pl, i, p), s = R.r[i.id] || 0; return a + b - (quietItem(i) ? Math.min(s, b) : s); }, 0);
 }
 const accShort = id => { const a = accById(id); if (!a) return 'Sin cuenta'; const m = a.name.match(/^\(([^)]+)\)/), n = m ? m[1].replace(/[^\p{L}\p{N} ]/gu, '').trim() : a.name;
-  const ma = a.parentAcc && accById(a.parentAcc); return ma ? ma.name + ' · ' + n : n; }; /* una subcuenta lleva el nombre de su cuenta */
+  const ma = a.parentAcc && accById(a.parentAcc); return (ma ? ma.name + ' · ' + n : n) + (inactiva(a) ? ' (inactiva)' : ''); }; /* una subcuenta lleva el nombre de su cuenta; una eliminada con historial dice que está inactiva */
+const inactiva = a => !!a && !!a.hidden && !esDeuda(a), cuentaViva = id => { const a = accById(id); return !!a && !a.hidden; };
 
 const EMOJI = /\p{Extended_Pictographic}️?/gu;
 const partirEmoji = t => ({ name: t.replace(EMOJI, '').replace(/\s+/g, ' ').trim() || t, emoji: (t.match(EMOJI) || ['•'])[0] });

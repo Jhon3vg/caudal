@@ -7,7 +7,6 @@ const tbCab = (titulo, sub, acciones) => '<div class="hello con"><div><h1>' + ti
 /* Acomodar y + Nueva (Cuentas) o + Nuevo (Personas): siempre junto al título, iguales en celular y computador (pedido de Yeferson, 31 dic).
    En un celular muy angosto, Acomodar queda solo con su ícono */
 const tbAcomodar = () => ajenaTotales().suya ? '<button type="button" class="pill" data-acomodar="" aria-label="Acomodar la plata">' + tipoIcono('transferencia', 16) + '<span>Acomodar</span></button>' : '';
-const TB_NUEVA = '<button type="button" class="pill" aria-pressed="true" data-newacc>+ Nueva</button>', TB_NUEVO = '<button type="button" class="pill" aria-pressed="true" data-dnueva>+ Nuevo</button>';
 /* cifra clave en su carpeta: nombre, valor y una línea de contexto; con attrs se puede tocar */
 function tbTile(color, nombre, valor, sub, attrs){
   const tag = attrs ? 'button' : 'div';
@@ -65,11 +64,11 @@ const tbCifra = (n, v, sub, cls) => '<div><span>' + n + '</span><b class="num' +
    reparte la plata; al tocar una, ese lugar lo toma la cuenta, en su mismo color. La pila no cambia de tamaño ----- */
 function tbCuentas(){
   const r = cuentasReparto();
-  return tbCab('Cuentas', plural(r.tops.length, 'cuenta activa', 'cuentas activas'), (aiOn() ? '<button type="button" class="pill" data-foto>Cuadrar con captura</button>' : '') + tbAcomodar() + TB_NUEVA) +
+  return tbCab('Cuentas', plural(r.tops.length, 'cuenta activa', 'cuentas activas'), (aiOn() ? '<button type="button" class="pill" data-foto>Cuadrar con captura</button>' : '') + tbAcomodar()) +
     '<div class="tb-cc tres"><div class="tb-gente"><div id="ctapila">' + cuentasPila() + '</div></div>' +
     (r.tops.length ? '<div class="tb-ctas"><div class="tb-pila">' + r.tops.map((a, i) => { const x = tuyoYAjeno(r.b, r.aj, a, true);
         return '<button type="button" class="folder tb-cta" style="--i:' + i % 2 + '" data-ctalado="' + esc(a.id) + '" aria-expanded="' + (a.id === ctaVista(r)) + '"><span class="ctan" title="' + esc(a.name) + '">' + esc(a.name) + '</span><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b>' + CHEV + '</button>'; }).join('') + '</div><section class="' + ctaClase() + '" id="ctapanel">' + (ctaVista(r) ? ctaPanel(ctaVista(r), r) : ctaReparto(r)) + '</section></div>'
-      : '<section class="card"><p class="insight">Aún no tienes cuentas. Agrega dónde guardas tu plata: efectivo, Nequi, tu banco…</p></section>') + '</div>' +
+      : '<section class="card">' + CUENTAS_VACIO + '</section>') + '</div>' +
     tbFila([cardSummary()], 'tarjetas libre');
 }
 /* la cuenta abierta; '' si están todas guardadas (go la limpia al entrar) */
@@ -84,7 +83,7 @@ function ctaReparto(r){
 /* el detalle de la abierta, en una carpeta blanca como ella. No repite el saldo, que ya está en su carpeta (en el celular se abre en su sitio, cuentaCarpeta) */
 function ctaPanel(id, r){
   const a = accById(id), ids = [id].concat(subsDe(id).map(s => s.id)), x = tuyoYAjeno(r.b, r.aj, a, true), ult = S.transactions.filter(t => (ids.includes(t.accountId) || ids.includes(t.toAccountId)) && !hiddenTx(t)).slice(0, Math.max(5, Math.ceil(r.tops.length * 1.4)));
-  return '<div class="card-h"><h2>' + esc(a.name) + '</h2><span class="tb-acc"><button type="button" class="pill" data-accsheet="' + esc(id) + '" data-cqm="cuadre" aria-label="Cuadrar con el banco">Cuadrar</button><button type="button" class="pill" data-accedit="' + esc(id) + '">Editar</button></span></div>' +
+  return '<div class="card-h"><h2>' + esc(a.name) + '</h2><span class="tb-acc"><button type="button" class="pill" data-accsheet="' + esc(id) + '" data-cqm="cuadre" aria-label="Cuadrar con el banco">Cuadrar</button></span></div>' +
     '<div class="tb-det">' + cuentaDetalle(a, x, { b:r.b, aj:r.aj, p:period(0) }) + '</div>' +
     '<div class="tb-ult" data-tono="movs"><div class="card-h"><h3>Últimos movimientos</h3>' + (ult.length ? '<button type="button" class="pill" data-cqlist="' + esc(id) + '">Ver todos</button>' : '') + '</div>' + (ult.length ? '<div data-cabe>' + ult.map(txRow).join('') + '</div>' : '<p class="insight">Aún no tiene movimientos.</p>') + '</div>';
 }
@@ -103,11 +102,11 @@ function tbCabe(){
 /* ----- Personas: a un lado los totales, en carpetas montadas como las cuentas, y al otro la gente, con y sin pendientes
    (pedido de Yeferson, 29 dic). Tocar una carpeta la abre ahí mismo: quiénes son, sin botones; lo demás se hace entrando a la persona ----- */
 function tbPersonas(){
-  const l = personasLista(), ab = l.filter(personaAbierta), paz = l.filter(x => !personaAbierta(x) && x.key !== '_'), AT = ajenaTotales();
+  const l = personasLista(), ab = l.filter(personaAbierta), paz = l.filter(personaEnPaz), AT = ajenaTotales();
   const grupo = (t, aside, ps, nada) => '<section class="card' + (ps.length ? '' : ' nada') + '"><div class="card-h"><h2>' + t + '</h2>' + (ps.length ? '<span class="aside">' + aside + '</span>' : '') + '</div>' + (ps.length ? '<div class="prows">' + ps.map(personaFila).join('') + '</div>' : '<p class="insight">' + nada + '</p>') + '</section>';
-  return tbCab('Personas', 'Con quién tienes plata pendiente', tbAcomodar() + TB_NUEVO) + deudasCierre() + personasSobrantes() +
+  return tbCab('Personas', 'Con quién tienes plata pendiente', tbAcomodar()) + deudasCierre() + personasSobrantes() +
     '<div class="tb-cc"><div class="tb-gente"><div id="perspila">' + persPila() + '</div>' + ajenaDesglose(AT, cuentasReparto().otros) + '</div><div class="tb-grupos' + (paz.length ? '' : ' solo') + '">' +
-    grupo('Con pendientes', plural(ab.length, 'persona', 'personas'), ab, 'No tienes nada pendiente con nadie. Con <b>+ Nuevo</b> registras lo que debes, lo que prestaste o la plata que te dejaron.') +
+    grupo('Con pendientes', plural(ab.length, 'persona', 'personas'), ab, PERSONAS_NADA(paz.length)) +
     (paz.length ? grupo('Sin pendientes', plural(paz.length, 'persona', 'personas'), paz, '') : '') + '</div></div>';
 }
 

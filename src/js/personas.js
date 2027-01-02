@@ -6,10 +6,26 @@
 const normP = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ');
 /* el nombre como ya se escribió antes, para que "laura" y "Laura" queden juntos */
 function personaCanon(n){
-  const k = normP(n); if (!k) return '';
+  const k = normP(n); if (!k) return ''; const f = personaFicha(k); if (f) return f.src.v;
   const t = S.transactions.slice().sort((a, b) => (a.ts || 0) - (b.ts || 0)).find(x => x.persona && normP(x.persona) === k);
   return t ? t.persona.trim() : String(n).trim().replace(/\s+/g, ' ');
 }
+/* ----- fichas: las personas se crean, se cambian de nombre y se eliminan solo en Ajustes › Cuentas y personas (pedido de Yeferson, 2 ene) -----
+   Una persona sin movimientos no existía en ningún lado. Su ficha es una fila de la bandeja, como las marcas (marcas.js): viaja y se mezcla igual,
+   sin cambiar la base. La fecha es lejana a propósito, para que nadie la borre por vieja. off: eliminada, pero su historial se conserva.
+   Las que ya tenían movimientos no necesitan ficha. */
+const personaFichaId = k => 'mk-per:' + k.replace(/[^a-z0-9]/g, c => '_' + c.codePointAt(0).toString(36));
+const personaFichas = () => (S.inbox || []).filter(x => esMarca(x) && x.src.per);
+const personaFicha = k => personaFichas().find(x => x.src.per === k) || null;
+function personaFichaPon(nombre, off){ const k = normP(nombre), id = personaFichaId(k);
+  S.inbox = (S.inbox || []).filter(x => x.rowId !== id).concat({ id:id + '#0', rowId:id, raw:'', src:{ kind:'marca', k:id.slice(3), v:nombre, per:k, ...(off ? { off:true } : {}), date:'2999-12-31' }, at:Date.now(), item:{} }); }
+const personaFichaQuita = k => { S.inbox = (S.inbox || []).filter(x => x.rowId !== personaFichaId(k)); };
+const personaExiste = n => { const k = normP(n); return !!k && personasLista().some(p => p.key === k); };
+/* las que se pueden elegir al registrar: todas menos las eliminadas */
+const personasActivas = () => personasLista().filter(p => p.key !== '_' && (!p.off || personaAbierta(p)));
+const personaEnPaz = p => p.key !== '_' && !p.off && !personaAbierta(p);
+const personaOpciones = (sel, vacio) => '<option value="">' + vacio + '</option>' + personasActivas().map(p => '<option value="' + esc(p.nombre) + '"' + (normP(sel) === p.key ? ' selected' : '') + '>' + esc(p.nombre) + '</option>').join('');
+const PERSONA_FALTA = n => n ? n + ' no está en tus personas. Elige otra o agrégala en Ajustes › Cuentas y personas.' : 'Elige con quién es.';
 /* cada persona con sus totales abiertos: debes (le debes, incluidas las en pausa y su plata que gastaste), suya (su plata en tus cuentas), teDebe */
 function personasLista(){
   const m = new Map();
@@ -23,6 +39,7 @@ function personasLista(){
   /* su plata que gastaste ya no la tienes: es algo que le debes, y se paga como cualquier otra deuda */
   for (const [key, a] of ajenaPersonas()) { const x = m.get(key); if (!x) continue; x.suya -= a.usado; x.debes += a.usado;
     for (const u of a.deuda) { x.items.push({ t:{ id:u.id, date:u.d, ts:u.ts, persona:x.nombre, note:u.nota }, k:'usado', usada:true, monto:u.v, falta:u.falta, pagado:u.v - u.falta, abonos:[] }); if (u.d > x.ult) x.ult = u.d; } }
+  for (const f of personaFichas()) { const x = m.get(f.src.per); if (x) { x.nombre = f.src.v; x.off = !!f.src.off; } else if (!f.src.off) m.set(f.src.per, { key:f.src.per, nombre:f.src.v, debes:0, suya:0, teDebe:0, items:[], ult:'' }); }
   return [...m.values()].sort((a, b) => (personaAbierta(b) ? 1 : 0) - (personaAbierta(a) ? 1 : 0) || b.ult.localeCompare(a.ult));
 }
 const personaAbierta = p => p.debes + p.suya + p.teDebe > 0;
@@ -70,15 +87,16 @@ function persPila(){
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-pvt]'), el = b && $('#perspila'); if (!el) return;
   const k = b.dataset.pvt; ui.pvt = ui.pvt === k ? '' : k; el.innerHTML = persPila(); nombresCaben(); const f = el.querySelector('[data-pvt="' + k + '"]'); if (f) f.focus({ preventScroll:true }); });
+const PERSONAS_NADA = hay => 'No tienes nada pendiente con nadie. ' + (hay ? 'Toca una persona para anotar lo que debes, lo que prestaste o la plata que te dejó.' : 'Para anotar algo con alguien, primero agrégalo en Ajustes.</p><p>' + IR_AJUSTES);
 function vPersonas(){
-  const l = personasLista(), ab = l.filter(personaAbierta), paz = l.filter(p => !personaAbierta(p) && p.key !== '_');
+  const l = personasLista(), ab = l.filter(personaAbierta), paz = l.filter(personaEnPaz);
   const AT = ajenaTotales(), enCuentas = cuentasOrden().reduce((a, c) => a + ((ajenaPorCuenta(balances())[c.id] || {}).v || 0), 0);
-  let h = tbCab('Personas', 'Con quién tienes plata pendiente', tbAcomodar() + TB_NUEVO) + deudasCierre() +
+  let h = tbCab('Personas', 'Con quién tienes plata pendiente', tbAcomodar()) + deudasCierre() +
     '<div id="perspila">' + persPila() + '</div>' +
     ajenaDesglose(AT, enCuentas) + personasSobrantes();
   h += '<section class="card"><div class="card-h"><h2>Con pendientes</h2>' + (ab.length ? '<span class="aside">' + plural(ab.length, 'persona', 'personas') + '</span>' : '') + '</div>';
   if (ab.length) h += '<div class="prows">' + ab.map(personaFila).join('') + '</div>';
-  else h += '<p class="insight">No tienes nada pendiente con nadie. Con <b>Nuevo</b> registras lo que le debes a alguien, la plata de otra persona que tienes en tu cuenta o lo que prestaste. Si vuelves a usar el mismo nombre, se suma a su total.</p>';
+  else h += '<p class="insight">' + PERSONAS_NADA(paz.length) + '</p>';
   h += '</section>';
   if (paz.length) h += '<section class="card"><div class="card-h"><h2>Sin pendientes</h2><span class="aside">' + plural(paz.length, 'persona', 'personas') + '</span></div><div class="prows">' + paz.map(personaFila).join('') + '</div></section>';
   return h;
@@ -91,7 +109,7 @@ function personaFila(p){
   const val = ([n, x, c]) => '<span class="pv2"><span>' + n + '</span><em class="num ' + c + '">' + money(x) + '</em></span>', nom = '<b>' + esc(p.nombre) + '</b>', dos = v.length > 1, fila = ([n, x, c]) => '<span class="pval"><span>' + n + '</span><em class="num ' + c + '">' + money(x) + '</em></span>';
   /* siempre dos renglones, para que todos los recuadros midan igual (pedido de Yeferson, 29 dic): si además te debe, ese valor va al lado del nombre */
   return '<button class="prow" data-persona="' + esc(p.key) + '"><span class="pav" aria-hidden="true">' + esc(iniciales(p.nombre)) + '</span><span class="t">' +
-    (!abierta ? nom + '<span>Última vez, ' + fmtShort(parseISO(p.ult)) + '</span>' : (dos ? '<span class="pval uno">' + nom + val(v[1]) + '</span>' : nom) + fila(v[0])) + '</span>' +
+    (!abierta ? nom + '<span>' + (p.ult ? 'Última vez, ' + fmtShort(parseISO(p.ult)) : 'Sin movimientos') + '</span>' : (dos ? '<span class="pval uno">' + nom + val(v[1]) + '</span>' : nom) + fila(v[0])) + '</span>' +
     (abierta ? '' : '<span class="pos">✓</span>') + CHEV + '</button>';
 }
 
@@ -159,8 +177,8 @@ function personaSheet(key){
     (personaAbierta(p) ? '' : '<p class="note" style="padding:0;margin:10px 0 0">Sin pendientes ✓</p>') +
     '</section>' + personaAgregar(p) + (donde ? '<div><span class="label">Dónde está su plata</span>' + donde + '</div>' : '') +
     accion('debes', 'Pagarle') + (p.debes ? '<button class="btn ghost block" type="button" data-ppagar="apartar">Apartar para pagarle · ' + money(p.debes) + '</button>' : '') + accion('suya', 'Devolverle su plata') + accion('teDebe', 'Registrar que te pagó') +
-    (p.key !== '_' ? '<button class="btn ghost block" type="button" data-buscar="persona:' + esc(p.key) + '">Ver todos sus movimientos</button>' : '') +
-    '<div><span class="label">Historial</span>' + ev.map(x => '<details class="pdet"><summary class="set deuda"><span class="t"><b>' + esc(x.txt) + '</b><span>' + fmtShort(parseISO(x.d)) + (x.nota ? ' · ' + esc(x.nota) : '') + '</span></span><span class="num ' + x.c + '">' + (x.sube === false ? '<i class="pos">✓</i> ' : '') + money(x.v) + '</span></summary><div class="pdet-d">' + x.det + '</div></details>').join('') + '</div></div>';
+    (p.key !== '_' && p.items.length ? '<button class="btn ghost block" type="button" data-buscar="persona:' + esc(p.key) + '">Ver todos sus movimientos</button>' : '') +
+    (ev.length ? '<div><span class="label">Historial</span>' : '<div>') + ev.map(x => '<details class="pdet"><summary class="set deuda"><span class="t"><b>' + esc(x.txt) + '</b><span>' + fmtShort(parseISO(x.d)) + (x.nota ? ' · ' + esc(x.nota) : '') + '</span></span><span class="num ' + x.c + '">' + (x.sube === false ? '<i class="pos">✓</i> ' : '') + money(x.v) + '</span></summary><div class="pdet-d">' + x.det + '</div></details>').join('') + '</div></div>';
   if ($('#sheet').hidden) openSheet(h, 'personas'); else hojaTono('personas').innerHTML = '<div class="grab"></div>' + h;
 }
 

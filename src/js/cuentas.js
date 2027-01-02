@@ -2,7 +2,7 @@
    Una cuenta puede tener subcuentas (bolsillos: ej. "Ahorro" y "Gasto" dentro de "Ualá"): la subcuenta guarda
    parentAcc con el id de su cuenta. La cuenta muestra su total (lo suyo más sus subcuentas) y debajo cada bolsillo.
    Cada fila separa lo que es tuyo de la plata de otras personas que guardas ahí (Personas › Tengo plata suya).
-   Tocar la cuenta abre sus movimientos y el cuadre; el botón Editar abre su nombre, tipo y orden. */
+   Tocar la cuenta abre sus movimientos y el cuadre. Crear, editar, ordenar y eliminar solo se hace en Ajustes › Cuentas y personas (pedido de Yeferson, 2 ene). */
 const ordenCuenta = (x, y) => (x.order || 0) - (y.order || 0);
 const subsDe = id => S.accounts.filter(a => a.parentAcc === id && !a.hidden && !esDeuda(a)).sort(ordenCuenta);
 const madreDe = a => (a && a.parentAcc && accById(a.parentAcc)) || null;
@@ -20,7 +20,7 @@ function tuyoYAjeno(b, aj, a, conSubs){
 /* de dónde sale el total de plata de otros (el mismo de Personas): en tus cuentas y prestada */
 function ajenaDesglose(AT, enVis){
   if (!AT.suya || (!AT.fuera && AT.cuentas === enVis)) return '';
-  const l = [money(enVis) + ' en tus cuentas', AT.cuentas > enVis ? money(AT.cuentas - enVis) + ' en cuentas ocultas' : '', AT.fuera ? money(AT.fuera) + ' prestados a otros' : ''].filter(Boolean);
+  const l = [money(enVis) + ' en tus cuentas', AT.cuentas > enVis ? money(AT.cuentas - enVis) + ' en cuentas inactivas' : '', AT.fuera ? money(AT.fuera) + ' prestados a otros' : ''].filter(Boolean);
   return '<p class="note">De otras personas: ' + l.join(' · ') + '.</p>';
 }
 /* botón de cuenta para los selectores: nombre, saldo y, si hay plata de otros, cuánto es tuyo */
@@ -44,7 +44,7 @@ function cuentaDetalle(a, x, { b, aj, p }){
   const bol = subs.map(s => { const y = tuyoYAjeno(b, aj, s, false); return '<button type="button" class="dato" data-accsheet="' + esc(s.id) + '"><span>' + esc(s.name) + (y.ajeno ? '<small>' + money(y.ajeno) + ' de ' + (y.quien.length ? esc(y.quien[0]) : 'otros') + '</small>' : '') + '</span><b class="num">' + signo(y.tot) + '</b>' + CHEV + '</button>'; }).join('');
   return (cuentaTipo(a) ? '<span class="ctas-t">' + cuentaTipo(a) + '</span>' : '') +
     '<div class="ctad">' + (x.ajeno ? dato('Tuyo', signo(x.tuyo)) + dato(de, money(x.ajeno)) : '') + dato('Este periodo', mv ? money(mv, true) : 'Sin movimiento') + (subs.length ? '' : dato('Cuadre con el banco', cuadreTxt(a.id).replace('Cuadrada h', 'H').replace('Cuadrada a', 'A'))) + '</div>' +
-    (subs.length ? '<div class="ctad"><span class="label">Bolsillos</span>' + bol + ((b[a.id] || 0) ? dato('Fuera de los bolsillos', signo(b[a.id])) : '') + '</div>' : '');
+    (subs.length ? '<div class="ctad"><span class="label">Subcuentas</span>' + bol + ((b[a.id] || 0) ? dato('Fuera de las subcuentas', signo(b[a.id])) : '') + '</div>' : '');
 }
 /* los nombres de las carpetas van siempre en una sola línea. Si alguno no cabe, todos bajan parejo hasta un 82 %, para que la pila se vea
    igual; si aun así no cabe, solo ese baja un poco más, y al final se corta con puntos */
@@ -68,7 +68,7 @@ function cuentaCarpeta(a, on, i, { b, aj, p }){
   if (!on) return '<button type="button" class="folder cta ' + (i % 2 ? 'c-gray' : 'c-gray2') + '" data-ctaver="' + esc(a.id) + '" aria-expanded="false">' + cab + '<b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b>' + CHEV + '</button>';
   return '<section class="folder cta on front c-blanco" data-ctaon>' + guardar + '<div class="ctat num">' + signo(x.tot) + '</div>' +
     cuentaDetalle(a, x, { b, aj, p }) +
-    '<div class="ctab"><button type="button" class="btn sm" data-accsheet="' + esc(a.id) + '" data-cqm="cuadre">Cuadrar</button><button type="button" class="btn sm" data-accsheet="' + esc(a.id) + '" data-cqm="movs">Movimientos</button><button type="button" class="btn sm" data-accedit="' + esc(a.id) + '">Editar</button></div></section>';
+    '<div class="ctab"><button type="button" class="btn sm" data-accsheet="' + esc(a.id) + '" data-cqm="cuadre">Cuadrar</button><button type="button" class="btn sm" data-accsheet="' + esc(a.id) + '" data-cqm="movs">Movimientos</button></div></section>';
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ctaver]'); if (b) { ui.cta = b.dataset.ctaver; return render(); }
@@ -117,7 +117,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-ctas
 function cuentasFilas(l, color){
   l.sort((x, y) => y[1] - x[1]); const tot = l.reduce((s, x) => s + Math.max(0, x[1]), 0) || 1;
   return l.map(([a, v]) => { const pc = Math.max(0, v) / tot * 100;
-    return '<div class="ctaparte"><span class="l1"><span>' + esc(accShort(a.id)) + (a.hidden ? ' (oculta)' : '') + '</span><small>' + (v > 0 ? (pc < .5 ? '<1' : Math.round(pc)) + '%' : '') + '</small><b class="num' + (v < 0 ? ' neg' : '') + '">' + signo(v) + '</b></span><span class="ctaparte-b"><i style="width:' + pc.toFixed(1) + '%;background:' + color + '"></i></span></div>'; }).join('');
+    return '<div class="ctaparte"><span class="l1"><span>' + esc(accShort(a.id)) + '</span><small>' + (v > 0 ? (pc < .5 ? '<1' : Math.round(pc)) + '%' : '') + '</small><b class="num' + (v < 0 ? ' neg' : '') + '">' + signo(v) + '</b></span><span class="ctaparte-b"><i style="width:' + pc.toFixed(1) + '%;background:' + color + '"></i></span></div>'; }).join('');
 }
 const cuentasDonde = (l, color) => l.length ? '<div class="field"><span class="label">Dónde está</span><div>' + cuentasFilas(l, color) + '</div></div>' : '';
 /* lo de adentro de cada total. Disponible tuyo: si algo se resta, la cuenta completa va primero: lo tuyo en tus cuentas menos cada
@@ -134,28 +134,32 @@ function cuentasDispVer(r){
   return (resta.length ? '<div class="field"><span class="label">De dónde sale</span><div>' + dato('Tuyo en tus cuentas', signo(suma)) + resta.map(([n, v]) => dato(n, signo(v))).join('') + '</div></div>' : '') +
     cuentasDonde(hay, PAL.blanco) + (x.length ? '<div>' + x.join('') + '</div>' : '');
 }
-/* De otras personas: lo mismo que en Personas, con la cifra de esta carpeta (lo que está en tus cuentas); si hay prestada o en cuentas ocultas, el total va aparte */
+/* De otras personas: lo mismo que en Personas, con la cifra de esta carpeta (lo que está en tus cuentas); si hay prestada o en cuentas inactivas, el total va aparte */
 function cuentasOtrosVer(r){
   const l = personasLista().filter(p => p.suya > 0).sort((a, b) => b.suya - a.suya), total = l.reduce((s, p) => s + p.suya, 0);
   return persResumen('suya', l, r.otros !== total && total);
 }
+/* inactivas que quedaron en cero: su plata pasó a otra cuenta, así que sí cuentan al mirar hacia atrás (si no, parecería que esa plata apareció de la nada) */
+const cuentasVaciadas = b => S.accounts.filter(a => inactiva(a) && !Math.round(b[a.id] || 0));
 /* En tus cuentas: lo que cambió desde que empezó el periodo y cada cuenta con su parte tuya y de otros */
 function cuentasTotalVer(r){
-  const { b, aj } = r, ayer = new Date(period(0).start); ayer.setDate(ayer.getDate() - 1); const b0 = balances(iso(ayer)), antes = r.vis.reduce((x, a) => x + (b0[a.id] || 0), 0), cambio = r.total - antes;
+  const { b, aj } = r, ayer = new Date(period(0).start); ayer.setDate(ayer.getDate() - 1); const b0 = balances(iso(ayer)), antes = r.vis.concat(cuentasVaciadas(b)).reduce((x, a) => x + (b0[a.id] || 0), 0), cambio = r.total - antes;
   const l = r.tops.map(a => [a, tuyoYAjeno(b, aj, a, true)]).filter(x => Math.round(x[1].tot)).sort((x, y) => y[1].tot - x[1].tot) /* las vacías ya se ven en la lista de cuentas (pedido del 30 dic) */, max = l.reduce((x, y) => x + Math.max(0, y[1].tot), 0) || 1, pc = v => (Math.max(0, v) / max * 100).toFixed(1) + '%';
   return '<div>' + dato('Al empezar el periodo', signo(antes)) + dato('Cambio desde entonces', cambio ? money(cambio, true) : 'Sin cambio') + '</div>' +
     '<div class="field"><span class="label">Dónde está</span>' + (r.otros ? '<div class="legend"><span><i class="box"></i>Tuyo</span><span><i class="box aj"></i>De otras personas</span></div>' : '') +
     '<div>' + l.map(([a, x]) => '<div class="ctaparte"><span class="l1"><span>' + esc(a.name) + '</span><small>' + (x.tot > 0 ? Math.round(x.tot / max * 100) + '%' : '') + '</small><b class="num' + (x.tot < 0 ? ' neg' : '') + '">' + signo(x.tot) + '</b></span>' +
       '<span class="ctaparte-b"><i style="width:' + pc(x.tuyo) + '"></i><i class="aj" style="width:' + pc(x.ajeno) + '"></i></span></div>').join('') + '</div></div>';
 }
+const IR_AJUSTES = '<button type="button" class="pill" style="align-self:flex-start" data-go="ajustes" data-sec="cuentas">Ir a Cuentas y personas</button>';
+const CUENTAS_VACIO = '<p class="insight">Aún no tienes cuentas. En Ajustes agregas dónde guardas tu plata: efectivo, Nequi, tu banco…</p>' + IR_AJUSTES;
 function vCuentas(){
   const p = period(0); /* Cuentas no tiene selector de periodo: siempre el actual */
   const b = balances(), aj = ajenaPorCuenta(b), vis = cuentasOrden(), tops = vis.filter(a => !madreDe(a) || madreDe(a).hidden);
-  let out = tbCab('Cuentas', plural(tops.length, 'cuenta activa', 'cuentas activas'), tbAcomodar() + TB_NUEVA);
+  let out = tbCab('Cuentas', plural(tops.length, 'cuenta activa', 'cuentas activas'), tbAcomodar());
   out += '<div id="ctapila">' + cuentasPila() + '</div>';
   const abierta = tops.some(a => a.id === ui.cta) ? ui.cta : ''; /* al entrar, todas guardadas (go) */
   out += '<section class="ctas"><div class="card-h"><h2>Tus cuentas</h2></div>' +
-    (tops.length ? '<div class="ctas-l">' + tops.map((a, i) => cuentaCarpeta(a, a.id === abierta, i, { b, aj, p })).join('') + '</div>' : '<p class="insight">Aún no tienes cuentas. Agrega dónde guardas tu plata: efectivo, Nequi, tu banco…</p>') + '</section>';
+    (tops.length ? '<div class="ctas-l">' + tops.map((a, i) => cuentaCarpeta(a, a.id === abierta, i, { b, aj, p })).join('') + '</div>' : CUENTAS_VACIO) + '</section>';
   out += cardSummary();
   if (aiOn()) out += '<button class="btn block ghost" data-foto>Cuadrar con captura</button>';
   return out;

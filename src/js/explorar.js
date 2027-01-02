@@ -53,7 +53,7 @@ function xExplorer(){
     '<label>Hasta<input type="date" class="inp" data-xf="to" value="' + esc(f.to) + '"></label>' +
     '<label>Tipo<select class="inp" data-xf="type">' + [['','Todos'],['ingreso','Ingresos'],['gasto','Gastos'],['transferencia','Transferencias']].map(([k, l]) => '<option value="' + k + '"' + (f.type === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
     '<label>Categoría<select class="inp" data-xf="cat">' + cats + '</select></label>' +
-    '<label>Cuenta<select class="inp" data-xf="acc"><option value="">Todas</option>' + S.accounts.filter(a => !a.hidden && !esDeuda(a)).map(a => '<option value="' + esc(a.id) + '"' + (f.acc === a.id ? ' selected' : '') + '>' + esc(accShort(a.id)) + '</option>').join('') + '</select></label>' +
+    '<label>Cuenta<select class="inp" data-xf="acc"><option value="">Todas</option>' + S.accounts.filter(a => !esDeuda(a) && (!a.hidden || usoCuenta(a.id))).map(a => '<option value="' + esc(a.id) + '"' + (f.acc === a.id ? ' selected' : '') + '>' + esc(accShort(a.id)) + '</option>').join('') + '</select></label>' +
     '<label>Monto mínimo<input class="inp num" inputmode="numeric" data-xf="min" ' + pesosVal(f.min) + ' placeholder="0"></label>' +
     '<label class="xq">Buscar en el comentario<input class="inp" data-xf="q" value="' + esc(f.q) + '" placeholder="Ej. almuerzo, tienda" autocomplete="off"></label>' +
     '</div><div id="xtable">' + xTable() + '</div></section>';
@@ -107,7 +107,7 @@ function saldoSvg(W, H){
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Saldo de tus cuentas al cierre de cada periodo">' + g + '</svg>';
 }
 function xWorth(){
-  const ps = xPeriodos(), N = ps.length, accs = cuentasOrden().filter(a => !a.hidden && !esDeuda(a)), today = iso(new Date());
+  const ps = xPeriodos(), N = ps.length, accs = cuentasOrden().concat(cuentasVaciadas(balances())), today = iso(new Date());
   if (!N || !accs.length) return '';
   const bal = ps.map(q => q.e < today ? balances(q.e) : balances()), de = (k, id) => bal[k][id] || 0;
   const usadas = accs.filter(a => bal.some(b => b[a.id])); if (!usadas.length) return '';
