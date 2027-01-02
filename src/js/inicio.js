@@ -12,7 +12,9 @@ function render(){
   tipHide();
   document.body.dataset.tono = TONO_VISTA[ui.view] || ui.view;
   const enl = lineaGuarda();
-  $('#main').innerHTML = '<div class="view v-' + ui.view + (desk ? ' tb' : '') + '"' + (ui.view === 'ajustes' && ui.setSec && !isDesk() ? ' data-tono="' + setTono(ui.setSec) + '"' : '') + '>' + v(p) + '</div>';
+  let html = '<div class="view v-' + ui.view + (desk ? ' tb' : '') + '"' + (ui.view === 'ajustes' && ui.setSec && !isDesk() ? ' data-tono="' + setTono(ui.setSec) + '"' : '') + '>';
+  CALMA = 1; try { html += v(p); } finally { CALMA = 0; }
+  $('#main').innerHTML = html + '</div>';
   cloudIcon();
   { const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = syncState; } }
   if (ui.view === 'ajustes' && ui.setFocus) { const i = document.getElementById('setq'); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) {} } }

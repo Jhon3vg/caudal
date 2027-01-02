@@ -46,12 +46,13 @@ const PAGO_CLASE = { tiene:'suya', usado:'suya', gastada:'suya' };
 const esGastada = t => t.src === 'deuda' && t.auto === '*gastada';
 const gastadaTx = (causa, persona, v, ts) => ({ id:uid(), type:'transferencia', amount:v, date:causa.date, ts, accountId:deudaCrear('pausa').id, toAccountId:deudaCrear('pagar').id, note:causa.note || '', persona, src:'deuda', auto:'*gastada', lig:causa.id });
 function deudasTodas(){
+  if (CALMA === 2 && DCACHE && DCACHE.tx === S.transactions) return DCACHE.out;
   const P = deudaAcc('pagar'), C = deudaAcc('cobrar'), Z = deudaAcc('pausa'); if (!P && !C && !Z) { DCACHE = null; return []; }
   /* firma de todos los movimientos (fecha, tipo, cuentas, valor, persona…): si algo cambia, se recalcula */
   let firma = S.transactions.length + ':' + S.accounts.length;
   { let h = 0; for (const x of S.transactions) { const s = x.id + x.date + x.type + x.amount + (x.accountId || '') + (x.toAccountId || '') + (x.auto || '') + (x.persona || '') + (x.de || '') + (x.pending ? 1 : 0) + (x.ts || 0) + (x.src || '') + (x.fund || '') + (x.lig || '') + (x.note || '');
       for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; } firma += ':' + h; }
-  if (DCACHE && DCACHE.tx === S.transactions && DCACHE.firma === firma) return DCACHE.out;
+  if (DCACHE && DCACHE.tx === S.transactions && DCACHE.firma === firma) { if (CALMA) CALMA = 2; return DCACHE.out; }
   const abonos = {}, porPersona = [], sobra = [];
   for (const x of S.transactions) if (x.type === 'transferencia' && x.src === 'deuda') { if (x.auto && x.auto[0] === '*') { if (x.persona) porPersona.push(x); } else if (x.auto) (abonos[x.auto] = abonos[x.auto] || []).push(x); }
   const out = [];
@@ -82,7 +83,7 @@ function deudasTodas(){
   for (const id in abonos) if (!ids.has(id)) for (const x of abonos[id]) sobra.push({ x, v:x.amount });
   for (const it of out) if (it.pagado > it.monto) { const x = it.abonos[it.abonos.length - 1]; sobra.push({ x, v:it.pagado - it.monto }); }
   for (const it of out) it.abonos.sort((a, b) => a.date.localeCompare(b.date) || (a.ts || 0) - (b.ts || 0));
-  DCACHE = { tx:S.transactions, firma, out, sobra, aj:null };
+  DCACHE = { tx:S.transactions, firma, out, sobra, aj:null }; if (CALMA) CALMA = 2;
   return out;
 }
 const deudaSobrantes = () => { deudasTodas(); return DCACHE ? DCACHE.sobra : []; };
