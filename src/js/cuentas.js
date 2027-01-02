@@ -140,7 +140,7 @@ function cuentasOtrosVer(r){
   return persResumen('suya', l, r.otros !== total && total);
 }
 /* inactivas que quedaron en cero: su plata pasó a otra cuenta, así que sí cuentan al mirar hacia atrás (si no, parecería que esa plata apareció de la nada) */
-const cuentasVaciadas = b => S.accounts.filter(a => inactiva(a) && !Math.round(b[a.id] || 0));
+const cuentasVaciadas = b => S.accounts.filter(a => inactiva(a) && !redondo(b[a.id] || 0));
 /* En tus cuentas: lo que cambió desde que empezó el periodo y cada cuenta con su parte tuya y de otros */
 function cuentasTotalVer(r){
   const { b, aj } = r, ayer = new Date(period(0).start); ayer.setDate(ayer.getDate() - 1); const b0 = balances(iso(ayer)), antes = r.vis.concat(cuentasVaciadas(b)).reduce((x, a) => x + (b0[a.id] || 0), 0), cambio = r.total - antes;

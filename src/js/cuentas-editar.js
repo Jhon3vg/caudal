@@ -21,6 +21,11 @@ function cuentaEnUso(id){
 const cuentaYSubs = id => [accById(id), ...subsDe(id)].filter(Boolean);
 /* una tarjeta que se paga desde ella sí la detiene: sin esa cuenta no se sabría de dónde pagarla */
 const cuentaTarjeta = id => { const ids = cuentaYSubs(id).map(x => x.id); return S.accounts.find(c => !c.hidden && c.card && ids.includes(c.card.pocket) && !ids.includes(c.id)) || null; };
+/* solo se elimina en $ 0 (pedido de Yeferson, 2 ene), ella y cada subcuenta: así nunca desaparece plata, propia o de otros, ni una deuda. Devuelve la primera que no lo está */
+const cuentaConPlata = id => { const b = balances(); return cuentaYSubs(id).find(x => redondo(b[x.id] || 0)) || null; };
+const mayus1 = t => t[0].toUpperCase() + t.slice(1);
+function cuentaPlataTxt(x, id){ const v = balances()[x.id] || 0, que = x.id === id ? '' : 'Su subcuenta ' + esc(x.name) + ': ';
+  return que + (v > 0 ? 'tiene <b>' + money(v) + '</b>. Para eliminarla debe quedar en $ 0: pasa esa plata a otra cuenta.' : isCard(x) ? 'debes <b>' + money(-v) + '</b> en ella. Para eliminarla debe quedar en $ 0: págala primero.' : 'está en <b>' + signo(v) + '</b>. Para eliminarla debe quedar en $ 0: pásale plata o cuádrala.'); }
 /* pagos e ingresos fijos activos que usan esas cuentas */
 function cuentaFijos(id){ const ids = cuentaYSubs(id).map(x => x.id), ya = new Set((S.bills || []).map(b => b.id));
   return (S.bills || []).filter(b => ids.includes(b.accountId) && (esIngFijo(b) ? b.on !== false : b.active !== false)).concat((S.recurring || []).filter(r => ids.includes(r.accountId) && r.active !== false && !ya.has(r.id))); }
@@ -64,17 +69,17 @@ function accEditDraw(){
         '<button class="btn block ghost" type="button" data-accedit="" data-madre="' + esc(AE.id) + '">+ Nueva subcuenta</button></div>'; } }
   if (AE.tarjeta) h += saldo;
   h += '<div class="err" id="ae-err"></div><button class="btn accent block" type="button" data-aego>' + (nuevo ? 'Crear cuenta' : 'Guardar cambios') + '</button>';
-  if (!nuevo) { const tj = cuentaTarjeta(AE.id);
+  if (!nuevo) { const tj = cuentaTarjeta(AE.id), con = cuentaConPlata(AE.id);
     h += '<div class="field"><span class="label">Eliminar</span>' + (tj ? '<p class="note" style="padding:0;margin:0">Desde aquí pagas la tarjeta ' + esc(tj.name) + '. Abre la tarjeta, elige otra cuenta para pagarla y vuelve.</p>'
+      : con ? '<p class="note" style="padding:0;margin:0">' + mayus1(cuentaPlataTxt(con, AE.id)) + '</p>'
       : (AE.del ? accAviso(AE.id) : '') + '<button class="btn block ' + (AE.del ? 'danger' : 'ghost') + '" type="button" data-aedel>' + (AE.del ? '¿Seguro? Toca para eliminar' : 'Eliminar ' + (AE.madre ? 'subcuenta' : 'cuenta')) + '</button>') + '</div>'; }
   h += '</div>';
   accHoja(h);
 }
-/* qué pasa al eliminarla, antes de confirmar: el historial, la plata que tenga y lo fijo que la usa */
+/* qué pasa al eliminarla, antes de confirmar: el historial y lo fijo que la usa */
 function accAviso(id){
-  const l = cuentaYSubs(id), n = new Set(S.transactions.filter(t => l.some(x => [t.accountId, t.toAccountId, t.fund].includes(x.id))).map(t => t.id)).size, b = balances(), x = tuyoYAjeno(b, ajenaPorCuenta(b), accById(id), true), v = Math.round(x.tot), fijos = cuentaFijos(id), p = [];
+  const l = cuentaYSubs(id), n = new Set(S.transactions.filter(t => l.some(x => [t.accountId, t.toAccountId, t.fund].includes(x.id))).map(t => t.id)).size, fijos = cuentaFijos(id), p = [];
   p.push(n ? 'Queda inactiva: sus ' + plural(n, 'movimiento se conserva', 'movimientos se conservan') + ' y deja de salir en tus listas' + (l.length > 1 ? ', con ' + (l.length === 2 ? 'su subcuenta' : 'sus ' + (l.length - 1) + ' subcuentas') : '') + '.' : 'No tiene movimientos, así que se borra del todo.');
-  if (v) p.push((v > 0 ? 'Tiene <b>' + money(v) + '</b>' + (x.ajeno ? ', de eso ' + money(x.ajeno) + ' de ' + esc(x.quien.join(' y ') || 'otra persona') : '') : isCard(accById(id)) ? 'Debes <b>' + money(-v) + '</b> en ella' : 'Está en <b>' + signo(v) + '</b>') + ' y eso deja de sumar en tus cuentas.' + (v > 0 ? ' Si esa plata sigue siendo tuya, pásala antes a otra cuenta con una transferencia.' : ''));
   if (fijos.length) p.push(esc(fijos.map(f => f.name).join(', ')) + (fijos.length > 1 ? ' dejan' : ' deja') + ' de registrarse en esta cuenta. Revísalo en Plan.');
   return p.map(t => '<p class="note" style="padding:0;margin:0">' + t + '</p>').join('');
 }
@@ -127,7 +132,7 @@ document.addEventListener('click', e => {
   if (d.aevuelve !== undefined) { const a = accById(AE.id), igual = S.accounts.some(x => x !== a && !x.hidden && !esDeuda(x) && (x.parentAcc || null) === (a.parentAcc || null) && normP(x.name) === normP(a.name));
     if (igual) { $('#ae-err').textContent = 'Ya tienes una cuenta activa con ese nombre. Cámbiale el nombre a esa primero.'; return; }
     a.hidden = false; save(); AE = null; closeSheet(); render(); return toast(a.name + ' está activa otra vez', 0, 'cuentas'); }
-  if (d.aedel !== undefined) { if (cuentaTarjeta(AE.id)) return; if (!AE.del) { AE.del = true; return accEditDraw(); }
+  if (d.aedel !== undefined) { if (cuentaTarjeta(AE.id) || cuentaConPlata(AE.id)) return accEditDraw(); if (!AE.del) { AE.del = true; return accEditDraw(); }
     const n = accById(AE.id).name, queda = cuentaRetirar(AE.id); save(); AE = null; closeSheet(); render(); return toast(queda ? n + ' quedó inactiva, con su historial' : 'Cuenta eliminada', 0, 'cuentas'); }
 }, true);
 document.addEventListener('input', e => { if (e.target.id === 'ae-bal') pesosCampo(e.target); });
