@@ -2,9 +2,10 @@
 
 Une en un solo archivo: head.html, la plantilla (marcado), la hoja de estilos y
 los módulos de JavaScript de src/js en el orden de ORDEN. El orden importa: cada
-módulo puede usar lo que definen los anteriores al cargar la página.
+módulo puede usar lo que definen los anteriores al cargar la página. El resultado va compactado (compacto):
+los comentarios y nombres se leen en src/, no en index.html.
 """
-import os, time, json
+import os, time, json, subprocess
 
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(here)
@@ -47,7 +48,21 @@ script = '\n'.join([
 sobran = set(os.listdir(os.path.join(here, 'js'))) - set(ORDEN)
 assert not sobran, 'Módulos sin incluir en ORDEN: %s' % sobran
 
-t = read('app.template.html').replace('__STYLES__', read('styles.css')).replace('__SCRIPT__', script)
+
+def compacto(texto, tipo):
+    """Quita comentarios y espacios y acorta nombres internos; lo que hace es lo mismo. Los nombres generales no cambian (los usan
+    las pruebas). Si esbuild no está disponible, la app sale completa, sin compactar, y funciona igual."""
+    try:
+        r = subprocess.run(['npx', '--yes', 'esbuild@' + ESBUILD, '--loader=' + tipo, '--minify', '--charset=utf8', '--legal-comments=none'] + (['--target=es2020'] if tipo == 'js' else []),
+                           input=texto, capture_output=True, text=True, timeout=120)
+        if r.returncode == 0 and r.stdout.strip(): return r.stdout.strip()
+        print('Sin compactar', tipo, r.stderr[:400])
+    except (OSError, subprocess.TimeoutExpired) as e: print('Sin compactar', tipo, e)
+    return texto
+
+
+ESBUILD = '0.28.2'
+t = read('app.template.html').replace('__STYLES__', compacto(read('styles.css'), 'css')).replace('__SCRIPT__', compacto(script, 'js'))
 open(os.path.join(root, 'index.html'), 'w', encoding='utf-8').write(read('head.html') + t + '\n</body>\n</html>\n')
 open(os.path.join(root, 'version.json'), 'w').write(json.dumps({'v': build}))
 print('index.html listo · versión', build)

@@ -271,6 +271,13 @@ def pantallas(nav, puerto):
             x = e.js('''() => { const T = S.transactions.slice(), C = S.categories.slice(); for (let i = 0; i < 16; i++) { S.categories.push({ id:'mm' + i, name:'Categoría larga ' + i, type:'gasto', emoji:'🧾', sort:200 + i }); for (let k = 0; k < 12; k++) S.transactions.push({ id:'mm' + i + '_' + k, type:'gasto', amount:(i + 1) * 20000, date:period(-k).s, ts:i, accountId:S.accounts[0].id, categoryId:'mm' + i, note:'x' }); } sortTx(S); go('analisis'); ui.anv = 'historia'; render();
               const r = [...document.querySelectorAll('#main .card')].map(c => { const b = c.getBoundingClientRect().bottom; return [c.querySelector('h2').textContent, [...c.querySelectorAll('tr,p')].filter(n => n.offsetParent && n.getBoundingClientRect().bottom > b).length]; }); S.transactions = T; S.categories = C; ui.anv = 'periodo'; save(); go('inicio'); return r; }''')
             ok(any('Mes a mes' in t for t, _ in x) and not any(n for _, n in x) and not e.errores, f'{ancho} px: las tablas de Últimos 12 meses se ven completas', (x, e.errores))
+        # al armar cada pantalla las deudas se calculan una sola vez: debe dar lo mismo que calcularlas siempre de nuevo
+        x = e.js('''() => { const o = deudasTodas, T = S.transactions.slice(), a = cuentasOrden().find(a => esPropia(a) && !isCard(a)).id; let n = 0, mal = 0, v = '';
+          for (const [q, t, m] of [['Gente', 'guardo', 50000], ['Otra', 'debo', 20000], ['Gente', 'preste', 9000]]) deudaNuevaAplicar({ tipo:t, persona:q, amt:m, acc:a, note:'Algo', date:iso(new Date()) });
+          deudasTodas = () => { const r = o(); if (CALMA) { const c = CALMA, D = DCACHE; CALMA = 0; DCACHE = null; n++; if (JSON.stringify(o()) !== JSON.stringify(r)) { mal++; v += ui.view + ' '; } CALMA = c; DCACHE = D; } return r; };
+          for (const s of ['inicio', 'cuentas', 'personas', 'analisis', 'plan', 'asistente', 'ajustes']) { go(s); S.transactions.find(t => t.type === 'gasto').amount += 1000; S.transactions.find(t => t.persona === 'Gente' && t.type === 'transferencia').amount += 1000; render(); }
+          deudasTodas = o; S.transactions = T; DCACHE = null; save(); go('inicio'); return [n, mal, v, CALMA]; }''')
+        ok(x[0] > 20 and x[1] == 0 and x[3] == 0 and not e.errores, f'{ancho} px: calcular las deudas una vez por pantalla da lo mismo', (x, e.errores))
         # los valores de Mes a mes abren ventana; un movimiento sube encima y al cerrarlo se vuelve a ella (pedido del 1 ene)
         if ancho > 900:
             x = e.js('''async () => { const r = [], sh = $('#sheet'), esp = m => new Promise(f => setTimeout(f, m)), v = () => !sh.hidden && !LINEA && !sh.closest('#main'); go('analisis'); ui.anv = 'historia'; render();

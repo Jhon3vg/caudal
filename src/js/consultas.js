@@ -2,11 +2,6 @@
 const cat = id => S.categories.find(c => c.id === id);
 const accById = id => S.accounts.find(a => a.id === id);
 const parentOf = c => (c && c.parentId ? cat(c.parentId) : c);
-function totals(p){
-  let inc = 0, exp = 0;
-  for (const t of S.transactions) if (inP(t, p)) { if (t.type === 'ingreso') inc += t.amount; else if (t.type === 'gasto') exp += t.amount; }
-  return { inc, exp };
-}
 /* solo tu plata: lo que entró de otras personas (con persona, por deudas o a cuentas de deudas) no es ingreso tuyo,
    aunque haya pasado por tus cuentas. Los gastos siempre son tuyos (también los que alguien te prestó para pagar). */
 const esDeOtros = t => t.type === 'ingreso' && !!(t.persona || t.de || t.src === 'deuda' || t.src === 'deuda-nueva' || t.src === 'ajena' || esDeuda(accById(t.accountId)));
@@ -80,6 +75,4 @@ function mono(pts){
     d += ' C' + (pts[i][0] + h).toFixed(1) + ',' + (pts[i][1] + t[i] * h).toFixed(1) + ' ' + (pts[i + 1][0] - h).toFixed(1) + ',' + (pts[i + 1][1] - t[i + 1] * h).toFixed(1) + ' ' + pts[i + 1][0].toFixed(1) + ',' + pts[i + 1][1].toFixed(1); }
   return d;
 }
-const DEFS = '<defs><linearGradient id="gSale" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + PAL.rojo + '" stop-opacity=".45"/><stop offset="1" stop-color="' + PAL.rojo + '" stop-opacity="0"/></linearGradient>' +
-  '<filter id="fGlow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>';
 

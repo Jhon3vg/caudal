@@ -1,5 +1,7 @@
 /* Núcleo: utilidades de formato y fechas, estado (S y ui), guardado local y datos de ejemplo. */
 const KEY = 'plata.v1';
+/* mientras render() arma la página nada cambia: los cálculos de deudas se revisan una sola vez (1 por revisar, 2 revisados; deudas.js) */
+let CALMA = 0;
 const $ = s => document.querySelector(s);
 /* diseño de computador desde 860 px de ancho (igual que en styles.css) */
 const DESK_MQ = window.matchMedia('(min-width:860px)');

@@ -32,7 +32,6 @@ function catUso(){
   for (const t of S.transactions) if (t.categoryId) n[t.categoryId] = (n[t.categoryId] || 0) + 1;
   return n;
 }
-const catSubs = id => S.categories.filter(c => c.parentId === id);
 const plural = (n, uno, varios) => nf.format(n) + ' ' + (n === 1 ? uno : varios);
 
 /* categorías que Caudal reconoce por su nombre: si se renombran, deben conservar la palabra clave */

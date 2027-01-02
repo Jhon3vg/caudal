@@ -3,7 +3,13 @@
    Motor local (tu historial) primero; IA cuando hace falta. En esta vista la IA es Claude
    (capacidad "sample"); al alojar la app, aiParse se cambia por la función de Supabase con Gemini. */
 const STOP = new Set(['de','la','el','en','y','a','con','para','por','los','las','del','un','una','mi','me','que','al','se','lo','le','su','fue','fueron','hoy','ayer','gaste','gasté','pague','pagué','compre','compré','costo','costó','valor','pesos','plata','pagaron','recibi','consignaron','salio','compre','pague']);
-const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+/* la misma palabra se compara muchas veces por pantalla: se recuerda el resultado */
+const NORMAS = new Map();
+function norm(s){
+  s = String(s || ''); let n = NORMAS.get(s); if (n !== undefined) return n; if (NORMAS.size > 4000) NORMAS.clear();
+  n = s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  NORMAS.set(s, n); return n;
+}
 const topKey = o => { let b = null, v = -1; for (const k in o || {}) if (o[k] > v) { v = o[k]; b = k; } return b; };
 let SAMPLE = null, SAMPLE_IMG = false;
 const aiOn = () => !!SAMPLE || (cloudAI());
