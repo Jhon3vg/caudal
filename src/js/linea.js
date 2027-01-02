@@ -1,28 +1,24 @@
 /* ---------- Desplegar en la misma pantalla (pedido de Yeferson, 30 dic) ----------
-   Las ventanas que suben quedan solo en Inicio, el historial y al agregar o editar un movimiento. En lo demás, lo que se toca se abre ahí
-   mismo, uno a la vez; tocarlo otra vez, o tocar otra cosa, lo guarda. En Personas, Acomodar y + Nuevo también; la hoja de cada persona sigue con su ventana.
+   Las ventanas que suben quedan solo en Inicio, el historial y al agregar o editar un movimiento. En lo demás, una fila que ya existe se abre
+   ahí mismo, una a la vez; tocarla otra vez, o tocar otra cosa, la guarda. Solo se despliega lo que sale de su propia fila: lo que crea algo nuevo (+ Nuevo, + Nueva,
+   sugerencias) y Acomodar abren ventana, porque desplegados parecían una carpeta salida de la nada (pedido de Yeferson, 1 ene).
    Cómo funciona: es la misma hoja (#sheet) con sus mismos campos y botones, pero puesta dentro de la página. Así nada de lo que guarda,
    valida o calcula cambia. LINEA_REGLAS dice qué botones de cada sección se abren así y dónde; un botón nuevo se agrega ahí.
-   - modo: 'en' toma el lugar de la fila, 'tras' va debajo de ella, 'antes' va encima, 'tabla' es un renglón nuevo de la tabla.
+   - modo: 'en' toma el lugar de la fila, 'tras' va debajo de ella, 'tabla' es un renglón nuevo de la tabla.
    - estilo: 'blanca' (carpeta), 'sub' (recuadro dentro de una carpeta abierta), 'gris' (el tono de la tarjeta: Ajustes y Asistente).
    render() redibuja la página, así que antes la hoja se guarda (lineaGuarda) y después vuelve a su lugar (lineaRepone). Si su fila ya
    no existe o se cambió de sección, se cierra. */
 const LINEA_FIJAS = [];
 let LINEA = null, TOQUE = null, LINEA_SIG = null, LINEA_FLOTO = null;
-const deTarjeta = el => el.closest('.card').querySelector('.card-h'), filaSet = el => el.closest('.set,.catord');
+const filaSet = el => el.closest('.set,.catord');
 const LINEA_REGLAS = [
   ['plan', '[data-pbud],[data-bill],[data-ing]', 'en', 'blanca'],
-  ['plan', '[data-newbill],[data-bsug],[data-ingnuevo],[data-ingsug]', 'tras', 'blanca', deTarjeta],
   /* en Análisis, el círculo, sus categorías y Dónde cuidarte abren su ventana, en celular y computador (pedido de Yeferson, 31 dic) */
   ['analisis', '[data-xcell]', 'tabla', 'blanca', el => el.closest('tr')],
   ['cuentas', '.ctab [data-accsheet],.ctab [data-accedit]', 'tras', 'sub', el => el.closest('.ctab')],
   ['cuentas', '.tb-acc [data-accsheet],.tb-acc [data-accedit]', 'tras', 'sub', el => el.closest('.card-h')],
   ['cuentas', '[data-accsheet]', 'tras', 'sub'],
-  ['cuentas', '[data-newacc],[data-acomodar],[data-foto]', 'antes', 'blanca', () => $('#ctapila')],
-  ['personas', '[data-dnueva],[data-acomodar]', 'antes', 'blanca', () => $('#perspila')], /* igual que en Cuentas (pedido del 1 ene); lo de una persona sigue en su ventana */
   ['ajustes', '[data-cated],[data-accedit]:not([data-accedit=""]),[data-avedit],[data-avpedit],#copias,#pastejson', 'tras', 'gris', filaSet],
-  ['ajustes', '[data-newcat],[data-accedit=""]', 'tras', 'gris', deTarjeta],
-  ['ajustes', '[data-avnuevo]', 'tras', 'gris', el => el.closest('.pgroup')],
   ['asistente', '[data-iaver]', 'tras', 'gris'],
   ['asistente', '[data-cierre]', 'tras', 'gris', filaSet],
   ['asistente', '[data-bill],[data-ing]', 'tras', 'gris', el => el.closest('.ase-p')],
@@ -52,14 +48,13 @@ function lineaPone(nueva){
   const L = LINEA, sh = HOJA_EL, b = L && L.vista === ui.view && lineaBoton(L), d = b && (L.regla[4] ? L.regla[4](b) : b); if (!d) return false;
   const f = isDesk() && d.closest('.tb-f,.tb-cc');
   if (f) for (const c of f.querySelectorAll(f.matches('.tb-f') ? ':scope>.card' : ':scope>.tb-gente,.tb-ctas>:not(.tb-panel)')) if (!c.contains(d) && c !== d) { c.style.height = c.getBoundingClientRect().height + 'px'; c.style.alignSelf = 'start'; LINEA_FIJAS.push(c); }
-  if (f && L.modo === 'antes') { d.style.height = d.getBoundingClientRect().height + 'px'; d.style.flex = 'none'; LINEA_FIJAS.push(d); } /* las de al lado no cambian de tamaño */
   if (L.modo === 'tabla') { const tr = document.createElement('tr'), td = document.createElement('td'); tr.className = 'linea-tr'; td.colSpan = d.children.length; td.append(sh); tr.append(td); d.after(tr); }
-  else if (L.modo === 'antes') d.before(sh); else d.after(sh);
+  else d.after(sh);
   if (L.modo === 'en') d.classList.add('linea-no'); b.setAttribute('aria-expanded', 'true');
   sh.classList.add('linea', 'on'); if (L.estilo === 'blanca') sh.classList.add('folder', 'c-blanco', 'front'); else sh.classList.add(L.estilo);
   sh.setAttribute('role', 'region'); sh.removeAttribute('aria-modal');
-  if (nueva) { const ref = L.modo === 'en' || L.modo === 'antes' ? sh : b, y = ref.getBoundingClientRect().top;
-    if (L.modo !== 'antes' && L.y !== undefined && Math.abs(y - L.y) > 1) window.scrollBy(0, y - L.y); /* lo tocado no se mueve de su sitio aunque arriba se haya guardado otra cosa */
+  if (nueva) { const ref = L.modo === 'en' ? sh : b, y = ref.getBoundingClientRect().top;
+    if (L.y !== undefined && Math.abs(y - L.y) > 1) window.scrollBy(0, y - L.y); /* lo tocado no se mueve de su sitio aunque arriba se haya guardado otra cosa */
     sh.classList.remove('entra'); void sh.offsetWidth; sh.classList.add('entra'); lineaVer(sh, ref); }
   return true;
 }
@@ -77,7 +72,7 @@ function lineaQuita(queda){
 }
 /* la usa closeSheet: guarda lo abierto y deja a la vista la fila desde donde se abrió */
 function lineaFuera(){
-  if (!LINEA) return; const L = LINEA, b = lineaQuita(); LINEA = null; if (!b || L.modo === 'antes') return;
+  if (!LINEA) return; const L = LINEA, b = lineaQuita(); LINEA = null; if (!b) return;
   const y = b.getBoundingClientRect().top, tope = isDesk() ? 96 : 76; if (y < tope) window.scrollBy(0, y - tope);
 }
 const lineaCierra = () => { pilaFuera(); CQ_RET = null; closeSheet(); };

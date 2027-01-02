@@ -6,11 +6,16 @@ const aiLoading = (title, msg) => openSheet('<div class="sheet-h"><b id="sheet-t
 
 /* ----- avisos de la IA en Inicio (uno a la vez) ----- */
 function cierrePeriod(){ const p0 = period(0); return { prev:period(-1), day:daysAgo(p0.s) }; }
+/* el cierre sigue en Pendientes, en todos los equipos, hasta que la persona lo termina (pedido de Yeferson, 1 ene). Antes lo recordaba cada
+   equipo por su cuenta: verlo en uno no lo quitaba en el otro, y ahí no había cómo */
+const cierreListo = ps => !!(IAN.hoyOff || {})['cierre:' + ps];
+function cierreTermina(ps){ hoyOffPoner({ ...IAN.hoyOff, ['cierre:' + ps]:iso(new Date()) }); }
+const cierreBoton = ps => ps !== period(-1).s || S.demo || cierreListo(ps) || !aiNudges().includes('data-cierre') ? '' : '<button class="btn block ghost" type="button" data-cielisto="' + esc(ps) + '">Listo, quitar de Pendientes</button>';
 function aiNudges(){
   if (S.demo || !aiOn() || !(S.transactions || []).length || ui.offset !== 0) return '';
   const { prev, day } = cierrePeriod();
-  if (day <= 6 && lsGet('cierre') !== prev.s && S.transactions.some(t => inP(t, prev) && t.type === 'gasto'))
-    return '<div class="banner"><span><b>Cerró tu periodo del ' + fmtShort(prev.start) + ' al ' + fmtShort(prev.end) + '.</b> La IA te arma el cierre: cómo te fue y qué ajustar del plan.</span><span style="display:flex;gap:6px"><button class="btn sm ghost" data-ainot="cierre:' + prev.s + '">Hoy no</button><button class="btn sm" data-cierre>Ver cierre</button></span></div>';
+  if (day <= 6 && !cierreListo(prev.s) && S.transactions.some(t => inP(t, prev) && t.type === 'gasto'))
+    return '<div class="banner"><span><b>Cerró tu periodo.</b> Del ' + fmtShort(prev.start) + ' al ' + fmtShort(prev.end) + ': cómo te fue y qué ajustar.</span><span style="display:flex;gap:6px"><button class="btn sm" data-cierre>Ver cierre</button></span></div>';
   const card = S.accounts.find(a => isCard(a) && !a.hidden && a.card.due);
   if (card) { const due = nextDay(card.card.due), left = Math.round((due - new Date()) / 864e5), lf = lsGet('foto');
     if (left <= 5 && (!lf || daysAgo(lf) >= 15) && lsGet('fotoskip') !== iso(new Date()))
@@ -118,8 +123,8 @@ async function cierreRun(){
   try {
     const r = await iaCall(prompt, true, null, 'ask');
     CIE = { p, texto:r.texto || '', ajustes:(r.ajustes || []).map(a => ({ ...a, nuevo:Math.round(+a.nuevo || 0), item:pl && pl.items.find(i => i.id === a.itemId) })).filter(a => a.item && a.nuevo > 0 && a.nuevo !== a.item.amount) };
-    aprAdd(r.aprendizajes, 'cierre'); lsSet('cierre', p.s); cierreGuardar(); render(); if (l && !LINEA) return toast('Tu cierre está listo en Tus análisis guardados', 0, 'asistente'); /* lo guardó mientras se armaba */ cierreDraw();
-  } catch (e) { if (l && !LINEA) return toast(aiErr(e), 0, 'asistente'); openSheet('<div class="sheet-h"><b id="sheet-title">Cierre del periodo</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><div class="err">' + esc(aiErr(e)) + '</div><button class="btn block" data-cierre>Intentar de nuevo</button></div>', 'asistente'); }
+    aprAdd(r.aprendizajes, 'cierre'); cierreGuardar(); render(); if (l && !LINEA) return toast('Tu cierre está listo en Tus análisis guardados', 0, 'asistente'); /* lo guardó mientras se armaba */ cierreDraw();
+  } catch (e) { if (l && !LINEA) return toast(aiErr(e), 0, 'asistente'); openSheet('<div class="sheet-h"><b id="sheet-title">Cierre del periodo</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><div class="err">' + esc(aiErr(e)) + '</div><button class="btn block" data-cierre>Intentar de nuevo</button>' + cierreBoton(p.s) + '</div>', 'asistente'); }
 }
 function cierreGuardar(){ if (CIE) iaGuardar('cierre-' + CIE.p.s, 'cierre', { ps:CIE.p.s, pe:CIE.p.e, texto:CIE.texto, ajustes:CIE.ajustes.map(({ itemId, nuevo, razon, done }) => ({ itemId, nuevo, razon, done:!!done })) }, CIE.p.s); }
 /* arma CIE desde un cierre guardado: los ajustes se vuelven a enlazar con los presupuestos de ese periodo */
@@ -136,7 +141,7 @@ function cierreDraw(){
       (a.done ? '<span class="pos">Aplicado ✓</span>' : '<button class="btn sm" type="button" data-cieapply="' + i + '">Aplicar</button>') + '</div>'; });
     h += '</section>';
   }
-  h += '<p class="note" style="padding:0">Puedes volver a verlo en Asistente › Tus análisis guardados.</p></div>';
+  h += '<p class="note" style="padding:0">Puedes volver a verlo en Asistente › Tus análisis guardados.</p>' + cierreBoton(CIE.p.s) + '</div>';
   if ($('#sheet').hidden) openSheet(h, 'asistente'); else { const sc = $('#sheet').scrollTop; hojaTono('asistente').innerHTML = '<div class="grab"></div>' + h; $('#sheet').scrollTop = sc; }
 }
 /* aplica un ajuste sugerido al presupuesto de esa categoría */
@@ -157,6 +162,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   const d = el.dataset;
   if (d.ainot) { e.stopPropagation(); const [k, v] = d.ainot.split(':'); lsSet(k, v); return render(); }
+  if (d.cielisto) { e.stopPropagation(); cierreTermina(d.cielisto); closeSheet(); render(); return toast('Listo. Ya no está en Pendientes', 2200); }
   if (d.cierre !== undefined) { e.stopPropagation(); const ps = period(-1).s, g = IAN.guardados.find(r => r.id === 'cierre-' + ps);
     if (!(CIE && CIE.p.s === ps) && g) cierreCargar(g); return (CIE && CIE.p.s === ps) ? cierreDraw() : cierreRun(); }
   if (d.iaver) { e.stopPropagation(); return iaVer(d.iaver); }

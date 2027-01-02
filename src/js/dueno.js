@@ -190,9 +190,8 @@ function acomodarDraw(){
   const enDestino = id => yo ? (AC.banco ? '' : ' · de otros ' + money(otrosEn(id, aj).reduce((s, [, x]) => s + x, 0))) : ' · tuyo ' + money(miaEn(id, b, aj));
   const tabla = cuentas.filter(a => (b[a.id] || 0) || aj[a.id]).map(a => '<div class="set"><div class="t"><b>' + esc(accShort(a.id)) + '</b><span class="quien"><em class="mio">Tuyo ' + money(miaEn(a.id, b, aj)) + '</em>' +
     Object.entries(aj[a.id] || {}).map(([k, x]) => '<em>' + esc(nombreP(k)) + ' ' + money(x) + '</em>').join('') + '</span></div><span class="num">' + money(b[a.id] || 0) + '</span></div>').join('');
-  { const d = $('#sheet .acom>details'); if (d) AC.ver = d.open; }
   let h = '<div class="sheet-h"><b id="sheet-title">Acomodar la plata</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form acom">' +
-    (enLinea() ? '<details class="fold"' + (AC.ver ? ' open' : '') + '><summary>Cómo está ahora<span>' + plural(cuentas.length, 'cuenta', 'cuentas') + '</span></summary><div class="fold-b"><div class="acom-t">' + tabla + '</div></div></details>' : '<section class="card acom-t">' + tabla + '</section>') +
+    '<section class="card acom-t">' + tabla + '</section>' +
     '<div class="field"><span class="label">¿La plata de quién?</span><div class="chips">' + quienes.map(([k, x]) => chip('data-ack', k, esc(x.nombre), k === AC.k)).join('') + '</div></div>';
   if (!fuentes.length) h += '<p class="insight">' + (yo ? 'No tienes plata tuya en tus cuentas.' : 'No hay plata suya en tus cuentas.') + '</p></div>';
   else h += '<div class="field"><span class="label">Está en</span><div class="chips">' + fuentes.map(([id, x]) => chip('data-acde', id, (id === '_todas' ? 'Toda junta' : esc(accShort(id))) + ' · ' + money(x), id === AC.de)).join('') + '</div></div>' +
