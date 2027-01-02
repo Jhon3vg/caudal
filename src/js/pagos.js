@@ -4,7 +4,7 @@
    Al tocarlos se llena todo con lo de la última vez y el valor queda listo para cambiarlo. */
 function frequent(type){
   const since = iso(new Date(Date.now() - 180 * 864e5)), g = {};
-  for (const t of S.transactions) { if (t.type !== type || t.date < since || !t.note || t.grp || t.src === 'programado' || hiddenTx(t)) continue;
+  for (const t of S.transactions) { if (t.type !== type || t.date < since || !t.note || t.grp || t.src === 'programado' || hiddenTx(t) || !cuentaViva(t.accountId) || (t.toAccountId && !cuentaViva(t.toAccountId))) continue;
     if (type === 'transferencia') { if (esDeuda(accById(t.accountId)) || esDeuda(accById(t.toAccountId)) || t.lig) continue; } else if (!t.categoryId) continue;
     const k = norm(t.note) + '|' + (type === 'transferencia' ? t.accountId + '|' + t.toAccountId : t.categoryId);
     const e = g[k] = g[k] || { n:0, last:t }; e.n++; if (t.date > e.last.date || (t.date === e.last.date && (t.ts || 0) > (e.last.ts || 0))) e.last = t; }

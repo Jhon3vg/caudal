@@ -5,7 +5,7 @@
    Con huella o rostro activos en el dispositivo (biometria.js) se pide eso primero y la clave queda de respaldo.
    Tras varios intentos fallidos hay que esperar, y si se olvida se recupera con la contraseña de la cuenta. */
 const PIN_ITER = 150000;
-const PIN_TIEMPOS = [[-1, 'Solo al cerrar'], [0, 'Apenas salgas'], [60, 'Tras 1 minuto fuera'], [300, 'Tras 5 minutos fuera'], [900, 'Tras 15 minutos fuera'], [3600, 'Tras 1 hora fuera']];
+const PIN_TIEMPOS = [[-1, 'Solo al cerrar', 'Al cerrar', 'la app'], [0, 'Apenas salgas', 'Al salir', 'de una vez'], [60, 'Tras 1 minuto fuera', '1 min', 'por fuera'], [300, 'Tras 5 minutos fuera', '5 min', 'por fuera'], [900, 'Tras 15 minutos fuera', '15 min', 'por fuera'], [3600, 'Tras 1 hora fuera', '1 hora', 'por fuera']];
 /* abierto: la app está a la vista. modo: abrir (bloqueo), actual (confirmar antes de cambiar o quitar), nueva, confirmar u olvido */
 const PIN = { abierto:true, modo:null, luego:null, dig:'', nueva:'', msg:'', fuera:0, ocupado:false, reloj:null };
 
@@ -127,8 +127,8 @@ function claveCard(){
   return '<section class="card"><div class="card-h"><h2>Clave de acceso</h2></div><div>' +
     '<div class="set" style="border-top:0"><div class="t"><b>' + (on ? 'Clave activa' : 'Pedir una clave al abrir') + '</b><span>' + (on ? 'Es la misma en todos tus dispositivos y se pide cada vez que abres Caudal.' : '4 dígitos, la misma en el celular y en el computador.') + '</span></div>' +
     '<button class="btn sm' + (on ? ' ghost' : '') + '" data-pinacc="' + (on ? 'cambiar' : 'crear') + '">' + (on ? 'Cambiar' : 'Crear') + '</button></div>' + (on ? '' : bioFila()) +
-    (on ? '<div class="set"><div class="t"><b>Pedirla otra vez</b><span>Al volver de otra app, en este dispositivo.</span></div><select id="pintiempo" aria-label="Pedir la clave otra vez">' +
-        PIN_TIEMPOS.map(([v, txt]) => '<option value="' + v + '"' + (v === t ? ' selected' : '') + '>' + txt + '</option>').join('') + '</select></div>' +
+    (on ? '<div class="set pint"><div class="t"><b>Pedirla otra vez</b><span>Al volver de otra app, en este dispositivo.</span></div><div class="pint-g" role="group" aria-label="Cuándo pedir la clave otra vez">' +
+        PIN_TIEMPOS.map(([v, , a, b]) => '<button type="button" data-pintiempo="' + v + '" aria-pressed="' + (v === t) + '"><b>' + a + '</b><span>' + b + '</span></button>').join('') + '</div></div>' +
       bioFila() +
       '<div class="set"><div class="t"><b>Bloquear ahora</b><span>Tapa Caudal hasta que escribas la clave.</span></div><button class="btn sm ghost" data-pinacc="bloquear">Bloquear</button></div>' +
       '<div class="set"><div class="t"><b>Quitar la clave</b><span>Caudal vuelve a abrir sin pedir nada en ningún dispositivo.</span></div><button class="btn sm ghost" data-pinacc="quitar">Quitar</button></div>' : '') +
@@ -149,7 +149,7 @@ document.addEventListener('click', e => {
   if (a === 'cambiar' || a === 'quitar') return pinMostrar('actual', a);
   if (a === 'bloquear') return pinBloquear();
 });
-document.addEventListener('change', e => { if (e.target.id === 'pintiempo') { lsSet('pintiempo', e.target.value); SETIDX = null; toast('Listo: ' + pinTiempoTxt()); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-pintiempo]'); if (!b) return; lsSet('pintiempo', b.dataset.pintiempo); SETIDX = null; render(); toast('Se pide ' + pinTiempoTxt()); });
 document.addEventListener('submit', e => { if (e.target.id === 'pin-olv') { e.preventDefault(); e.stopImmediatePropagation(); pinRecuperar(); } }, true);
 /* con la pantalla de la clave a la vista, el teclado del computador solo escribe en ella (ningún atajo de la app) */
 window.addEventListener('keydown', e => {

@@ -202,11 +202,11 @@ function rvPersona(it, i){
   /* el comentario lo escribe la persona; Caudal solo sugiere el de su tipo con un toque (nunca lo pone ni lo cambia solo) */
   const sug = (it.persona || '').trim() && !(it.note || '').trim() ? notasPersonaHab(PT_K[it.pt] || it.pt, it.persona.trim(), null, '') : [];
   const cuenta = it.pt !== 'debo', lbl = { guardo:'¿En qué cuenta está?', presto:'¿A qué cuenta entró?', cobrar:'¿A qué cuenta llegó?', apartar:'Se queda en', devolver:'¿De qué cuenta sale?' }[it.pt] || '¿De qué cuenta sale?';
-  const gente = personasLista().filter(p => p.key !== '_').map(p => '<option value="' + esc(p.nombre) + '"></option>').join('');
+  const falta = (it.persona || '').trim() && !personaExiste(it.persona);
   return '<div class="rv' + (it.err ? ' bad' : '') + '"><select class="inp" data-rv="' + i + '" data-f="type" aria-label="Qué pasó">' + rvTipos(it) + '</select><div class="rv-top">' +
     '<div class="rv-amt"><span>$</span><input inputmode="numeric" class="num" data-rv="' + i + '" data-f="amount" ' + pesosVal(it.amount) + ' aria-label="Valor"></div>' +
     '<button class="x" data-rvdel="' + i + '" aria-label="Descartar">✕</button></div>' +
-    '<input class="inp" data-rv="' + i + '" data-f="persona" value="' + esc(it.persona || '') + '" placeholder="¿Con quién?" list="rv-gente" autocomplete="off" autocapitalize="words" aria-label="Persona"><datalist id="rv-gente">' + gente + '</datalist>' +
+    '<select class="inp" data-rv="' + i + '" data-f="persona" aria-label="Persona">' + personaOpciones(it.persona || '', '¿Con quién?') + '</select>' + (falta && !it.err ? '<span class="dup">' + esc(PERSONA_FALTA(it.persona)) + '</span>' : '') +
     (cuenta ? '<div class="field"><span class="label">' + lbl + '</span><div class="cgrid">' + S.accounts.filter(a => !a.hidden && !esDeuda(a) && !isCard(a)).map(a => '<button type="button" class="ctile sm" data-rvacc="' + i + '" data-id="' + esc(a.id) + '" aria-pressed="' + (it.accountId === a.id) + '"><span class="nm">' + esc(accShort(a.id)) + '</span></button>').join('') + '</div></div>' : '') +
     '<input class="inp" data-rv="' + i + '" data-f="note" value="' + esc(it.note || '') + '" placeholder="Escribe tu comentario" aria-label="Comentario" autocapitalize="sentences">' +
     (sug.length ? '<div class="chips">' + sug.map(x => '<button type="button" class="chip" data-rvnota="' + i + '" data-rvtxt="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</div>' : '') +

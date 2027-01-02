@@ -144,11 +144,12 @@ function chartPeriodos(){
 
 /* ----- patrimonio: lo tuyo en tus cuentas, menos lo que debes y más lo que te deben, al cierre de cada periodo -----
    Se trae del Caudal original (28 dic). Sale de sumar todas las cuentas a la vista con las de deudas, así la plata de otras
-   personas nunca cuenta como tuya. Una cuenta oculta solo suma si guarda plata de otros, porque esa sí se resta en las deudas */
+   personas nunca cuenta como tuya. Una cuenta inactiva solo suma si guarda plata de otros, porque esa sí se resta en las deudas,
+   o si quedó en cero, para que los periodos en que tuvo plata no cambien */
 const GR = { ritmo:{ W:700, H:300 }, patri:{ W:800, H:230 }, cols:{ W:800, H:230 }, saldo:{ W:600, H:280 } }; /* tamaños en computador (tablero.js) */
 const PATRI = { ps:[], v:[] };
 function patrimonioDatos(){
-  const ps = xPeriodos(), hoy = iso(new Date()), aj = ajenaPorCuenta(), accs = S.accounts.filter(a => !a.hidden || esDeuda(a) || (aj[a.id] || {}).v);
+  const ps = xPeriodos(), hoy = iso(new Date()), aj = ajenaPorCuenta(), cero = new Set(cuentasVaciadas(balances())), accs = S.accounts.filter(a => !a.hidden || esDeuda(a) || (aj[a.id] || {}).v || cero.has(a));
   return { ps, v:ps.map(q => { const b = q.e < hoy ? balances(q.e) : balances(); return accs.reduce((s, a) => s + (b[a.id] || 0), 0); }) };
 }
 const signoCorto = v => (v < 0 ? '−' : '') + short(Math.abs(v));

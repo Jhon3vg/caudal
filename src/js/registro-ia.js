@@ -248,7 +248,7 @@ function catOptions(type, sel){
   }
   return o;
 }
-const accOptions = (sel, empty) => (empty ? '<option value="">' + empty + '</option>' : '') + S.accounts.filter(a => (!a.hidden && !esDeuda(a)) || a.id === sel).map(a => '<option value="' + esc(a.id) + '"' + (sel === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>').join('');
+const accOptions = (sel, empty) => (empty ? '<option value="">' + empty + '</option>' : '') + S.accounts.filter(a => (!a.hidden && !esDeuda(a)) || a.id === sel).map(a => '<option value="' + esc(a.id) + '"' + (sel === a.id ? ' selected' : '') + '>' + esc(a.name) + (inactiva(a) ? ' (inactiva)' : '') + '</option>').join('');
 function isDup(it){
   const d = parseISO(it.date);
   return S.transactions.some(t => t.type === it.type && t.amount === it.amount && Math.abs(parseISO(t.date) - d) <= 864e5 * 1.5);
@@ -332,7 +332,7 @@ function reviewSave(){
   let bad = false;
   SM.items.forEach(it => { it.err = ''; it.amount = redondo(it.amount);
     if (!it.amount) it.err = 'Falta el valor.';
-    else if (it.type === 'persona') { if (!(it.persona || '').trim()) it.err = 'Escribe con quién es.'; else if (it.pt !== 'debo' && !accById(it.accountId)) it.err = 'Elige la cuenta.'; else if (!String(it.note || '').trim()) it.err = 'Escribe el comentario.'; }
+    else if (it.type === 'persona') { if (!personaExiste(it.persona)) it.err = PERSONA_FALTA((it.persona || '').trim()); else if (it.pt !== 'debo' && !accById(it.accountId)) it.err = 'Elige la cuenta.'; else if (!String(it.note || '').trim()) it.err = 'Escribe el comentario.'; }
     else if (it.type !== 'transferencia' && !it.categoryId) it.err = 'Elige una categoría.';
     else if (it.type === 'transferencia' && (!it.toAccountId || it.toAccountId === it.accountId)) it.err = 'Elige una cuenta de destino distinta.';
     else if (it.type === 'gasto' && it.ajena && it.ajena >= it.amount) it.err = 'La parte de la otra persona no puede ser todo el gasto.';

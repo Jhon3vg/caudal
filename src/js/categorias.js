@@ -1,5 +1,5 @@
 /* Categorías: lista para consultarlas en Ajustes › Categorías (con flechas de orden) y hoja para crearlas o editarlas
-   (emoji, nombre, gasto o ingreso si aún no se usa, ocultar, eliminar cuando no se usan y pasar todo a otra categoría para unirlas),
+   (emoji, nombre, gasto o ingreso si aún no se usa y eliminar: si ya se usa, todo pasa antes a otra categoría del mismo tipo; pedido de Yeferson, 2 ene),
    con su lugar en el plan: presupuesto opcional al crearla y "Agregar al plan" al editarla.
    Si se crea sin emoji, la IA le pone uno en segundo plano.
    Sin subcategorías, ni de gasto ni de ingreso: cada movimiento va a una categoría y el detalle se escribe en la nota.
@@ -55,7 +55,7 @@ function catsAdminCard(){
     '<div class="seg sm cattabs" role="group" aria-label="Tipo de categoría">' + tab('gasto', 'Gastos') + tab('ingreso', 'Ingresos') + '</div>' +
     (activas.length ? '<div>' + activas.map((c, k) => fila(c, k, activas.length)).join('') + '</div>' : '<p class="insight">Aún no tienes categorías de ' + (tipo === 'gasto' ? 'gasto' : 'ingreso') + '.</p>') +
     (ocultas.length ? '<details class="fold"><summary>Ocultas<span>' + ocultas.length + '</span></summary><div>' + ocultas.map(c => fila(c, 0, 1)).join('') + '</div></details>' : '') +
-    '<p class="note">Toca una categoría para cambiarle el nombre o el emoji, ocultarla o unirla con otra. Con las flechas cambias el orden en que salen al registrar. Los cambios se ven en todos tus movimientos.</p></section>';
+    '<p class="note">Toca una categoría para cambiarle el nombre o el emoji, o eliminarla. Con las flechas cambias el orden en que salen al registrar. Los cambios se ven en todos tus movimientos.</p></section>';
 }
 
 /* botones de orden (subir y bajar) para cualquier lista: attr es el data-* que atiende el clic, k la posición y n
@@ -86,6 +86,7 @@ function catUnir(c, dest){
   for (const b of S.bills || []) if (b.categoryId === c.id) b.categoryId = dest.id;
   for (const r of S.recurring || []) if (r.categoryId === c.id) r.categoryId = dest.id;
   for (const p of S.plans || []) for (const i of p.items || []) if ((i.cats || []).includes(c.id)) i.cats = [...new Set(i.cats.map(x => x === c.id ? dest.id : x))];
+  for (const x of S.inbox || []) { if (x.item && x.item.categoryId === c.id) x.item = { ...x.item, categoryId:dest.id }; if (x.src && x.src.cat === c.id) x.src = { ...x.src, cat:dest.id }; } /* lo del banco por revisar y los temporales */
   if (S.budgets[c.id]) { if (!dest.parentId) S.budgets[dest.id] = (S.budgets[dest.id] || 0) + S.budgets[c.id]; delete S.budgets[c.id]; }
   S.categories = S.categories.filter(x => x.id !== c.id);
 }
@@ -112,15 +113,15 @@ function catForm(c){
 
   if (c) {
     const uso = catUso(); h += '<div class="form catmas">' + catPlanBloque(c);
-    const usos = catUsos(c), borrable = !usos.length;
-    h += '<div class="field"><span class="label">' + (borrable ? 'Sin uso todavía' : 'Se usa en ' + usos.join(', ')) + '</span>' +
-      '<button class="btn block ghost" data-cathide="' + esc(c.id) + '">' + (c.hidden ? 'Mostrar de nuevo' : 'Ocultar al registrar') + '</button>' +
-      (borrable ? '<button class="btn block ghost" data-catdel="' + esc(c.id) + '">Eliminar</button>' : '<p class="note">Como ya se usa, no se puede eliminar sola. Ocúltala si no quieres verla al registrar, o únela con otra.</p>') + '</div>';
-    if (!borrable) { const dests = catDestinos(c);
-      if (dests.length) h += '<div class="field"><label class="label" for="c-unir">Unir con otra categoría</label><select class="inp" id="c-unir">' +
-        opt('', 'Elige a cuál pasa todo', true) + dests.map(x => opt(x.id, x.emoji + ' ' + x.name, false)).join('') + '</select>' +
-        '<span class="tile-s">Sus movimientos, recibos y presupuesto pasan a la que elijas y ' + esc(c.name) + ' se elimina.</span>' +
-        '<button class="btn block ghost" data-catunir="' + esc(c.id) + '" style="margin-top:8px">Pasar todo y eliminar</button></div>'; }
+    const usos = catUsos(c), dests = catDestinos(c);
+    /* las que se ocultaron antes se pueden volver a mostrar; ya no se ocultan más */
+    if (c.hidden) h += '<button class="btn block ghost" data-cathide="' + esc(c.id) + '">Mostrar de nuevo al registrar</button>';
+    h += '<div class="field"><span class="label">Eliminar</span>' + (!usos.length ? '<button class="btn block ghost" data-catdel="' + esc(c.id) + '">Eliminar</button>'
+      : clave ? '<p class="note" style="padding:0;margin:0">Caudal necesita esta categoría y ya se usa en ' + usos.join(', ') + ', así que no se elimina.</p>'
+      : !dests.length ? '<p class="note" style="padding:0;margin:0">Se usa en ' + usos.join(', ') + '. Primero crea otra categoría de ' + c.type + ' a donde pasar todo.</p>'
+      : '<select class="inp" id="c-unir" aria-label="A qué categoría pasa todo">' + opt('', '¿A qué categoría pasa todo?', true) + dests.map(x => opt(x.id, x.emoji + ' ' + x.name, false)).join('') + '</select>' +
+        '<span class="tile-s">Se usa en ' + usos.join(', ') + '. Todo pasa a la que elijas, con sus fechas, valores y presupuesto.</span>' +
+        '<button class="btn block ghost" data-catunir="' + esc(c.id) + '" style="margin-top:8px">Pasar todo y eliminar</button>') + '</div>';
     h += '</div>';
   }
   if ($('#sheet').hidden) openSheet(h, 'analisis'); else { hojaTono('analisis').innerHTML = '<div class="grab"></div>' + h; $('#sheet').scrollTop = 0; }
@@ -181,7 +182,7 @@ document.addEventListener('click', e => {
     catUnir(c, dest); catRefrescar(dest.id); return toast('Listo: todo quedó en ' + dest.name, 0, 'analisis'); }
   if (d.cattab) { ui.catTab = d.cattab; return render(); }
   if (d.cated) { const c = cat(d.cated); if (c) catForm(c); return; }
-  if (d.cathide) { const c = cat(d.cathide); if (!c) return; c.hidden = !c.hidden; catRefrescar(c.id); return toast(c.hidden ? 'Categoría oculta' : 'Categoría visible de nuevo', 0, 'analisis'); }
+  if (d.cathide) { const c = cat(d.cathide); if (!c) return; c.hidden = false; catRefrescar(c.id); return toast('Categoría visible de nuevo', 0, 'analisis'); }
   if (d.catdel) { const c = cat(d.catdel); if (!c || catUsos(c).length) return;
     if (!el.classList.contains('danger')) { el.classList.add('danger'); el.classList.remove('ghost'); el.textContent = '¿Seguro? Toca para eliminar'; return; }
     S.categories = S.categories.filter(x => x.id !== c.id); delete S.budgets[c.id];

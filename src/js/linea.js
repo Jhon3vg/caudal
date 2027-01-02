@@ -14,10 +14,10 @@ const filaSet = el => el.closest('.set,.catord');
 const LINEA_REGLAS = [
   ['plan', '[data-pbud],[data-bill],[data-ing]', 'en', 'blanca'],
   /* en Análisis, el círculo, sus categorías, Dónde cuidarte y los valores de Mes a mes abren su ventana (pedidos de Yeferson, 31 dic y 1 ene) */
-  ['cuentas', '.ctab [data-accsheet],.ctab [data-accedit]', 'tras', 'sub', el => el.closest('.ctab')],
-  ['cuentas', '.tb-acc [data-accsheet],.tb-acc [data-accedit]', 'tras', 'sub', el => el.closest('.card-h')],
+  ['cuentas', '.ctab [data-accsheet]', 'tras', 'sub', el => el.closest('.ctab')],
+  ['cuentas', '.tb-acc [data-accsheet]', 'tras', 'sub', el => el.closest('.card-h')],
   ['cuentas', '[data-accsheet]', 'tras', 'sub'],
-  ['ajustes', '[data-cated],[data-accedit]:not([data-accedit=""]),[data-avedit],[data-avpedit],#copias,#pastejson', 'tras', 'gris', filaSet],
+  ['ajustes', '[data-cated],[data-accedit]:not([data-accedit=""]),[data-perad]:not([data-perad=""]),[data-avedit],[data-avpedit],#copias,#pastejson', 'tras', 'gris', filaSet],
   ['asistente', '[data-iaver]', 'tras', 'gris'],
   ['asistente', '[data-cierre]', 'tras', 'gris', filaSet],
   ['asistente', '[data-bill],[data-ing]', 'tras', 'gris', el => el.closest('.ase-p')],
